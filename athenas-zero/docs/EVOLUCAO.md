@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.13 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.3, lattice contextual multi-rótulo implementada; quatro políticas mantêm somente declarado após falha de calibração, diagnóstico aprendido sem promoção; interpretação declarada E-021 preservada; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.14 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.4, revisão listwise de conjuntos fechados por análise lexical; dois revisores passam metas sintéticas, aditivo de menor risco; envelope incompleto e rejeição competitiva não testada no treino; interpretação declarada E-021 preservada; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -94,7 +94,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.1 | Escopo lógico e vínculo entre operadores e eventos | Contrastes de anexação, negação, relato, múltiplos eventos; árvore explícita versus baselines aprendidos | Concluído: 733 testes; proposta subword aprovada no domínio delimitado; interpretação permanece declarada |
 | 0.2.2 | Proposta de fronteiras e anexação sem delimitadores completos | Aprender spans e conjuntos de árvores; comparar oráculo e baseline | Concluído: 777 testes; subword 128/210 conjuntos; falsa unicidade 1/84; contexto exterior e novas topologias ainda não testados |
 | 0.2.3 | Lattice lexical contextual e ambiguidade sob incerteza | Contexto, alvos distribuídos e múltiplos papéis; oráculos de fronteiras e tipos | Engenharia concluída: 819 testes; calibração aprendida falhou; diagnóstico contextual multi 154/207, 11/109 falsas unicidades |
-| 0.2.4 (proposto) | Revisão estruturada e cobertura de hipóteses lexicais | Treinar critério de conjunto para fronteiras, tipos e candidatos; calibrar recusa de falsa unicidade sem perder alternativas | Pendente |
+| 0.2.4 | Revisão estruturada e cobertura de hipóteses lexicais | Envelope expandido, grupos de anexação inseparáveis, softmax listwise sobre conjuntos e rejeição | Concluído: 869 testes; aditivo 152/183 válidos, 3/155 risco e 0/85 falsa unicidade; rejeição competitiva ausente no treino |
+| 0.2.5 (proposto) | Crítica sob envelope incompleto e adversarial | Gerar e avaliar envelopes competitivos sem gold, OOD com análises espúrias e calibração de recusa | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -299,12 +300,20 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Calibração com três tetos de risco, oráculos de spans/papéis, diagnóstico de cobertura sem restrição. Resultado negativo de promoção: as quatro políticas selecionadas são somente declarado.
 - [x] Propostas sem estado, hash de artefatos, recusa atômica. Clarificação automática não implementada; ambiguidade é listada sem executar.
 
-### Próxima fase proposta: 0.2.4 — Revisão estruturada de hipóteses e recusa seletiva
+### Trabalho realizado: 0.2.4 — Revisão listwise de conjuntos fechados
 
-- Desenvolver perda/revisão baseada em conjuntos de árvores e fronteiras sobre uma lattice preservada, em vez de somente CE local por span. Distinguir hipóteses faltantes de hipóteses espúrias e falso único de OOD.
-- Usar E-023 congelado como baseline; especialmente os casos de átomo de relato versus operador e folha. Projetar novas famílias contrastivas e splits antes de treino, incluindo casos onde contexto não resolve a ambiguidade.
-- Comparar orçamento de busca, oráculos de tipos/fronteiras, conjuntos exatos, cobertura de gold, falsas unicidades e risco. Manter todas as alternativas plausíveis ou recusar integralmente; não escolher uma leitura quando falta informação.
-- Calibrar conjunto/recusa exclusivamente em calibração. Se nenhuma política atender metas, manter fallback declarado. Não retreinar nos erros conhecidos do teste histórico para alegar teste novo.
+- [x] Envelope lexical expandido do modelo E-023 congelado, fusão única report + event como candidato a átomo, sem estado e sem alterar E-023.
+- [x] Grupos de árvores por assinatura lexical; hipóteses de conjuntos são uniões de grupos completos, não subconjuntos arbitrários de anexações.
+- [x] Softmax listwise sobre até 127 conjuntos e opção rejeição, dois modelos, seeds e calibração; corpus novo e topologias reservadas.
+- [x] Comparar gerador, envelope, oráculos, risco de conjunto, falsa unicidade e OOD. Ambos revisores passaram metas sintéticas; aditivo menor risco observado.
+- [ ] Avaliar recusa quando há envelope competitivo mas gold ausente: não houve alvos de rejeição com conjuntos não vazios em treino/validação. Transferido prioritariamente.
+
+### Próxima fase proposta: 0.2.5 — Crítica sob envelope incompleto e adversarial
+
+- Construir famílias independentes de E-024, com envelopes que contenham candidatos plausíveis, mas nenhum conjunto gold representável ou todos fora do domínio. Em treino/calibração, criar intervenções controladas que removam o grupo correto, adicionem grupos espúrios, ou alterem papéis mantendo cobertura superficial. Separar treino/validação/calibração/teste por texto e família; não contaminar teste histórico.
+- Treinar revisor de completude/recusa com negativos competitivos, comparar E-024 congelado e oráculo de seleção; isolar recusa por inexistência de candidato, por lista incompleta e por política de confiança.
+- Medir falsa aceitação com envelope não vazio, falsa unicidade, cobertura válida, risco e custo; avaliar mudanças de distribuição e topologias. Quando não há leitura completa confiável, recusar ou solicitar clarificação, não inventar gold.
+- Não promover propostas a estados. Não alterar E-024 retroativamente; aprovar nova fase somente por critérios pré-definidos.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -429,7 +438,12 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-087 | 26/12/2026 | Contexto de até dois tokens por lado, mesma quota lexical; alvos uniformes sobre papéis positivos | Isolar contexto e evitar forçar um único rótulo em caso anotado como dual | Implementada em 0.2.3 |
 | D-088 | 26/12/2026 | Comparar single/multi com calibração de risco e falsa unicidade; mesmo chart E-022 | Não confundir aumento de cobertura com aprovação operacional | Implementada em 0.2.3 |
 | D-089 | 26/12/2026 | Preservar fallback somente declarado nos quatro checkpoints; diagnóstico de maior cobertura separado | Nenhuma política aprendida passou simultaneamente as metas na calibração | Implementada em 0.2.3 |
-| D-090 | 26/12/2026 | Próxima revisão baseada em conjunto de hipóteses e limites de fronteira, mantendo recusa | Fronteiras de átomo/relato e papéis espúrios persistem apesar do contexto | Proposta 0.2.4 |
+| D-090 | 26/12/2026 | Próxima revisão baseada em conjunto de hipóteses e limites de fronteira, mantendo recusa | Fronteiras de átomo/relato e papéis espúrios persistem apesar do contexto | Implementada em 0.2.4 |
+| D-091 | 26/12/2026 | Usar modelo E-023 congelado somente como gerador interno; expansão e fusão não recursiva | Recuperar fronteiras ausentes sem retreinar histórico ou promover política E-023 | Implementada em 0.2.4 |
+| D-092 | 26/12/2026 | Grupos por assinatura de intervalos/papéis; enumerar todas as uniões até 7 grupos e rejeição | Preservar anexação sintática fechada, sem escolher uma árvore do mesmo grupo | Implementada em 0.2.4 |
+| D-093 | 26/12/2026 | Softmax listwise sobre conjuntos por sentença, comparar aditivo e interações | Aprender critério de conjunto, não somente papéis locais | Implementada em 0.2.4 |
+| D-094 | 26/12/2026 | Aprovar os dois revisores apenas como propostas sintéticas; destacar ausência de negativos competitivos | Zero OOD/falsa unicidade na amostra não prova rejeição sob candidatos espúrios | Implementada em 0.2.4 |
+| D-095 | 26/12/2026 | Avaliar envelope incorreto não vazio e treinar recusa com negativos competitivos | Três conjuntos errados cujo gold não estava no envelope; 28 válidos não representáveis | Proposta 0.2.5 |
 
 ### 7.2 Diário de atualizações
 
@@ -459,6 +473,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.1 | AST delimitada, avaliação hipotética conservadora e classificador de marcador independente, dois comandos separados | 733 testes, 28/28 CLI; subword 18/20 marcadores, 200/240 árvores, 0/80 OOD; oráculos 240/240 estruturas e 220/220 semânticas; diagnóstico combinado 173/220 | Proposta de fronteiras/anexação 0.2.2 |
 | 26/12/2026 | 0.2.2 | Chart plano, classificador de spans e conjunto exato de alternativas | 777 testes, 10/10 CLI; oráculo 210/210; subword 128/210, 50/84 ambíguas, 0/80 OOD, risco 10/138, falsa unicidade 1/84; word falha risco | Lattice contextual 0.2.3 |
 | 26/12/2026 | 0.2.3 | Contexto exterior, soft targets e lattice multirótulo; análise de risco | 819 testes, 12/12 CLI; oráculo 207/207; quatro políticas só declarado 3/207; diagnóstico contextual multi 154/207 e 24/24 dual, 29/183 risco e 11/109 falsa unicidade | Revisão estruturada 0.2.4 |
+| 26/12/2026 | 0.2.4 | Envelope expandido, fechamento por grupos lexicais, revisor listwise | 869 testes, 10/10 CLI; aditivo 152/183 (3/155 risco), estruturado 146/183 (12/158), 0/85 falsas unicidades e 0/48 OOD ambos; oráculo limitado 155/183 | Crítica de envelope incompleto 0.2.5 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1526,6 +1541,38 @@ python -m unittest discover -s tests
 
 **Decisão:** engenharia concluída, hipótese de melhoria contextual e preservação multi-rótulo recebe evidência diagnóstica, promoção aprendida rejeitada. Todos os checkpoints em modo declarado, E-021/E-022 intactos. 0 falsa unicidade por recusa não é resolução do problema. O próximo passo é 0.2.4 revisão estruturada de hipóteses/fronteiras e recusa seletiva, com novas famílias, sem editar retrospectivamente critérios de aprovação. H-03/H-05 limitadas ao domínio proposto; H-06 não avaliada.
 
+### 7.2.24 Experimento E-024 — Revisão listwise de conjuntos fechados por análise lexical
+
+**Data/versão:** 26/12/2026, 0.2.4. **Questão:** podemos ampliar o envelope de hipóteses para recuperar fronteiras ausentes, preservar todas as anexações com o mesmo arranjo lexical e aprender um escore para conjuntos completos? O problema restante de E-023 foi a falsa unicidade por omissão de um átomo de relato ou de papéis no mesmo span.
+
+**Arquitetura:** [structured_scope.py](../src/athenas_zero/structured_scope.py). Usa pesos próprios E-023 context_multi congelados, hash do arquivo canônico inteiro, apenas como gerador interno: CORE = mínimo .2, folga .65, margem contra reject .1 (diagnóstico histórico, não política publicada E-023), EXPANDED = .12, .75, 0, união explícita. Não se altera a política original declared_only E-023. Fusão de report[i,k)+event[k,j) propõe event[i,j) quando span válido, comprimento <=8 e sem conflito com alias declarado, em uma única passagem sem recursão. A fusão propõe hipótese lexical, não afirma equivalência, efeito ou ocorrência. Chart E-022 preservado, 40 palavras, 512 caracteres, 24 árvores/célula, 60 mil adições. Cada árvore tem assinatura de spans/papéis de marcadores e folhas; grupos de análise lexical incluem todas as anexações de mesma assinatura. Enumeração de todos os subconjuntos não vazios de grupos + opção rejeição (índice 0), até 7 grupos, 128 opções. Se mais, recusa integral; sem top-k ou subconjunto truncado. SetExample alvo = conjunto exatamente gold se representável, opção rejeição caso contrário. Modelo aditivo soma descritores normalizados de grupos, com tipo, fronteira, origem do span, n-gramas, scores binned e fusão; estruturado acrescenta features de cardinalidade, papéis omitidos, interações, dual role e cobertura relativa ao envelope. Softmax listwise de um vetor log-linear de pesos por opções de conjunto, CE de uma sentença e gradiente expectativa das features menos vetor alvo; SGD manual, vocabulário limitado a 5.000 por presença em sentenças de treino, não por multiplicidade das opções. Empate, rejeição superior, baixa confiança ou margem: não retorna nenhuma árvore. Rota declarada prioritária quando existe parse completo conhecido; isso é convenção operacional, não prova de unicidade fora da gramática. Saída contém conjunto aprovado, source, envelope_trees, lexical_groups e review_confidence condicional ao conjunto de opções, não verdade. Novo CLI review-scope-set exige hashes coerentes de gerador, gramática e contrato. 0 proposta única, 4 ambiguidade/recusa, 2 erro. Sem estado, aridade, confirmação, inferência sobre fatos.
+
+**Corpus:** [716 superfícies artificiais](../data/structured_scope_pt_v1/README.md), 207 treino,139 validação,139 calibração,231 teste. 98 únicas,85 ambíguas,48 OOD no teste. Formas não declaradas disjuntas entre splits e não coincidem com spans gold E-022/E-023; repetição de morfologia e famílias. 3 controles declarados por partição. Convenção artificial: marcador de registro + autorização pode constituir um átomo ou relato aplicado, ao contrário de outros relatos ou eventos; dual role conjectura; 24 casos de topologia novel no teste (registro em condição e condição aninhada com duplo papel). Gold de árvores renderizadas independentemente, oráculo de spans/tipos concorda em todas as divisões. Textos artificiais, por vezes pouco naturais; observações dependentes, não português livre. 
+
+**Treino:** gerador congelado, nenhum peso externo. Cada modo usa 150 sentenças competitivas de treino e 96 validação; 54 e 40 casos sem opções competitivas, 3 e 3 rota declarada. **Nenhum alvo de rejeição em exemplos com opções competitivas**. Todos os inválidos e válidos sem gold no treino/validação ficaram sem árvores, então não se aprendeu rejeitar especificamente um envelope não vazio sem gold. Esta limitação invalida alegação de crítico de completude universal. Máximo 32 opções treino,16 validação. Dois modos × seeds17/29, 18 épocas, η=.3, inicialização zero, mínimo CE validação. Aditivo seed29 época18 1.335 parâmetros CE .176774; estruturado seed29 época18 1.407 parâmetros CE .182523. 28 políticas (9 mínimos × 3 margens + declared_only). Tetos de 10% risco, OOD, falsa unicidade na calibração; teste cobertura mínima 50%. Aditivo seleciona confiança .35, margem .15, calibração 92/107, 4/96 risco, 0/32 OOD, 0/41 falsa unicidade. Estruturado confiança .35 margem 0, calibração 92/107, 7/99 risco, 0/32 OOD, 0/41 falsa unicidade. Ambas factíveis, diagnostic coverage-only coincide com a seleção, sem mudança posterior. Teste preparado após congelar escolhas.
+
+| Método (teste 231) | Únicos exatos /98 | Ambíguos exatos /85 | Válidos exatos /183 | Risco | OOD /48 | Falsa unicidade /85 |
+|---|---:|---:|---:|---:|---:|---:|
+| Oráculo spans/tipos | 98 | 85 | 183 | 0/183 | 0 | 0 |
+| E-023 publicado | 2 | 1 | 3 | 0/3 | 0 | 0 |
+| CORE diagnóstico congelado | 77 | 49 | 126 | 30/156 | 0 | 12 |
+| Expandido sem fusão | 67 | 49 | 116 | 42/158 | 0 | 12 |
+| Envelope bruto | 61 | 25 | 86 | 72/158 | 0 | 0 |
+| Oráculo seleção de grupos | 85 | 70 | 155 | 0/155 | 0 | 0 |
+| Revisão aditiva | 82 | 70 | 152 | 3/155 | 0 | 0 |
+| Revisão estruturada | 76 | 70 | 146 | 12/158 | 0 | 0 |
+
+Envelope: CORE inclui todo gold em 141/183, expandido sem fusão 143/183, envelope 155/183 (mesmo número representável). A expansão recupera constituintes mas introduz hipóteses espúrias, reduzindo igualdade antes de revisão; demonstra necessidade de avaliar inclusão e exatidão conjuntamente. 96 spans fundidos adicionais, 73 entradas sem árvore (48 inválidas,25 válidas; 3 controles rota conhecida), máximo 5 árvores no envelope, 4 grupos teste, nenhum estouro nesse corpus. 28 golds não são representáveis no envelope, limite do revisor; oráculo completo 183/183. Aditivo acerta 152/155 representáveis (98,06%) e 152/183 válidos (83,06%); risco 1,94%, 0/85 falsa unicidade. Estruturado 146/183 (79,78%), risco 7,59%. Não afirmar superioridade causal isolada: as políticas calibradas têm margens diferentes. Aditivo nos subgrupos shared 68/84, record 24/24, report 21/24, dual_role 24/24, novel 12/24, control 3/3. CORE record 12/24 com 12 falsas unicidades; aditivo elimina esse erro no subgrupo. Três erros aditivos (test_03/07/11_report_scope): marcador "declararia publicamente que" tratado como negate, duas alternativas incorretas de mesma análise, gold report ausente da envelope. Todos os 12 conditional_record novos foram recusados por ausência de árvore; nested_dual 12/12. Não confundir 0 falsa unicidade nesta amostra com garantia; nada garante que um grupo inteiro correto esteja presente, nem que um subconjunto escolhido seja completo. 0 OOD aceitos se dá porque nenhum dos OOD tinha árvore; não é prova de crítico de OOD com candidatos positivos espúrios.
+
+**Reprodução/testes:** 869/869 (819+50), 10/10 CLI, diferenças finitas para listwise, deduplicação, gestão de grupos, formação não recursiva, invalidação de papel, total de opções e limite, exatidão de target, empates/confiança/margem, contrato/hash, recusa atômica e ausência de estado. Reexecução verificou dois checkpoints e dois relatórios, corpus idêntico byte a byte. Artefatos: [relatório](../experiments/results/structured_scope_v1.json), [casos](../experiments/results/structured_scope_cases_v1.json), [additive](../models/structured_scope_pt_v1/additive_review_v1.json), [structured](../models/structured_scope_pt_v1/structured_review_v1.json). Na raiz athenas-zero com PYTHONPATH=src:
+~~~sh
+python data/structured_scope_pt_v1/build_corpus.py
+python experiments/train_structured_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** promover ambos apenas a propostas experimentais calibradas para este domínio sintético; aditivo referencia menor risco observado. E-023 e anteriores intactos; não promover a interpretação de estado, verdade ou língua livre. Resultado positivo limitado por 28 golds fora do envelope e ausência de rejeições competitivas. H-03/H-05 mantêm escopo limitado, H-06 não testada. Próxima fase 0.2.5 crítica de envelope incompleto, negativos competitivos e recusa; avaliar OOD com envelope não vazio e gold ausente sem usar o teste histórico para ajuste.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1560,7 +1607,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.3, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.4, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1599,6 +1646,7 @@ athenas-zero/
       operator_scope.py
       implicit_scope.py
       context_scope.py
+      structured_scope.py
     scope_modality.py
     modality.py
     factored_events.py
@@ -1628,6 +1676,7 @@ athenas-zero/
     test_operator_scope.py
     test_implicit_scope.py
     test_context_scope.py
+    test_structured_scope.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1653,6 +1702,7 @@ athenas-zero/
     train_operator_scope.py
     train_implicit_scope.py
     train_context_scope.py
+    train_structured_scope.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1673,6 +1723,8 @@ athenas-zero/
       implicit_scope_cases_v1.json
       context_scope_v1.json
       context_scope_cases_v1.json
+      structured_scope_v1.json
+      structured_scope_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1697,6 +1749,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    structured_scope_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     context_scope_pt_v1/
       README.md
       build_corpus.py
@@ -1753,6 +1809,9 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    structured_scope_pt_v1/
+      additive_review_v1.json
+      structured_review_v1.json
     context_scope_pt_v1/
       local_single_v1.json
       local_multi_v1.json

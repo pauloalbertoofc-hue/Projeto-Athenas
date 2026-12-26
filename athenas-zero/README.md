@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.3 — contexto local e lattice de múltiplos papéis lexicais.** E-023 implementa um classificador de spans com contexto exterior e alvos distribuídos para ambiguidades, mantendo todos os papéis aceitos. O chart continua exaustivo em relação à lattice. Nenhuma das quatro políticas aprendidas passou simultaneamente os limites de risco na calibração; checkpoints ativam somente aliases declarados. Diagnósticos de maior cobertura não são modos promovidos. E-021 e E-022 permanecem intactos; nenhuma proposta calcula estado.
+**Versão 0.2.4 — revisão listwise de conjuntos fechados por análise lexical.** E-024 usa pesos próprios E-023 congelados apenas para gerar um envelope expandido; propõe fusões report + event e grupa árvores de fronteiras/papéis idênticos. Um revisor próprio avalia todos os subconjuntos de grupos (até sete) e rejeição, sem escolher uma anexação isolada no grupo. As duas variantes passam metas no corpus sintético: aditiva 152/183 conjuntos, risco 3/155, 0/85 falsa unicidade; estruturada 146/183, risco 12/158. Nenhuma previsão produz estado. Não havia rejeições competitivas no treino: desempenho não certifica detecção de conjuntos incompletos arbitrários.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Revisão estruturada E-024](src/athenas_zero/structured_scope.py) · [corpus](data/structured_scope_pt_v1/README.md) · [pesos aditivos](models/structured_scope_pt_v1/additive_review_v1.json) · [relatório](experiments/results/structured_scope_v1.json)
 - [Lattice contextual E-023](src/athenas_zero/context_scope.py) · [corpus](data/context_scope_pt_v1/README.md) · [checkpoint contextual multi](models/context_scope_pt_v1/context_multi_v1.json) · [relatório](experiments/results/context_scope_v1.json)
 - [Escopo plano E-022](src/athenas_zero/implicit_scope.py) · [corpus](data/implicit_pt_v1/README.md) · [pesos subword](models/implicit_pt_v1/subword_spans_v1.json) · [relatório](experiments/results/implicit_scope_v1.json)
 - [Árvore de operadores E-021](src/athenas_zero/operator_scope.py) · [gramática](examples/operators/grammar.json) · [corpus](data/operator_pt_v1/README.md) · [pesos subword](models/operator_pt_v1/subword_operators_v1.json) · [relatório](experiments/results/operator_scope_v1.json)
@@ -55,6 +56,8 @@ No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma
 A prévia de `ask` não executa inferência (código 4). Repita o comando com `--confirm` e o identificador completo de uma opção exibida.
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
+
+**Experimento 0.2.4:** 869 testes, 10/10 CLI, 716 sentenças. Teste 231 (183 válidos, 85 ambíguos, 48 OOD). E-023 diagnóstico congelado 126/183, 12/85 falsas unicidades; envelope bruto 86/183 e inclui 155/183 golds, oráculo de seleção 155/183. Revisor aditivo 152/183, 3/155 risco, 0/85 falsa unicidade, 0/48 OOD; estruturado 146/183, 12/158 risco, 0/85 falsa unicidade. Conjuntos ausentes da lista não podem ser recuperados pelo revisor, e rejeição competitiva não foi observada no treino.
 
 **Experimento 0.2.3:** 819 testes, 12/12 CLI, 768 sentenças. Teste 255 casos: 207 válidos (98 únicos, 109 ambíguos), 48 OOD; 36 topologias reservadas ao teste. Oráculo 207/207, E-022 congelado 11/207, quatro políticas calibradas somente declarado 3/207. Não confundir zero falsas unicidades por recusa com capacidade aprendida. Diagnóstico de maior cobertura é separado e não publicado como política.
 
@@ -328,3 +331,15 @@ python -m athenas_zero propose-context-tree --grammar examples/operators/grammar
 ~~~
 
 A saída lista as árvores completas e `multi_role_spans`, os spans com mais de um papel aceito; `lexical_spans` e `lexical_roles` são diagnósticos da lattice. O estado de resposta segue o modo plano: uma proposta (0), ambiguidade ou recusa (4), erro (2). Neste experimento todos os checkpoints selecionados estão em declared_only porque as políticas aprendidas não passaram a calibração; isso é a decisão deliberada de não promover, não evidência de aprendizado operacional. O exemplo com palavras declaradas tem duas árvores de anexação. Nem a classificação nem o contexto verificam fatos. Treinamento e comparação: `python data/context_scope_pt_v1/build_corpus.py`, `python experiments/train_context_scope.py`, `python -m unittest discover -s tests`. O treinador reproduz quatro checkpoints e dois relatórios; `--write-report` regenera apenas E-023.
+
+
+## Revisão de conjuntos fechados (0.2.4)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero review-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --checkpoint models/structured_scope_pt_v1/additive_review_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+
+O comando preserva rota declarada se houver parse completo com aliases conhecidos. Caso contrário, gera o envelope, enumera todos os subconjuntos de grupos sintáticos e a alternativa rejeição; retorna um conjunto somente se a política da revisão aprovar. Os grupos mantêm todas as anexações com os mesmos spans e papéis. A saída expõe envelope_trees, lexical_groups, review_confidence e source. O score é condicional às hipóteses enumeradas, não probabilidade de verdade ou garantia de unicidade. Limites: 40 palavras, 24 árvores/célula, 60.000 adições, sete grupos, 128 opções incluindo rejeição; estouro recusa integralmente.
+
+Pesos E-023 permanecem congelados e sua própria política não muda. O modo E-024 vincula hash ao gerador, gramática e contrato. Não aceita aridade, estado, confirmação ou base. 0 = proposta unitária, 4 = ambiguidade/recusa, 2 = erro. Aditivo é a referência experimental de menor risco observado; ambos passaram apenas as metas do corpus sintético. Reproduzir: `python data/structured_scope_pt_v1/build_corpus.py`, `python experiments/train_structured_scope.py`, `python -m unittest discover -s tests` com PYTHONPATH=src. O treinador verifica dois checkpoints e dois relatórios; `--write-report` regenera só E-024.

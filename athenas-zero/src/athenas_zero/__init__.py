@@ -30,6 +30,7 @@ from .event_learning import (EventClass, EventSample, EventNet, EventPolicy, Lea
                              event_classes, event_features, event_loss_gradient, train_events, temporal_fingerprint)
 from .operator_scope import (OperatorGrammar, ScopeNode, ScopeError, parse_scope, evaluate_tree, interpret_operator_state,
     MarkerSample, MarkerNet, MarkerPolicy, TreePolicy, OperatorProposer, marker_features, marker_loss_gradient, train_marker)
+from .structured_scope import (SetExample, SetNet, SetPolicy, StructuredProposer, lexical_signature, group_trees, set_loss_gradient, train_sets)
 from .context_scope import (ContextSample, ContextNet, LatticePolicy, ContextProposer, context_features, context_loss_gradient, train_context)
 from .implicit_scope import (FlatNode, SpanSample, SpanNet, SpanPolicy, ImplicitProposer, flat_tokens, chart, span_loss_gradient, train_spans)
 from .scope_modality import ScopeLinear, AttentiveScope, ScopeEvents, scope_features, token_features, scope_loss_gradient, train_scope
@@ -45,8 +46,9 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"
 __all__ = [
+    "SetExample", "SetNet", "SetPolicy", "StructuredProposer", "lexical_signature", "group_trees", "set_loss_gradient", "train_sets",
     "ContextSample", "ContextNet", "LatticePolicy", "ContextProposer", "context_features", "context_loss_gradient", "train_context",
     "FlatNode", "SpanSample", "SpanNet", "SpanPolicy", "ImplicitProposer", "flat_tokens", "chart", "span_loss_gradient", "train_spans",
     "OperatorGrammar", "ScopeNode", "ScopeError", "parse_scope", "evaluate_tree", "interpret_operator_state",

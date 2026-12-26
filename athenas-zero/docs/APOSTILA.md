@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.13 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.14 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -5678,6 +5678,151 @@ Há uma diferença entre implementar uma capacidade algorítmica (manter vários
 7. **Desafio profissional:** abra context_scope_cases_v1.json; escolha uma família lexical que sofreu falsa unicidade e uma dual_role recuperada. Desenhe a lattice gold e a lattice proposta. Proponha métrica para avaliar cobertura de fronteiras e uma revisão de árvore que não elimine leitura plausível. Defina grupos de treino, validação, calibração, teste, oráculos e critérios de parada antes do novo experimento.
 
 **Meta de domínio:** entender e derivar alvos distribuídos, distinguir informação lexical de contexto de janela, provar a propriedade de inclusão da busca e detectar a diferença entre um ganho exploratório e uma política aprovada. Um engenheiro de IA não deve esconder resultados negativos nem manipular o teste para produzir uma versão aparentemente melhor.
+
+## Laboratório 0.2.4 — Revisão de conjuntos, fechamento lexical e aprendizado listwise
+
+### 1. O revisor não pode encontrar o que não lhe foi oferecido
+
+Em E-023, aprendemos a manter vários papéis para um mesmo span. O resultado diagnóstico melhorou, mas as políticas não respeitaram as metas de risco. Houve falsos únicos quando faltava uma fronteira viável: um relato era reconhecido apenas como operador + evento ou apenas como átomo. Ambas são hipóteses na gramática artificial de nosso estudo, não equivalências semânticas universais.
+
+Considere a superfície controlada:
+
+~~~text
+registrou que autorizou a passagem no saguão depois cancelou o cadastro no saguão
+~~~
+
+Para este laboratório, a convenção autoriza duas análises lexicais da primeira parte: um átomo de registro longo, X, ou marcador R + evento A. B é o evento de cancelamento. Há três árvores admissíveis:
+
+- S(X,B)
+- S(R(A),B)
+- R(S(A,B))
+
+Os últimos dois diferem em anexação, não na sequência de constituintes lexicais. A primeira utiliza uma fronteira e papel diferentes. Uma árvore não constitui, portanto, uma unidade intercambiável de classificação. Há um fechamento de alternativas que a gramática torna obrigatório quando admitimos certa análise lexical.
+
+Se um algoritmo de revisão recebe envelope E(x) de árvores, pode devolver apenas subconjuntos de E(x). Se o conjunto gold G(x) não for subconjunto de E(x), nenhuma seleção pode recuperá-lo exatamente. A desigualdade é simples:
+
+\[
+\Pr(\widehat G=G\mid G\neq\emptyset)
+\le \Pr(G\subseteq E\mid G\neq\emptyset).
+\]
+
+A revisão não cria informação ausente. Precisamos medir qualidade da geração separadamente da seleção. Essa desigualdade motivou dois mecanismos: um envelope expandido que propõe fronteiras, e um revisor listwise treinado para escolher um conjunto completo ou rejeitar.
+
+### 2. Expandir antes de revisar, sem confundir proposta com interpretação
+
+E-024 usa pesos próprios do ContextProposer E-023 congelados. A política operacional anterior não muda. Internamente construímos uma lattice CORE com os limiares do diagnóstico histórico (mínimo .2, folga .65, margem .1 contra reject) e outra EXPANDED (.12, .75, 0). A união mantém os papéis admitidos pelas duas. Nenhuma delas, isoladamente, foi aprovada como política E-023; usamos somente suas hipóteses como candidatos da nova investigação, cuja calibração é independente.
+
+A expansão extra é simbólica e experimental: se report ocupa [i,k) e event ocupa [k,j), proponha event no intervalo [i,j) quando a forma respeita limites e não contraria alias exato. É uma operação de **fusão lexical**, não uma regra de lógica para afirmar o conteúdo do relato. Não concatenamos textos distantes, não atravessamos conectores, não inventamos palavras; o segmento composto já está na entrada. A fusão ocorre uma única vez sobre os pares originais, não recursivamente. O revisor decidirá se a hipótese inteira pertence ao conjunto de leituras operacionais.
+
+Por que não só baixar limiar de confiança? Um átomo composto pode ter probabilidade lexical inferior à de rejeição, embora os dois constituintes adjacentes sejam plausíveis. A fusão oferece essa fronteira sem exigir que o classificador local tenha aprendido a reconhecê-la. Por outro lado, introduz candidatos incorretos: se todo report + event fosse aceito como átomo, confundiríamos relato com evento em muitos casos. Logo a expansão deve ser avaliada por cobertura e pela quantidade de hipóteses espúrias.
+
+### 3. Classes de equivalência: fechar anexações de mesma análise lexical
+
+Para cada árvore t, seja λ(t) a sequência ordenada de triplas (início, fim, papel) dos marcadores e folhas. Nós binários não adicionam papel lexical; as palavras depois, se, então são terminais estruturais fixos. Define-se a relação
+
+\[
+t\sim t'\iff\lambda(t)=\lambda(t').
+\]
+
+Demonstre que é reflexiva, simétrica e transitiva. Portanto é relação de equivalência; decompõe o envelope em classes disjuntas C₁,...,C_m. No exemplo acima, S(X,B) pertence a uma classe C₁; as duas árvores de relato pertencem a C₂. Uma classe não desempenha o papel de "árvore mais provável": ela contém todas as anexações que o chart encontrou para a mesma configuração lexical.
+
+A escolha do revisor será uma união de classes inteiras. Se I é subconjunto não vazio de {1,...,m}, então
+
+\[
+H_I=\bigcup_{i\in I}C_i.
+\]
+
+Acrescentamos H₀=∅ como opção de recusa, não como interpretação. Quando m=2, as quatro opções são ∅, C₁, C₂, C₁∪C₂. Nenhuma inclui arbitrariamente só uma das árvores de C₂. Um modelo que operasse sobre árvores individuais poderia gerar falsa unicidade ao descartar uma anexação dentro da mesma classe, mesmo que estivesse estruturalmente correta. Nosso espaço de busca proíbe essa omissão. Isso **não** impossibilita falsa unicidade em geral: se uma classe inteira plausível está ausente ou é rejeitada, ainda podemos perder leituras. E se a gramática aceita anexações que o objetivo humano não pretende, a nossa convenção de fechamento pode estar errada para essa tarefa. O fechamento vale somente para a especificação artificial adotada.
+
+#### Contagem e limite
+
+m classes disjuntas não vazias têm 2^m uniões distintas incluindo vazia. Prova: cada classe pode estar presente ou ausente, duas escolhas independentes por classe. Como são disjuntas, dois vetores de bits diferentes têm uniões diferentes; logo temos uma bijeção com {0,1}^m. Com m=7, são 128 opções, 127 não vazias e rejeição. Com m=20, 1.048.576 opções. A explosão é exponencial mesmo que o chart anterior seja polinomial em n sob limites de árvores por célula.
+
+Por esse motivo a implementação impõe máximo 7 grupos; se exceder, recusa tudo. Não toma os sete melhores, pois isso produziria uma lista truncada sem saber se o gold foi omitido. Os limites de chart do laboratório 0.2.2 também continuam. Neste domínio, a representação por grupos reduziu combinações sem remover anexações dentro deles, mas não é uma solução escalável para discurso arbitrário.
+
+### 4. Revisor log-linear listwise
+
+Para cada opção H_j, construa um vetor esparso de características φ(x,H_j,E). A versão aditiva soma descritores normalizados dos grupos selecionados, incluindo estrutura, papéis e comprimentos de spans, prefixos e n-gramas, scores de papéis discretizados, origem declarada/core/expandida/fusão, e padrão de fusão. A versão estruturada acrescenta features do conjunto: cardinalidade, quantidade de árvores, grupos omitidos, papéis em competição no mesmo span, fusão e diferenças entre análises selecionadas. A rejeição tem descritores próprios do envelope. A palavra listwise aqui significa que a distribuição é definida **sobre a lista de conjuntos da mesma sentença**, não sobre classes lexicais independentes; cada sentença contribui com uma perda.
+
+Com vetor de parâmetros θ, definimos
+
+\[
+z_j=\theta^\top\phi_j,\qquad
+p_j=\frac{\exp(z_j-m_z)}{\sum_{h=0}^{2^m-1}\exp(z_h-m_z)},\quad
+m_z=\max_h z_h.
+\]
+
+A subtração do máximo mantém estabilidade numérica; o denominador inclui a alternativa rejeição. Se G coincide exatamente com algum H_y, y é alvo. Se o texto é OOD ou não há opção idêntica a G, y=0. Ressalte-se: gold não representável pode ocorrer porque uma árvore está fora do envelope, ou porque o gold não é união de classes inteiras. O algoritmo não injeta gold ausente no envelope para treinar.
+
+Perda de uma sentença:
+
+\[
+L(\theta;x,G)=-\log p_y=\log\sum_j\exp(z_j)-z_y.
+\]
+
+Agora derive pelo cálculo multivariado. Temos ∂L/∂z_j=p_j−1_{j=y}; ∂z_j/∂θ=φ_j. Pela regra da cadeia,
+
+\[
+\nabla_\theta L = \sum_j p_j\phi_j-\phi_y.
+\]
+
+A primeira parcela é a expectativa de features sob a distribuição do modelo. A segunda é a representação da opção de supervisão. Descender o gradiente aumenta a compatibilidade com a opção gold e reduz a compatibilidade relativa com alternativas; não se ensinou a classificar uma árvore isoladamente para depois montar um conjunto arbitrário. Em código, calculamos scores sobre vetores esparsos, somamos contribuições dos candidatos, atualizamos θ por SGD e escolhemos o checkpoint por entropia cruzada de validação. Uma opção somente de rejeição dá p₀=1, L=0 e ∇L=0; não ensina o revisor a escolher rejeição *contra* hipótese plausível. Essa será uma limitação essencial dos dados observados.
+
+#### Cálculo manual
+
+Suponha quatro opções com descritores de duas dimensões φ₀=(0,0), φ₁=(1,0), φ₂=(0,1), φ₃=(1,1). Inicialmente θ=(0,0), cada p=.25. Se alvo é a união H₃, então E_pφ=(.5,.5) e gradiente=(-.5,-.5). Com η=.3, θ'=(.15,.15). Os logits seguintes são 0,.15,.15,.30. A probabilidade de H₃ aumenta, mas não é 1. Se o alvo fosse rejeição, o gradiente seria (.5,.5) e os parâmetros diminuiriam. Nesse caso a opção 0 fica relativamente favorecida. Não estamos definindo probabilidade de verdade: a distribuição é normalizada apenas sobre os conjuntos da lista disponível.
+
+### 5. Calibração seletiva e invariantes
+
+A rota declarada da gramática já existente tem prioridade: quando há parse completo com aliases exatos, devolvem-se as árvores declaradas; nenhum score aprendido é calculado. Essa é uma escolha de contrato e não de verdade sobre língua livre. Caso contrário, montamos envelope e opções, computamos p, verificamos se há argmax único não rejeição, confiança p≥τ e margem entre o primeiro e o segundo ρ≥μ. Se o modelo escolher rejeição ou não superar a política, devolve conjunto vazio, sem candidatos parciais. A lista inteira escolhida é devolvida, jamais uma árvore isolada dentre as do mesmo grupo.
+
+Se a hipótese vencedora tiver uma árvore, o status é proposed, não confirmado. Se tiver várias, ambiguous (exit 4); abstained se nenhuma, também exit 4. Não existe passagem automática a interpret-operator-state. A API exige hash do gerador congelado, gramática/contrato e checkpoint próprios, sem aridade, estado, efeito ou base de fatos. Somente a interpretação explícita E-021 permanece capaz de produzir estado hipotético dentro de seu contrato.
+
+Reprodução de um controle na raiz athenas-zero:
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero review-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --checkpoint models/structured_scope_pt_v1/additive_review_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+O controle retorna duas árvores pela rota declarada. Para observar a rota aprendida nos dados de teste, use um registro do relatório E-024, compare as assinaturas, e veja source, envelope_trees, lexical_groups e review_confidence. Não altere os arquivos de checkpoint para forçar uma resposta. O controle não demonstra que os pesos do revisor foram usados.
+
+### 6. Avaliar um sistema composto
+
+Se o gold tem duas árvores e o envelope contém ambas mais uma espúria, cobertura por inclusão é sucesso, igualdade exata do envelope é falha. O oráculo de seleção de grupos recebe o gold e pode escolher o subconjunto ideal **só se representável**. Ele mede o teto local da arquitetura, não é comparável a um modelo autônomo. Oráculo completo de spans/tipos serve para validar o chart e a anotação.
+
+E-024 corpus tem 716 superfícies artificiais: treino 207, validação 139, calibração 139, teste 231. Dados não naturais agrupados em famílias, com formas não declaradas distintas entre splits e dos spans positivos E-022/E-023. Convenções operacionais de registro composto, relato simples e conjectura dual. Teste: 98 válidas únicas, 85 ambíguas, 48 inválidas. 24 topologias novas (registro dentro de condição e condição aninhada com dual role) reservadas ao teste. Construções renderizadas de especificações independentes; o oráculo de spans e tipos concorda com as anotações. Não são observações independentes nem prova de compreensão geral.
+
+Treinamos com dois modos A e S, duas sementes 17 e 29, 18 épocas, η=.3. Ambos selecionaram seed29 época18; aditivo 1.335 parâmetros (CE validação .176774), estruturado 1.407 (.182523). O modo com mais features não ficou automaticamente melhor. Calibração testa 28 políticas (9 confianças × 3 margens + somente declarado) e exige risco de conjunto, aceitação OOD e falsa unicidade ≤10%. Cobertura mínima de teste 50%. Aditivo seleciona τ=.35 e μ=.15; estruturado τ=.35 e μ=0, empate ainda recusado. Calibração: ambos 92/107 válidos exatos, riscos 4/96 e 7/99. O teste só foi preparado após congelar escolhas. Não se alteram parâmetros ou limiares retrospectivamente.
+
+| Método | Válidos exatos /183 | Risco | Falsa unicidade /85 | OOD /48 |
+|---|---:|---:|---:|---:|
+| Oráculo spans/tipos | 183 | 0/183 | 0 | 0 |
+| E-023 publicado | 3 | 0/3 | 0 | 0 |
+| CORE diagnóstico congelado | 126 | 30/156 | 12 | 0 |
+| Expandido sem fusão | 116 | 42/158 | 12 | 0 |
+| Envelope bruto | 86 | 72/158 | 0 | 0 |
+| Oráculo de seleção fechada | 155 | 0/155 | 0 | 0 |
+| Aditivo | 152 | 3/155 | 0 | 0 |
+| Estruturado | 146 | 12/158 | 0 | 0 |
+
+Envelope bruto inclui o gold de 155/183 embora só 86 exatos; CORE inclui 141 e expandido sem fusão 143. A fusão recupera algumas alternativas mas cria extras. O revisor aditivo alcança 83,06% de conjuntos válidos, risco 1,94%, zero falsas unicidades nesta amostra; acertou 152 dos 155 conjuntos representáveis. Estruturado 79,78%, risco 7,59%. Ambos passaram as metas sintéticas, aditivo menor risco observado. Não isolar causalmente features estruturadas, pois políticas têm margens diferentes. Aditivo recupera 24/24 record (CORE 12/24 e 12 falsas unicidades), 24/24 dual role, 21/24 report e 12/24 novel. Três erros em report são decisões de tipo sobre "declararia publicamente que", reconhecido como negar; a hipótese de relato correta não estava no envelope. 12 condicionais com registro não tiveram árvore e foram recusadas; 12 condições aninhadas com dual role exatas. Não há garantia de generalização mesmo quando um indicador observado é 0/85.
+
+### 7. O negativo que faltou: como ler uma falha de cobertura
+
+Na preparação de treino houve 54 casos sem opções competitivas, dos quais 48 inválidos e seis válidos sem árvore; três casos rota declarada e 150 treináveis, todos com o gold representável. Na validação 40 sem opções competitivas, dos quais 32 inválidos e oito válidos sem árvore; três declarados e 96 treináveis. **Zero exemplos com rejeição como alvo quando havia alternativas não vazias.** Com probabilidade de rejeitar treinada apenas como alternativa negativa para os exemplos válidos, a rede não possui evidência supervisionada de como reconhecer um envelope competitivo porém incompleto. O zero de OOD aceitos no teste é consistente com os 48 OOD terem envelope vazio. Não descrevemos esse resultado como aprendizagem robusta de rejeição adversarial.
+
+Uma próxima experiência deve introduzir negativos competitivos sem contaminar os dados de teste: tomando envelopes de treino, retirar grupos que contêm gold, ou gerar análises espúrias plausíveis para entradas OOD, e anotar rejeição. Também deve criar controles onde o gold permanece representável apesar de espúrios adicionais, pois não se quer que a política recuse toda hipótese complexa. Deve medir cobertura de gold, risco de conjunto e falsa aceitação especificamente condicionada a envelope não vazio. Separar famílias de train/validation/cal/test antes de gerar intervenções evita repetir o mesmo negativo artificial em todas as partições. Congele E-024 como baseline, não retreine os erros deste teste para alegar melhoria inédita.
+
+### 8. Exercícios avançados
+
+1. **Relações de equivalência:** prove que λ(t)=λ(u) define equivalência. Para as três árvores do exemplo inicial, liste triplas de cada uma e mostre a partição. Quais leituras poderiam ser perdidas se o modelo selecionasse árvores individualmente?
+2. **Combinatória:** prove a bijeção entre vetores binários de m bits e uniões de m classes disjuntas não vazias. Calcule opções para 7, 10 e 20 grupos. Compare com enumerar todos os subconjuntos de 24 árvores. Por que a recusa por limite é mais honesta que selecionar simplesmente as primeiras 127 opções?
+3. **Cálculo multivariado:** derive ∇θL para a perda listwise, incluindo a opção rejeição. Use φ₀=(1,0), φ₁=(0,1), φ₂=(1,1), θ=(0,0), y=1. Calcule o gradiente e a atualização η=.2. Mostre o que ocorre se a lista possui apenas φ₀.
+4. **Representação:** construa a lattice de "registrou que autorizou ... depois cancelou ...", sem e com fusão. Mostre por que a expansão é capaz de aumentar inclusão do gold e diminuir igualdade exata. Dê um caso onde a fusão seria espúria conforme nossa convenção.
+5. **Estatística:** a partir da tabela, calcule risco e cobertura aditivos; calcule a proporção de golds que o envelope perdeu. Compare o teto 155/183 com 152/183. Por que 3 conjuntos errados não implicam que todos os 28 casos fora do envelope tenham sido recusados satisfatoriamente? Distinga recusa por ausência de candidato da recusa de um candidato errado.
+6. **Engenharia:** desenhe um protocolo com quatro partições e negativos competitivos que inclua gold ausente, OOD com candidato e envelopes completos com extras. Defina antes do teste os limites de risco, cobertura, falsa unicidade e falsa aceitação condicionada a envelope não vazio. Descreva oráculos diferentes para geração e seleção.
+7. **Desafio de projeto:** abra os casos E-024 e encontre os três erros de report como negate. Proponha uma intervenção que recupere o tipo correto sem usar esses exemplos para ajustar checkpoint publicado. Explique qual avaliação nova testaria a intervenção. Se a política não atingir metas, que decisão técnica deve tomar?
+
+**Competência esperada:** compreender uma arquitetura de geração/revisão, derivar a perda sobre um conjunto de candidatos, explicar fechamento por equivalência, provar limites de recuperação e desenhar um experimento que exponha — em vez de ocultar — uma hipótese falsificada. Esta é uma etapa de pesquisa sintática, não uma demonstração de inteligência generalista.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

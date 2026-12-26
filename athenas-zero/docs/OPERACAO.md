@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.3 — Manual de operação local
+# Athenas Zero 0.2.4 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.2.3"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.2.4"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -496,3 +496,24 @@ python experiments/train_context_scope.py
 python -m unittest discover -s tests
 ~~~
 Execução normal verifica igualdade exata dos quatro checkpoints e dois relatórios E-023, (--write-report regenera apenas esses arquivos). Pesos e testes de etapas anteriores permanecem congelados.
+
+
+## 20. Revisão estruturada de conjuntos (0.2.4)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero review-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --checkpoint models/structured_scope_pt_v1/additive_review_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+
+A rota declarada prioritária não usa os pesos de revisão quando há parse conhecido completo. Se não houver, usa apenas o gerador E-023 com hash vinculado, na geração interna de envelope, com CORE/EXPANDED fixos e uma etapa não recursiva de fusão de report + event em candidato event composto. A revisão não altera os pesos ou a política do comando E-023. Cada grupo contém todas as árvores com a mesma assinatura de spans e papéis, e as hipóteses de conjunto são os subconjuntos de grupos mais uma alternativa rejeição. Aditivo usa soma de descritores de grupo; structured_review_v1.json acrescenta interações de subconjunto. Ambos são modelos próprios e calibrados neste corpus; não são intercambiáveis com checkpoints E-021/E-022/E-023.
+
+Resultado inclui tokens normalizados, candidates, signatures, source (declared/review), envelope_trees, lexical_groups, review_confidence, status, reason e scope experimental_structured_set_proposal_only. Em rota declarada a confiança aprendida é nula. A confiança do revisor é condicional à lista de opções; ausência de outro candidato, especialmente fora do envelope, não prova unicidade. Se score, margem ou opção rejeição não passarem a política, não há candidato parcial: review_rejected. Limite de sete grupos e 128 opções (127 conjuntos + rejeição), além dos limites anteriores de 40 palavras, 24 árvores por célula, 60.000 adições; review_group_limit ou chart_* dão recusa integral. O conjunto pode representar uma árvore ou várias; status 0/4/2 tem semântica igual ao modo plano.
+
+O teste sintético mostrou melhoria, mas três conjuntos aditivos errados por tipo de operador, 28 golds fora da seleção oracular representável e nenhum alvo de rejeição competitivo no treino. OOD vazio não demonstra detecção de envelope não vazio incorreto. Não use para estados ou verdade; não aceita --initial, --arity, --base nem --confirm. A saída não pode ser reinjetada automaticamente em E-021. 
+Reprodução com PYTHONPATH=src:
+~~~bash
+python data/structured_scope_pt_v1/build_corpus.py
+python experiments/train_structured_scope.py
+python -m unittest discover -s tests
+~~~
+A execução normal verifica os dois checkpoints e relatórios E-024 byte a byte; --write-report regenera exclusivamente E-024. O gerador anterior é somente lido.
