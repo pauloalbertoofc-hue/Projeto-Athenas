@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "corpus": "synthetic_pt_v1",
+  "language": "pt-BR",
+  "source": "Textos sintéticos originais gerados por experiments/build_synthetic_corpus.py; sem material externo.",
+  "usage": "Material de pesquisa deste projeto. Nenhuma licença de redistribuição nova foi definida nesta etapa.",
+  "split_seed": 20261225,
+  "split_method": "Embaralhamento determinístico, antes de ajustar tokenizador ou modelo.",
+  "limitations": "Frases artificiais com moldes compartilhados; separação por documentos, não por famílias de moldes.",
+  "splits": {
+    "train": {
+      "file": "train.jsonl",
+      "documents": 200,
+      "sha256": "bbe8b614a2ff3a5e94064132e3adb1e19140e24fa411e6c59347ceda12dd9315"
+    },
+    "validation": {
+      "file": "validation.jsonl",
+      "documents": 60,
+      "sha256": "942b220a5e95155389d2e5abdc203c2fd0beab53a1a655707c9491278077256e"
+    },
+    "test": {
+      "file": "test.jsonl",
+      "documents": 60,
+      "sha256": "d15971c1025d525c5223ed0c6d7ad4e18eb8e4af50a5461d09044484de0e6142"
+    }
+  }
+}

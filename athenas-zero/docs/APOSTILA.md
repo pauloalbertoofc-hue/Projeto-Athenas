@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.5 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.6 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.5 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio e memória simbólica com inferência, com resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.6 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica e primeiros baselines probabilísticos de linguagem, com resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -32,6 +32,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 10 — Lógica, memória e inferência](#capítulo-10--lógica-memória-e-inferência)
 - [Laboratório 0.0.5 — Memória e inferência fundamentada](#laboratório-005--memória-e-inferência-fundamentada)
 - [Capítulo 11 — Linguagem natural e modelos de linguagem](#capítulo-11--linguagem-natural-e-modelos-de-linguagem)
+- [Laboratório 0.0.6 — Representação linguística](#laboratório-006--representação-linguística)
 - [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
 - [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
@@ -1498,6 +1499,196 @@ Na geração, escolhemos o próximo token a partir da distribuição e o acresce
 
 ---
 
+## Laboratório 0.0.6 — Representação linguística
+
+**Situação:** implementado e testado em 25/12/2026.  
+**Pré-requisitos:** capítulos 2, 4, 6 e 11.  
+**Código real:** [tokenization.py](../src/athenas_zero/tokenization.py), [corpus.py](../src/athenas_zero/corpus.py), [ngram.py](../src/athenas_zero/ngram.py), [teste](../tests/test_language.py), [gerador de corpus](../experiments/build_synthetic_corpus.py), [avaliação](../experiments/evaluate_language.py).  
+**Dados:** [manifesto](../data/synthetic_pt_v1/manifest.json), [vocabulário aprendido](../data/synthetic_pt_v1/tokenizer_bpe64.json).  
+**Registro:** [Experimento E-006 — H-03](EVOLUCAO.md#726-experimento-e-006--representação-linguística-e-primeiros-baselines).
+
+### T1. A linguagem escrita é uma sequência de símbolos, não de números naturais prontos
+
+Um computador recebe uma representação binária da linguagem escrita. Unicode atribui pontos de código a caracteres. Uma codificação específica, como UTF-8, transforma esses pontos de código em bytes. Um byte possui 8 bits e 256 valores possíveis, de 0 a 255. UTF-8 usa comprimento variável: a letra A é representada por um byte, enquanto diversos caracteres acentuados e emojis requerem mais bytes.
+
+Exemplo: "A" possui byte hexadecimal 41; "é" (U+00E9) possui bytes C3 A9. O caractere visualmente semelhante produzido com e e acento combinante, sequência U+0065 U+0301, tem bytes 65 CC 81. As duas representações podem aparecer iguais na tela, mas não possuem os mesmos bytes. Athenas decide preservar essa distinção no tokenizador. A deduplicação do corpus pode comparar formas normalizadas, mas a codificação do texto é reversível sem transformação.
+
+Um token é a unidade discreta escolhida para um modelo. Ele não corresponde necessariamente a uma palavra, uma sílaba ou um morfema. Um modelo por bytes tem cobertura integral de textos Unicode válidos independentemente de já ter visto determinados caracteres. Seu custo é produzir sequências frequentemente longas. Um tokenizador por palavras reduz o comprimento em alguns casos, porém precisa lidar com vocabulário, pontuação, variabilidade morfológica e termos inéditos.
+
+Nossa implementação utiliza bytes como base e aprende fusões de pares de tokens, de modo que palavras, partes de palavras ou sequências de espaços e letras frequentes possam adquirir novos IDs sem depender de um vocabulário de terceiro.
+
+### T2. Vocabulário, marcadores e reversibilidade
+
+A classe Tokenizer representa uma tabela imutável de fusões. Sem fusões, os tokens são bytes. Escolhemos uma convenção explícita:
+
+| Intervalo ou ID | Significado |
+|---|---|
+| 0–255 | Um byte UTF-8 |
+| 256 | BOS: início do documento |
+| 257 | EOS: término do documento |
+| 258 em diante | Fusões BPE aprendidas |
+
+Os marcadores são IDs separados, não textos que seriam confundidos com bytes do usuário. BOS inicia o contexto e EOS permite ao modelo probabilístico aprender quando um documento termina. O tokenizador só inclui esses marcadores quando boundaries=True. Na decodificação, se boundaries=True, exigimos BOS na primeira posição e EOS na última, sem marcadores internos; em modo comum qualquer marcador é rejeitado.
+
+~~~python
+from athenas_zero import Tokenizer
+
+tok = Tokenizer()
+ids = tok.encode("Aé", boundaries=True)
+assert ids == (256, 65, 195, 169, 257)
+assert tok.decode(ids, boundaries=True) == "Aé"
+~~~
+
+A reversibilidade exige que os bytes obtidos representem UTF-8 válido. Nem toda sequência arbitrária de IDs constitui texto válido, mesmo quando os IDs são conhecidos. O modo estrito lança UnicodeDecodeError para um fluxo de bytes inválido em vez de substituí-lo silenciosamente. Essa distinção será importante quando um modelo futuro começar a gerar tokens: uma distribuição sobre bytes não garante por si só que os bytes escolhidos isoladamente formem UTF-8.
+
+### T3. Byte-pair encoding (BPE) aprendido do zero
+
+O princípio é contar pares adjacentes de tokens no corpus de treino, escolher um par frequente e substituí-lo por um novo token. Em nossa convenção, os documentos são sequências independentes e as fusões nunca atravessam seus limites. Se dois pares possuem a mesma frequência, escolhemos aquele com menor par de IDs em ordem lexicográfica, garantindo desempate determinístico.
+
+Considere um único documento "ababab", codificado como [97,98,97,98,97,98]. O par (97,98) ocorre três vezes. Primeira fusão: recebe ID 258; o documento se torna [258,258,258]. O par (258,258) aparece duas vezes como pares adjacentes contados com sobreposição, mas a substituição procede sem sobreposição, da esquerda para a direita. Segunda fusão: recebe ID 259; o documento se torna [259,258]. O ID 259 representa "abab", e o 258, "ab". Ao expandir 259 e 258, obtemos exatamente o texto original.
+
+O núcleo executa esta operação:
+
+~~~python
+while k < len(ids):
+    if k+1 < len(ids) and (ids[k], ids[k+1]) == pair:
+        output.append(replacement)
+        k += 2
+    else:
+        output.append(ids[k])
+        k += 1
+~~~
+
+O método fit_bpe conta pares somente nos documentos recebidos, aprende uma sequência de fusões e registra-a. Encode reaplica essa sequência na ordem de aprendizagem. Decode concatena os bytes associados aos IDs e decodifica UTF-8 estritamente. As fusões respeitam referências a tokens anteriores, impedindo ciclos na definição do vocabulário. A implementação também rejeita fusões de BOS/EOS e limita a quantidade de fusões e o tamanho de tokens expandidos. Essas restrições evitam tabelas malformadas que causariam expansão desproporcional.
+
+No experimento, iniciamos com 258 IDs e aprendemos 64 fusões, obtendo 322. Não se assume que as fusões sejam morfemas linguísticos: são regularidades de coocorrência de bytes. O vocabulário é persistido como uma tabela JSON versionada e verificado por reconstrução independente a partir do conjunto de treino.
+
+### T4. Um corpus é uma decisão científica
+
+Dados não são um detalhe administrativo. Um corpus inadequado pode fazer um modelo parecer capaz porque seus textos de teste repetem o treino, ou porque seus critérios não medem a finalidade desejada. Athenas utiliza nesta etapa um corpus totalmente sintético e original, produzido por um programa determinístico: 8 locais, 10 ações, 4 complementos e duas disposições sintáticas selecionadas por índice; 320 documentos distintos.
+
+| Divisão | Documentos | Função |
+|---|---:|---|
+| Treino | 200 | Aprender fusões e contar transições |
+| Validação | 60 | Observar comportamento sem ajustar parâmetros nesta etapa |
+| Teste | 60 | Avaliar o protocolo fixado |
+
+O embaralhamento foi realizado com a semente 20261225 antes de aprender o tokenizador. Cada arquivo JSONL contém identificador e texto, e seu SHA-256 é fornecido no manifesto. O carregador verifica conteúdo e contagem, exige IDs únicos e impede duplicatas de texto após NFC, casefold e normalização de espaços. Essa verificação não detecta todo parafraseamento ou reutilização de molde.
+
+Não se deve chamar este corpus de representativo do português brasileiro. Suas frases repetem construções e parte do vocabulário, e a divisão é por documentos, não por famílias de moldes. Não utilizamos obras de terceiros ou dados pessoais. O material é uma construção sintética do próprio projeto, com origem e escopo documentados, sem atribuição de nova licença de redistribuição. Um corpus futuro deverá ter fontes licenciadas ou autorizadas, diversidade maior e documentação de como evitamos contaminação.
+
+### T5. Do token ao modelo probabilístico
+
+Um modelo de linguagem estima a probabilidade de uma sequência pelas probabilidades condicionais:
+
+$P(t_1,\ldots,t_n)=\prod_{i=1}^{n}P(t_i\mid t_1,\ldots,t_{i-1}).$
+
+Um unigrama aproxima cada probabilidade pela distribuição marginal dos tokens, ignorando os anteriores. Um bigrama utiliza somente o token imediatamente anterior:
+
+$P_{\text{uni}}(t_i)\qquad P_{\text{bi}}(t_i\mid t_{i-1}).$
+
+Sob o modelo bigrama, se o token anterior for um espaço, as previsões podem favorecer certos inícios; se for uma letra específica, as previsões podem favorecer combinações habituais. Entretanto, o bigrama não mantém o significado integral de uma frase: a aproximação de Markov de primeira ordem descarta todo contexto anterior ao último token.
+
+Imagine os documentos de treino "ab" e "ac", em tokenização por bytes. Incluímos BOS e EOS. O modelo unigram conta a duas vezes, b uma, c uma, EOS duas, totalizando seis alvos previstos. O modelo bigram registra:
+
+- BOS → a, duas vezes;
+- a → b, uma vez, e a → c, uma vez;
+- b → EOS e c → EOS, uma vez cada.
+
+Não criamos uma transição EOS→BOS entre os documentos. Esse detalhe evita que a última letra de um texto seja usada para prever o início de outro.
+
+### T6. Suavização e seu fundamento
+
+Se estimarmos probabilidade apenas pela frequência relativa, um par nunca visto obterá probabilidade zero. Isso não significa que seja impossível; significa que nossa amostra não contém aquela observação. Ao avaliar um evento com previsibilidade zero, $-\ln0$ é infinito. Um corpus pequeno torna esse problema frequente.
+
+Usamos suavização aditiva. Com $V$ possíveis tokens de saída, contagem $c(t)$ e total $N$, o unigrama prevê
+
+$P_\alpha(t)=\frac{c(t)+\alpha}{N+\alpha V},\quad \alpha>0.$
+
+O bigrama usa contagens condicionais:
+
+$P_\alpha(t\mid u)=\frac{c(u,t)+\alpha}{c(u)+\alpha V}.$
+
+Se $u$ nunca aparece como contexto, todas as contagens são zero, e a distribuição torna-se uniforme, $1/V$. O total dos numeradores é o denominador; portanto as probabilidades somam 1. O vocabulário de saída exclui BOS, mas inclui EOS. No tokenizador de bytes, $V=257$; no BPE64, $V=321$.
+
+Com alfa 1, no exemplo "ab", "ac", $P_{\text{uni}}(a)=(2+1)/(6+257)=3/263$. Para o bigrama $P(b\mid a)=(1+1)/(2+257)=2/259$. Esses valores foram conferidos em testes unitários. No corpus experimental empregamos alfa 0,1 fixo; valores escolhidos em aplicações reais devem ser avaliados no conjunto de validação, antes de examinar o teste.
+
+O código calcula diretamente o logaritmo da probabilidade por diferença de logaritmos:
+
+~~~python
+return log(count + alpha) - log(denominator)
+~~~
+
+Isso permite acumular perda sem multiplicar longas sequências de probabilidades. Guardamos contagens e totais em mapas imutáveis; avaliar não altera o modelo.
+
+### T7. Entropia cruzada, perplexidade e bits por byte
+
+A perda em nats de uma sequência é
+
+$\operatorname{NLL}=-\sum_{i=1}^N\ln P_\theta(t_i\mid contexto).$
+
+A entropia cruzada média é $H=\operatorname{NLL}/N$. A perplexidade é $\exp(H)$. Ela pode ser entendida como o número efetivo de opções equiprováveis associado à perda média. Um modelo uniforme sobre 257 alvos possui perplexidade 257. Perplexidade próxima de 1 significa alta probabilidade atribuída aos tokens observados, não necessariamente factualidade.
+
+Trocar a tokenização troca a unidade de medida. Um token de byte e um token de subpalavra podem representar quantidades muito diferentes de texto. Portanto não comparamos perplexidade entre tokenizações como se o denominador fosse o mesmo. Relatamos uma quantidade adicional na escala dos bytes originais:
+
+$\mathrm{bits/byte}=\frac{\operatorname{NLL}}{\ln(2)\cdot B},$
+
+onde $B$ é o número de bytes UTF-8 dos textos. Incluímos EOS na perda total, mas não no número de bytes do texto; BOS não é alvo. Essa é uma medida de perda logarítmica normalizada neste protocolo, não o tamanho de um arquivo comprimido de fato. Para textos todos vazios, $B=0$ e bits/byte é indefinido; o método retorna None nesse caso, mantendo válida a avaliação de EOS.
+
+### T8. Resultados observados e interpretação cuidadosa
+
+Os modelos foram treinados apenas nos 200 documentos de treino. Em um ensaio exploratório inicial já observamos os mesmos splits com a configuração 64 fusões e alfa 0,1; mantivemos essa configuração e repetimos a execução registrada, sem ajustar hiperparâmetros com os resultados. Não tratamos o teste como confirmação independente para futuras decisões.
+
+| Tokenização | Ordem | Perplexidade — validação | Perplexidade — teste | Bits/byte — teste |
+|---|---:|---:|---:|---:|
+| Bytes | 1 | 21,622128 | 21,645928 | 4,481397 |
+| Bytes | 2 | 7,117380 | 7,130156 | 2,862920 |
+| BPE64 | 1 | 73,632892 | 74,274505 | 3,460198 |
+| BPE64 | 2 | 5,578847 | 5,499012 | 1,369188 |
+
+No mesmo tokenizador de bytes, a perplexidade de teste caiu de 21,645928 para 7,130156 ao incorporar um token anterior de contexto. No BPE64 diminuiu de 74,274505 para 5,499012. A entropia cruzada de teste também diminuiu nas comparações de mesma tokenização: de 3,074817 para 1,964333 nats/token (bytes); de 4,307768 para 1,704568 (BPE).
+
+Curiosamente, o unigrama BPE apresenta perplexidade maior do que o unigrama por bytes, mas tem menor perda normalizada por byte. Isso não é uma contradição: cada token BPE pode representar vários bytes. Os 60 documentos de teste totalizam os mesmos 5.866 bytes. O tokenizador por bytes produz 5.926 alvos (inclui 60 EOS); o BPE produz 3.266, redução aproximada de 44,9%.
+
+O bigrama BPE apresenta o menor bits/byte no corpus artificial. A regularidade elevada de moldes provavelmente explica parte importante desse resultado; não sabemos se essa vantagem persiste em textos reais e variados. O procedimento não estabelece domínio de semântica, gramática, veracidade ou capacidade de conversação. A evidência é estritamente sobre previsão local de tokens.
+
+A suíte de testes executou 215 métodos, 35 novos, todos aprovados. O experimento verificou 646 reconstruções lossless: 320 documentos e três cadeias adicionais por tokenizador, inclusive caracteres não vistos e texto vazio. Os testes verificaram ainda normalização das distribuições, contagens conhecidas, ausência de transições entre documentos, JSON, Unicode, hashes, duplicatas e dados de avaliação sem mudança dos contadores. Não somamos essas verificações às contagens de métodos da suíte.
+
+### T9. Reproduzir o protocolo
+
+Dentro do diretório athenas-zero, execute:
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+PYTHONPATH=src python experiments/evaluate_language.py
+~~~
+
+Os documentos e o vocabulário aprendido estão versionados. Para reproduzi-los a partir da receita, use o gerador do corpus e a opção --write-tokenizer do avaliador, que sobrescreve apenas os artefatos sintéticos da versão 1:
+
+~~~bash
+python experiments/build_synthetic_corpus.py
+PYTHONPATH=src python experiments/evaluate_language.py --write-tokenizer
+~~~
+
+O comando de avaliação comum reconstrói a tabela pelo treino e compara com a persistida. Um modelo que use um vocabulário de outro treinamento pode interpretar o mesmo ID como uma unidade diferente. Por essa razão, cada NGramModel guarda o tokenizador usado no seu ajuste.
+
+### T10. Exercícios de compreensão
+
+1. Explique a diferença entre ponto de código, byte e token. Por que o número de "caracteres visíveis" nem sempre coincide com o número de bytes?
+2. Execute mentalmente uma fusão BPE no texto "aaaaa", com par (97,97) e ID 258. Qual sequência resulta?
+3. Por que é incorreto ajustar as fusões BPE sobre a união do treino e do teste?
+4. Para os documentos "ab" e "ac", calcule $P(c\mid a)$ usando suavização alfa 1. Qual a probabilidade de um token num contexto nunca visto?
+5. Se um modelo produz perda média $\ln4$, qual a perplexidade? Essa medida demonstra a veracidade do texto?
+6. Um corpus de 100 bytes recebe perda total de 200 nats. Qual a perda aproximada em bits por byte? Por que não comparamos diretamente perplexidade entre tokenizadores?
+7. Uma letra não vista durante o treinamento pode ser codificada? Pode o modelo BPE gerar arbitrariamente uma sequência de IDs que não seja texto UTF-8 válido?
+8. Se o bigrama apresentar vantagem em um corpus de moldes repetidos, proponha uma avaliação mais exigente: famílias de frases separadas, diversidade linguística ou novas distribuições.
+
+**Gabarito:** (1) ponto de código é unidade Unicode; byte é unidade de codificação de oito bits; token é unidade escolhida pelo modelo. Um grafema visual pode combinar pontos de código e UTF-8 tem comprimento variável. (2) (258,258,97), substituição sem sobreposição. (3) aprender fusões com o teste incorpora informação sobre sua distribuição antes da avaliação. (4) 2/259 e 1/257, respectivamente, para vocabulário de bytes e alfa 1. (5) 4; não é prova factual. (6) aproximadamente 2,885 bits/byte; unidades de token distintas mudam denominadores da perplexidade. (7) sim, representação por bytes; sim, bytes arbitrários podem violar UTF-8. (8) resposta aberta: fixe previamente divisões e métricas e não module o treino com base em resultados de teste.
+
+**Ponte para 0.0.7:** já temos IDs e um modelo de contagens para prever o próximo token. O desafio seguinte é substituir a simples tabela de frequências por um modelo neural treinado do zero, capaz de aprender representações vetoriais e relações de contexto com gradientes. Compararemos a perda neural aos baselines no mesmo protocolo, inclusive se ela não conseguir superá-los.
+
+---
+
 ## Capítulo 12 — Atenção e Transformers
 
 ### 12.1 O problema de contexto
@@ -1671,7 +1862,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); o próximo ciclo será a representação linguística com tokenizador próprio e baselines probabilísticos.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O próximo ciclo será um modelo neural de linguagem treinado do zero.
 
 ---
 

@@ -1,5 +1,8 @@
 """Athenas Zero: independent numerical and neural-learning laboratory."""
 from .activations import Activation
+from .corpus import Corpus, Document, load_corpus
+from .ngram import LanguageMetrics, NGramModel
+from .tokenization import BOS, EOS, Tokenizer
 from .knowledge import (
     Answer, Fact, InferenceLimitError, InferenceLimits, InferenceResult,
     KnowledgeBase, Literal, ProofStep, Rule, TruthStatus, Variable,
@@ -14,9 +17,10 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.0.5"
+__version__ = "0.0.6"
 __all__ = [
-    "Activation", "Answer", "Fact", "InferenceLimitError", "InferenceLimits",
+    "Activation", "BOS", "EOS", "Corpus", "Document", "LanguageMetrics",
+    "NGramModel", "Tokenizer", "load_corpus", "Answer", "Fact", "InferenceLimitError", "InferenceLimits",
     "InferenceResult", "KnowledgeBase", "Literal", "ProofStep", "Rule", "TruthStatus", "Variable",
     "BatchGradient", "DenseLayer", "DenseNetwork", "Example",
     "LayerGradient", "LayerTrace", "Loss", "Matrix", "NetworkExample",
