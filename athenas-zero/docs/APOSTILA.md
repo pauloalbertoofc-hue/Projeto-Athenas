@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.1 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.2 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. O Laboratório 0.0.1 apresenta a implementação efetiva do núcleo numérico e os respectivos resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 e 0.0.2 apresentam a implementação efetiva do núcleo numérico e do primeiro neurônio, com resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -24,6 +24,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 5 — Cálculo e otimização](#capítulo-5--cálculo-e-otimização)
 - [Capítulo 6 — Probabilidade, estatística e informação](#capítulo-6--probabilidade-estatística-e-informação)
 - [Capítulo 7 — O neurônio artificial](#capítulo-7--o-neurônio-artificial)
+- [Laboratório 0.0.2 — O primeiro neurônio](#laboratório-002--o-primeiro-neurônio)
 - [Capítulo 8 — Aprendizado de máquina](#capítulo-8--aprendizado-de-máquina)
 - [Capítulo 9 — Redes profundas e retropropagação](#capítulo-9--redes-profundas-e-retropropagação)
 - [Capítulo 10 — Lógica, memória e inferência](#capítulo-10--lógica-memória-e-inferência)
@@ -527,6 +528,174 @@ XOR associa 1 a $(0,1)$ e $(1,0)$ e 0 a $(0,0)$ e $(1,1)$. Uma única fronteira 
 
 ---
 
+## Laboratório 0.0.2 — O primeiro neurônio
+
+**Situação:** implementado e testado em 25/12/2026.  
+**Pré-requisitos:** capítulos 3, 5 e 7 e Laboratório 0.0.1.  
+**Código real:** [activations.py](../src/athenas_zero/activations.py), [neuron.py](../src/athenas_zero/neuron.py), [test_activations.py](../tests/test_activations.py), [test_neuron.py](../tests/test_neuron.py), [check_neuron_gradients.py](../experiments/check_neuron_gradients.py).  
+**Registro experimental:** [E-002](EVOLUCAO.md#722-experimento-e-002--neurônio-e-verificação-de-derivadas).
+
+### N1. O neurônio como função composta
+
+O objeto Neuron representa uma única função parametrizada. O cálculo efetivo utiliza o produto interno já implementado em 0.0.1:
+
+$z=w^\top x+b,\qquad \hat y=f(z).$
+
+Os símbolos representam entradas $x$, parâmetros $w$ e $b$, pré-ativação $z$ e saída $\hat y$. Um neurônio **não** contém conhecimento linguístico por definição. Tampouco aprende só porque possui pesos. Nesta etapa, seus parâmetros são fornecidos manualmente e permanecem imutáveis.
+
+Para $w=(0{,}6,-0{,}3)$, $x=(0{,}8,0{,}4)$ e $b=0{,}1$:
+
+$z=(0{,}6\cdot0{,}8)+(-0{,}3\cdot0{,}4)+0{,}1=0{,}46.$
+
+A implementação oferece duas formas de inspeção: forward devolve apenas a saída; evaluate devolve também a pré-ativação. A segunda permite verificar exatamente onde ocorreu um erro, sem confundir a soma ponderada com sua transformação.
+
+~~~python
+from athenas_zero import Activation, Neuron, Vector
+
+neuron = Neuron(Vector([0.6, -0.3]), 0.1, Activation.SIGMOID)
+x = Vector([0.8, 0.4])
+out = neuron.evaluate(x)
+print(out.preactivation, out.output)
+~~~
+
+**Saída observada:** a pré-ativação foi 0,45999999999999996 em ponto flutuante; a saída, 0,6130141761393355. O primeiro número é uma aproximação representável do 0,46 matemático, não um erro na equação.
+
+### N2. Quatro funções de ativação: forma, domínio e propriedades
+
+| Função | Expressão | Derivada (nos pontos diferenciáveis) | Observação |
+|---|---|---|---|
+| Identidade | $f(z)=z$ | $1$ | Baseline para regressão; não cria não linearidade |
+| Sigmoid | $\sigma(z)=1/(1+e^{-z})$ | $\sigma(z)(1-\sigma(z))$ | Saída real entre 0 e 1 |
+| Tanh | $\tanh z=(e^z-e^{-z})/(e^z+e^{-z})$ | $1-\tanh^2 z$ | Saída real entre −1 e 1 |
+| ReLU | $\max(0,z)$ | $0$ se $z<0$; $1$ se $z>0$ | Não diferenciável em zero |
+
+Uma composição de transformações puramente afins continua afim. A não linearidade permite expressar relações que uma única fronteira linear não pode representar, mas o ganho efetivo dependerá da arquitetura, do treinamento e dos dados. A identidade é indispensável como referência controlada; não devemos utilizar sigmoid em toda tarefa simplesmente porque se assemelha a uma saída probabilística.
+
+Na ReLU, para $z=0$, o limite lateral esquerdo da inclinação é 0 e o direito é 1. Como os limites diferem, a derivada clássica não existe. O código adota 0 como convenção de subgradiente, documentada e testada. Uma diferença finita **central** retornaria 0,5 naquele ponto; essa média não torna 0,5 a derivada verdadeira.
+
+### N3. Por que a forma da expressão importa em computação?
+
+Duas expressões iguais sobre os números reais podem comportar-se de maneira diferente em ponto flutuante. Consideremos a sigmoid para $z<0$ muito negativo. A expressão ingênua calcularia $e^{-z}$, que pode exceder a capacidade do tipo float. Multiplicando numerador e denominador por $e^z$, obtemos
+
+$\sigma(z)=\frac{e^z}{1+e^z}.$
+
+Assim, usamos a primeira fórmula quando $z\ge0$ e a segunda quando $z<0$. Em ambas, o expoente calculado não é positivo. O valor 0 ou 1 pode aparecer em ponto flutuante por arredondamento ou subfluxo, mesmo que a imagem matemática esteja no intervalo aberto.
+
+A própria derivada merece tratamento: a identidade $\sigma'(z)=\sigma(z)(1-\sigma(z))$ é correta nos reais, mas quando sigmoid(40) arredonda para 1, o segundo fator se torna zero. Escrevemos a derivada em função de $q=e^{-|z|}$:
+
+$\sigma'(z)=\frac{q}{(1+q)^2}.$
+
+Por que o valor absoluto? A derivada é uma função par: substituir $z$ por $-z$ não modifica seu valor. Para $z$ positivo, a forma resulta diretamente da derivação de $(1+e^{-z})^{-1}$. Para negativo, multiplicar numerador e denominador pelo fator exponencial adequado produz a mesma expressão com $e^{-|z|}$.
+
+Tanh admite raciocínio semelhante. Para $z\ge0$, seja $q=e^{-2z}$. Temos $\tanh z=(1-q)/(1+q)$. Pela regra do quociente e $dq/dz=-2q$,
+
+$\frac{d}{dz}\tanh z=\frac{4q}{(1+q)^2}.$
+
+A derivada de tanh é par, portanto para todo real $z$ podemos tomar $q=e^{-2|z|}$. O núcleo utiliza essas fórmulas estáveis para as derivadas e a função tanh da biblioteca matemática padrão para o valor. Não usamos uma biblioteca de aprendizado de máquina.
+
+Trecho representativo do código efetivo:
+
+~~~python
+if self is Activation.SIGMOID:
+    e = exp(-abs(z))
+    return e / (1.0 + e) ** 2
+if self is Activation.TANH:
+    e = exp(-2.0 * abs(z))
+    return 4.0 * e / (1.0 + e) ** 2
+~~~
+
+A execução observou sigmoid'(40) aproximadamente $4{,}248354255292\times10^{-18}$ e tanh'(20) aproximadamente $1{,}699341702117\times10^{-17}$, ambas positivas embora suas saídas tenham arredondado para 1. Em valores ainda mais extremos, as derivadas podem arredondar ou subfluir para zero. Não ganhamos precisão infinita.
+
+### N4. Derivadas do neurônio inteiro: uma aplicação do cálculo multivariável
+
+A saída é uma função de vários valores: $\hat y=f(z)$ e $z=\sum_i w_ix_i+b$. Para determinar a influência infinitesimal de um peso $w_j$, mantenha os outros pesos, as entradas e o viés fixos. Temos $\partial z/\partial w_j=x_j$; pela regra da cadeia,
+
+$\frac{\partial \hat y}{\partial w_j}
+=\frac{d f}{dz}\frac{\partial z}{\partial w_j}=f'(z)x_j.$
+
+Variando uma entrada $x_j$, obtemos $\partial z/\partial x_j=w_j$. Variando $b$, $\partial z/\partial b=1$. Reunimos:
+
+$\nabla_w\hat y=f'(z)x,\qquad\nabla_x\hat y=f'(z)w,\qquad\frac{\partial\hat y}{\partial b}=f'(z).$
+
+Para o exemplo de N1, observamos $f'(0{,}46)\approx0{,}237227795992$. Portanto:
+
+| Parâmetro ou entrada | Derivada observada |
+|---|---:|
+| $w_1$ | 0,189782236793 |
+| $w_2$ | 0,094891118397 |
+| $b$ | 0,237227795992 |
+| $x_1$ | 0,142336677595 |
+| $x_2$ | −0,071168338797 |
+
+O sinal negativo da última derivada mostra que um pequeno aumento em $x_2$, mantendo os demais valores fixos, tende a reduzir a saída nesse ponto. Trata-se de sensibilidade local, não de uma afirmação causal geral sobre dados no mundo.
+
+O método derivatives retorna esses valores em um objeto NeuronDerivatives. Sua implementação reutiliza Vector.scale:
+
+~~~python
+z = self.evaluate(inputs).preactivation
+slope = self.activation.derivative(z)
+return NeuronDerivatives(
+    inputs=self.weights.scale(slope),
+    weights=inputs.scale(slope),
+    bias=slope,
+)
+~~~
+
+A denominação dos campos é importante: inputs representa derivadas em relação às entradas, não as entradas originais; weights representa derivadas em relação aos pesos, não os pesos do modelo.
+
+### N5. Derivada da saída não é gradiente de treinamento
+
+A questão anterior foi “quanto a saída muda se o peso mudar?”. Para aprendizagem, precisamos responder “quanto o **erro** muda se o peso mudar?”. Se o alvo observado é $y$ e definimos $L=\frac12(\hat y-y)^2$, então
+
+$\frac{\partial L}{\partial w_j}
+=\underbrace{(\hat y-y)}_{\text{derivada da perda em relação à saída}}
+\underbrace{f'(z)x_j}_{\text{derivada da saída em relação ao peso}}.$
+
+O próximo passo será calcular esse gradiente e escolher uma atualização. Mesmo que a derivada da saída em relação a um peso seja positiva, o gradiente da perda pode ser negativo quando $\hat y<y$. Logo, não podemos simplesmente diminuir todos os pesos positivos nem aumentar todos os negativos.
+
+Nesta versão não existe perda implementada, ajuste de parâmetros ou retropropagação multicamadas. O código é a primeira peça dessa cadeia. Peso imutável significa que chamadas forward e derivatives não modificam o modelo; a futura atualização produzirá explicitamente um novo estado.
+
+### N6. Verificação analítica versus diferenças finitas
+
+A derivada analítica foi deduzida da matemática. Para conferir se o programa representa essa dedução, usamos a aproximação central
+
+$D_h f(t)=\frac{f(t+h)-f(t-h)}{2h}.$
+
+Para funções suficientemente suaves, a expansão de Taylor nos dois sentidos cancela o termo quadrático da diferença e o erro de truncamento é tipicamente $O(h^2)$. Já o arredondamento da subtração pode crescer quando $h$ é pequeno demais. Por isso nem $h$ muito grande nem $h$ arbitrariamente próximo de zero é universalmente adequado.
+
+O experimento utiliza $h=10^{-5}$. math.isclose verifica as diferenças com tolerância relativa $10^{-7}$ e absoluta $10^{-9}$; basta satisfazer o maior dos limites relativo e absoluto, segundo seu contrato. A tolerância absoluta permite avaliar derivadas próximas de zero.
+
+Nas funções, variamos a própria pré-ativação. No neurônio, perturbamos um peso, uma entrada ou o viés de cada vez, mantendo os demais fixos, exatamente como na definição de derivada parcial. Foram escolhidos dois estados de viés, um com pré-ativação positiva (0,46) e outro negativa (−0,64), para investigar ambos os lados da ReLU sem cruzar seu ponto não diferenciável.
+
+**Medição observada:**
+
+| Função | Verificações diretas | Verificações no neurônio | Maior erro absoluto combinado |
+|---|---:|---:|---:|
+| Identidade | 7/7 | 10/10 | 3,786e-11 |
+| Sigmoid | 7/7 | 10/10 | 8,402e-12 |
+| Tanh | 7/7 | 10/10 | 3,333e-11 |
+| ReLU | 6/6 | 10/10 | 3,786e-11 |
+
+Foram aprovadas as 67 comparações. A suíte completa de testes aprovou 81 métodos, sendo 37 novos. As duas contagens se referem a procedimentos distintos e não devem ser somadas. Nenhuma comparação da derivada clássica foi realizada na origem da ReLU, pois ela não existe ali.
+
+Uma diferença finita que concorda com uma fórmula em pontos específicos não a prova para todos os reais. Ela complementa a demonstração analítica e ajuda a encontrar erros de implementação. Na saturação extrema, o valor computado da função pode ficar constante por arredondamento e a diferença finita deixar de revelar pequenas derivadas reais; testamos essas caudas separadamente.
+
+### N7. Exercícios de domínio
+
+1. Calcule $z$ para $x=(1,2)$, $w=(2,-1)$ e $b=0$. Determine as quatro ativações nesse ponto.
+2. Para o neurônio acima, derive $\nabla_w\hat y$, $\nabla_x\hat y$ e $\partial_b\hat y$ se a ativação for sigmoid. Resolva sem consultar o código.
+3. Explique por que sigmoid(z) e sigmoid(-z) somam 1 em aritmética real, e por que sua derivada é par.
+4. Para ReLU, calcule as inclinações laterais e a aproximação central em 0. Por que não existe derivada clássica?
+5. Se $f(z)=z$, $\hat y=2$, $y=3$ e $x_1=4$, qual é $\partial L/\partial w_1$ para $L=(\hat y-y)^2/2$? Em qual direção o gradiente descendente moveria esse peso?
+6. Diga qual dos seguintes demonstra aprendizado: (a) computar uma saída usando pesos fornecidos; (b) computar derivadas; (c) ajustar pesos por dados, reduzir a perda e avaliar exemplos não utilizados no ajuste. Justifique.
+7. Na revisão do neurônio, por que vale a pena observar a pré-ativação e a saída separadamente?
+
+**Gabarito:** (1) $z=0$; identidade 0, sigmoid 0,5, tanh 0 e ReLU 0. (2) $f'(0)=1/4$; derivadas dos pesos $(0{,}25,0{,}5)$, das entradas $(0{,}5,-0{,}25)$, do viés $0{,}25$. (3) a segunda expressão é $e^{-z}/(1+e^{-z})$ quando a primeira é $1/(1+e^{-z})$; a soma é 1 e a fórmula da derivada depende de $|z|$. (4) esquerda 0, direita 1, central 0,5; os limites laterais não coincidem. (5) $(2-3)\cdot4=-4$; a descida do gradiente aumenta o peso para taxa positiva. (6) somente (c) fornece evidência de aprendizagem em uma tarefa delimitada; a robustez da evidência depende do protocolo. (7) separa erros da combinação afim de erros da não linearidade.
+
+**Ponte para 0.0.3:** introduzir uma função de perda e a atualização de pesos. Pela primeira vez, o sistema deverá modificar parâmetros com base em dados, e mediremos a redução da perda e a generalização em exemplos sintéticos separados.
+
+---
+
 ## Capítulo 8 — Aprendizado de máquina
 
 ### 8.1 Aprendizado e função de perda
@@ -907,7 +1076,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. Após isso, avançaremos para a função de ativação e seu cálculo.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). O próximo ciclo dirigido será a regressão e o gradiente da perda, não apenas da saída.
 
 ---
 
