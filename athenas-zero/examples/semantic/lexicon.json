@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "entities": [
+    {"constant": "ana", "types": ["person"], "aliases": ["Ana Lúcia", "pessoa"]},
+    {"constant": "bia", "types": ["person"], "aliases": ["Bia", "pessoa"]},
+    {"constant": "room_a", "types": ["room"], "aliases": ["Sala Azul", "sala"]},
+    {"constant": "room_b", "types": ["room"], "aliases": ["Sala Verde", "sala"]}
+  ],
+  "relations": [
+    {"predicate": "access", "arity": 2, "aliases": ["tem acesso a"], "subject_type": "person", "object_type": "room"},
+    {"predicate": "reserve", "arity": 2, "aliases": ["reservou"], "subject_type": "person", "object_type": "room"},
+    {"predicate": "ready", "arity": 1, "aliases": ["está pronta"], "subject_type": "person", "object_type": null},
+    {"predicate": "trained", "arity": 1, "aliases": ["está treinada"], "subject_type": "person", "object_type": null}
+  ]
+}

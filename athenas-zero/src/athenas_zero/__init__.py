@@ -20,6 +20,8 @@ from .portuguese import (ControlledPortuguese, Entity, Interpretation, Interpret
                          interpretation_to_object)
 from .composition import (BatchInterpretation, BatchReason, ClauseDiagnostic, PortugueseComposition,
                           QueryPlan, ReferenceContext, batch_to_object)
+from .semantic import (SemanticLabel, SemanticSample, SemanticMLP, feature_keys, propose,
+                       sample_loss_and_gradient, train_semantic)
 from .losses import Loss
 from .network import (
     DenseLayer, DenseNetwork, LayerGradient, LayerTrace, NetworkExample,
@@ -30,8 +32,10 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 __all__ = [
+    "SemanticLabel", "SemanticSample", "SemanticMLP", "feature_keys", "propose",
+    "sample_loss_and_gradient", "train_semantic",
     "BatchInterpretation", "BatchReason", "ClauseDiagnostic", "PortugueseComposition",
     "QueryPlan", "ReferenceContext", "batch_to_object",
     "ControlledPortuguese", "Entity", "Interpretation", "InterpretationCandidate",

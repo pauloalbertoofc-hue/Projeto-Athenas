@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.2 — Manual de operação local
+# Athenas Zero 0.1.3 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -41,6 +41,7 @@ Use `python3` se o seu ambiente chamar o interpretador dessa forma. Nenhuma inst
 | `python -m athenas_zero ask --base ... --lexicon ... --text ...` | Prévia; execute com `--confirm ID` para selecionar uma consulta |
 | `python -m athenas_zero interpret-many --lexicon ... --text ... [--context ...]` | Prévia de planos ordenados de perguntas independentes |
 | `python -m athenas_zero ask-many --base ... --lexicon ... --text ... [--context ...]` | Confirmar plano inteiro com `--confirm ID` |
+| `python -m athenas_zero propose --lexicon ... --checkpoint ... --subject ... --phrase ...` | Sugestões semânticas não verificadas, sem inferência |
 | `python -m athenas_zero --help` | Mostra opções disponíveis |
 
 A flag `--format text` habilita apresentação para leitura em query; `--format json` produz protocolo de integração. Para ativar o ranker treinado da Athenas, acrescente:
@@ -119,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.2"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.3"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -136,10 +137,10 @@ Rascunhos não verificados não são retornados como respostas. O verificador de
 
 | Código | Interpretação |
 |---:|---|
-| 0 | Resposta verificada, certificado válido ou interpretação única (interpret/interpret-many) |
+| 0 | Resposta verificada, certificado válido ou interpretação única (interpret/interpret-many) ou sugestões não verificadas (propose) |
 | 2 | Sintaxe/entrada inválida, arquivo não acessível ou checkpoint incompatível; diagnóstico em stderr |
 | 3 | Abstenção (query/demo/ask/ask-many confirmado) ou certificado inválido (verify-proof) |
-| 4 | Interpretação não única/não suportada, confirmação ausente ou incompatível; nenhuma inferência |
+| 4 | Interpretação não única/não suportada, confirmação ausente ou incompatível, ou abstenção de propose; nenhuma inferência |
 
 Para capturar o retorno: Bash `echo $?`; PowerShell `$LASTEXITCODE`. Não trate qualquer saída textual como confirmação: use os códigos e campos de status.
 
@@ -162,12 +163,15 @@ python -m unittest discover -s tests -q
 python experiments/evaluate_prototype.py
 python experiments/evaluate_portuguese.py
 python experiments/evaluate_composition.py
+python experiments/train_semantic.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
 python experiments/evaluate_portuguese.py --write-report
 # Regenerar o relatório E-012
 python experiments/evaluate_composition.py --write-report
+# Regenerar modelo e relatório E-013 (treina todas as sementes)
+python experiments/train_semantic.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -262,10 +266,29 @@ O identificador de plano depende da gramática batch-1, léxico, contexto inteir
 
 As consultas são independentes e respondidas em uma execução de inferência/revisão; não representam P ∧ Q, não criam fatos e não são um fluxo de ações. Os estados de interpretação e execução não se confundem. A base permanece fora do hash de confirmação, que não é assinatura nem controle de acesso. Veja [E-012](../experiments/results/composition_v1.json).
 
-## 9. Capacidade e fronteiras
+## 9. Sugestões semânticas neurais (0.1.3)
+
+O comando propose é uma interface de pesquisa separada, não uma extensão automática de ask. Ele usa um checkpoint de classificação de relações, que não pode ser usado como ranker de provas ou frases.
+
+~~~bash
+python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkpoint models/semantic_pt_v1/relation_mlp_v1.json --subject "Ana Lúcia" --phrase "tem credencial de acesso a" --object "Sala Azul"
+~~~
+
+A frase intermediária é uma paráfrase não cadastrada como alias exato da relação. O checkpoint selecionado sugere access('ana','room_a'), com score aproximado 0,908. Isso não prova que Ana tenha acesso à sala. O modelo só classifica a frase da relação em quatro conceitos (access, reserve, ready, trained). Entidades são resolvidas por alias exato, utilizando o léxico; a aridade é determinada pela presença de --object. Use --negative para indicar polaridade negativa explicitamente. O token português “não” é reservado e proibido na frase intermediária; a gramática não aprende a interpretar negação implícita. O comando não aceita --base nem --confirm e não executa consultas.
+
+Em JSON: scope unverified_neural_suggestions_only; status proposed ou abstained; reason, subject, phrase, object, negative, threshold, scores e candidates. Scores são ativações sigmoid não calibradas; não são probabilidades confiáveis de intenção ou verdade. Candidatos são literais assinados, mas não contêm IDs de confirmação. A saída de propose não possui o contrato de entrada de query; seu checkpoint não serve como ranker de inferência. As interfaces anteriores continuam inalteradas. Caso uma pessoa queira consultar uma base, deve formular deliberadamente uma consulta estruturada ou uma pergunta controlada e confirmá-la pelo protocolo correspondente; não há transferência automática.
+
+Limites: frase de até 160 caracteres e 16 palavras; aliases de entidade até 512 caracteres; vocabulário de até 4096 features, largura interna até 32, até 16 etiquetas; no máximo 16 candidatos concretos e 4096 tentativas de combinação de entidades. Ao exceder os limites de candidatos ou tentativas, nenhuma proposta parcial é retornada. Entidades ausentes e ausência de features léxicas reconhecidas provocam abstenção. Um predicado só pode ser sugerido se estiver no léxico e tiver aridade/tipos compatíveis.
+
+**Resultado e advertência:** 43/54 conjuntos de teste exatos; 9/22 frases fora do domínio receberam sugestões indevidas (p.ex., revogação de acesso). Trata-se de corpus sintético pequeno, com famílias separadas, mas vocabulário compartilhado. Não é adequado usá-lo como árbitro autônomo da intenção, autorização, negação, fatos ou decisões reais. A separação entre sugestões e inferência é intencional.
+
+[Relatório E-013](../experiments/results/semantic_v1.json) · [corpus](../data/semantic_pt_v1/README.md) · [checkpoint](../models/semantic_pt_v1/relation_mlp_v1.json).
+
+## 10. Capacidade e fronteiras
 
 - Entrada estruturada e raciocínio finito, com prova/fonte e tratamento de conflitos.
 - Verificação de certificados de regras assinadas, substituições e dependências, inclusive derivações alternativas.
+- Proposta neural experimental de quatro relações com slots explícitos, sem acoplamento automático à inferência.
 - Interpretação de gramática controlada com léxico e contexto explícitos; composição de perguntas independentes e confirmação atômica do plano; sem perguntas livres ou verificação de fatos externos; não usa modelos existentes, serviços de IA ou retrieval na internet.
 - Não há aplicação web, servidor público, autenticação, conversação livre, processo autônomo ou execução de comandos fornecidos em textos. A interface desta edição é CLI local.
 - Não é recomendável usar este protótipo como única autoridade em decisões reais críticas. A lógica é relativa à base, que pode estar incorreta ou incompleta.

@@ -9,6 +9,7 @@ import sys
 from . import __version__
 from .certificate import verify_certificate
 from .composition import PortugueseComposition, ReferenceContext, batch_to_object
+from .semantic import SemanticMLP, propose
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -89,6 +90,12 @@ def parser():
     many.add_argument("--context",help="Contexto JSON explícito para referências @nome")
     many.add_argument("--confirm",help="Identificador completo do plano exibido")
     _options(many,default_format="text")
+    proposal=subs.add_parser("propose",help="Sugerir predicados aprendidos para slots explícitos; sem inferência")
+    proposal.add_argument("--lexicon",required=True)
+    proposal.add_argument("--checkpoint",required=True,help="Checkpoint semântico próprio")
+    proposal.add_argument("--subject",required=True);proposal.add_argument("--phrase",required=True)
+    proposal.add_argument("--object",dest="object_")
+    proposal.add_argument("--negative",action="store_true",help="Polaridade explícita da consulta")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -185,6 +192,12 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="propose":
+            lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
+            semantic=SemanticMLP.from_object(parse_json(read_bounded(args.checkpoint)))
+            suggested=propose(semantic,lexicon,args.subject,args.phrase,args.object_,negative=args.negative)
+            _json({"schema":SCHEMA,"version":__version__,**suggested})
+            return 0 if suggested["status"]=="proposed" else 4
         if args.command in ("interpret","ask","interpret-many","ask-many"):
             return _language(args)
         if args.command=="verify-proof":

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.2 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.3 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.2 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita. A etapa 0.1.2 acrescenta composição ordenada de consultas, contexto referencial declarado e auditoria da associação entre perguntas e respostas.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.3 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita. A etapa 0.1.2 acrescenta composição ordenada e contexto referencial declarado. A etapa 0.1.3 investiga uma primeira proposta semântica neural treinada do zero, com gabaritos multirrótulo e análise explícita de falhas fora do domínio.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -42,6 +42,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Laboratório 0.1.0 — Protótipo, certificados e engenharia de verificação](#laboratório-010--protótipo-certificados-e-engenharia-de-verificação)
 - [Laboratório 0.1.1 — Interpretação de português controlado](#laboratório-011--interpretação-de-português-controlado)
 - [Laboratório 0.1.2 — Composição de consultas e contexto referencial](#laboratório-012--composição-de-consultas-e-contexto-referencial)
+- [Laboratório 0.1.3 — Proposta semântica neural multirrótulo](#laboratório-013--proposta-semântica-neural-multirrótulo)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
 - [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
 
@@ -3554,6 +3555,237 @@ Uma gramática controlada é uma referência valiosa, mas não deve se converter
 A avaliação deve isolar a capacidade aprendida de reproduzir moldes vistos. Podemos construir dados próprios com grupos de paráfrases, entidades e relações, congelar os splits antes do treino, separar moldes e domínios e comparar com a interface simbólica e baselines simples. O resultado de um proponente neural não será prova factual; representará apenas candidatos submetidos ao contrato, às verificações e à escolha do usuário. Definiremos a arquitetura e métricas na etapa proposta, sem afirmar resultado antecipado.
 
 **Ponte para 0.1.3:** primeira investigação de interpretação semântica aprendida a partir de parâmetros próprios, com controles, dados de origem explícita, múltiplas sementes e comparação com o presente baseline. A composição e confirmação permanecem fundamentos auditáveis.
+
+---
+
+## Laboratório 0.1.3 — Proposta semântica neural multirrótulo
+
+**Objetivos:** aprender a formular uma tarefa supervisionada sem confundi-la com raciocínio factual; derivar a entropia cruzada binária e sua retropropagação; construir um vocabulário de features sem vazamento; selecionar modelos e limiares corretamente; interpretar falhas de semântica e abstenção. Implementação: [semantic.py](../src/athenas_zero/semantic.py), [treino](../experiments/train_semantic.py), [corpus](../data/semantic_pt_v1/README.md), [checkpoint próprio](../models/semantic_pt_v1/relation_mlp_v1.json), [E-013](../experiments/results/semantic_v1.json).
+
+### 1. Aprender significados operacionais: o primeiro problema
+
+Até a etapa anterior, uma frase intermediária só reconhecia uma relação se constasse como alias declarado. Essa regra tem a vantagem de permitir dedução rigorosa sobre todas as interpretações que pertencem à gramática. Tem também uma desvantagem: para reconhecer novas paráfrases precisamos escrevê-las manualmente. Queremos testar se pesos aprendidos podem sugerir a relação mesmo quando a expressão específica não está declarada.
+
+Consideremos “Ana Lúcia tem credencial de acesso a Sala Azul”. A tarefa completa de analisar a sentença exigiria detectar entidades, identificar seus papéis, analisar a relação e sua polaridade, avaliar negação, dependências e ambiguidades. Não abordaremos tudo simultaneamente. Nesta primeira experiência, a pessoa fornece sujeito, expressão de relação e, se houver, objeto em slots explícitos. Fornece também a polaridade por uma flag. O modelo recebe somente a expressão intermediária e a aridade. Assim isolamos o aprendizado de uma subfunção semântica de grande importância, sem afirmar que resolvemos o problema inteiro.
+
+Os conceitos de referência são quatro: access (acesso), reserve (reserva), ready (prontidão) e trained (treinamento). Os dois primeiros são predicados binários, os restantes unários. São classes experimentais definidas por nós, não uma ontologia universal. A expressão pode admitir um conceito, dois conceitos ou nenhum. O gabarito é um conjunto de etiquetas. O sistema não conhece fatos sobre Ana, tampouco concede acesso, reserva espaço ou declara alguém treinado. Essas seriam decisões ou inferências de outra camada.
+
+### 2. Representação da expressão e generalização lexical
+
+Como transformar uma pequena expressão em um vetor? Começamos com indicadores binários de palavras e trigramas de caracteres internos a palavras, com marcadores de início e fim. Para “usa”, acrescentamos ^ e $:
+
+~~~text
+^usa$
+trigramas: ^us, usa, sa$
+palavra: usa
+~~~
+
+A representação inclui também um indicador de aridade. Seja V o vocabulário de features distintas extraído exclusivamente dos exemplos de treino, com cardinalidade D. Cada entrada recebe
+
+\[
+x_j=\begin{cases}1&\text{se a feature }j\text{ ocorre na expressão,}\\0&\text{caso contrário.}\end{cases}
+\]
+
+O vocabulário observado tem D=612. Features inéditas na validação ou teste não obtêm novos parâmetros; são ignoradas. No caso extremo de nenhuma feature lexical reconhecida, mesmo que exista a feature de aridade, o proponente se abstém. Essa condição não é uma garantia contra todos os casos fora do domínio: uma frase inadequada que compartilha palavras com o treinamento pode ativar a rede.
+
+Trigramas capturam semelhança morfológica e ortográfica, enquanto palavras capturam regularidades lexicais mais específicas. Entretanto, a representação é uma coleção de indicadores, não uma sequência. Ela perde a ordem das palavras e as multiplicidades. Por exemplo, o vetor de “curso iniciou” pode ser igual ao de “iniciou curso”. Essa limitação não desaparece simplesmente aumentando o número de neurônios: se duas entradas têm o mesmo vetor, uma função determinística desse vetor não consegue dar resultados diferentes a elas. Trata-se de perda informacional anterior ao modelo.
+
+A escolha de representação é, portanto, uma hipótese de engenharia. Feature hashing, embeddings, representações posicionais ou atenção seriam outras possibilidades, mas não são incorporadas sem um experimento comparativo.
+
+### 3. A arquitetura: uma MLP própria de saída multirrótulo
+
+O modelo usa a camada oculta de 12 unidades, ativação tanh e quatro saídas lineares (logits) seguidas de sigmoid. Com H=12 e K=4:
+
+\[
+h=\tanh(W_1x+b_1),\quad z=W_2h+b_2,\quad
+p_i=\sigma(z_i)=\frac{1}{1+e^{-z_i}}.
+\]
+
+As dimensões são:
+
+| Parâmetro | Forma | Quantidade |
+|---|---:|---:|
+| W₁ | 12 × 612 | 7344 |
+| b₁ | 12 | 12 |
+| W₂ | 4 × 12 | 48 |
+| b₂ | 4 | 4 |
+| Total | | 7408 |
+
+Por que sigmoid e não softmax? No problema multiclasse exclusivo, exatamente uma classe corresponde ao gabarito, e softmax normaliza as saídas para somarem 1. Na tarefa multirrótulo cada etiqueta é uma afirmação binária distinta: pode haver simultaneamente duas etiquetas corretas ou nenhuma. A saída esperada é y∈{0,1}⁴, como (1,1,0,0) para a referência ambígua access/reserve ou (0,0,0,0) para entrada fora do contrato.
+
+Não exigimos que as ativações sigmoid somem um. Isso permite múltiplas sugestões, mas não transforma os valores em probabilidades calibradas de significado. Durante o treinamento, todos os quatro logits participam da perda. Na proposta, apenas etiquetas da aridade fornecida são elegíveis.
+
+Os parâmetros são inicializados aleatoriamente por distribuição uniforme de Glorot, com limite √(6/(fan_in+fan_out)), e vieses em zero. Nenhum peso vem de outro modelo: o experimento é independente e realizado em Python, sem bibliotecas externas de aprendizagem.
+
+### 4. A função de custo: entropia cruzada binária
+
+Se considerarmos cada etiqueta como uma variável de Bernoulli, cuja probabilidade modelada é p_i, o custo de uma observação y_i é a log-verossimilhança negativa:
+
+\[
+\ell(p_i,y_i)=-y_i\log p_i-(1-y_i)\log(1-p_i).
+\]
+
+Para K etiquetas usamos a média:
+
+\[
+J=\frac1K\sum_{i=1}^K\ell(p_i,y_i).
+\]
+
+O custo é mínimo quando as probabilidades se aproximam dos rótulos; penaliza confidência quando a resposta é errada. O programa usa a forma estável em função do logit z, evitando cálculos diretos de log(0):
+
+\[
+\ell(z,y)=\max(z,0)-yz+\log(1+e^{-|z|}).
+\]
+
+A equivalência vem de substituir sigmoid e reorganizar softplus. Para z≥0, escreva log(1+exp(z))=z+log(1+exp(-z)); para z<0, o próprio exp(z) já é limitado. Isso evita overflow mesmo com logits grandes. O teste examina, por exemplo, z=-1000 para etiqueta positiva e z=1000 para etiqueta negativa: perda média 1000, finita, em vez de uma divisão por zero.
+
+### 5. A derivada que conduz o aprendizado
+
+Da derivada de sigmoid, dp/dz=p(1-p), e da derivada da perda em função de p,
+
+\[
+\frac{\partial\ell}{\partial p}=-\frac y p+\frac{1-y}{1-p}.
+\]
+
+Multiplicando pela derivada de p e simplificando:
+
+\[
+\frac{\partial\ell}{\partial z}=p-y.
+\]
+
+Para a média, o vetor de deltas da saída é δ₂=(p-y)/K. A regra da cadeia dá
+
+\[
+\nabla_{W_2}J=\delta_2 h^\top,\quad \nabla_{b_2}J=\delta_2.
+\]
+
+Ao retropropagar para as unidades ocultas, usando a derivada 1−tanh²:
+
+\[
+\delta_1=(W_2^\top\delta_2)\odot(1-h\odot h),\quad
+\nabla_{W_1}J=\delta_1x^\top,\quad\nabla_{b_1}J=\delta_1.
+\]
+
+Aqui ⊙ representa produto elemento a elemento. Como x é binário e esparso, não precisamos calcular ou atualizar todos os pesos da primeira camada a cada exemplo: para feature ausente, x_j=0 e o gradiente correspondente é zero. Na passagem direta, somamos somente as colunas de W₁ cujas features estão ativas; na atualização, alteramos somente essas colunas e os vieses. O custo grosseiro de uma passagem é O(H·s+H·K), com s o número de features ativas. O espaço continua sendo O(H·D+H·K), pois os parâmetros são armazenados de forma densa.
+
+Implementamos SGD: θ ← θ−η∇J, com η=0,1. Os deltas oculto e final são ambos calculados antes de atualizar qualquer peso, garantindo que derivem do mesmo estado. Em cada época, exemplos são embaralhados por gerador pseudoaleatório de semente declarada. Para verificar a derivação, os testes comparam cada parâmetro de uma rede pequena com diferenças finitas centradas:
+
+\[
+g_j^{num}=\frac{J(\theta+\epsilon e_j)-J(\theta-\epsilon e_j)}{2\epsilon}.
+\]
+
+A implementação de inspeção devolve o gradiente denso completo, enquanto o treino usa os mesmos deltas em atualização esparsa. A concordância numérica com tolerância de sete casas decimais nos casos testados é evidência de que implementamos corretamente as derivadas, não evidência de compreensão.
+
+### 6. Corpus, separação por grupos e seleção científica
+
+A tarefa demanda dados com intenção expressa. O [corpus original](../data/semantic_pt_v1/corpus.json) inclui 184 frases sintéticas agrupadas por famílias de paráfrases e contrastes, como autorização de acesso, agendamento, conclusão de formação, prontidão, ambiguidade e revogação/incompletude. As frases foram elaboradas para o projeto, não copiadas de corpus ou modelos externos. O arquivo de proveniência documenta a tarefa; não se atribui licença adicional.
+
+| Split | Frases | Grupos |
+|---|---:|---:|
+| Treino | 98 | 18 |
+| Validação | 32 | 8 |
+| Teste | 54 | 10 |
+
+Cada grupo inteiro permanece em um split. Duplicatas normalizadas entre ou dentro de splits são rejeitadas. Há vocabulário compartilhado e famílias semanticamente relacionadas; isso é uma avaliação de paráfrases sintéticas não idênticas, não um teste cego independente de português ou de conceitos inéditos. Slots de entidades não entram no treino, e a transferência de nomes novos é investigada separadamente.
+
+Definimos três sementes (17, 29, 43), largura 12, taxa 0,1 e até 60 épocas. Para cada semente selecionamos a época de menor BCE de validação. Em seguida, avaliamos limiares de 0,05 a 0,95 em intervalos de 0,05, exclusivamente em validação. Escolhemos pelo maior número de conjuntos exatos, menos falsos aceites de casos fora do domínio, menos falsos positivos e, por fim, maior limiar. Entre sementes, usamos exatidão, falsos aceites, falsos positivos, BCE de validação e semente para desempate determinístico. Não selecionamos pelo teste.
+
+A função decisória para etiquetas elegíveis é
+
+\[
+\widehat{Y}_\tau(x)=\{i: \sigma(z_i)\ge\tau,\ \operatorname{arity}(i)=a\}.
+\]
+
+Quando nenhuma feature lexical está presente, impomos conjunto vazio. A seleção de limiar melhora a decisão no conjunto de validação, mas não equivale a calibração probabilística. Quanto mais alto o limiar, em geral mais propostas são recusadas e mais etiquetas corretas podem ser omitidas. Investigar esse compromisso será tema da próxima etapa.
+
+### 7. Baselines e análise dos resultados
+
+Dois controles são fundamentais:
+
+1. **Alias exato:** retornar todos os predicados cujo alias coincide com a frase. Como as frases suportadas do teste são paráfrases fora do conjunto de aliases, o baseline rejeita todas; essa construção favorece a investigação de cobertura, não representa desempenho populacional do sistema simbólico.
+2. **Vizinho de Jaccard:** medir a semelhança de conjuntos de features lexicais entre a frase e cada exemplo positivo de treino da mesma aridade, usando J(A,B)=|A∩B|/|A∪B|. A maior similaridade por etiqueta torna-se seu score. O limiar é escolhido no mesmo conjunto de validação. É um modelo estatístico simples e importante: uma CPU pode resolver muitos casos sem uma rede.
+
+A métrica principal exige igualdade de conjuntos, especialmente para preservar ambiguidades. Medimos também falsos aceites fora do domínio e métricas no nível de etiqueta. Se TP, FP e FN representam, respectivamente, rótulos corretos propostos, rótulos indevidos propostos e rótulos esperados omitidos, a microprecisão e microrecall são
+
+\[
+P_\mu=\frac{TP}{TP+FP},\qquad R_\mu=\frac{TP}{TP+FN}.
+\]
+
+A convenção do código quando não há denominador é zero, não uma precisão perfeita. Do teste de 54 exemplos, 32 têm rótulos não vazios (8 ambíguos) e 22 são fora do domínio.
+
+| Método | Conjuntos exatos | OOD falsamente aceitos | Ambiguidades exatas |
+|---|---:|---:|---:|
+| Alias exato | 22/54 | 0/22 | 0/8 |
+| Jaccard | 33/54 | 11/22 | 7/8 |
+| MLP 17 | 41/54 | 7/22 | 5/8 |
+| MLP 29 | 44/54 | 7/22 | 6/8 |
+| MLP 43 (escolhida por validação) | 43/54 | 9/22 | 6/8 |
+
+A semente 43 obteve 26/32 conjuntos exatos na validação, contra 25/32 das demais. Sua época selecionada é 19 e seu limiar 0,50. A BCE inicial de validação foi 0,732099; na época 19, 0,147087; na época 60, 0,157181. O treinamento ainda diminuiu sua perda de 0,017234 (época 19) para 0,004084 (época 60). Isso mostra que insistir em reduzir o custo de treino não necessariamente melhora a validação. A semente 29 obteve um acerto a mais no teste, mas trocar o checkpoint com base nisso transformaria o teste em instrumento de seleção.
+
+No modelo selecionado, TP=37, FP=9, FN=3; microprecisão 37/46≈80,43%, microrecall 37/40=92,5%. O resultado global de 43/54 equivale a 79,63%. Dos 32 suportados, 30 tiveram conjunto correto; dos 22 não suportados, 13 foram corretamente recusados. O Jaccard, embora inferior na exatidão global, obteve recall de 95% e preservou 7/8 ambiguidades. O melhor método depende do objetivo e do custo de errar.
+
+### 8. Erros semânticos: não esconda o que o modelo não aprendeu
+
+A rede foi capaz de propor access para “tem credencial de acesso a”, expressão inédita no alias cadastrado. Isso demonstra uma forma delimitada de transferência lexical. Mas também propôs access para “revogou a autorização de acesso a”. Esse erro mostra que a rede pode reconhecer palavras intimamente ligadas ao ato de permitir acesso e ignorar que a oração expressa justamente sua revogação.
+
+Outros erros observados:
+
+| Expressão | Gabarito | Proposta aprendida |
+|---|---|---|
+| desfez o agendamento de | ∅ | reserve |
+| suspendeu o treinamento | ∅ | trained |
+| ainda está em preparação | ∅ | ready |
+| tem acesso com horário previsto para | access, reserve | reserve |
+| tem aptidão para operar | ready, trained | ∅ |
+
+A taxa de falsos aceites fora do domínio é 9/22≈40,91%. Seria cientificamente desonesto anunciar a taxa de acerto global e ocultar esse valor. Os problemas acima são de contraste temporal, revogação, escopo semântico e ambiguidade. A representação de features e a distribuição pequena de treino podem contribuir, mas o experimento não isola suas causas; por isso, a próxima etapa deve comparar ablações e contrastes mais variados antes de inferir causalidade.
+
+A política do protótipo é não ligar essas sugestões automaticamente à inferência. O módulo pode sugerir candidatos, mas não atribuir a intenção verdadeira nem provar fatos. Não é seguro interpretar a saída sigmoid como autorização real. Verificar se uma consulta se segue de uma base é questão distinta de verificar se ela é a consulta que o usuário desejava formular.
+
+### 9. Grounding de candidatos e fronteiras do motor
+
+No comando propose, os aliases exatos de entidade são resolvidos conforme o léxico. As alternativas detectadas pelo modelo formam apenas propostas de relações. O sistema associa os referentes possíveis e verifica aridade e tipos. A flag --negative estabelece a polaridade assinada; a palavra “não” na expressão intermediária é rejeitada, e o modelo não aprende seu escopo. A propriedade pretendida é: nenhum literal sugerido utiliza constante que não foi declarada pelo léxico, predicado incompatível com sua aridade ou tipo, ou sinal diverso do explicitamente fornecido.
+
+O orçamento máximo é de 16 candidatos e 4096 combinações; um excesso retorna abstenção sem lista parcial. Entidades desconhecidas também provocam abstenção. Mesmo quando todos os candidatos são estruturalmente válidos, o conjunto pode ser semanticamente errado. Essa distinção explica por que a aceitação estrutural não corrige os 9 falsos aceites observados.
+
+Os testes aplicaram as mesmas 54 frases em dois domínios com constantes e aliases de entidades inéditos, um deles com aliases homônimos e polaridade explícita alternada. Dos 108 cenários concretos, 86 conjuntos foram exatos e nenhum candidato foi estruturalmente inválido; as duas consultas com aliases ausentes foram recusadas. Não são 108 paráfrases independentes: reutilizamos as mesmas 54. Além disso, os predicados permanecem os quatro conceitos conhecidos. Não há evidência de generalização para predicados novos.
+
+### 10. Execução e auditoria
+
+Na pasta athenas-zero, defina PYTHONPATH=src (PowerShell: $env:PYTHONPATH = "src"), e execute:
+
+~~~bash
+python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkpoint models/semantic_pt_v1/relation_mlp_v1.json --subject "Ana Lúcia" --phrase "tem credencial de acesso a" --object "Sala Azul"
+~~~
+
+O checkpoint publicado atribuiu score aproximadamente 0,907532 a access e 0,027422 a reserve; a saída sugere access(ana,room_a). Nenhuma base é lida. A própria saída contém scope=unverified_neural_suggestions_only e não possui verified_answer nem IDs de confirmação. Não deve ser interpretada como verdade. Experimente a expressão de revogação registrada anteriormente para examinar a falha.
+
+O experimento reproduzível está em:
+
+~~~bash
+python -m unittest discover -s tests -q
+python experiments/train_semantic.py
+# Regenerar checkpoint próprio e relatório
+python experiments/train_semantic.py --write-report
+~~~
+
+O script usa somente treino e validação no ajuste do modelo e compara o hash do checkpoint reproduzido no modo sem sobrescrita. Foram aprovados 461 testes de regressão (29 novos), inclusive derivadas numéricas, validação de schema, seed, features, isolamento entre checkpoints e CLI (8/8). Os três resultados de teste são preservados no [relatório](../experiments/results/semantic_v1.json), inclusive a semente que teria sido melhor se escolhida indevidamente pelo teste.
+
+### 11. Exercícios de formação com respostas
+
+1. **Contagem de parâmetros.** Suponha D=612, H=16, K=4. Quantos parâmetros? **Resposta:** 16·(612+1)+4·(16+1)=9876. A largura aumenta linearmente esse custo, mantendo D e K fixos.
+2. **Representação.** Duas expressões têm palavras e trigramas iguais e ordem diferente. Pode a MLP distinguir as duas? **Resposta:** não se os vetores x forem iguais. A informação foi descartada antes da rede.
+3. **Multirrótulo.** Uma frase tem gabarito (1,1,0,0). Um softmax pode representar ambas com valores próximos de 1 simultaneamente? **Resposta:** não, a soma deve ser 1. Sigmoid independente admite as duas ativações altas.
+4. **Gradiente.** Para y=1, p=0,2, K=4, qual o delta da saída? **Resposta:** (0,2−1)/4=−0,2. A descida de gradiente tende a aumentar o logit correspondente.
+5. **Vazamento.** Por que não montar o vocabulário com o teste? **Resposta:** introduziríamos informação sobre a distribuição avaliada antes da seleção, comprometendo a interpretação de features inéditas. O código ajusta as features apenas no treino.
+6. **Seleção.** A semente 29 acertou 44 testes e a 43, 43. Qual checkpoint publicar pelo protocolo? **Resposta:** 43, pois sua métrica de validação foi superior. A troca posterior usaria o teste como validação.
+7. **Custo dos erros.** Um classificador recusa todas as entradas fora do domínio mas também todas as entradas corretas. É bom? **Resposta:** depende do objetivo; aqui sua cobertura dos suportados é zero. Exatidão, taxa de falsos aceites, cobertura e custo de erros precisam ser examinados juntos.
+8. **Grounding.** O modelo sugere access para sujeito e objeto ambos do tipo sala, e a relação exige pessoa→sala. **Resposta:** a proposta deve ser filtrada pela restrição de tipo. Isso não corrige um erro como “revogou”→access entre entidades compatíveis.
+9. **Perda versus utilidade.** Por que BCE de treino menor na época 60 não obrigou a selecionar a última época? **Resposta:** a melhor BCE de validação ocorreu antes; otimizar a mesma amostra pode reduzir generalização.
+10. **Projeto científico.** Proponha um experimento para revogação e cancelamento. **Resposta orientativa:** elaborar novos pares contrastivos positivos/negativos com léxico semelhante e grupos disjuntos; congelar treino/validação/teste; comparar features sem ordem, features de n-gramas de palavras e modelo de sequência, mantendo orçamento; medir falsos aceites e cobertura por família e semente. Não selecionar pelo resultado final.
+
+**Ponte para 0.1.4:** embora a exatidão de paráfrases tenha aumentado, os falsos aceites e as ambiguidades omitidas impedem execução autônoma. A próxima pesquisa proposta é robustez semântica, exemplos contrastivos, representação sensível à ordem e política de recusa medida em grupos inéditos. E-013 passa a ser um conjunto já observado e não será descrito como teste novo. A autonomia futura da Athenas exige demonstração empírica, e não apenas um score alto ou um texto convincente.
 
 ---
 

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.2 — composição e contexto referencial explícito.** CLI local, protocolo JSON, inferência auditável, certificados de prova, revisão, reparo e seleção neural restrita. Além da pergunta individual, o interpretador aceita até oito perguntas controladas separadas por ponto e vírgula, com vínculos explícitos de referências e confirmação do plano inteiro. Não interpreta português livre, conjunções lógicas implícitas ou pronomes por memória.
+**Versão 0.1.3 — primeiro proponente semântico neural próprio.** A Athenas mantém gramática controlada, composição, confirmação, inferência e verificação. Novo MLP de 7.408 parâmetros aprende sugestões de quatro relações a partir de frases sintéticas, com slots explícitos de sujeito, objeto e polaridade. Sugestões não verificadas não são consultas executáveis ou provas; não há compreensão geral, reconhecimento autônomo de entidades ou treinamento externo.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Proponente semântico](src/athenas_zero/semantic.py) · [corpus E-013](data/semantic_pt_v1/README.md) · [checkpoint](models/semantic_pt_v1/relation_mlp_v1.json) · [relatório](experiments/results/semantic_v1.json)
 - [Composição e contexto explícito](src/athenas_zero/composition.py) · [Relatório E-012](experiments/results/composition_v1.json)
 - [Interpretador de português controlado](src/athenas_zero/portuguese.py) · [Relatório E-011](experiments/results/portuguese_v1.json)
 - [Certificados de prova](src/athenas_zero/certificate.py) · [Relatório E-010](experiments/results/prototype_v1.json)
@@ -45,7 +46,9 @@ A prévia de `ask` não executa inferência (código 4). Repita o comando com `-
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
 
-**Aceitação 0.1.2:** 432 testes aprovados; E-012: 90/90 conjuntos de planos exatos (36 únicos, 18 ambíguos, 36 recusados), 120/120 planos confirmados corretos, 270/270 posições de cláusula corretamente associadas às 216 consultas deduplicadas somadas ao longo dos planos, 17/17 cenários CLI. Não houve treino neural novo e os dados são sintéticos.
+**Experimento 0.1.3:** 461 testes aprovados. E-013 (54 frases de teste por famílias): alias exato 22/54, vizinho de Jaccard 33/54, MLP escolhido por validação 43/54 (79,63%). Sementes 17/29/43: 41/44/43 acertos. O modelo selecionado aceitou indevidamente 9/22 casos fora do domínio e preservou 6/8 ambiguidades completas. **Não está apto a decidir consultas sozinho.** A proposta neural não acessa a base e não emite IDs de confirmação; o experimento é investigação, não liberação de interpretação irrestrita.
+
+**Aceitação histórica 0.1.2:** 432 testes aprovados; E-012: 90/90 conjuntos de planos exatos (36 únicos, 18 ambíguos, 36 recusados), 120/120 planos confirmados corretos, 270/270 posições de cláusula corretamente associadas às 216 consultas deduplicadas somadas ao longo dos planos, 17/17 cenários CLI. Não houve treino neural novo e os dados são sintéticos.
 
 **Aceitação histórica 0.1.1:** 392 testes aprovados; E-011: 108/108 conjuntos de interpretações exatos (39 únicos, 21 ambíguos, 48 recusados), 111/111 candidatos confirmados com estado de evidência correto, 15/15 cenários CLI. São frases sintéticas elaboradas para o contrato, não evidência de generalização para português livre. Nenhum novo modelo treinado nesta versão.
 
@@ -66,6 +69,7 @@ PYTHONPATH=src python experiments/evaluate_integration.py
 PYTHONPATH=src python experiments/evaluate_prototype.py
 PYTHONPATH=src python experiments/evaluate_portuguese.py
 PYTHONPATH=src python experiments/evaluate_composition.py
+PYTHONPATH=src python experiments/train_semantic.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -81,6 +85,16 @@ Regenerar os dados determinísticos (sobrescreve apenas os artefatos sintéticos
 python experiments/build_synthetic_corpus.py
 PYTHONPATH=src python experiments/evaluate_language.py --write-tokenizer
 ```
+
+## Primeiro proponente semântico neural (0.1.3)
+
+~~~bash
+python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkpoint models/semantic_pt_v1/relation_mlp_v1.json --subject 'Ana Lúcia' --phrase 'tem credencial de acesso a' --object 'Sala Azul'
+~~~
+
+O checkpoint sugere access(ana,room_a), apesar de a expressão não ser alias exato da relação no léxico. Essa sugestão tem escopo unverified_neural_suggestions_only. O modelo não lê uma base, não verifica evidência e não emite ID aceito por ask ou ask-many. Nenhuma passagem automática da saída neural à inferência foi implementada. O comando query estruturado permanece independente.
+
+O corpus reúne 184 frases de 36 grupos (98 treino, 32 validação, 54 teste). O vocabulário de 612 features binárias é ajustado no treino; a MLP usa 12 unidades tanh, quatro logits sigmoid, BCE e SGD próprios. O script treina três sementes do zero e escolhe época, limiar e semente por validação. Para regenerar checkpoint e relatório, use python experiments/train_semantic.py --write-report com PYTHONPATH=src. Consulte o manual para limites e falhas observadas.
 
 ## Primeiro modelo de linguagem probabilístico
 
@@ -184,4 +198,4 @@ Para reproduzir os resultados: `PYTHONPATH=src python experiments/evaluate_integ
 
 ## Próxima etapa
 
-Proposta para 0.1.3: primeiro experimento de interpretação semântica aprendida do zero (proposição de candidatos, sem substituir confirmação e verificação), com corpus próprio autorizado, separação por moldes e domínios, baselines e múltiplas sementes. Em paralelo, investigar atenção e crítica aprendida, sem tratar texto gerado como prova. O resultado de E-009 e os checkpoints anteriores são preservados; E-009 reproduz o modo de prova canônica histórico, enquanto o CLI desde 0.1.0 usa revisão geral por padrão.
+Proposta para 0.1.4: reduzir falsos aceites da proposta aprendida mediante contrastes semânticos difíceis, política de recusa calibrada em validação independente e novos grupos de teste, antes de ampliar a interpretação de frases inteiras. Em paralelo, investigar atenção e crítica aprendida, sem tratar texto gerado como prova. O resultado de E-009 e os checkpoints anteriores são preservados; E-009 reproduz o modo de prova canônica histórico, enquanto o CLI desde 0.1.0 usa revisão geral por padrão.

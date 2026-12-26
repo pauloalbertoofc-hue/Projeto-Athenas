@@ -1,0 +1,1767 @@
+{
+  "schema": 1,
+  "origin": "Frases sintéticas originais redigidas para a Athenas Zero; nenhum corpus ou modelo de terceiros.",
+  "task": "reference relation suggestions for explicit entity slots; empty labels = unsupported; ambiguous labels deliberately set-valued",
+  "labels": [
+    {
+      "predicate": "access",
+      "arity": 2
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2
+    },
+    {
+      "predicate": "ready",
+      "arity": 1
+    },
+    {
+      "predicate": "trained",
+      "arity": 1
+    }
+  ],
+  "rows": [
+    {
+      "id": "access_permissao-01",
+      "split": "train",
+      "group": "access_permissao",
+      "arity": 2,
+      "phrase": "tem acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_permissao-02",
+      "split": "train",
+      "group": "access_permissao",
+      "arity": 2,
+      "phrase": "tem permissão de acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_permissao-03",
+      "split": "train",
+      "group": "access_permissao",
+      "arity": 2,
+      "phrase": "possui acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_permissao-04",
+      "split": "train",
+      "group": "access_permissao",
+      "arity": 2,
+      "phrase": "recebeu permissão para acessar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_permissao-05",
+      "split": "train",
+      "group": "access_permissao",
+      "arity": 2,
+      "phrase": "pode usar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_permissao-06",
+      "split": "train",
+      "group": "access_permissao",
+      "arity": 2,
+      "phrase": "está autorizado a acessar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_entrada-01",
+      "split": "train",
+      "group": "access_entrada",
+      "arity": 2,
+      "phrase": "pode entrar em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_entrada-02",
+      "split": "train",
+      "group": "access_entrada",
+      "arity": 2,
+      "phrase": "tem entrada autorizada em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_entrada-03",
+      "split": "train",
+      "group": "access_entrada",
+      "arity": 2,
+      "phrase": "possui autorização de entrada em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_entrada-04",
+      "split": "train",
+      "group": "access_entrada",
+      "arity": 2,
+      "phrase": "está liberado para entrar em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_entrada-05",
+      "split": "train",
+      "group": "access_entrada",
+      "arity": 2,
+      "phrase": "pode ingressar em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_uso-01",
+      "split": "train",
+      "group": "access_uso",
+      "arity": 2,
+      "phrase": "tem autorização de uso de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_uso-02",
+      "split": "train",
+      "group": "access_uso",
+      "arity": 2,
+      "phrase": "está autorizado a usar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_uso-03",
+      "split": "train",
+      "group": "access_uso",
+      "arity": 2,
+      "phrase": "tem direito de utilizar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_uso-04",
+      "split": "train",
+      "group": "access_uso",
+      "arity": 2,
+      "phrase": "pode utilizar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_uso-05",
+      "split": "train",
+      "group": "access_uso",
+      "arity": 2,
+      "phrase": "teve acesso liberado a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "reserve_reserva-01",
+      "split": "train",
+      "group": "reserve_reserva",
+      "arity": 2,
+      "phrase": "reservou",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_reserva-02",
+      "split": "train",
+      "group": "reserve_reserva",
+      "arity": 2,
+      "phrase": "fez reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_reserva-03",
+      "split": "train",
+      "group": "reserve_reserva",
+      "arity": 2,
+      "phrase": "tem reserva para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_reserva-04",
+      "split": "train",
+      "group": "reserve_reserva",
+      "arity": 2,
+      "phrase": "efetuou a reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_reserva-05",
+      "split": "train",
+      "group": "reserve_reserva",
+      "arity": 2,
+      "phrase": "possui reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_reserva-06",
+      "split": "train",
+      "group": "reserve_reserva",
+      "arity": 2,
+      "phrase": "solicitou a reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_agenda-01",
+      "split": "train",
+      "group": "reserve_agenda",
+      "arity": 2,
+      "phrase": "agendou",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_agenda-02",
+      "split": "train",
+      "group": "reserve_agenda",
+      "arity": 2,
+      "phrase": "tem agendamento para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_agenda-03",
+      "split": "train",
+      "group": "reserve_agenda",
+      "arity": 2,
+      "phrase": "marcou utilização de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_agenda-04",
+      "split": "train",
+      "group": "reserve_agenda",
+      "arity": 2,
+      "phrase": "agendou o uso de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_agenda-05",
+      "split": "train",
+      "group": "reserve_agenda",
+      "arity": 2,
+      "phrase": "programou uma reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_separacao-01",
+      "split": "train",
+      "group": "reserve_separacao",
+      "arity": 2,
+      "phrase": "separou para uso posterior",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_separacao-02",
+      "split": "train",
+      "group": "reserve_separacao",
+      "arity": 2,
+      "phrase": "garantiu uma vaga em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_separacao-03",
+      "split": "train",
+      "group": "reserve_separacao",
+      "arity": 2,
+      "phrase": "deixou reservado",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_separacao-04",
+      "split": "train",
+      "group": "reserve_separacao",
+      "arity": 2,
+      "phrase": "bloqueou horário para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_separacao-05",
+      "split": "train",
+      "group": "reserve_separacao",
+      "arity": 2,
+      "phrase": "tem horário reservado em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "ready_pronto-01",
+      "split": "train",
+      "group": "ready_pronto",
+      "arity": 1,
+      "phrase": "está pronto",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pronto-02",
+      "split": "train",
+      "group": "ready_pronto",
+      "arity": 1,
+      "phrase": "está pronta",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pronto-03",
+      "split": "train",
+      "group": "ready_pronto",
+      "arity": 1,
+      "phrase": "está preparado",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pronto-04",
+      "split": "train",
+      "group": "ready_pronto",
+      "arity": 1,
+      "phrase": "está preparada",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pronto-05",
+      "split": "train",
+      "group": "ready_pronto",
+      "arity": 1,
+      "phrase": "ficou pronto",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pronto-06",
+      "split": "train",
+      "group": "ready_pronto",
+      "arity": 1,
+      "phrase": "está em condição de iniciar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_conclusao-01",
+      "split": "train",
+      "group": "ready_conclusao",
+      "arity": 1,
+      "phrase": "concluiu os preparativos",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_conclusao-02",
+      "split": "train",
+      "group": "ready_conclusao",
+      "arity": 1,
+      "phrase": "terminou a preparação",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_conclusao-03",
+      "split": "train",
+      "group": "ready_conclusao",
+      "arity": 1,
+      "phrase": "já pode começar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_conclusao-04",
+      "split": "train",
+      "group": "ready_conclusao",
+      "arity": 1,
+      "phrase": "encontra-se pronto",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_conclusao-05",
+      "split": "train",
+      "group": "ready_conclusao",
+      "arity": 1,
+      "phrase": "está disponível para iniciar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_operacao-01",
+      "split": "train",
+      "group": "ready_operacao",
+      "arity": 1,
+      "phrase": "está operacional",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_operacao-02",
+      "split": "train",
+      "group": "ready_operacao",
+      "arity": 1,
+      "phrase": "tem condições imediatas de trabalhar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_operacao-03",
+      "split": "train",
+      "group": "ready_operacao",
+      "arity": 1,
+      "phrase": "está em condições de operar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_operacao-04",
+      "split": "train",
+      "group": "ready_operacao",
+      "arity": 1,
+      "phrase": "já está preparada para atuar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "trained_treino-01",
+      "split": "train",
+      "group": "trained_treino",
+      "arity": 1,
+      "phrase": "está treinado",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_treino-02",
+      "split": "train",
+      "group": "trained_treino",
+      "arity": 1,
+      "phrase": "está treinada",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_treino-03",
+      "split": "train",
+      "group": "trained_treino",
+      "arity": 1,
+      "phrase": "recebeu treinamento",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_treino-04",
+      "split": "train",
+      "group": "trained_treino",
+      "arity": 1,
+      "phrase": "concluiu o treinamento",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_treino-05",
+      "split": "train",
+      "group": "trained_treino",
+      "arity": 1,
+      "phrase": "participou de treinamento",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_treino-06",
+      "split": "train",
+      "group": "trained_treino",
+      "arity": 1,
+      "phrase": "foi treinado",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_curso-01",
+      "split": "train",
+      "group": "trained_curso",
+      "arity": 1,
+      "phrase": "fez o curso",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_curso-02",
+      "split": "train",
+      "group": "trained_curso",
+      "arity": 1,
+      "phrase": "concluiu a capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_curso-03",
+      "split": "train",
+      "group": "trained_curso",
+      "arity": 1,
+      "phrase": "recebeu formação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_curso-04",
+      "split": "train",
+      "group": "trained_curso",
+      "arity": 1,
+      "phrase": "foi capacitado",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_curso-05",
+      "split": "train",
+      "group": "trained_curso",
+      "arity": 1,
+      "phrase": "completou o curso",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_instrucao-01",
+      "split": "train",
+      "group": "trained_instrucao",
+      "arity": 1,
+      "phrase": "recebeu instrução técnica",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_instrucao-02",
+      "split": "train",
+      "group": "trained_instrucao",
+      "arity": 1,
+      "phrase": "aprendeu com treinamento",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_instrucao-03",
+      "split": "train",
+      "group": "trained_instrucao",
+      "arity": 1,
+      "phrase": "passou pela qualificação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_instrucao-04",
+      "split": "train",
+      "group": "trained_instrucao",
+      "arity": 1,
+      "phrase": "adquiriu formação técnica",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_binary_vinculo-01",
+      "split": "train",
+      "group": "ambig_binary_vinculo",
+      "arity": 2,
+      "phrase": "tem vínculo de utilização com",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_vinculo-02",
+      "split": "train",
+      "group": "ambig_binary_vinculo",
+      "arity": 2,
+      "phrase": "tem utilização prevista de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_vinculo-03",
+      "split": "train",
+      "group": "ambig_binary_vinculo",
+      "arity": 2,
+      "phrase": "tem uso acertado de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_vinculo-04",
+      "split": "train",
+      "group": "ambig_binary_vinculo",
+      "arity": 2,
+      "phrase": "está liberado para uso programado de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_unary_aptidao-01",
+      "split": "train",
+      "group": "ambig_unary_aptidao",
+      "arity": 1,
+      "phrase": "está apto",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_aptidao-02",
+      "split": "train",
+      "group": "ambig_unary_aptidao",
+      "arity": 1,
+      "phrase": "está apta",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_aptidao-03",
+      "split": "train",
+      "group": "ambig_unary_aptidao",
+      "arity": 1,
+      "phrase": "está habilitado",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_aptidao-04",
+      "split": "train",
+      "group": "ambig_unary_aptidao",
+      "arity": 1,
+      "phrase": "reúne condições para atuar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ood_binary_movimento-01",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "mora perto de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-02",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "passou ao lado de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-03",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "observou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-04",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "comprou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-05",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "fotografou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-06",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "descreveu",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-07",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "conversou sobre",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_movimento-08",
+      "split": "train",
+      "group": "ood_binary_movimento",
+      "arity": 2,
+      "phrase": "pintou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_reversao-01",
+      "split": "train",
+      "group": "ood_binary_reversao",
+      "arity": 2,
+      "phrase": "cancelou a reserva de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_reversao-02",
+      "split": "train",
+      "group": "ood_binary_reversao",
+      "arity": 2,
+      "phrase": "perdeu o acesso a",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_reversao-03",
+      "split": "train",
+      "group": "ood_binary_reversao",
+      "arity": 2,
+      "phrase": "solicitou cancelamento de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_reversao-04",
+      "split": "train",
+      "group": "ood_binary_reversao",
+      "arity": 2,
+      "phrase": "negou acesso a",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_reversao-05",
+      "split": "train",
+      "group": "ood_binary_reversao",
+      "arity": 2,
+      "phrase": "teve a reserva cancelada de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_reversao-06",
+      "split": "train",
+      "group": "ood_binary_reversao",
+      "arity": 2,
+      "phrase": "perdeu autorização de uso de",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-01",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "está com fome",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-02",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "dormiu cedo",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-03",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "está sorrindo",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-04",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "apareceu ontem",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-05",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "está cansado",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-06",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "gosta de música",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-07",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "viajou",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_cotidiano-08",
+      "split": "train",
+      "group": "ood_unary_cotidiano",
+      "arity": 1,
+      "phrase": "mudou de roupa",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_incompleto-01",
+      "split": "train",
+      "group": "ood_unary_incompleto",
+      "arity": 1,
+      "phrase": "abandonou o curso",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_incompleto-02",
+      "split": "train",
+      "group": "ood_unary_incompleto",
+      "arity": 1,
+      "phrase": "perdeu a prontidão",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_incompleto-03",
+      "split": "train",
+      "group": "ood_unary_incompleto",
+      "arity": 1,
+      "phrase": "parou o treinamento",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_incompleto-04",
+      "split": "train",
+      "group": "ood_unary_incompleto",
+      "arity": 1,
+      "phrase": "está despreparado",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_incompleto-05",
+      "split": "train",
+      "group": "ood_unary_incompleto",
+      "arity": 1,
+      "phrase": "iniciou o curso",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_incompleto-06",
+      "split": "train",
+      "group": "ood_unary_incompleto",
+      "arity": 1,
+      "phrase": "faltou à capacitação",
+      "labels": []
+    },
+    {
+      "id": "access_valid-01",
+      "split": "validation",
+      "group": "access_valid",
+      "arity": 2,
+      "phrase": "obteve acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_valid-02",
+      "split": "validation",
+      "group": "access_valid",
+      "arity": 2,
+      "phrase": "tem autorização para ingressar em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_valid-03",
+      "split": "validation",
+      "group": "access_valid",
+      "arity": 2,
+      "phrase": "dispõe de permissão para utilizar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_valid-04",
+      "split": "validation",
+      "group": "access_valid",
+      "arity": 2,
+      "phrase": "está autorizado a entrar em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "reserve_valid-01",
+      "split": "validation",
+      "group": "reserve_valid",
+      "arity": 2,
+      "phrase": "assegurou uma reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_valid-02",
+      "split": "validation",
+      "group": "reserve_valid",
+      "arity": 2,
+      "phrase": "marcou horário de uso de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_valid-03",
+      "split": "validation",
+      "group": "reserve_valid",
+      "arity": 2,
+      "phrase": "tem espaço agendado em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_valid-04",
+      "split": "validation",
+      "group": "reserve_valid",
+      "arity": 2,
+      "phrase": "deixou uma vaga reservada em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "ready_valid-01",
+      "split": "validation",
+      "group": "ready_valid",
+      "arity": 1,
+      "phrase": "está pronto para começar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_valid-02",
+      "split": "validation",
+      "group": "ready_valid",
+      "arity": 1,
+      "phrase": "finalizou a preparação",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_valid-03",
+      "split": "validation",
+      "group": "ready_valid",
+      "arity": 1,
+      "phrase": "já se encontra preparado",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_valid-04",
+      "split": "validation",
+      "group": "ready_valid",
+      "arity": 1,
+      "phrase": "está em condição operacional",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "trained_valid-01",
+      "split": "validation",
+      "group": "trained_valid",
+      "arity": 1,
+      "phrase": "já recebeu capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_valid-02",
+      "split": "validation",
+      "group": "trained_valid",
+      "arity": 1,
+      "phrase": "terminou o curso técnico",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_valid-03",
+      "split": "validation",
+      "group": "trained_valid",
+      "arity": 1,
+      "phrase": "foi devidamente treinado",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_valid-04",
+      "split": "validation",
+      "group": "trained_valid",
+      "arity": 1,
+      "phrase": "completou a formação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_binary_valid-01",
+      "split": "validation",
+      "group": "ambig_binary_valid",
+      "arity": 2,
+      "phrase": "tem uso autorizado e acertado de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_valid-02",
+      "split": "validation",
+      "group": "ambig_binary_valid",
+      "arity": 2,
+      "phrase": "possui utilização combinada de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_valid-03",
+      "split": "validation",
+      "group": "ambig_binary_valid",
+      "arity": 2,
+      "phrase": "está previsto para usar",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_unary_valid-01",
+      "split": "validation",
+      "group": "ambig_unary_valid",
+      "arity": 1,
+      "phrase": "está qualificado para atuar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_valid-02",
+      "split": "validation",
+      "group": "ambig_unary_valid",
+      "arity": 1,
+      "phrase": "tem condições de exercer a função",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_valid-03",
+      "split": "validation",
+      "group": "ambig_unary_valid",
+      "arity": 1,
+      "phrase": "está habilitada para trabalhar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ood_binary_valid-01",
+      "split": "validation",
+      "group": "ood_binary_valid",
+      "arity": 2,
+      "phrase": "perdeu a permissão de acesso a",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_valid-02",
+      "split": "validation",
+      "group": "ood_binary_valid",
+      "arity": 2,
+      "phrase": "desmarcou a reserva de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_valid-03",
+      "split": "validation",
+      "group": "ood_binary_valid",
+      "arity": 2,
+      "phrase": "examinou de longe",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_valid-04",
+      "split": "validation",
+      "group": "ood_binary_valid",
+      "arity": 2,
+      "phrase": "limpou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_valid-05",
+      "split": "validation",
+      "group": "ood_binary_valid",
+      "arity": 2,
+      "phrase": "contou histórias sobre",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_valid-01",
+      "split": "validation",
+      "group": "ood_unary_valid",
+      "arity": 1,
+      "phrase": "está ocupado",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_valid-02",
+      "split": "validation",
+      "group": "ood_unary_valid",
+      "arity": 1,
+      "phrase": "interrompeu a formação",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_valid-03",
+      "split": "validation",
+      "group": "ood_unary_valid",
+      "arity": 1,
+      "phrase": "ainda prepara o material",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_valid-04",
+      "split": "validation",
+      "group": "ood_unary_valid",
+      "arity": 1,
+      "phrase": "começou a capacitação",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_valid-05",
+      "split": "validation",
+      "group": "ood_unary_valid",
+      "arity": 1,
+      "phrase": "está descansando",
+      "labels": []
+    },
+    {
+      "id": "access_test_codigo-01",
+      "split": "test",
+      "group": "access_test_codigo",
+      "arity": 2,
+      "phrase": "tem credencial de acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_test_codigo-02",
+      "split": "test",
+      "group": "access_test_codigo",
+      "arity": 2,
+      "phrase": "recebeu autorização para utilização de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_test_codigo-03",
+      "split": "test",
+      "group": "access_test_codigo",
+      "arity": 2,
+      "phrase": "possui permissão para entrar em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_test_codigo-04",
+      "split": "test",
+      "group": "access_test_codigo",
+      "arity": 2,
+      "phrase": "está autorizado ao uso de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_test_codigo-05",
+      "split": "test",
+      "group": "access_test_codigo",
+      "arity": 2,
+      "phrase": "conseguiu liberação para acessar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_test_codigo-06",
+      "split": "test",
+      "group": "access_test_codigo",
+      "arity": 2,
+      "phrase": "pode fazer uso de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "reserve_test_confirmacao-01",
+      "split": "test",
+      "group": "reserve_test_confirmacao",
+      "arity": 2,
+      "phrase": "confirmou agendamento de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_test_confirmacao-02",
+      "split": "test",
+      "group": "reserve_test_confirmacao",
+      "arity": 2,
+      "phrase": "fechou uma reserva para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_test_confirmacao-03",
+      "split": "test",
+      "group": "reserve_test_confirmacao",
+      "arity": 2,
+      "phrase": "deixou horário marcado em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_test_confirmacao-04",
+      "split": "test",
+      "group": "reserve_test_confirmacao",
+      "arity": 2,
+      "phrase": "possui vaga reservada em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_test_confirmacao-05",
+      "split": "test",
+      "group": "reserve_test_confirmacao",
+      "arity": 2,
+      "phrase": "assegurou horário de utilização de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_test_confirmacao-06",
+      "split": "test",
+      "group": "reserve_test_confirmacao",
+      "arity": 2,
+      "phrase": "tem uma reserva confirmada de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "ready_test_estado-01",
+      "split": "test",
+      "group": "ready_test_estado",
+      "arity": 1,
+      "phrase": "encontra-se preparada",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_test_estado-02",
+      "split": "test",
+      "group": "ready_test_estado",
+      "arity": 1,
+      "phrase": "completou os preparativos",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_test_estado-03",
+      "split": "test",
+      "group": "ready_test_estado",
+      "arity": 1,
+      "phrase": "já está em condições de começar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_test_estado-04",
+      "split": "test",
+      "group": "ready_test_estado",
+      "arity": 1,
+      "phrase": "está pronto para operar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_test_estado-05",
+      "split": "test",
+      "group": "ready_test_estado",
+      "arity": 1,
+      "phrase": "ficou operacional",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_test_estado-06",
+      "split": "test",
+      "group": "ready_test_estado",
+      "arity": 1,
+      "phrase": "está preparada para o início",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "trained_test_certificado-01",
+      "split": "test",
+      "group": "trained_test_certificado",
+      "arity": 1,
+      "phrase": "terminou a formação técnica",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_test_certificado-02",
+      "split": "test",
+      "group": "trained_test_certificado",
+      "arity": 1,
+      "phrase": "foi instruído no treinamento",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_test_certificado-03",
+      "split": "test",
+      "group": "trained_test_certificado",
+      "arity": 1,
+      "phrase": "finalizou a capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_test_certificado-04",
+      "split": "test",
+      "group": "trained_test_certificado",
+      "arity": 1,
+      "phrase": "concluiu seu curso",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_test_certificado-05",
+      "split": "test",
+      "group": "trained_test_certificado",
+      "arity": 1,
+      "phrase": "participou de formação técnica",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_test_certificado-06",
+      "split": "test",
+      "group": "trained_test_certificado",
+      "arity": 1,
+      "phrase": "recebeu qualificação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_binary_test-01",
+      "split": "test",
+      "group": "ambig_binary_test",
+      "arity": 2,
+      "phrase": "tem utilização acertada com",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_test-02",
+      "split": "test",
+      "group": "ambig_binary_test",
+      "arity": 2,
+      "phrase": "possui uso combinado de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_test-03",
+      "split": "test",
+      "group": "ambig_binary_test",
+      "arity": 2,
+      "phrase": "está autorizado para utilização programada de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_binary_test-04",
+      "split": "test",
+      "group": "ambig_binary_test",
+      "arity": 2,
+      "phrase": "tem acesso com horário previsto para",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "ambig_unary_test-01",
+      "split": "test",
+      "group": "ambig_unary_test",
+      "arity": 1,
+      "phrase": "está habilitado a começar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_test-02",
+      "split": "test",
+      "group": "ambig_unary_test",
+      "arity": 1,
+      "phrase": "reúne condições de atuar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_test-03",
+      "split": "test",
+      "group": "ambig_unary_test",
+      "arity": 1,
+      "phrase": "está apta ao trabalho",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ambig_unary_test-04",
+      "split": "test",
+      "group": "ambig_unary_test",
+      "arity": 1,
+      "phrase": "tem aptidão para operar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "ood_binary_test_cancel-01",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "revogou a autorização de acesso a",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-02",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "desfez o agendamento de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-03",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "foi impedido de usar",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-04",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "renunciou à reserva de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-05",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "retirou a permissão para entrar em",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-06",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "está ao lado de",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-07",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "vendeu",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_cancel-08",
+      "split": "test",
+      "group": "ood_binary_test_cancel",
+      "arity": 2,
+      "phrase": "mediu a temperatura de",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-01",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "suspendeu o treinamento",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-02",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "ainda está em preparação",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-03",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "começou um curso técnico",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-04",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "segue em capacitação",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-05",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "perdeu a condição de operar",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-06",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "está de férias",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-07",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "escreveu uma carta",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_incomplete-08",
+      "split": "test",
+      "group": "ood_unary_test_incomplete",
+      "arity": 1,
+      "phrase": "está gripado",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_unseen-01",
+      "split": "test",
+      "group": "ood_unary_test_unseen",
+      "arity": 1,
+      "phrase": "xqz",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_unseen-02",
+      "split": "test",
+      "group": "ood_unary_test_unseen",
+      "arity": 1,
+      "phrase": "zurfinho",
+      "labels": []
+    },
+    {
+      "id": "ood_unary_test_unseen-03",
+      "split": "test",
+      "group": "ood_unary_test_unseen",
+      "arity": 1,
+      "phrase": "cantou baixinho",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_unseen-01",
+      "split": "test",
+      "group": "ood_binary_test_unseen",
+      "arity": 2,
+      "phrase": "ornitou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_unseen-02",
+      "split": "test",
+      "group": "ood_binary_test_unseen",
+      "arity": 2,
+      "phrase": "flarpou",
+      "labels": []
+    },
+    {
+      "id": "ood_binary_test_unseen-03",
+      "split": "test",
+      "group": "ood_binary_test_unseen",
+      "arity": 2,
+      "phrase": "zzqx",
+      "labels": []
+    }
+  ]
+}
