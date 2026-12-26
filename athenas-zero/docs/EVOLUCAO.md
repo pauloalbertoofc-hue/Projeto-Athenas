@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.6 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** representação linguística 0.0.6 com corpus sintético, tokenização própria e baselines de linguagem avaliados  
+**Edição:** 1.7 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** modelo neural de linguagem 0.0.7 treinado do zero; comparação com baselines, pesos persistidos e geração experimental  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.0.6):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). A comparação neural prevista em H-03 ainda não foi executada. H-04 obteve suporte no módulo simbólico isolado (E-005), mas sua integração neural permanece em aberto. H-05 e H-06 não foram testadas. Nenhuma conclusão generalista decorre desses experimentos.
+**Estado das hipóteses (0.0.7):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. H-04 obteve suporte no módulo simbólico isolado (E-005), mas sua integração neural permanece em aberto. H-05 e H-06 não foram testadas. Nenhuma conclusão generalista decorre desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo cognitivo integrado do diagrama ainda não está implementado; existem a fundação numérica, redes densas próprias com retropropagação, memória simbólica independente e, em 0.0.6, tokenização própria e baselines probabilísticos de linguagem. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O núcleo cognitivo integrado do diagrama ainda não está implementado; existem a fundação numérica, redes densas próprias com retropropagação, memória simbólica independente tokenização própria, baselines probabilísticos de linguagem e, em 0.0.7, um MLP causal treinado do zero com embeddings e geração limitada. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -77,7 +77,7 @@ O núcleo cognitivo integrado do diagrama ainda não está implementado; existem
 | 0.0.4 | Rede multicamadas própria | Retropropagação, XOR, avaliação em exemplos distintos; pesos iniciados do zero | Concluído: 143 testes; 64 verificações de gradiente; XOR 4/4 em cinco sementes |
 | 0.0.5 | Memória e inferência | Fatos com origem, regras, dedução, contradições, recuperação e abstenção quando faltar fundamento | Concluído: 180 testes, 756/756 consultas sintéticas, persistência JSON |
 | 0.0.6 | Representação linguística | Corpus próprio/licenciado, separação de dados, tokenizador próprio, baselines probabilísticos | Concluído: 320 documentos sintéticos próprios, 215 testes, 646 reconstruções, bigramas avaliados |
-| 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Planejado |
+| 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Concluído: 8.561 parâmetros, 248 testes, CE de teste 1,028011, checkpoint e relatório |
 | 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Planejado |
 | 0.0.9 | Integração experimental | Tarefas delimitadas, interfaces entre módulos, comparação por ablação e revisão de riscos | Planejado |
 | 0.1.0 | Protótipo de pesquisa | Conjunto de capacidades demonstradas, relatório reproduzível e limites explícitos; não equivale a uma IA generalista | Meta condicional |
@@ -138,15 +138,24 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Medir entropia cruzada, perplexidade e bits por byte por split; registrar as limitações do corpus.
 - [x] Testar contratos, detecção de duplicatas exatas e normalizadas e persistência do vocabulário; atualizar documentos.
 
-### Próximo trabalho: 0.0.7 — Primeiro modelo neural de linguagem
+### Trabalho realizado: 0.0.7 — Primeiro modelo neural de linguagem
 
-- [ ] Construir representação vetorial de tokens a partir de pesos próprios inicializados por semente, e preditor neural de contexto curto.
-- [ ] Implementar softmax e entropia cruzada numericamente estáveis; derivar gradientes, incluindo a tabela de embeddings.
-- [ ] Formar sequências causais de entrada e alvo exclusivamente do treino, sem cruzar documentos.
-- [ ] Verificar gradientes por diferenças finitas e treinar um modelo pequeno, com orçamento explícito de memória e tempo.
-- [ ] Comparar perdas no mesmo corpus e tokenização com unigramas e bigramas; registrar validação e teste, inclusive se o modelo não superar os baselines.
-- [ ] Implementar geração autorregressiva limitada, tratar possíveis sequências UTF-8 inválidas explicitamente, registrar exemplos, falhas e limites.
-- [ ] Atualizar os dois documentos com teoria e resultados reais.
+- [x] Construir representação vetorial de tokens a partir de pesos próprios inicializados por semente, e preditor neural de contexto curto.
+- [x] Implementar softmax e entropia cruzada numericamente estáveis; derivar gradientes, incluindo a tabela de embeddings.
+- [x] Formar sequências causais de entrada e alvo exclusivamente do treino, sem cruzar documentos.
+- [x] Verificar gradientes por diferenças finitas e treinar um modelo pequeno, com orçamento explícito de memória e tempo.
+- [x] Comparar perdas no mesmo corpus e tokenização com unigramas e bigramas; registrar validação e teste, inclusive se o modelo não superar os baselines.
+- [x] Implementar geração autorregressiva limitada, tratar possíveis sequências UTF-8 inválidas explicitamente, registrar exemplos, falhas e limites.
+- [x] Atualizar os dois documentos com teoria e resultados reais.
+
+### Próximo trabalho: 0.0.8 — Atenção e primeiro Transformer
+
+- [ ] Derivar atenção escalada, projeções Q/K/V, máscara causal, softmax por linha e gradientes.
+- [ ] Implementar atenção causal própria e testes de invariância a sufixos (um token futuro não pode alterar a saída anterior).
+- [ ] Construir bloco Transformer mínimo com posições e conexão residual, contratos de formas e teste de gradientes.
+- [ ] Treinar do zero com orçamento explícito; comparar com MLP 0.0.7, n-gramas e controle de contexto quando viável.
+- [ ] Avaliar geração, métricas e falhas; preservar o checkpoint anterior e documentar a complexidade.
+- [ ] Atualizar os dois documentos.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -203,6 +212,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-023 | 25/12/2026 | UTF-8 byte IDs, BOS/EOS, 64 fusões BPE aprendidas só no treino; sem normalização do texto de entrada | Reversibilidade, independência e tratamento de caracteres inéditos | Implementada em 0.0.6 |
 | D-024 | 25/12/2026 | Unigramas e bigramas com suavização aditiva e avaliação incluindo EOS; bits por byte para comparar tokenizações | Baseline auditável sem modelos externos e métrica adicional em escala comparável | Implementada em 0.0.6 |
 
+| D-025 | 25/12/2026 | MLP causal com janela 4, embeddings 8, tanh 16, softmax completo (BOS excluído) | Primeiro modelo neural auditável sem depender de framework; comparar em BPE64 | Implementada em 0.0.7 |
+| D-026 | 25/12/2026 | Agrupar contextos idênticos e ponderar pelo número de transições; minibatches de 32 grupos, Adam próprio, 22 épocas, seleção pela validação | Reduzir custo computacional sem alterar a perda do lote agrupado; não tocar no teste durante seleção | Implementada em 0.0.7 |
+| D-027 | 25/12/2026 | Checkpoint JSON com vocabulário embutido, relatório com hashes, decodificação limitada gulosa ou por temperatura, indicação explícita de UTF-8 inválido | Persistência exata, reprodução e diagnóstico de falhas de geração | Implementada em 0.0.7 |
+
 ### 7.2 Diário de atualizações
 
 | Data | Versão/etapa | Alteração | Evidência | Próximo passo |
@@ -214,6 +227,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.4 | Camadas densas, inicialização própria, retropropagação e experimento repetido XOR | 143 testes aprovados; 64/64 verificações de gradiente; H-02 apoiada nos cinco casos exploratórios (E-004) | Memória e inferência |
 | 25/12/2026 | 0.0.5 | Memória simbólica, fatos e regras assinados, prova, conflito, abstenção, persistência e limites | 180 testes aprovados; 756/756 consultas sintéticas; baseline 411/756; H-04 apoiada no módulo isolado (E-005) | Representação linguística |
 | 25/12/2026 | 0.0.6 | Corpus próprio, tokenização bytes/BPE, unigramas e bigramas, avaliação de texto reservado | 215 testes aprovados; 646/646 reconstruções; menor CE do bigrama em ambas as tokenizações (E-006) | Modelo neural de linguagem |
+| 25/12/2026 | 0.0.7 | MLP causal, embeddings, retropropagação, Adam, geração limitada, checkpoint próprio | 248 testes aprovados; 41 coordenadas verificadas; CE de teste 1,028011 vs. 1,704568 do bigrama; amostras imperfeitas (E-007) | Atenção causal e Transformer |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -450,6 +464,55 @@ As contagens são da referência independente e coincidiram com as respostas da 
 
 **Matéria estudada:** [Laboratório 0.0.6 — Representação linguística](APOSTILA.md#laboratório-006--representação-linguística).
 
+### 7.2.7 Experimento E-007 — Primeiro modelo neural de linguagem
+
+- **Data e versão:** 25/12/2026, 0.0.7.
+- **Pergunta:** um modelo neural causal com representação aprendida e contexto curto pode reduzir a perda de predição frente às contagens condicionadas do experimento E-006?
+- **Hipótese:** H-03, restrita ao corpus sintético v1 e à tokenização BPE64. Critério de êxito científico: CE de teste inferior ao bigrama; critério de engenharia: derivadas verificadas, treinamento, checkpoint reproduzível e geração inspecionável, mesmo que a hipótese falhe.
+- **Protocolo:** Python 3.12.16, Linux x86_64, somente biblioteca padrão. Mesmos 200/60/60 documentos, manifesto verificado, vocabulário com 322 IDs (321 classes de saída), BPE aprendido só no treino. A divisão de teste já havia sido observada em E-006; não é um novo teste cego. O script reconstrói o vocabulário a partir do treino e rejeita divergência. 10.954 transições de treino (EOS incluído), agrupadas em 675 contextos distintos; 3.267 e 3.266 alvos em validação e teste.
+- **Modelo:** janela causal fixa de quatro tokens, preenchida à esquerda por BOS e reiniciada em cada documento; embeddings aprendidos (8 dimensões), camada tanh (16 dimensões) e logits para todas as 321 classes. 8.561 parâmetros; BOS jamais é alvo. Inicialização aleatória uniforme com escalas dependentes das dimensões e semente 20261225; não há pesos importados. Adam com momentos zerados, taxa 0,01, beta1=0,9, beta2=0,999, epsilon=1e-8; 22 épocas, até 32 grupos por lote, 484 atualizações. Cada grupo contém contagem de alvos; o gradiente é a média ponderada exata do lote. Grupos embaralhados não equivalem a amostragem uniforme de transições individuais.
+- **Seleção:** menor CE de validação entre épocas 0–22, desempate pela primeira época. A avaliação no teste e as quatro amostras são realizadas apenas depois dessa seleção. Não são escolhidos pesos com base nas amostras.
+- **Reprodução:** executar na pasta `athenas-zero`:
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/train_language.py
+# Para regenerar o checkpoint e relatório (sobrescreve os artefatos desta versão):
+PYTHONPATH=src python experiments/train_language.py --write-artifacts
+```
+
+**Resultados observados:** 248 testes aprovados (33 novos), incluindo diferenças finitas centrais em 41 coordenadas dos cinco blocos de parâmetros (tolerância absoluta 2e-8), equivalência de perda/gradiente agrupado versus exemplos repetidos, isolamento de fronteiras, normalização de probabilidades, seleção por validação inclusive época zero, serialização sem perda e verificação das métricas e amostras do checkpoint. Treino/avaliação/serialização: 17,94 s na execução que produziu os artefatos, tempo não garantido em outra CPU. Segunda execução completa, sem sobrescrever artefatos: 18,17 s, mesmas linhas de perda, métricas, seleção e amostras (comparação textual excluiu a linha de tempo).
+
+| Época | CE treino | CE validação |
+|---:|---:|---:|
+| 0 | 5,780092 | 5,778431 |
+| 5 | 3,427807 | 3,438817 |
+| 10 | 2,214020 | 2,246623 |
+| 15 | 1,520537 | 1,570425 |
+| 20 | 1,121961 | 1,172161 |
+| 22 (selecionada) | 1,017360 | 1,066269 |
+
+| Modelo | Split | CE (nats/token) | PPL | Bits/byte |
+|---|---|---:|---:|---:|
+| Unigrama | Validação | 4,299092 | 73,632892 | 3,477406 |
+| Unigrama | Teste | 4,307768 | 74,274505 | 3,460198 |
+| Bigrama | Validação | 1,718982 | 5,578847 | 1,390433 |
+| Bigrama | Teste | 1,704568 | 5,499012 | 1,369188 |
+| MLP causal | Validação | 1,066269 | 2,904523 | 0,862473 |
+| MLP causal | Teste | 1,028011 | 2,795500 | 0,825746 |
+
+Redução relativa da CE de teste do MLP sobre o bigrama: 39,69%; da perplexidade: 49,16%. O mesmo vocabulário e os mesmos alvos permitem comparação direta. A diferença não isola contexto versus capacidade paramétrica, não prova generalização fora dos moldes e não constitui evidência de raciocínio. A validade de UTF-8 do tokenizador não implica validade de sequências de IDs produzidas pelo modelo.
+
+**Amostras não selecionadas a posteriori:** de quatro prompts fixados no script, três produziram bytes UTF-8 válidos, duas atingiram EOS e duas chegaram ao limite de 80 tokens. Sem prompt, decodificação gulosa produziu: “Na sala de estudos, a taião. A conclusão depende da evidência apresentada.” Com prompt “A equipe ”, também gulosa, começou com “registra uma io.” e deteriorou-se. “O grupo ” com T=0,75 (semente 42) gerou texto parcialmente deformado; “Um dragão ” com T=0,75 (semente 43), fora dos moldes típicos, produziu bytes inválidos, exibidos com U+FFFD e indicador `valid_utf8=False`. A geração é autorregressiva, mas ainda não é dialogal ou instrucional. O prompt BPE é tokenizado isoladamente; futuras concatenações podem não reproduzir os mesmos limites de fusão que a tokenização do texto completo.
+
+**Artefatos:** [pesos do MLP](../models/synthetic_pt_v1/causal_mlp_v1.json), [relatório estruturado com histórico e IDs de geração](../models/synthetic_pt_v1/evaluation_v1.json). SHA-256 do checkpoint: `2a0d37e3a68f806886fd2804f30844c56c4b7d95f9b973701e253a64bd8ad135`. O checkpoint salva arquitetura, vocabulário e pesos com round-trip exato, não momentos do otimizador; suporta inferência, não retomada bit a bit do Adam.
+
+**Decisão:** aceitar 0.0.7; H-03 recebe suporte em comparação neural exploratória dentro do corpus. Manter o baseline para futuros experimentos. Não promover o modelo a assistente: possui janela de apenas quatro tokens, dados muito restritos, geração frágil e nenhuma integração simbólica ou crítica. Próxima etapa: atenção causal e Transformer próprio, com avaliação de causalidade, custo e ablações; posteriormente, corpus mais diverso e teste novo independente.
+
+**Matéria estudada:** [Laboratório 0.0.7 — O primeiro modelo neural de linguagem](APOSTILA.md#laboratório-007--o-primeiro-modelo-neural-de-linguagem).
+
+---
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -484,7 +547,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.6, incluindo o manifesto e os arquivos do corpus sintético.
+Estrutura existente da versão 0.0.7, incluindo o corpus, os pesos próprios e o relatório de avaliação.
 
 ```text
 athenas-zero/
@@ -506,6 +569,7 @@ athenas-zero/
       tokenization.py
       corpus.py
       ngram.py
+      language_model.py
   tests/
     test_numerics.py
     test_activations.py
@@ -515,6 +579,7 @@ athenas-zero/
     test_network.py
     test_knowledge.py
     test_language.py
+    test_neural_language.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -523,6 +588,7 @@ athenas-zero/
     infer_knowledge.py
     build_synthetic_corpus.py
     evaluate_language.py
+    train_language.py
   data/
     synthetic_pt_v1/
       manifest.json
@@ -530,6 +596,10 @@ athenas-zero/
       validation.jsonl
       test.jsonl
       tokenizer_bpe64.json
+  models/
+    synthetic_pt_v1/
+      causal_mlp_v1.json
+      evaluation_v1.json
 ```
 
 **Governança:** o estudante/direção define princípios e valida o aprendizado; o assistente de desenvolvimento implementa, testa, explica e propõe alternativas, explicitando decisões não especificadas. Todas as alterações relevantes devem ser registradas neste documento. Este registro não é uma memória automática nem se atualizará sozinho: deverá ser revisitado em cada sessão de trabalho.

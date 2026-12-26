@@ -1,6 +1,8 @@
 """Athenas Zero: independent numerical and neural-learning laboratory."""
 from .activations import Activation
 from .corpus import Corpus, Document, load_corpus
+from .language_model import (Completion, ContextDataset, ContextGroup, EpochResult,
+                             LanguageTrainingResult, NeuralLanguageModel, train_language_model)
 from .ngram import LanguageMetrics, NGramModel
 from .tokenization import BOS, EOS, Tokenizer
 from .knowledge import (
@@ -17,8 +19,10 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.0.6"
+__version__ = "0.0.7"
 __all__ = [
+    "Completion", "ContextDataset", "ContextGroup", "EpochResult", "LanguageTrainingResult",
+    "NeuralLanguageModel", "train_language_model",
     "Activation", "BOS", "EOS", "Corpus", "Document", "LanguageMetrics",
     "NGramModel", "Tokenizer", "load_corpus", "Answer", "Fact", "InferenceLimitError", "InferenceLimits",
     "InferenceResult", "KnowledgeBase", "Literal", "ProofStep", "Rule", "TruthStatus", "Variable",

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.6 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.7 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.6 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica e primeiros baselines probabilísticos de linguagem, com resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.7 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem treinado do zero, com resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -33,6 +33,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Laboratório 0.0.5 — Memória e inferência fundamentada](#laboratório-005--memória-e-inferência-fundamentada)
 - [Capítulo 11 — Linguagem natural e modelos de linguagem](#capítulo-11--linguagem-natural-e-modelos-de-linguagem)
 - [Laboratório 0.0.6 — Representação linguística](#laboratório-006--representação-linguística)
+- [Laboratório 0.0.7 — O primeiro modelo neural de linguagem](#laboratório-007--o-primeiro-modelo-neural-de-linguagem)
 - [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
 - [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
@@ -1689,6 +1690,359 @@ O comando de avaliação comum reconstrói a tabela pelo treino e compara com a 
 
 ---
 
+## Laboratório 0.0.7 — O primeiro modelo neural de linguagem
+
+**Implementação efetiva:** [language_model.py](../src/athenas_zero/language_model.py), [train_language.py](../experiments/train_language.py), [test_neural_language.py](../tests/test_neural_language.py). **Registro experimental:** [E-007](EVOLUCAO.md#727-experimento-e-007--primeiro-modelo-neural-de-linguagem).
+
+### 1. Da tabela de frequências à função parametrizada
+
+No capítulo anterior, a palavra não era um elemento que a máquina conhecesse por definição. Era uma sequência de IDs associada a bytes. O bigrama calculava uma distribuição de probabilidade condicionada ao último ID. O nosso primeiro modelo neural de linguagem substitui a consulta à tabela de contagens por uma função diferenciável com parâmetros compartilhados.
+
+O adjetivo *causal* significa que, ao prever o token de índice \(t\), o modelo usa apenas os tokens anteriores. Não significa que o sistema tenha competência para estabelecer causas e efeitos do mundo real.
+
+Dada uma sequência \(x_1,\ldots,x_T\), queremos modelar sua probabilidade mediante a regra da cadeia:
+
+$
+p(x_1,\ldots,x_T)=\prod_{t=1}^{T}p(x_t\mid x_{<t}).
+$
+
+Na Athenas 0.0.7, aproximamos a dependência completa por uma janela de \(C=4\):
+
+$
+p_\theta(x_t\mid x_{<t}) \approx
+p_\theta(x_t\mid x_{t-C},\ldots,x_{t-1}).
+$
+
+O vetor de parâmetros \(\theta\) não é fornecido por outro modelo. É inicializado aleatoriamente e atualizado por um algoritmo próprio. A função de perda é calculável porque o próximo token do documento é conhecido durante o treinamento. Não há rótulos semânticos manuais.
+
+Esse tipo de aprendizagem é **autossupervisionado**: o próprio texto fornece o alvo de previsão. Não confunda com aprendizagem não supervisionada em sentido estrito nem com reforço por recompensa humana.
+
+### 2. Construção causal dos exemplos
+
+Se uma codificação abstrata de um documento for [11, 12, 13], a sequência real inclui BOS=256 e EOS=257. Para uma janela de tamanho 2, o conjunto de transições é:
+
+| Contexto (entrada) | Próximo token (alvo) |
+|---|---:|
+| (BOS, BOS) | 11 |
+| (BOS, 11) | 12 |
+| (11, 12) | 13 |
+| (12, 13) | EOS |
+
+O preenchimento inicial é feito somente à esquerda. No documento seguinte reinicia-se o contexto. Não se constrói uma transição de EOS para BOS ou para o próximo documento. O alvo jamais é BOS; EOS é uma classe que a rede precisa aprender a prever.
+
+O vazamento de informação ocorre quando uma parte do alvo ou dos dados reservados chega indevidamente à entrada, aos parâmetros ou às escolhas do treinamento. A causalidade é essencial, mas não suficiente: o tokenizador também foi treinado exclusivamente no split de treino. O modelo não aprende a fusão de subpalavras com documentos de validação ou teste.
+
+A classe `ContextDataset.from_texts()` forma os contextos e conta os alvos. Ela armazena como grupos as entradas exatamente iguais, em vez de replicá-las milhares de vezes. Se a entrada \(c\) ocorreu 15 vezes com alvo A e 5 com alvo B, pode-se representar a contribuição do grupo com \(n_{c,A}=15\), \(n_{c,B}=5\).
+
+A identidade que justifica a compactação é:
+
+$
+\sum_{i:c_i=c}-\ln p_\theta(y_i\mid c)
+=\sum_{k=1}^{K}-n_{c,k}\ln p_\theta(k\mid c).
+$
+
+A igualdade permanece após derivar com respeito aos parâmetros, desde que estes sejam os mesmos para todas as ocorrências do lote. Por isso, o gradiente agrupado é exato para o lote representado.
+
+**Atenção:** alterar a maneira de formar lotes muda a trajetória do otimizador. Agrupar e embaralhar 32 contextos não é o mesmo que sortear 32 transições individuais. A implementação pondera a perda de cada lote pelas ocorrências reais, não por uma média desponderada de contextos.
+
+### 3. Embeddings: representação distribuída
+
+Uma codificação one-hot de 322 IDs seria um vetor de 322 posições, com um 1 e os demais elementos zero. Um embedding é uma representação densa de dimensão menor, aprendida durante a otimização. Defina:
+
+$
+E\in\mathbb{R}^{V\times d},\qquad V=322,\quad d=8.
+$
+
+Se \(e_i^{(V)}\) for o vetor one-hot do token \(i\), então:
+
+$
+u_i=E^\top e_i^{(V)}\in\mathbb{R}^{d}.
+$
+
+O código consulta a linha \(E_{i,:}\) diretamente. É uma otimização algorítmica da multiplicação por um vetor one-hot: não há razão para multiplicar as 321 posições nulas.
+
+As oito componentes não têm, previamente, o significado “masculino”, “verbo” ou “objeto”. Seus valores surgem da redução da perda. Proximidade vetorial pode indicar regularidades de contexto, mas não é garantida como similaridade semântica. Em corpus artificial pequeno, a geometria poderá refletir principalmente os moldes das frases.
+
+Para distinguir posição, concatenamos os embeddings em ordem:
+
+$
+r=[u_{c_1};u_{c_2};u_{c_3};u_{c_4}]\in\mathbb{R}^{32}.
+$
+
+A concatenação de [A,B] e de [B,A] produz vetores diferentes, salvo coincidências nos embeddings. A soma simples dos embeddings perderia a informação explícita de ordem. Esta arquitetura não possui o mecanismo de posições e interação flexível entre tokens que será estudado no Transformer.
+
+### 4. Arquitetura e cálculo das dimensões
+
+Seja \(H=16\) a largura oculta e \(K=V-1=321\) o número de classes previstas, pois BOS não é uma classe de saída. O modelo possui cinco blocos:
+
+| Bloco | Forma | Parâmetros |
+|---|---|---:|
+| \(E\), embeddings | 322 × 8 | 2.576 |
+| \(W_1\), camada oculta | 16 × 32 | 512 |
+| \(b_1\), viés oculto | 16 | 16 |
+| \(W_2\), saída | 321 × 16 | 5.136 |
+| \(b_2\), viés de saída | 321 | 321 |
+| **Total** | | **8.561** |
+
+A propagação direta é:
+
+$
+s=W_1r+b_1,\qquad h=\tanh(s),\qquad
+z=W_2h+b_2.
+$
+
+O vetor \(z\in\mathbb{R}^{321}\) contém logits, e não probabilidades. Um logit alto em relação aos demais aumenta a probabilidade prevista. O softmax transforma esses números em uma distribuição categórica:
+
+$
+p_k=\frac{\exp(z_k)}{\sum_{j=1}^{K}\exp(z_j)}.
+$
+
+Para mapear uma classe de saída de volta ao ID do token, o código usa \(k\) quando \(k<256\), e \(k+1\) quando \(k\geq 256\). A classe 256 corresponde ao ID EOS=257. Assim, não existe uma linha de saída no índice referente a BOS. Sua probabilidade é exatamente zero (log-probabilidade infinita negativa na interface).
+
+As escalas de inicialização usadas são \(\sqrt{3/d}\) para embeddings e \(\sqrt{6/(n_{\rm in}+n_{\rm out})}\) para cada matriz afim, em distribuições uniformes simétricas; vieses zero. A escala das matrizes segue o raciocínio da inicialização de Glorot: evitar, desde o início, ativações ou gradientes de magnitude desproporcional. A escolha não garante estabilidade em redes arbitrárias. A semente é 20261225, tanto para inicialização quanto para o gerador que embaralha os grupos.
+
+A expressão “treinar do zero” não significa fixar todos os pesos em zero. Significa que não há pesos derivados de treinamento anterior. A simetria de uma camada inteira iniciada em zero pode impedir que neurônios desenvolvam especializações distintas.
+
+### 5. Log-softmax numericamente estável e entropia cruzada
+
+Calcular \(\exp(1000)\) diretamente em precisão de máquina transborda. Mas a distribuição softmax não muda ao subtrair a mesma constante de todos os logits. Seja \(m=\max_j z_j\). Então:
+
+$
+\begin{aligned}
+\log p_k&=(z_k-m)-\log\sum_j\exp(z_j-m),\\
+p_k&=\frac{\exp(z_k-m)}{\sum_j\exp(z_j-m)}.
+\end{aligned}
+$
+
+Agora todos os expoentes são menores ou iguais a zero e pelo menos uma exponencial vale 1. O denominador não é zero. A perda de um alvo \(y\) é \(-\log p_y\); não precisamos aplicar logaritmo a uma probabilidade arredondada para zero. O código rejeita resultados não finitos em vez de propagá-los.
+
+**Exemplo manual com duas classes.** Tome logits \((\ln3,0)\). Após normalização, as probabilidades são \((3/4,1/4)\). Se o alvo for a segunda classe, a perda será \(\ln 4\approx1,386294\). Se for a primeira, será \(\ln(4/3)\approx0,287682\). A informação necessária é diferente para cada resultado: o evento ao qual o modelo atribuiu menor probabilidade penaliza mais a previsão.
+
+Para um grupo com \(N_c=\sum_k n_{c,k}\) ocorrências, defina:
+
+$
+L_c=-\sum_k n_{c,k}\log p_k
+=N_c\log\sum_j e^{z_j}-\sum_k n_{c,k}z_k .
+$
+
+A perda média de um lote \(B\) é \(L_B=\sum_{c\in B}L_c/N_B\), em que \(N_B=\sum_{c\in B}N_c\). A perplexidade é \(e^{L_B}\). Uma perplexidade 2,8 não significa que o modelo sempre escolha entre exatamente 2,8 palavras; é a média geométrica inversa da probabilidade atribuída aos alvos, nesta unidade de tokenização.
+
+### 6. Derivação da retropropagação
+
+Não memorize simplesmente a expressão “softmax menos o rótulo”. Derivemo-la a partir da perda. O diferencial do log-sum-exp em relação ao logit \(z_j\) vale:
+
+$
+\frac{\partial}{\partial z_j}\log\sum_k e^{z_k}
+=\frac{e^{z_j}}{\sum_k e^{z_k}}=p_j.
+$
+
+Logo, para a perda **somada** do grupo:
+
+$
+\delta_z=\frac{\partial L_c}{\partial z}=N_c p-n_c.
+$
+
+Se houver apenas uma observação, \(N_c=1\) e \(n_c\) é o vetor one-hot do alvo. Para o exemplo de duas classes com alvo na segunda, \(\delta_z=(0,75,-0,75)\). A soma das derivadas é zero: elevar todos os logits pela mesma constante não altera a distribuição.
+
+**Camada de saída.** Cada logit \(z_j=\sum_i W_{2,ji}h_i+b_{2,j}\). Pela regra da cadeia:
+
+$
+\nabla_{W_2}L_c=\delta_z h^\top,\qquad
+\nabla_{b_2}L_c=\delta_z,\qquad
+\delta_h=W_2^\top\delta_z.
+$
+
+Observe a forma do produto externo: um vetor de 321 componentes multiplicado por um vetor linha de 16 componentes produz uma matriz 321 × 16, precisamente a forma de \(W_2\). Se sua equação tiver dimensões diferentes, o erro é estrutural antes de ser numérico.
+
+**Camada oculta.** Como \(\tanh'(s_i)=1-\tanh^2(s_i)\),
+
+$
+\delta_s=\delta_h\odot(1-h\odot h),\qquad
+\nabla_{W_1}L_c=\delta_s r^\top,\qquad
+\nabla_{b_1}L_c=\delta_s,\qquad
+\delta_r=W_1^\top\delta_s.
+$
+
+Aqui \(\odot\) é o produto componente a componente. Os valores intermediários \(r,h,p\) são reutilizados durante a retropropagação.
+
+**Tabela de embeddings.** Dividimos \(\delta_r\) em quatro blocos de oito componentes \(g_1,\ldots,g_4\). Para cada ID \(i\):
+
+$
+\nabla_{E_{i,:}}L_c
+= \sum_{\ell=1}^{C}\mathbf{1}_{c_\ell=i}\,g_\ell^\top.
+$
+
+Se o mesmo token ocorre duas vezes no contexto, somam-se as duas contribuições na mesma linha. Isso é uma operação *scatter-add*, não substituição. Para o contexto (A,A,B,B), tanto A quanto B recebem duas parcelas. Uma linha sem ocorrência em nenhuma entrada do lote recebe gradiente zero pela consulta aos embeddings. A matriz de saída é independente de \(E\), portanto essa afirmação não elimina gradientes nas classes de saída correspondentes.
+
+Por fim, os gradientes dos grupos são acumulados e divididos por \(N_B\). O algoritmo de retropropagação não atualiza os parâmetros durante a construção do gradiente: todas as derivadas de um lote são computadas em relação ao mesmo vetor de pesos.
+
+**Verificação por diferenças finitas.** Para um parâmetro \(\theta_i\), usamos
+
+$
+g_i^{\rm FD}=\frac{L(\theta_i+\varepsilon)-L(\theta_i-\varepsilon)}{2\varepsilon},
+\qquad \varepsilon=10^{-5}.
+$
+
+A diferença deve aproximar o gradiente analítico. Perturbar números extremamente pequenos amplifica o erro de arredondamento; perturbações grandes medem curvatura em vez de derivada local. Em E-007, 41 coordenadas representativas dos cinco blocos foram verificadas com tolerância absoluta de \(2\times10^{-8}\), incluindo embeddings compartilhados de BOS e de um token repetido, linhas não usadas, pesos ocultos, vieses e classes de saída. É evidência dirigida de correção, não prova exaustiva para todos os pesos ou entradas.
+
+### 7. Adam: estimativas de momento e escala adaptativa
+
+A versão 0.0.3 usou descida de gradiente elementar. Agora implementamos Adam, não importado de biblioteca. Seja \(g_t\) o gradiente médio no passo \(t\). Definem-se os momentos:
+
+$
+m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\qquad
+v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2.
+$
+
+O quadrado é elemento a elemento; \(v_t\) é uma média exponencial de quadrados do gradiente, não uma matriz de covariância nem a variância centrada. Ambos os momentos partem de zero. Para corrigir o viés de inicialização:
+
+$
+\widehat m_t=\frac{m_t}{1-\beta_1^t},\qquad
+\widehat v_t=\frac{v_t}{1-\beta_2^t}.
+$
+
+A atualização é:
+
+$
+\theta_{t+1}=\theta_t-\eta
+\frac{\widehat m_t}{\sqrt{\widehat v_t}+\epsilon}.
+$
+
+Para o primeiro passo e um gradiente escalar \(g=2\), com \(\beta_1=0,9\), \(\beta_2=0,999\), temos \(m_1=0,2\), \(v_1=0,004\), \(\widehat m_1=2\), \(\widehat v_1=4\). Com \(\eta=0,01\), a atualização é aproximadamente \(-0,01\), não \(-0,02\) como no SGD simples. A escala se ajusta pela raiz do momento quadrático. Adam não garante que a perda diminua a cada passo, nem que um mínimo global seja atingido.
+
+O experimento executou 22 épocas, cada uma percorrendo 675 grupos embaralhados em lotes de até 32, totalizando \(22\lceil675/32\rceil=484\) atualizações. Após cada época completa, calculam-se as perdas de treino e validação. A época zero também é candidata. Salva-se o conjunto de pesos com menor perda de validação, sem consultar o teste para seleção.
+
+### 8. Custo, organização do código e execução
+
+Complexidade aproximada da propagação direta por grupo: \(O(HCd + KH)\), além das operações de softmax e leitura dos embeddings. A retropropagação é de ordem semelhante. A compactação levou 10.954 ocorrências de treino a 675 contextos únicos; a relação é aproximadamente 16,2, mas esse número não é automaticamente um fator de aceleração medido: há custos de agrupamento, atualizações, validação e memória. A implementação Python prioriza auditabilidade; listas de floats Python ocupam mais memória do que um tensor compacto.
+
+| Componente | Responsabilidade |
+|---|---|
+| `ContextDataset` | Construção de transições causais, agrupadas por contexto, e contagens |
+| `NeuralLanguageModel._forward` | Consulta a embeddings, camada tanh, logits e log-softmax |
+| `_batch` | Perda ponderada e gradientes analíticos dos cinco blocos |
+| `train_language_model` | Adam, embaralhamento, histórico e melhor checkpoint pela validação |
+| `complete` | Geração autorregressiva limitada com diagnóstico de UTF-8 |
+| `to_json / from_json` | Persistência versionada com vocabulário embutido e precisão de pesos preservada |
+
+Na pasta **athenas-zero**, execute:
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/train_language.py
+~~~
+
+O comando com `--write-artifacts` regenera os arquivos desta versão. Para executar o modelo já treinado, sem novo treino:
+
+~~~python
+from pathlib import Path
+from athenas_zero import NeuralLanguageModel
+
+path = Path("models/synthetic_pt_v1/causal_mlp_v1.json")
+model = NeuralLanguageModel.from_json(path.read_text(encoding="utf-8"))
+result = model.complete("A equipe ", max_tokens=80, temperature=0.0)
+print(result.text)
+print(result.stopped_by_eos, result.valid_utf8)
+~~~
+
+A persistência JSON associa os pesos ao próprio tokenizer. Não basta guardar uma matriz de números: se a ordem dos IDs for trocada, os pesos passam a operar em outro sistema de representação. O relatório E-007 registra hashes do manifesto, vocabulário e checkpoint. O retorno após desserialização foi verificado para igualdade exata dos parâmetros e das métricas. O checkpoint é um artefato de inferência, não um snapshot para retomar Adam exatamente: não contém os momentos, a contagem dos passos nem o estado do gerador.
+
+### 9. Resultado real do laboratório
+
+O ambiente de execução foi Python 3.12.16, Linux x86_64. O modelo treinou em aproximadamente 17,94 segundos na execução que produziu o checkpoint, incluindo avaliação e serialização. A repetição sem sobrescrever o checkpoint durou 18,17 segundos e produziu as mesmas linhas de perdas, métricas, seleção e amostras. Foram aprovados 248 testes, dos quais 33 acrescentados nesta versão.
+
+| Época | CE de treino (nats/token) | CE de validação |
+|---:|---:|---:|
+| 0 | 5,780092 | 5,778431 |
+| 5 | 3,427807 | 3,438817 |
+| 10 | 2,214020 | 2,246623 |
+| 15 | 1,520537 | 1,570425 |
+| 20 | 1,121961 | 1,172161 |
+| 22 | 1,017360 | 1,066269 |
+
+A época 22 obteve a menor perda de validação dentro do orçamento. Não se conclui que 22 seja o número globalmente ótimo de épocas. O modelo ainda poderia melhorar, ou sobreajustar, com mais treinamento. A diferença treino–validação na época 22 é cerca de 0,049 nats/token.
+
+| Modelo BPE64 | CE validação | PPL validação | CE teste | PPL teste | Bits/byte teste |
+|---|---:|---:|---:|---:|---:|
+| Unigrama | 4,299092 | 73,632892 | 4,307768 | 74,274505 | 3,460198 |
+| Bigrama | 1,718982 | 5,578847 | 1,704568 | 5,499012 | 1,369188 |
+| MLP causal | 1,066269 | 2,904523 | 1,028011 | 2,795500 | 0,825746 |
+
+A redução relativa de entropia cruzada no teste é \((1,704568-1,028011)/1,704568\approx39,69\%\). A perplexidade cai aproximadamente 49,16%. A comparação é legítima porque todos os modelos usaram exatamente o mesmo tokenizer e os mesmos 3.266 alvos de teste, inclusive EOS. Os 5.866 bytes originais do teste permitem calcular bits/byte, com custo do EOS incluído no numerador. Isso não demonstra que o modelo possa responder a uma pergunta nem que o MLP supere todo modelo de contagens. O bigrama utiliza um token anterior, enquanto o MLP utiliza quatro e capacidade paramétrica diferente. Um controle de contexto igual e ablações de embeddings, largura e janela seriam necessários para atribuir causalmente a melhoria.
+
+### 10. Geração autorregressiva e diagnóstico de falhas
+
+Durante a avaliação, o modelo sempre recebe os contextos verdadeiros do documento. Na geração, recebe os tokens que ele próprio produziu. Essa discrepância distribucional, associada ao chamado *exposure bias*, faz um erro se propagar: um token deformado pode levar a um contexto que raramente apareceu no corpus.
+
+A geração codifica o prompt, preenche à esquerda quando necessário e mantém os quatro IDs anteriores. Se a classe selecionada for EOS, termina. Caso contrário, anexa o token e desloca a janela. O limite de tokens impede um laço potencialmente interminável. O resultado devolve apenas a continuação, com IDs e indicadores de término/validade.
+
+Na decodificação gulosa, escolhe-se a classe de maior logit. Em empates, escolhe-se a primeira classe conforme a ordem dos IDs. Na amostragem por temperatura \(T>0\):
+
+$
+p_k^{(T)}=\frac{\exp((z_k-m)/T)}{\sum_j\exp((z_j-m)/T)}.
+$
+
+Temperaturas baixas concentram a probabilidade; temperaturas altas suavizam a distribuição. A temperatura zero é tratada por uma regra de argmax separada, não por divisão por zero. O código estabelece intervalo válido para temperatura e usa um gerador com semente explícita.
+
+Uma sequência gerada, embora composta exclusivamente por IDs aprendidos ou bytes conhecidos, pode não ser UTF-8 válido. Nem todos os bytes são caracteres isolados; alguns requerem sucessores específicos. A função tenta decodificação estrita e, se falhar, devolve a representação com U+FFFD e sinalizador `valid_utf8=False`. Os IDs originais continuam disponíveis. É um erro verificável, não corrigido por outro modelo. Também se deve lembrar que BPE do prompt isolado e BPE do texto completo podem ter limites de fusão distintos na fronteira da continuação.
+
+Amostras observadas (não editadas para parecerem melhores):
+
+- Prompt vazio, gulosa: “Na sala de estudos, a taião. A conclusão depende da evidência apresentada.” Terminou em EOS, mas “taião” não é a expressão adequada.
+- Prompt “A equipe ”, gulosa: começou com “registra uma io.”, seguiu com palavras deformadas e terminou em EOS.
+- Prompt “O grupo ”, T=0,75 e semente 42: gerou fragmentos compatíveis com os moldes, mas muitos tokens incoerentes; atingiu o limite de 80 tokens.
+- Prompt “Um dragão ”, T=0,75 e semente 43: sequência fora dos moldes, incluindo bytes inválidos; indicador falso e limite de 80 tokens.
+
+Todas as sequências de IDs e resultados integrais estão no [relatório](../models/synthetic_pt_v1/evaluation_v1.json). A presença de uma frase gramatical parcial não prova compreensão; a CE mede a atribuição de probabilidade aos alvos verdadeiros, não a factualidade nem a consistência da geração. Um sistema sério deve expor casos desfavoráveis.
+
+### 11. Limitações científicas e próximos experimentos
+
+A evidência é restrita aos 320 documentos sintéticos que compartilham moldes. Não há duplicatas exatas ou normalizadas entre splits, mas semelhanças estruturais podem tornar o problema muito mais fácil que a linguagem real. O teste utilizado já havia sido medido na versão anterior; não equivale a um conjunto novo, independente e cego ao desenvolvimento do projeto. Não há inferência estatística sobre uma população de textos naturais, replicação em múltiplas sementes ou avaliação de robustez temática.
+
+O tamanho fixo de contexto (quatro tokens, não quatro palavras) impede dependências que atravessam essa janela. O modelo não realiza recuperação simbólica, busca externa, revisão crítica ou seguimento de instruções. Não há, portanto, justificativa para chamá-lo de LLM generalista. Um corpus mais amplo, autorizado e com avaliação desafiadora será essencial.
+
+Para a próxima etapa, desejamos que uma representação considere relações entre posições em vez de apenas concatenação fixa. Isso nos conduz à atenção. Antes de comparar desempenho, deveremos provar/testar a causalidade do bloco: modificar um token futuro não pode alterar a predição de um token presente.
+
+### 12. Exercícios de formação e respostas justificadas
+
+**1 — Dimensões.** Calcule o número de parâmetros para \(V=322,C=6,d=12,H=32,K=321\). Não conte o BOS como classe prevista.
+
+*Resposta:* \(Vd+H(Cd)+H+KH+K=3864+2304+32+10272+321=16793\). Cada parcela tem origem em um bloco específico.
+
+**2 — Causalidade.** Para os documentos [A,B] e [C,D], com janela 2, escreva as transições e indique uma transição proibida.
+
+*Resposta:* (BOS,BOS)→A, (BOS,A)→B, (A,B)→EOS; reinício (BOS,BOS)→C, (BOS,C)→D, (C,D)→EOS. Uma passagem do primeiro EOS para C é proibida. Usar B como entrada para prever A também viola causalidade.
+
+**3 — Gradiente da entropia cruzada.** Em uma distribuição de duas classes, \(p=(0,6;0,4)\), o mesmo contexto aparece dez vezes: sete alvos A e três B. Calcule o gradiente somado em logits e sua média.
+
+*Resposta:* \(10p-(7,3)=(-1,1)\); média \((-0,1,0,1)\). O passo de descida aumenta o logit relativo de A, cuja frequência empírica é maior que a probabilidade prevista.
+
+**4 — Embeddings compartilhados.** O contexto (A,A) tem gradiente de concatenação \((1,2,-3,4)\), com dimensão de embedding 2. Qual gradiente chega à linha A?
+
+*Resposta:* \((1,2)+(-3,4)=(-2,6)\). Substituir o primeiro pelo segundo seria errado porque as duas ocorrências dependem do mesmo parâmetro.
+
+**5 — Softmax estável.** Para logits (1000,999), calcule a razão de probabilidades e o valor aproximado da primeira.
+
+*Resposta:* a razão é \(e^{1000-999}=e\); após deslocamento por 1000, \(p_1=1/(1+e^{-1})\approx0,731059\). Nunca é necessário calcular \(e^{1000}\).
+
+**6 — Adam.** Derive a primeira variação de um peso cuja derivada é -3 com \(\eta=0,01,\beta_1=0,9,\beta_2=0,999\).
+
+*Resposta:* \(\widehat m_1=-3,\widehat v_1=9\). Subtrai-se \(0,01(-3)/(3+\epsilon)\): o peso aumenta aproximadamente 0,01. Justifique por que os passos seguintes não dependem apenas do gradiente atual.
+
+**7 — Métricas.** Uma validação possui CE=1,2 nats/token e 500 alvos para 900 bytes. Determine perplexidade e bits/byte.
+
+*Resposta:* \(e^{1,2}\approx3,3201\) e \(1,2\cdot500/(900\ln2)\approx0,9618\). O denominador de bits/byte é o número de bytes do texto original, não os tokens.
+
+**8 — Julgamento de evidência.** Se alguém afirmar que “a Athenas entende português porque sua perplexidade caiu pela metade”, formule uma refutação.
+
+*Resposta:* a melhora é na predição de próximos tokens de documentos sintéticos, usando um contexto maior e um vocabulário fixo; não mede semântica, compreensão factual ou instruções. As amostras exibem deformações e falhas UTF-8. Proponha testes independentes de generalização, tarefas de compreensão com referência e ablações que isolem a arquitetura.
+
+**9 — Estudo computacional.** Reproduza o experimento, compare os pesos carregados com o relatório, depois execute uma ablação de janela 1, mantendo o corpus, tokenizador, orçamento e demais dimensões. Registre mudanças no parâmetro total, tempo e CE. A ablação é proposta para o estudante; não foi executada em E-007. Para comparar variantes repetidamente, use validação e reserve um novo teste independente para a conclusão final.
+
+**Ponte para 0.0.8:** a Athenas passou do cálculo de probabilidades por contagens para aprendizado neural de previsões com embeddings. A seguir, estudaremos como construir, derivar e verificar uma camada de atenção causal, incorporá-la a um Transformer pequeno e testá-la contra o baseline neural existente.
+
+---
+
 ## Capítulo 12 — Atenção e Transformers
 
 ### 12.1 O problema de contexto
@@ -1862,7 +2216,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O próximo ciclo será um modelo neural de linguagem treinado do zero.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). O próximo ciclo será atenção causal e um Transformer pequeno.
 
 ---
 
