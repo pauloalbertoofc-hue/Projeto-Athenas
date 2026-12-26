@@ -11,6 +11,7 @@ from .knowledge import (
     Answer, Fact, InferenceLimitError, InferenceLimits, InferenceResult,
     KnowledgeBase, Literal, ProofStep, Rule, TruthStatus, Variable,
 )
+from .certificate import CertificateCode, CertificateIssue, CertificateResult, verify_certificate
 from .integration import (AthenasEngine, Draft, EngineResult, IssueKind, NeuralPhraseRanker,
                           PhraseChoice, PhraseScore, QueryRequest, Review, ReviewIssue, RunStatus,
                           choose_phrasing, formulations, grounded_draft, review_draft)
@@ -24,8 +25,9 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.0.9"
+__version__ = "0.1.0"
 __all__ = [
+    "CertificateCode", "CertificateIssue", "CertificateResult", "verify_certificate",
     "AthenasEngine", "Draft", "EngineResult", "IssueKind", "NeuralPhraseRanker",
     "PhraseChoice", "PhraseScore", "QueryRequest", "Review", "ReviewIssue", "RunStatus",
     "choose_phrasing", "formulations", "grounded_draft", "review_draft",

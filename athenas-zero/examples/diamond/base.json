@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "facts": [
+    {
+      "literal": {
+        "predicate": "edge",
+        "negative": false,
+        "terms": [
+          "A",
+          "B"
+        ]
+      },
+      "source": "exemplo-fonte-1"
+    },
+    {
+      "literal": {
+        "predicate": "edge",
+        "negative": false,
+        "terms": [
+          "B",
+          "D"
+        ]
+      },
+      "source": "exemplo-fonte-2"
+    },
+    {
+      "literal": {
+        "predicate": "edge",
+        "negative": false,
+        "terms": [
+          "A",
+          "C"
+        ]
+      },
+      "source": "exemplo-fonte-3"
+    },
+    {
+      "literal": {
+        "predicate": "edge",
+        "negative": false,
+        "terms": [
+          "C",
+          "D"
+        ]
+      },
+      "source": "exemplo-fonte-4"
+    },
+    {
+      "literal": {
+        "predicate": "reach",
+        "negative": true,
+        "terms": [
+          "A",
+          "D"
+        ]
+      },
+      "source": "exemplo-registro-negativo"
+    }
+  ],
+  "rules": [
+    {
+      "name": "edge_reach",
+      "premises": [
+        {
+          "predicate": "edge",
+          "negative": false,
+          "terms": [
+            {
+              "variable": "x"
+            },
+            {
+              "variable": "y"
+            }
+          ]
+        }
+      ],
+      "conclusion": {
+        "predicate": "reach",
+        "negative": false,
+        "terms": [
+          {
+            "variable": "x"
+          },
+          {
+            "variable": "y"
+          }
+        ]
+      }
+    },
+    {
+      "name": "path_extend",
+      "premises": [
+        {
+          "predicate": "reach",
+          "negative": false,
+          "terms": [
+            {
+              "variable": "x"
+            },
+            {
+              "variable": "z"
+            }
+          ]
+        },
+        {
+          "predicate": "edge",
+          "negative": false,
+          "terms": [
+            {
+              "variable": "z"
+            },
+            {
+              "variable": "y"
+            }
+          ]
+        }
+      ],
+      "conclusion": {
+        "predicate": "reach",
+        "negative": false,
+        "terms": [
+          {
+            "variable": "x"
+          },
+          {
+            "variable": "y"
+          }
+        ]
+      }
+    }
+  ]
+}

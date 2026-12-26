@@ -194,7 +194,7 @@ def alternative_proof_stress():
            ProofStep(q,(),"path_extend",(intermediate,second),2))
     candidate=Draft((Answer(q,TruthStatus.SUPPORTED,proof,()),))
     review=review_draft(sc.request,candidate,closure)
-    repaired=AthenasEngine(sc.knowledge).solve(sc.request,candidate=candidate)
+    repaired=AthenasEngine(sc.knowledge,proof_mode="canonical").solve(sc.request,candidate=candidate)
     return {"independent_valid_before":quality(sc,candidate),"alert":not review.approved,
             "issues":[i.kind.value for i in review.issues],"independent_valid_after":quality(sc,repaired.answer),
             "canonical_midpoint":selected,"alternate_midpoint":other}
@@ -217,14 +217,14 @@ def evaluate(split,seed,count,ranker):
         counts["queries"]+=len(sc.expected)
         counts["retrieval_full_correct"]+=quality(sc,direct)
         counts["inference_full_correct"]+=quality(sc,clean)
-        engine=AthenasEngine(sc.knowledge,ranker=ranker)
+        engine=AthenasEngine(sc.knowledge,ranker=ranker,proof_mode="canonical")
         t=perf_counter();result=engine.solve(sc.request);timing["engine_seconds"]+=perf_counter()-t
         counts["integrated_full_correct"]+=quality(sc,result.answer)
         counts["integrated_correct"]+=sum(a.status is r for a,r in zip(result.answer.answers,sc.expected)) if result.answer else 0
         counts["integrated_revised"]+=result.revised
         counts["neural_phrases"]+=sum(p.neural for p in result.phrases)
         # Deliberately low fact budget: no partial answer may be released.
-        blocked=AthenasEngine(sc.knowledge,limits=InferenceLimits(max_facts=1)).solve(sc.request)
+        blocked=AthenasEngine(sc.knowledge,limits=InferenceLimits(max_facts=1),proof_mode="canonical").solve(sc.request)
         counts["budget_abstentions"]+=blocked.status is RunStatus.ABSTAINED and blocked.answer is None
         case={"case":sc.name,"queries":[str(q) for q in sc.request.queries],"expected":[s.value for s in sc.expected],
               "retrieval":[a.status.value for a in direct.answers],"inference":[a.status.value for a in clean.answers],

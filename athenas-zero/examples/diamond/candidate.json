@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "answers": [
+    {
+      "query": {
+        "predicate": "reach",
+        "terms": [
+          "A",
+          "D"
+        ],
+        "negative": false
+      },
+      "status": "conflict",
+      "support": [
+        {
+          "literal": {
+            "predicate": "edge",
+            "terms": [
+              "A",
+              "C"
+            ],
+            "negative": false
+          },
+          "sources": [
+            "exemplo-fonte-3"
+          ],
+          "rule": null,
+          "premises": [],
+          "round": 0
+        },
+        {
+          "literal": {
+            "predicate": "edge",
+            "terms": [
+              "C",
+              "D"
+            ],
+            "negative": false
+          },
+          "sources": [
+            "exemplo-fonte-4"
+          ],
+          "rule": null,
+          "premises": [],
+          "round": 0
+        },
+        {
+          "literal": {
+            "predicate": "reach",
+            "terms": [
+              "A",
+              "C"
+            ],
+            "negative": false
+          },
+          "sources": [],
+          "rule": "edge_reach",
+          "premises": [
+            {
+              "predicate": "edge",
+              "terms": [
+                "A",
+                "C"
+              ],
+              "negative": false
+            }
+          ],
+          "round": 1
+        },
+        {
+          "literal": {
+            "predicate": "reach",
+            "terms": [
+              "A",
+              "D"
+            ],
+            "negative": false
+          },
+          "sources": [],
+          "rule": "path_extend",
+          "premises": [
+            {
+              "predicate": "reach",
+              "terms": [
+                "A",
+                "C"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "edge",
+              "terms": [
+                "C",
+                "D"
+              ],
+              "negative": false
+            }
+          ],
+          "round": 2
+        }
+      ],
+      "refutation": [
+        {
+          "literal": {
+            "predicate": "reach",
+            "terms": [
+              "A",
+              "D"
+            ],
+            "negative": true
+          },
+          "sources": [
+            "exemplo-registro-negativo"
+          ],
+          "rule": null,
+          "premises": [],
+          "round": 0
+        }
+      ]
+    },
+    {
+      "query": {
+        "predicate": "reach",
+        "terms": [
+          "A",
+          "B"
+        ],
+        "negative": false
+      },
+      "status": "supported",
+      "support": [
+        {
+          "literal": {
+            "predicate": "edge",
+            "terms": [
+              "A",
+              "B"
+            ],
+            "negative": false
+          },
+          "sources": [
+            "exemplo-fonte-1"
+          ],
+          "rule": null,
+          "premises": [],
+          "round": 0
+        },
+        {
+          "literal": {
+            "predicate": "reach",
+            "terms": [
+              "A",
+              "B"
+            ],
+            "negative": false
+          },
+          "sources": [],
+          "rule": "edge_reach",
+          "premises": [
+            {
+              "predicate": "edge",
+              "terms": [
+                "A",
+                "B"
+              ],
+              "negative": false
+            }
+          ],
+          "round": 1
+        }
+      ],
+      "refutation": []
+    },
+    {
+      "query": {
+        "predicate": "reach",
+        "terms": [
+          "D",
+          "A"
+        ],
+        "negative": false
+      },
+      "status": "unknown",
+      "support": [],
+      "refutation": []
+    }
+  ]
+}

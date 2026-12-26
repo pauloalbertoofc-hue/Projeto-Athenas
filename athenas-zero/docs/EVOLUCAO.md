@@ -1,8 +1,8 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.9 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** integração neuro-simbólica delimitada 0.0.9, com revisão de respostas estruturadas, abstenção e seleção neural de formulações verificadas  
-**Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
+**Edição:** 2.0 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo operacional de pesquisa 0.1.0, CLI local, protocolo JSON e verificação genérica de certificados de prova  
+**Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
 
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.0.9):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005) e na integração delimitada de E-009: 144/240 estados corretos por recuperação direta versus 240/240 por inferência e fluxo integrado, em grafos sintéticos inéditos. H-05 recebe suporte exploratório: 384/384 rascunhos corrompidos detectados e reparados, 0/48 alertas em rascunhos canônicos corretos; um teste adicional com prova alternativa válida revelou falso alerta da exigência canônica. A seleção neural de frases não melhora nem decide a exatidão factual, verificada por regras; H-06 permanece não testada. Nenhuma conclusão generalista decorre desses experimentos.
+**Estado das hipóteses (0.1.0):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005) e na integração delimitada de E-009: 144/240 estados corretos por recuperação direta versus 240/240 por inferência e fluxo integrado, em grafos sintéticos inéditos. H-05 recebe suporte exploratório: 384/384 rascunhos corrompidos detectados e reparados, 0/48 alertas em rascunhos canônicos corretos; um teste adicional com prova alternativa válida revelou falso alerta da exigência canônica. E-010 estendeu H-04/H-05 a três famílias inéditas de regras sintéticas: 240/240 estados, 48/48 candidatos adulterados rejeitados e reparados, e 6/6 provas alternativas válidas aceitas sem reparo (6/6 falsos alertas no modo canônico anterior). A aceitação de 174 certificados mediu conformidade por verificador de regras separado do encadeamento. A seleção neural de frases não melhora nem decide a exatidão factual, verificada por regras; H-06 permanece não testada. Nenhuma conclusão generalista decorre desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O diagrama é uma arquitetura de investigação, não uma promessa de desempenho. Existem fundação numérica, redes densas próprias, memória simbólica, tokenização, baselines, MLP causal e Transformer de um bloco. Em 0.0.9 implementamos um primeiro fluxo integrado delimitado: consultas estruturadas → recuperação direta → fecho lógico → revisão e reparo → nova revisão → seleção neural restrita de formulações → apresentação com provas. A integração não inclui compreensão de entrada livre, planejamento aberto, aprendizagem autônoma ou geração livre fundamentada. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O diagrama é uma arquitetura de investigação, não uma promessa de desempenho. Existem fundação numérica, redes densas próprias, memória simbólica, tokenização, baselines, MLP causal e Transformer de um bloco. Em 0.0.9 implementamos um primeiro fluxo integrado delimitado: consultas estruturadas → recuperação direta → fecho lógico → revisão e reparo → nova revisão → seleção neural restrita de formulações → apresentação com provas. Em 0.1.0 o fluxo é acessível por CLI local e protocolo JSON; o revisor verifica qualquer certificado válido na linguagem de regras suportada, preservando a checagem de ambos os lados no fecho. A integração não inclui compreensão de entrada livre, planejamento aberto, aprendizagem autônoma ou geração livre fundamentada. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -80,7 +80,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Concluído: 8.561 parâmetros, 248 testes, CE de teste 1,028011, checkpoint e relatório |
 | 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Concluído: dois modelos próprios de 9.345 parâmetros, 274 testes, resultado negativo da atenção aprendida frente aos controles |
 | 0.0.9 | Integração experimental | Tarefas delimitadas, interfaces entre módulos, comparação por ablação e revisão de riscos | Concluído: 311 testes; 240 consultas de teste, 384 defeitos injetados e revisados; limitação de provas alternativas registrada |
-| 0.1.0 | Protótipo de pesquisa | Conjunto de capacidades demonstradas, relatório reproduzível e limites explícitos; não equivale a uma IA generalista | Meta condicional |
+| 0.1.0 | Protótipo de pesquisa | Conjunto de capacidades demonstradas, relatório reproduzível e limites explícitos; não equivale a uma IA generalista | Concluído: CLI e protocolo JSON, verificador de certificados, 354 testes, aceitação E-010 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -165,13 +165,21 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Manter MLP e Transformer como modelos de pesquisa independentes; não promover a atenção aprendida com o resultado negativo de E-008. A investigação adicional com múltiplas sementes, taxas, janela e novo teste independente permanece pendente.
 - [x] Documentar resultados e atualizar a apostila, sem transformar a integração em promessa de IA generalista.
 
-### Próximo trabalho: 0.1.0 — Primeiro protótipo de pesquisa
+### Trabalho realizado: 0.1.0 — Primeiro protótipo de pesquisa
 
-- [ ] Preparar interface de linha de comando ou API estruturada local, com entrada de base e consultas, respostas auditáveis e explicação da abstenção.
-- [ ] Incorporar verificação de provas alternativas válidas (generalizar o verificador de regras e premissas, sem sacrificar procedência).
-- [ ] Consolidar execução e documentação de instalação, formato de dados, relatórios e testes de regressão.
-- [ ] Definir suíte de aceitação inédita com tarefas além dos grafos; relatar cobertura, falhas e custo.
-- [ ] Preservar a fronteira entre protótipo de pesquisa e assistente generalista; elaborar plano posterior para compreensão de linguagem, crítica aprendida e corpus autorizado mais amplo.
+- [x] Preparar interface de linha de comando ou API estruturada local, com entrada de base e consultas, respostas auditáveis e explicação da abstenção.
+- [x] Incorporar verificação de provas alternativas válidas (generalizar o verificador de regras e premissas, sem sacrificar procedência).
+- [x] Consolidar execução e documentação de instalação, formato de dados, relatórios e testes de regressão.
+- [x] Definir suíte de aceitação inédita com tarefas além dos grafos; relatar cobertura, falhas e custo.
+- [x] Preservar a fronteira entre protótipo de pesquisa e assistente generalista; elaborar plano posterior para compreensão de linguagem, crítica aprendida e corpus autorizado mais amplo.
+
+### Próxima fase proposta: 0.1.1 — Interpretação controlada de linguagem
+
+- [ ] Definir uma gramática de português controlado para converter enunciados delimitados a literais/consultas, sem inferir entidades ou regras ocultas.
+- [ ] Projetar resolução explícita de ambiguidade e política de confirmação/abstenção antes da inferência.
+- [ ] Avaliar interpretação em tarefas inéditas com rótulos independentes; medir cobertura, exatidão, falsos aceites e custo.
+- [ ] Preservar o protocolo estruturado como referência e interface estável de auditoria.
+- [ ] Manter a investigação de tokenização/atenção/corpus autorizado mais amplo e crítica aprendida como linhas adicionais, com novos testes e múltiplas sementes.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -241,6 +249,11 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-033 | 25/12/2026 | MLP 0.0.7 seleciona frases fixas semanticamente aprovadas pelo menor custo logarítmico por byte; fallback determinístico e snapshot de pesos | Integrar o modelo neural sem delegar decisões de verdade, mantendo Transformer em pesquisa | Implementada em 0.0.9 |
 | D-034 | 25/12/2026 | Avaliação nova por grafos, oráculo BFS/DFS e verificação de provas específicos independentes do motor, 8 defeitos pareados e estresse de prova alternativa | Medir H-04/H-05 e expor falso alerta da revisão canônica | Implementada em 0.0.9 |
 
+| D-035 | 25/12/2026 | Certificado genérico: fontes reais por literal assinado, substituição consistente, regra e premissas declaradas, ranks acíclicos e relevância ao alvo | Aceitar provas alternativas sem exigir coincidência com o caminho canônico; manter checagem do estado completo pelo fecho | Implementada em 0.1.0 |
+| D-036 | 25/12/2026 | Modo geral por padrão no orquestrador; modo canônico explicitamente reservado ao replay de E-009 | Corrigir falso alerta sem reescrever os resultados históricos | Implementada em 0.1.0 |
+| D-037 | 25/12/2026 | CLI local via módulo Python, JSON schema 1 estrito, códigos de saída 0/2/3, limites e manual | Protótipo reproduzível sem dependências de execução, servidor ou APIs externas | Implementada em 0.1.0 |
+| D-038 | 25/12/2026 | Aceitação em três famílias de regras, oráculo booleano independente, provas alternativas e subprocessos CLI | Testar generalidade além dos grafos e a interface efetivamente executada | Implementada em 0.1.0 |
+
 ### 7.2 Diário de atualizações
 
 | Data | Versão/etapa | Alteração | Evidência | Próximo passo |
@@ -255,6 +268,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.7 | MLP causal, embeddings, retropropagação, Adam, geração limitada, checkpoint próprio | 248 testes aprovados; 41 coordenadas verificadas; CE de teste 1,028011 vs. 1,704568 do bigrama; amostras imperfeitas (E-007) | Atenção causal e Transformer |
 | 25/12/2026 | 0.0.8 | Transformer causal próprio, atenção uniforme retreinada, gradientes analíticos, normalização e diagnósticos | 274 testes; 304 verificações de gradiente; 240 comparações de prefixo do checkpoint; atenção aprendida CE teste 1,558418 vs. uniforme 1,003771 e MLP 1,028011 | Integração experimental, crítica e pesquisa complementar de atenção |
 | 25/12/2026 | 0.0.9 | Orquestrador, consultas estruturadas, revisão, reparo, abstenção, ranker neural de formulações | 311 testes; 240/240 estados de teste, 384/384 defeitos detectados e reparados; uma prova alternativa válida reprovada (E-009) | Protótipo 0.1.0 |
+| 25/12/2026 | 0.1.0 | Verificador genérico, CLI e protocolo JSON, manual e aceitação além dos grafos | 354 testes, 240/240 estados, 174/174 certificados, 6/6 alternativas aceitas sem reparo, 10/10 cenários CLI (E-010) | Interpretação controlada 0.1.1 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -647,6 +661,46 @@ No protocolo pareado canônico, TP=384, FP=0, FN=0, TN=48; sensibilidade, precis
 
 ---
 
+### 7.2.10 Experimento E-010 — Protótipo operacional e verificação genérica de provas
+
+- **Data e versão:** 25/12/2026, 0.1.0.
+- **Pergunta:** o revisor pode aceitar derivações alternativas válidas, rejeitar certificados adulterados e operar por uma interface local estável, mantendo as garantias relativas à base e respeitando abstenção?
+- **Critérios:** compilação/execução sem dependências de runtime externas; CLI com exemplos e protocolo estrito, verificador de certificado independente do encadeamento; estados concordantes com um oráculo de referência em famílias diferentes de grafos, aceitação de alternativas, rejeição e reparo de corrupção, abstenção com orçamento insuficiente. Sem regressão na suíte histórica.
+- **Certificados:** `verify_certificate` verifica um DAG finito de etapas de uma polaridade. Um fato-base deve citar um subconjunto não vazio e sem duplicatas de fontes efetivamente presentes para aquele literal assinado. Uma etapa derivada cita nome de regra e premissas ground na ordem declarada, sem fontes próprias. O verificador constrói uma única substituição consistente de variáveis ao verificar conclusão e premissas, preservando sinal, predicado, aridade, constantes e termos repetidos. Todas as dependências existem e têm rank estritamente inferior; raiz presente, passos únicos e relevantes, máximo 10.000 etapas por certificado. Uma ordem diferente de apresentação e ranks válidos não canônicos são permitidos. Não verifica ausência da polaridade oposta: o revisor completo ainda exige fecho completo e estado de quatro valores, com certificado válido para cada polaridade presente e nenhum certificado para a ausente.
+- **Compatibilidade:** o orquestrador 0.1.0 fornece a base confiável ao revisor, usando modo geral por padrão. O modo canônico permanece como opt-in e E-009 o invoca explicitamente, preservando o relatório histórico. A mudança não reestima pesos. O checkpoint MLP 0.0.7 continua com SHA-256 `2a0d37e3a68f806886fd2804f30844c56c4b7d95f9b973701e253a64bd8ad135`; todos os checkpoints anteriores foram preservados.
+- **Interface:** `python -m athenas_zero`, comandos demo/query/verify-proof, formatos texto/JSON, entradas UTF-8 schema 1 com chaves únicas, campos exatos, sem NaN/infinito ou surrogates isolados; máximo 8 MiB por arquivo, orçamentos explícitos. A interface é local e não inicia servidor; códigos 0 (verificado), 2 (entrada inválida), 3 (abstenção ou prova inválida). O resultado serializa apenas a resposta verificada, com diagnósticos da revisão; rascunhos não verificados não são publicados como resposta. Ranker opcional de checkpoint próprio MLP ou Transformer (o formato por si só não autentica origem de um arquivo externo). Manual: [OPERACAO.md](OPERACAO.md); dados fictícios: [examples/diamond](../examples/diamond).
+- **Protocolo:** Python 3.12.16 Linux x86_64. Três famílias novas sintéticas: laboratório fictício (junção de reserva/treinamento), registros (variável repetida e constante exigida), inventário (junção item/local e constante de reserva). Cada uma enumera todas as 16 combinações de quatro flags booleanas de fatos; total 48 bases com nomes disjuntos, cinco consultas por caso. O oráculo de estados usa a expressão booleana fechada p=(a∧b)∨c, n=d, qualificador de consequência, consulta negativa, consulta desconhecida e recuperação de fato. Não usa o fecho do motor para rotular. Para os certificados produzidos, o verificador de regra é separado do encadeamento; não representa um oráculo lógico completo independente para todos os domínios. Em cada tarefa, adulterar a fonte da prova positiva ou inserir certificado falso se ausente; observar rejeição sem reparo e reconstrução com reparo. Nos seis casos com duas rotas válidas, gerar a alternativa removendo a regra que produziu a prova canônica em uma cópia da base; verificar a derivação alternativa na base original e comparar os modos. Também forçar orçamento de um fato por tarefa. A suíte CLI executa subprocessos reais, incluindo entrada por arquivos e checkpoint próprio.
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/evaluate_prototype.py
+PYTHONPATH=src python experiments/evaluate_prototype.py --write-report
+PYTHONPATH=src python -m athenas_zero demo --alternative --no-repair
+```
+
+**Resultado de aceitação:** 354 testes aprovados (43 novos). Todas as contagens E-009 permaneceram reprodutíveis no modo histórico. E-010:
+
+| Família | Tarefas completas | Estados corretos | Certificados produzidos aceitos | Alternativas válidas aceitas sem reparo |
+|---|---:|---:|---:|---:|
+| Laboratório fictício | 16/16 | 80/80 | 58/58 | 2/2 |
+| Registros fictícios | 16/16 | 80/80 | 58/58 | 2/2 |
+| Inventário fictício | 16/16 | 80/80 | 58/58 | 2/2 |
+| **Total** | **48/48** | **240/240** | **174/174** | **6/6** |
+
+O modo canônico alertou nos 6/6 candidatos alternativos; o geral aceitou 6/6 mantendo o candidato intacto, sem reparo. 48/48 candidatos adulterados foram rejeitados com reparo desativado e 48/48 reconstruídos com reparo habilitado. 48/48 casos com orçamento de um fato se abstiveram sem resposta parcial. Não houve abstenção nas 48 tarefas normais. A demonstração diamante também aceita o caminho via C e preserva a refutação fornecida de alcance A→D.
+
+**CLI:** 10/10 cenários de aceitação reais (versão, demo alternativa, consulta por arquivos, abstenção, certificado, checkpoint MLP, chave JSON duplicada, certificado forjado, rejeição e reparo de candidato). Adicionalmente executamos demo com checkpoint Transformer uniforme e a escolha neural produziu as três formulações aprovadas sem modificar a prova. Status e códigos de retorno foram verificados. A suíte reproduz os casos e a saída do relatório.
+
+**Artefatos:** [verificador](../src/athenas_zero/certificate.py), [protocolo](../src/athenas_zero/protocol.py), [CLI](../src/athenas_zero/cli.py), [manual](OPERACAO.md), [relatório E-010](../experiments/results/prototype_v1.json). Nenhum modelo novo treinado; pesos anteriores intactos.
+
+**Limites:** os dados de aceitação são artificiais, enumerados com oráculo booleano conhecido e regras restritas, não um benchmark independente do português ou lógica irrestrita. O verificador de prova aceita certificado formatado para regras finitas da base; não valida fontes externas, fatos reais, completude sem fecho, linguagem natural, premissas fora da ordem declarada ou ciclos explícitos na prova. A interface é CLI local sem aplicação gráfica e sem instalador publicado. Limites de passos e arquivo restringem trabalho, mas não constituem sandbox de segurança contra entradas hostis arbitrárias. A exatidão depende da base e da corretude do motor; não se obtém garantia universal de ausência de alucinação.
+
+**Decisão:** aceitar 0.1.0 como protótipo de pesquisa executável do projeto Zero, preservando seus limites e histórico. H-04/H-05 ganham suporte nos novos casos delimitados; o falso alerta de E-009 foi corrigido no protocolo de prova alternativa testado. Próxima fase proposta: 0.1.1, compreensão de português controlado e confirmação de interpretação antes da consulta, sem substituir o contrato estruturado ou recorrer a modelos preexistentes.
+
+**Matéria estudada:** [Laboratório 0.1.0 — Protótipo, certificados e engenharia de verificação](APOSTILA.md#laboratório-010--protótipo-certificados-e-engenharia-de-verificação).
+
+---
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -681,7 +735,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.9, incluindo orquestrador, corpus, pesos próprios e relatórios de avaliação.
+Estrutura existente da versão 0.1.0, incluindo interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -690,6 +744,7 @@ athenas-zero/
   docs/
     EVOLUCAO.md
     APOSTILA.md
+    OPERACAO.md
   src/
     athenas_zero/
       __init__.py
@@ -707,6 +762,11 @@ athenas-zero/
       attention.py
       transformer.py
       integration.py
+      certificate.py
+      protocol.py
+      demo.py
+      cli.py
+      __main__.py
   tests/
     test_numerics.py
     test_activations.py
@@ -719,6 +779,7 @@ athenas-zero/
     test_neural_language.py
     test_transformer.py
     test_integration.py
+    test_prototype.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -730,8 +791,16 @@ athenas-zero/
     train_language.py
     train_transformer.py
     evaluate_integration.py
+    evaluate_prototype.py
     results/
       integration_v1.json
+      prototype_v1.json
+  examples/
+    diamond/
+      base.json
+      request.json
+      candidate.json
+      certificate.json
   data/
     synthetic_pt_v1/
       manifest.json

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "queries": [
+    {
+      "predicate": "reach",
+      "terms": [
+        "A",
+        "D"
+      ],
+      "negative": false
+    },
+    {
+      "predicate": "reach",
+      "terms": [
+        "A",
+        "B"
+      ],
+      "negative": false
+    },
+    {
+      "predicate": "reach",
+      "terms": [
+        "D",
+        "A"
+      ],
+      "negative": false
+    }
+  ]
+}

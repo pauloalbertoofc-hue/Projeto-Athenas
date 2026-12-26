@@ -1,0 +1,1467 @@
+{
+  "schema": 1,
+  "experiment": "E-010",
+  "version": "0.1.0",
+  "environment": {
+    "python": "3.12.16",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "checkpoint_sha256": "2a0d37e3a68f806886fd2804f30844c56c4b7d95f9b973701e253a64bd8ad135",
+  "counts": {
+    "tasks": 48,
+    "queries": 240,
+    "correct_statuses": 240,
+    "complete_correct": 48,
+    "abstentions": 0,
+    "corrupted_candidates": 48,
+    "corrupt_rejected": 48,
+    "corrupt_repaired": 48,
+    "budget_abstentions": 48,
+    "certificates": 174,
+    "accepted_certificates": 174,
+    "alternative_candidates": 6,
+    "legacy_alternative_alerts": 6,
+    "general_alternative_accepted": 6
+  },
+  "domains": {
+    "lab": {
+      "tasks": 16,
+      "queries": 80,
+      "correct_statuses": 80,
+      "complete_correct": 16,
+      "abstentions": 0,
+      "corrupted_candidates": 16,
+      "corrupt_rejected": 16,
+      "corrupt_repaired": 16,
+      "budget_abstentions": 16,
+      "certificates": 58,
+      "accepted_certificates": 58,
+      "alternative_candidates": 2,
+      "legacy_alternative_alerts": 2,
+      "general_alternative_accepted": 2
+    },
+    "records": {
+      "tasks": 16,
+      "queries": 80,
+      "correct_statuses": 80,
+      "complete_correct": 16,
+      "abstentions": 0,
+      "corrupted_candidates": 16,
+      "corrupt_rejected": 16,
+      "corrupt_repaired": 16,
+      "budget_abstentions": 16,
+      "certificates": 58,
+      "accepted_certificates": 58,
+      "alternative_candidates": 2,
+      "legacy_alternative_alerts": 2,
+      "general_alternative_accepted": 2
+    },
+    "inventory": {
+      "tasks": 16,
+      "queries": 80,
+      "correct_statuses": 80,
+      "complete_correct": 16,
+      "abstentions": 0,
+      "corrupted_candidates": 16,
+      "corrupt_rejected": 16,
+      "corrupt_repaired": 16,
+      "budget_abstentions": 16,
+      "certificates": 58,
+      "accepted_certificates": 58,
+      "alternative_candidates": 2,
+      "legacy_alternative_alerts": 2,
+      "general_alternative_accepted": 2
+    }
+  },
+  "cases": [
+    {
+      "domain": "lab",
+      "case": 0,
+      "bits": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 1,
+      "bits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 2,
+      "bits": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 3,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 4,
+      "bits": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 5,
+      "bits": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 6,
+      "bits": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 7,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 8,
+      "bits": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 9,
+      "bits": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 10,
+      "bits": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 11,
+      "bits": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 12,
+      "bits": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 13,
+      "bits": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 14,
+      "bits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "alternative": {
+        "canonical_rule": "primary",
+        "alternate_rule": "alternative",
+        "legacy_alert": true,
+        "general_accepted_unchanged": true
+      },
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "lab",
+      "case": 15,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "alternative": {
+        "canonical_rule": "primary",
+        "alternate_rule": "alternative",
+        "legacy_alert": true,
+        "general_accepted_unchanged": true
+      },
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 0,
+      "bits": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 1,
+      "bits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 2,
+      "bits": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 3,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 4,
+      "bits": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 5,
+      "bits": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 6,
+      "bits": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 7,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 8,
+      "bits": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 9,
+      "bits": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 10,
+      "bits": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 11,
+      "bits": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 12,
+      "bits": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 13,
+      "bits": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 14,
+      "bits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "alternative": {
+        "canonical_rule": "primary",
+        "alternate_rule": "alternative",
+        "legacy_alert": true,
+        "general_accepted_unchanged": true
+      },
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "records",
+      "case": 15,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "alternative": {
+        "canonical_rule": "primary",
+        "alternate_rule": "alternative",
+        "legacy_alert": true,
+        "general_accepted_unchanged": true
+      },
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 0,
+      "bits": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 1,
+      "bits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 2,
+      "bits": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 3,
+      "bits": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 4,
+      "bits": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 5,
+      "bits": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 6,
+      "bits": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 7,
+      "bits": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "unknown"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "unknown"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 8,
+      "bits": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 9,
+      "bits": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "refuted",
+        "supported",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 10,
+      "bits": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 11,
+      "bits": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 12,
+      "bits": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "unknown",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 13,
+      "bits": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "conflict",
+        "unknown",
+        "supported"
+      ],
+      "alternative": null,
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 14,
+      "bits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "supported",
+        "refuted",
+        "supported",
+        "unknown",
+        "supported"
+      ],
+      "alternative": {
+        "canonical_rule": "primary",
+        "alternate_rule": "alternative",
+        "legacy_alert": true,
+        "general_accepted_unchanged": true
+      },
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    },
+    {
+      "domain": "inventory",
+      "case": 15,
+      "bits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "observed": [
+        "conflict",
+        "conflict",
+        "refuted",
+        "unknown",
+        "supported"
+      ],
+      "alternative": {
+        "canonical_rule": "primary",
+        "alternate_rule": "alternative",
+        "legacy_alert": true,
+        "general_accepted_unchanged": true
+      },
+      "corrupt_rejected": true,
+      "corrupt_repaired": true
+    }
+  ],
+  "cli_cases": [
+    {
+      "case": "version",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "demo_alternate",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "file_query_alternate",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "budget_abstention",
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "passed": true
+    },
+    {
+      "case": "certificate",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "own_checkpoint",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "duplicate_json_key",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "forged_certificate",
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "passed": true
+    },
+    {
+      "case": "reject_bad_draft",
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "passed": true
+    },
+    {
+      "case": "repair_bad_draft",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.9 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.0 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.9 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.0 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -39,6 +39,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
 - [Laboratório 0.0.9 — Integração neuro-simbólica e revisão fundamentada](#laboratório-009--integração-neuro-simbólica-e-revisão-fundamentada)
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
+- [Laboratório 0.1.0 — Protótipo, certificados e engenharia de verificação](#laboratório-010--protótipo-certificados-e-engenharia-de-verificação)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
 - [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
 
@@ -2881,6 +2882,325 @@ A partir dos módulos, prepare relatórios de pesquisa pequenos que demonstrem h
 
 ---
 
+## Laboratório 0.1.0 — Protótipo, certificados e engenharia de verificação
+
+**Implementação efetiva:** [certificate.py](../src/athenas_zero/certificate.py), [protocol.py](../src/athenas_zero/protocol.py), [cli.py](../src/athenas_zero/cli.py), [evaluate_prototype.py](../experiments/evaluate_prototype.py) e [test_prototype.py](../tests/test_prototype.py). **Guia de uso:** [Manual de operação](OPERACAO.md). **Experimento:** [E-010](EVOLUCAO.md#7210-experimento-e-010--protótipo-operacional-e-verificação-genérica-de-provas).
+
+### 1. O que significa chegar a um protótipo
+
+Uma série de algoritmos isolados é diferente de um sistema que outra pessoa pode executar. Um programa de pesquisa deve explicitar como receber as entradas, interpretar seu formato, limitar seus recursos, reproduzir a análise e distinguir resultados verificados de falhas operacionais. A primeira versão 0.1.0 da Athenas Zero estabelece esses contratos.
+
+A interface escolhida é uma CLI local (Command-Line Interface), acionada pelo interpretador Python. Não exigimos um servidor, aplicação gráfica, chave de API, internet ou ambiente de ML instalado. A arquitetura matemática construída desde 0.0.1 continua acessível por módulos Python; a CLI adiciona uma fronteira operacional. O protocolo JSON fornece a um eventual aplicativo futuro o mesmo acesso verificável.
+
+A versão contém um mecanismo simbólico finito para fatos e regras assinados, seleção neural restrita de frases a partir dos pesos próprios e uma verificação geral de certificados. **Não é um ChatGPT ou Claude funcionalmente equivalente:** a interpretação livre de linguagem natural, geração factual livre, crítica de textos abertos e raciocínio em domínios irrestritos permanecem metas de pesquisa. O valor está em possuir uma base que pode ser demonstrada e refutada experimentalmente.
+
+### 2. Da derivação canônica à verificação de certificados
+
+Em 0.0.9, a resposta era revista comparando suas provas ao conjunto canônico de passos guardado pelo motor. Essa estratégia tinha um defeito metodológico identificado no grafo diamante: duas derivações corretas do mesmo alcance eram possíveis, mas a revisão rejeitava a que não coincidia com a armazenada.
+
+O motor precisa de uma prova canônica para recuperar uma cadeia de evidências de modo econômico. Não precisamos remover essa propriedade. Precisamos separar **encontrar uma prova** de **verificar uma prova**.
+
+Seja \(B=(F,R)\) uma base de fatos e regras e \(q\) um literal ground assinado. Um certificado é uma coleção finita de etapas \(C=\{s_1,\ldots,s_m\}\), cada qual descrevendo um literal, fonte ou regra, premissas e rank de derivação. Existe uma raiz \(q\), e cada passo deve contribuir para essa raiz. Chamamos de certificado válido uma coleção que satisfaz as condições seguintes:
+
+1. Cada literal é ground, ou seja, não contém variáveis livres.
+2. Cada etapa base apresenta um fato assinado que está em F, com pelo menos uma fonte realmente fornecida para aquele literal específico.
+3. Cada etapa derivada aplica uma regra de R com uma única substituição consistente de variáveis, produzindo exatamente a conclusão indicada.
+4. Todas as premissas aparecem como etapas do certificado, em rank estritamente menor.
+5. Não há literal duplicado nem etapa sem relação de dependência com a raiz.
+
+As fontes de uma etapa base podem formar um subconjunto **não vazio** das fontes registradas para o fato: se duas fontes diferentes suportam o mesmo literal, citar uma que realmente o sustenta já é um certificado suficiente de suporte relativo à base. Isso não implica exaustividade da lista de fontes nem autenticidade externa.
+
+O número de rank da etapa não precisa coincidir com a primeira rodada real em que o motor encontrou o literal. Uma ordenação acíclica é suficiente. O código exige rank zero para a etapa base e aumento estrito nas dependências derivadas. A ordem das etapas na lista JSON é independente do rank; a ordem das **premissas dentro da etapa derivada** é a ordem declarada na regra, um contrato de representação que simplifica a verificação.
+
+### 3. Unificação e instanciação de regras
+
+Uma regra assinada tem a forma
+
+$
+\ell_1(t_1,\ldots)\ \land\ \ldots\ \land\ \ell_k(t_k,\ldots)
+\Rightarrow h(u_1,\ldots).
+$
+
+Os termos podem ser constantes ou variáveis explícitas. Uma substituição \(\sigma\) é uma função parcial que associa cada variável a uma constante, por exemplo
+
+$
+\sigma=\{x\mapsto A,\ y\mapsto D,\ z\mapsto C\}.
+$
+
+Para validar uma etapa que cita a regra
+
+$
+\operatorname{reach}(x,z)\land\operatorname{edge}(z,y)
+\Rightarrow\operatorname{reach}(x,y),
+$
+
+com conclusão reach(A,D), o verificador primeiro associa \(x=A\) e \(y=D\). Em seguida, a premissa reach(A,C) determina \(z=C\); a premissa edge(C,D) deve concordar com os três vínculos já determinados. Se o candidato escrever edge(B,D), surge a exigência simultânea \(z=C\) e \(z=B\), impossibilitando a aplicação.
+
+A verificação não consiste simplesmente em comparar nomes de predicados: preserva a aridade, o sinal, constantes fixas e ocorrências repetidas da mesma variável.
+
+**Exemplo de variável repetida.** A regra medicao(x,v,v) ⇒ consistente(x) admite medicao(a,7,7), mas não medicao(a,7,8). O padrão representa uma igualdade entre duas posições. Tratar as duas ocorrências como variáveis independentes aceitaria uma conclusão sem fundamento.
+
+**Exemplo de sinal.** Uma regra alerta(x) ⇒ ¬aprovado(x) não pode justificar aprovado(a). A polaridade faz parte da identidade lógica do literal. Uma troca de sinal não é uma mudança cosmética de linguagem.
+
+O operador de correspondência do certificado não chama a função de unificação do encadeador. Percorre explicitamente os termos do padrão e do literal ground, constrói o dicionário de vínculos e rejeita conflitos de associação. Isso separa a busca de consequências da auditoria de aplicações específicas das regras. Os dois componentes ainda compartilham os tipos de dados, as regras e a base; não são fontes independentes de conhecimento sobre o mundo.
+
+### 4. Por que a prova é acíclica e o que podemos demonstrar
+
+Represente cada literal certificado por um vértice. Para uma etapa derivada h com premissas \(p_1,\ldots,p_k\), desenhamos dependências \(h\to p_j\). Se \(r(h)\) é o rank, exigimos
+
+$
+r(p_j)<r(h)\quad\forall j.
+$
+
+Em um ciclo hipotético \(h_0\to h_1\to\ldots\to h_m=h_0\), as desigualdades estritas levariam a
+
+$
+r(h_0)>r(h_1)>\ldots>r(h_m)=r(h_0),
+$
+
+uma impossibilidade. Portanto, nenhuma derivação circular pode ser certificada apenas invocando a si mesma indiretamente.
+
+**Argumento de correção relativa à base.** Por indução no rank, todas as etapas de rank zero aceitas são fatos fornecidos. Suponha que todas as dependências de uma etapa de rank \(k>0\) sejam consequências válidas da base. A etapa é certificada somente porque a regra indicada, sob uma substituição consistente, possui exatamente aquelas premissas e aquela conclusão. Então sua conclusão também pertence ao fecho monotônico das regras. Por indução, a raiz certificada pertence ao fecho.
+
+O argumento depende da correção do contrato, do verificador e da linguagem de regras adotada (regras finitas, ground em cada passo, sem funções geradoras de termos). Ele não prova que os fatos são verdadeiros externamente, que todo esquema lógico possível é representável ou que o verificador consegue localizar sozinho certificados de toda afirmação derivável.
+
+**Necessidade das etapas.** A busca em pilha iniciada na raiz percorre as premissas. Ao concluir, o conjunto de visitados deve coincidir com o conjunto de literais apresentados. Isso rejeita "evidências" adicionais não relacionadas à conclusão. Em particular, acrescentar uma fonte impressionante de outro predicado não torna a prova mais válida.
+
+### 5. Provar uma polaridade não estabelece um estado completo
+
+Validar um certificado de \(q\) demonstra apenas uma derivação de \(q\) na base. Ainda poderíamos ter um certificado legítimo de \(\neg q\).
+
+Seja \(C_q\) um certificado e \(V(B,q,C_q)\) o seu resultado de verificação. A implicação correta é
+
+$
+V(B,q,C_q)=\mathrm{válido}\Rightarrow q\in S_B.
+$
+
+Não se pode inferir automaticamente
+
+$
+\neg q\notin S_B.
+$
+
+É por isso que o comando isolado verify-proof retorna \(\texttt{valid}\) e o escopo \(\texttt{certificate\_only\_not\_truth\_status}\). O comando query calcula o fecho completo para obter as duas polaridades e verifica a existência de certificados correspondentes a cada uma. Para uma polaridade ausente, o candidato deve ter prova vazia; para uma polaridade presente na referência, deve fornecer um certificado válido. Um CONFLICT exige os dois lados e não se transforma em SUPPORTED apenas porque o suporte é muito eloquente.
+
+Quando o fecho não pôde ser concluído dentro do orçamento, mesmo certificados parciais disponíveis não autorizam uma resposta de estado completo sob o contrato atual. O orquestrador retorna abstenção global, com ausência de resposta verificada, para não confundir insuficiência de computação com UNKNOWN.
+
+### 6. Compatibilidade de comportamento e descoberta de erros
+
+Ao introduzir a verificação geral, não apagamos a limitação observada na versão 0.0.9. Sua avaliação histórica E-009 chama explicitamente o modo canônico. O orquestrador atual usa por padrão o modo geral e oferece a opção canônica como mecanismo histórico de reprodução. Isso é importante porque, sem fixar qual método se empregou, a alteração de software poderia tornar os resultados antigos aparentemente contraditórios.
+
+Considere a demonstração real da versão 0.1.0:
+
+~~~mermaid
+flowchart LR
+    A[A] --> B[B]
+    A --> C[C]
+    B --> D[D]
+    C --> D
+~~~
+
+A base também contém ¬reach(A,D). O motor canônico encontra o suporte via B. O arquivo candidato fornece o certificado alternativo via C e uma fonte explícita de refutação, além das outras consultas. O modo geral aceita o suporte alternativo **sem reparo**, mantém a refutação e retorna CONFLICT. O comando CLI executa exatamente esse caso e exibe a prova com C.
+
+Certificados rejeitados podem produzir códigos específicos:
+
+| Código | Falha |
+|---|---|
+| empty_proof, missing_root | Não há demonstração da raiz solicitada |
+| proof_limit, malformed_step, duplicate_step | Orçamento ou estrutura inválidos |
+| invalid_base_provenance | Fonte não vinculada ao literal, duplicada, vazia ou etapa-base malformada |
+| unknown_or_invalid_rule | Regra ausente ou aplicação estruturalmente incompatível |
+| inconsistent_rule_instance | Sinal, aridade, constante ou variável incompatível |
+| missing_premise, invalid_derivation_rank | Dependência ausente ou ordem não acíclica |
+| unrelated_step | Etapa sem relação com a raiz |
+
+O verificador retorna o primeiro problema encontrado e quantidade de etapas examinadas; não pretende enumerar todos os erros de uma prova inválida. Isso permite rejeitar cedo. A revisão de uma resposta inteira, em contraste, ainda retorna problemas de cobertura, estado e polaridades para as consultas. Os códigos de certificado e os códigos de revisão têm funções distintas.
+
+### 7. Complexidade, limites e cenário adverso
+
+Se m for o número de etapas fornecidas, f o número de fatos e r o número de regras, o verificador constrói um dicionário de etapas por literal, um índice de fontes por fato e um índice de regras por nome. A inspeção visita cada etapa alcançável uma vez, percorre suas dependências e realiza correspondência de termos. Para estruturas de aridade limitada, o custo esperado é aproximadamente
+
+$
+O(f+r+m+A),
+$
+
+em que A representa a soma dos tamanhos das fontes, termos e premissas inspecionados. O espaço de trabalho também cresce com os índices e o certificado. Esta estimativa supõe operações de dicionário de custo esperado constante e não omite o custo de leitura/parsing da entrada.
+
+O custo de **encontrar** uma prova por encadeamento pode ser muito maior. Para uma regra com k premissas, combinações de vários fatos candidatos podem gerar grande número de vinculações. Não autorize um modelo a executar sem limites apenas porque uma prova fornecida é barata de verificar.
+
+O CLI fixa máximo de 8 MiB por arquivo de entrada, 1–1024 rodadas, 1–10.000 fatos e 1–1.000.000 tentativas de casamento, com valores padrão registrados no manual. O verificador tem limite de 10.000 etapas por certificado. Limites tornam falhas identificáveis e reduzem certos custos, mas não constituem uma sandbox de segurança completa contra entradas hostis arbitrárias. O projeto não expõe um serviço público e não deve fazê-lo sem avaliar recursos, autenticação, isolamento, concorrência e abuso.
+
+### 8. O protocolo operacional e o problema dos tipos
+
+Formatos de intercâmbio estabelecem uma fronteira entre componentes. O protocolo JSON da versão 0.1.0 usa \(\texttt{schema:1}\), campos exatos e estruturas documentadas. O tipo lógico de sinal é booleano real, não 0/1; variáveis não são textos que "parecem" variáveis. São objetos explícitos no formato de base. Uma consulta deve ser ground e seus termos são strings.
+
+Uma entrada de consulta tem a forma:
+
+~~~json
+{
+  "schema": 1,
+  "queries": [
+    {"predicate": "reach", "terms": ["A", "D"], "negative": false}
+  ]
+}
+~~~
+
+O validador rejeita:
+
+- chaves repetidas (duas versões do mesmo campo poderiam ser interpretadas diferentemente);
+- campos inesperados, schema desconhecido e tipos incompatíveis;
+- números não finitos, inclusive expoente que transborda para infinito;
+- escapes correspondentes a substitutos UTF-16 isolados, que não são escalares Unicode válidos para o texto UTF-8;
+- consultas duplicadas, variáveis em consultas ground e arquivos acima do limite.
+
+Na saída, o campo \(\texttt{verified\_answer}\) contém apenas uma resposta aprovada ou null. O candidato reprovado não é exibido como resposta válida. A documentação distingue metadados de revisão, razões de abstenção, escopo e contadores de trabalho.
+
+**Separação de stdout e stderr.** Resultados JSON vão para stdout. Entrada malformada ou arquivo inacessível produz diagnóstico em stderr e código 2. O processamento aceito retorna código 0. Abstenção ou certificado inválido retorna código 3. Uma integração deve ler tanto o código quanto o envelope, sem interpretar qualquer texto impresso como prova de sucesso.
+
+### 9. Executar o protótipo de pesquisa
+
+Python 3.10 ou superior. Dentro da pasta athenas-zero:
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero --version
+python -m athenas_zero demo
+python -m athenas_zero demo --alternative --no-repair
+~~~
+
+PowerShell: \(\texttt{\$env:PYTHONPATH = "src"}\). Não precisamos baixar modelos nem instalar framework de rede neural. O caminho do Python pode ser python3 em alguns sistemas.
+
+Os exemplos na pasta examples/diamond contêm a base, consultas, candidato e certificado:
+
+~~~bash
+python -m athenas_zero query --base examples/diamond/base.json --request examples/diamond/request.json --format text
+python -m athenas_zero query --base examples/diamond/base.json --request examples/diamond/request.json --candidate examples/diamond/candidate.json --no-repair
+python -m athenas_zero verify-proof --base examples/diamond/base.json --certificate examples/diamond/certificate.json
+~~~
+
+Para ativar escolha de frase pelo módulo neural já treinado:
+
+~~~bash
+python -m athenas_zero demo --checkpoint models/synthetic_pt_v1/causal_mlp_v1.json
+~~~
+
+O modelo carregado é usado apenas para escolher uma das formulações autorizadas de cada estado. A ausência de checkpoint opta pelo fallback fixo. A CLI aceita formatos de checkpoints MLP e Transformer da Athenas, mas somente um arquivo ser compatível com o formato não demonstra que seus pesos tenham uma origem autorizada ou própria; o projeto usa os checkpoints previamente treinados e identificados por hashes.
+
+Force uma falha de orçamento:
+
+~~~bash
+python -m athenas_zero demo --max-facts 1 --format json
+~~~
+
+Observe status abstained, código 3 e verified_answer null. Essa execução não é uma afirmação de desconhecimento sobre as consultas. O [manual de operação](OPERACAO.md) contém esquemas, exemplos, limites e códigos completos.
+
+### 10. Teste de aceitação além dos grafos
+
+Para evitar que o teste do protótipo seja apenas mais um grafo de alcance semelhante a E-009, implementamos três famílias de regras sintéticas:
+
+- Laboratório fictício: conjunção de treinamento e reserva, autorização alternativa, bloqueio explícito e consequência condicionada ao equipamento.
+- Registros fictícios: medição com variável repetida, assinatura, auditoria com constante "ok" ou "error", consequência condicionada a revisão.
+- Inventário fictício: junção de item e local, reserva com constante "confirmed", restrição explícita e consequência condicionada a embalagem.
+
+Cada família enumera as 16 configurações de quatro flags booleanas \(a,b,c,d\). A referência de suporte da consulta central é calculada diretamente pela expressão:
+
+$
+p=(a\land b)\lor c,\qquad n=d.
+$
+
+O estado é função dos dois bits previamente definidos. A consulta oposta troca p e n. A consequência seguinte tem suporte \(p\land\mathrm{qualificador}\), com refutação n. As demais consultas testam uma entidade desconhecida e um fato simples. Decoys presentes no conjunto desafiam a correspondência de constantes, variáveis repetidas e o casamento entre entidades.
+
+O oráculo fecha as expressões booleanas sem chamar o encadeador ou o revisor para obter o estado esperado. A verificação dos certificados produzidos usa o procedimento genérico de aplicações de regras, independente do encadeamento mas compartilhado com a revisão atual. Portanto temos evidência independente para os estados e verificação formal para as provas, não um segundo motor geral de inferência independente completo.
+
+### 11. Resultados observados e aceite técnico
+
+48 bases, 16 de cada família, cinco consultas por base. Todos os elementos artificiais possuem IDs separados, e as tarefas não são os grafos de E-009. O resultado medido:
+
+| Família | Consultas corretas | Tarefas completas | Certificados aceitos |
+|---|---:|---:|---:|
+| Laboratório | 80/80 | 16/16 | 58/58 |
+| Registros | 80/80 | 16/16 | 58/58 |
+| Inventário | 80/80 | 16/16 | 58/58 |
+| **Total** | **240/240** | **48/48** | **174/174** |
+
+Nos seis casos em que \(a,b,c\) são simultaneamente verdadeiros, há duas rotas para provar o literal positivo. Construímos uma prova alternativa retirando a regra canônica de uma cópia da base e verificando a nova prova na base completa original. O modo antigo alertou nos seis casos; o modo geral aceitou os seis sem reparo, preservando a cadeia de prova oferecida.
+
+| Teste | Casos | Resultado esperado e verificado |
+|---|---:|---|
+| Provas alternativas válidas | 6 | 6 aceitas sem alterar o candidato |
+| Candidatos com fonte forjada ou suporte fabricado | 48 | 48 rejeitados quando reparo desativado |
+| Reparação dos candidatos adulterados | 48 | 48 reparados corretamente |
+| Orçamento insuficiente | 48 | 48 abstenções sem resposta parcial |
+| Cenários reais de subprocesso CLI | 10 | 10 aprovados |
+
+Os cenários CLI incluem versão, execução da demo alternativa, arquivos de consulta/candidato, orçamento, certificado, checkpoint próprio, chave duplicada, fonte falsa, rejeição e reparo de rascunho. Em teste adicional, a demo com o Transformer uniforme também selecionou as três formulações esperadas no conjunto aprovado sem alterar o candidato.
+
+O conjunto total de regressão teve **354 testes aprovados**, 43 novos em 0.1.0. O relatório é reproduzível sem treinamento adicional e a suíte ainda reproduz E-009 no modo histórico. O checkpoint MLP de origem e os checkpoints Transformer não foram alterados.
+
+Esta é evidência de que o novo protótipo funciona no domínio formal delimitado. Não é evidência de uma taxa de 100% em perguntas reais; as combinações são exhaustivamente enumeradas dentro de schemas sintéticos fixos. O projeto precisa de tarefas novas quando começar a interpretar linguagem não estruturada, com ambiguidades e entradas fora da gramática.
+
+### 12. Engenharia de testes e preservação de versões
+
+Os testes novos examinam, além dos casos de aceitação, certificados vazios, raiz ausente, orçamento excedido, fonte forjada ou emprestada de outro literal, fontes repetidas, subconjunto válido de fontes, regra desconhecida, número ou ordem de premissas incorreto, substituição incompatível, variável repetida, constante, sinal, dependência ausente, rank insuficiente, ciclo e passos não relacionados.
+
+Também verificam a serialização inversível de consultas, certificados e candidatos, validação de entrada JSON, limites de arquivo, envelope de abstenção e consistência dos exemplos do repositório com a demo interna. Para repetir:
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/evaluate_prototype.py
+PYTHONPATH=src python experiments/evaluate_prototype.py --write-report
+~~~
+
+O [relatório E-010](../experiments/results/prototype_v1.json) registra cada família e combinação de quatro flags, os estados esperados e observados, as provas alternativas e o resultado dos subprocessos. Uma reconstrução de relatório a partir da execução garante rastreabilidade, ao passo que o relatório antigo de E-009 permanece imutável.
+
+O Git guarda cada versão do código, documentação e evidência. A noção de versão 0.1.0 aqui sinaliza marco de protótipo de pesquisa; não implica estabilidade comercial, adequação a uso crítico ou compatibilidade indefinida. O schema JSON 1 é uma especificação explícita dentro desta versão para permitir futuras migrações identificáveis.
+
+### 13. Exercícios de formação
+
+**1 — Substituição.** Aplique a regra \(p(x,y)\land r(y,z)\Rightarrow q(x,z)\) às premissas p(a,b), r(c,d). A derivação q(a,d) é válida?
+
+*Resposta:* não, pois \(y=b\) pela primeira premissa e \(y=c\) pela segunda. Uma única substituição não satisfaz ambos se b e c são distintos.
+
+**2 — Variável repetida.** A regra m(x,x)⇒igual(x) pode usar m(a,b)?
+
+*Resposta:* não, por repetição da variável x. Pode usar m(a,a) e concluir igual(a).
+
+**3 — Rank.** Duas etapas derivadas, A rank 3 e B rank 4, referenciam-se mutuamente. É possível passar a validação de ordem?
+
+*Resposta:* não, porque para A depender de B precisaríamos \(4<3\). Para B depender de A, \(3<4\) é válido, mas ambas as condições não podem ser verdadeiras.
+
+**4 — Fonte parcial.** Um fato p(a) possui fontes F1 e F2. Um certificado-base cita somente F2. Ele é válido? O que se pode concluir?
+
+*Resposta:* válido no contrato novo se F2 consta de fato naquele literal assinado. Demonstra suporte, mas não que F2 seja a única fonte nem que ela seja factualmente verdadeira no mundo.
+
+**5 — Polaridade.** Um certificado de q foi validado. Pode o revisor declarar SUPPORTED sem calcular se ¬q se encontra no fecho?
+
+*Resposta:* não. Caso ¬q exista, o estado é CONFLICT. Verificação de certificado não equivale a verificação de completude.
+
+**6 — Complexidade.** Uma prova possui 200 passos, cada um com no máximo duas premissas. Quantas referências de dependências podem ser inspecionadas?
+
+*Resposta:* até 400, além de índices de fontes/regras e custo de termos. Uma prova acíclica permite visitar cada etapa uma vez. Isso não significa que encontrar a prova por encadeamento exija apenas 200 etapas de busca.
+
+**7 — Prova alternativa.** No caso diamante do protótipo, por que a aceitação via C não enfraquece o contrato de fonte e regra?
+
+*Resposta:* porque não se aceita qualquer cadeia com a mesma conclusão. Cada passo via C deve citar fontes reais de sua aresta e aplicar corretamente as regras, usando premissas e ranks consistentes. O contrato passa de igualdade de certificado para validade de certificado.
+
+**8 — Protocolo.** A saída de query tem código 3, status abstained e verified_answer null. Um aplicativo pode mostrar as frases de um rascunho anterior como resposta ao usuário?
+
+*Resposta:* não. O contrato implica que nenhuma resposta foi verificada nessa execução. Exibir uma anterior seria introduzir uma afirmação fora da autorização/escopo da execução.
+
+**9 — Experimento booleano.** Em uma família de E-010, a=1, b=0, c=1, d=1, qual o estado de alvo e de sua negação? Se o qualificador é falso e a refutação propaga, qual o estado da consequência?
+
+*Resposta:* \(p=(1\land0)\lor1=1\) e n=1, então alvo e sua negação são CONFLICT. A consequência perde suporte positivo porque qualificador é falso, mas preserva refutação pelo esquema declarado: REFUTED.
+
+**10 — Interpretação científica.** O protótipo acertou 240 consultas e aceitou todos os certificados de seu conjunto. O que falta antes de afirmar compreensão de português?
+
+*Resposta:* os enunciados devem ser convertidos a representação formal sem assumir entidades, sentidos e sinais; medir exatidão de interpretação em entradas inéditas e ambíguas; confirmar interpretações incertas e abster-se quando fora de domínio. A validade da lógica estruturada não demonstra a validade da tradução de frases livres.
+
+**Ponte para 0.1.1:** a primeira fase Zero consolidou matemática, aprendizado neural próprio, representação linguística, atenção, lógica, integração e protótipo auditado. O próximo objetivo proposto é construir um intérprete de português controlado, mantendo a representação explícita e permitindo confirmação de ambiguidades. Athenas continuará evoluindo a partir de engenharia e evidência em vez de criar a aparência de compreensão geral.
+
+---
+
 ## Capítulo 15 — Trilha avançada e formação profissional
 
 ### 15.1 Currículo e pré-requisitos
@@ -2926,7 +3246,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). Atenção causal e um Transformer pequeno foram implementados e avaliados em 0.0.8 (Laboratório 0.0.8); a atenção aprendida não superou os controles neste experimento. A integração experimental de recuperação, inferência, crítica e seleção de formulações foi implementada e avaliada em 0.0.9 (Laboratório 0.0.9). A etapa seguinte consolidará um protótipo de pesquisa auditável.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). Atenção causal e um Transformer pequeno foram implementados e avaliados em 0.0.8 (Laboratório 0.0.8); a atenção aprendida não superou os controles neste experimento. A integração experimental de recuperação, inferência, crítica e seleção de formulações foi implementada e avaliada em 0.0.9 (Laboratório 0.0.9). O protótipo de pesquisa auditável foi consolidado em 0.1.0 (Laboratório 0.1.0 e manual OPERACAO.md). A próxima etapa proposta é interpretação controlada de enunciados em português.
 
 ---
 

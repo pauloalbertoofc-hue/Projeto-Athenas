@@ -1,0 +1,119 @@
+"""Local command-line prototype. All inputs are explicit files; no network."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from . import __version__
+from .certificate import verify_certificate
+from .demo import demo_fixture
+from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
+from .knowledge import InferenceLimits, KnowledgeBase
+from .language_model import NeuralLanguageModel
+from .transformer import CausalTransformer
+from .protocol import (MAX_INPUT_BYTES, SCHEMA, certificate_from_object, draft_from_object,
+                       literal_to_object, parse_json, request_from_object, result_to_object)
+
+
+def read_bounded(path):
+    with Path(path).open("rb") as f:
+        payload=f.read(MAX_INPUT_BYTES+1)
+    if len(payload)>MAX_INPUT_BYTES:
+        raise ValueError("Arquivo excede 8 MiB")
+    return payload.decode("utf-8",errors="strict")
+
+
+def load_knowledge(path):
+    # Parse once with strict duplicate-key / non-finite validation.
+    obj=parse_json(read_bounded(path))
+    return KnowledgeBase.from_json(json.dumps(obj,ensure_ascii=False,allow_nan=False))
+
+
+def load_ranker(path):
+    if path is None:
+        return None
+    text=read_bounded(path);obj=parse_json(text)
+    if not isinstance(obj,dict):
+        raise ValueError("Checkpoint inválido")
+    kind=obj.get("kind")
+    if kind=="causal_mlp":
+        model=NeuralLanguageModel.from_json(text)
+    elif kind=="causal_transformer_single_block":
+        model=CausalTransformer.from_json(text)
+    else:
+        raise ValueError("Esperado checkpoint neural próprio da Athenas")
+    return NeuralPhraseRanker(model)
+
+
+def _json(obj):
+    print(json.dumps(obj,ensure_ascii=False,indent=2,allow_nan=False))
+
+
+def _options(parser,*,default_format):
+    parser.add_argument("--format",choices=("json","text"),default=default_format)
+    parser.add_argument("--checkpoint",help="Checkpoint local próprio (opcional; sem ele usa formulações fixas)")
+    parser.add_argument("--max-rounds",type=int,default=128)
+    parser.add_argument("--max-facts",type=int,default=10000)
+    parser.add_argument("--max-matches",type=int,default=100000)
+    parser.add_argument("--no-repair",action="store_true",help="Rejeitar candidato reprovado, sem tentar repará-lo")
+
+
+def parser():
+    p=argparse.ArgumentParser(prog="athenas-zero",description="Athenas Zero: protótipo de pesquisa estruturado, local e sem rede")
+    p.add_argument("--version",action="version",version=__version__)
+    subs=p.add_subparsers(dest="command",required=True)
+    q=subs.add_parser("query",help="Consultar base JSON por literais explícitos")
+    q.add_argument("--base",required=True);q.add_argument("--request",required=True)
+    q.add_argument("--candidate",help="Rascunho estruturado opcional para revisão")
+    _options(q,default_format="json")
+    d=subs.add_parser("demo",help="Exemplo fictício pronto para execução")
+    _options(d,default_format="text")
+    d.add_argument("--alternative",action="store_true",help="Usar prova alternativa válida")
+    v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
+    v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
+    v.add_argument("--max-steps",type=int,default=10000)
+    return p
+
+
+def main(argv=None):
+    args=parser().parse_args(argv)
+    try:
+        if args.command=="verify-proof":
+            kb=load_knowledge(args.base)
+            root,proof=certificate_from_object(parse_json(read_bounded(args.certificate)))
+            result=verify_certificate(kb,root,proof,max_steps=args.max_steps)
+            _json({"schema":SCHEMA,"version":__version__,"valid":result.valid,"root":literal_to_object(root),
+                   "scope":"certificate_only_not_truth_status","checked_steps":result.checked_steps,
+                   "issues":[{"code":i.code.value,"literal":literal_to_object(i.literal) if i.literal else None}
+                             for i in result.issues]})
+            return 0 if result.valid else 3
+        if args.command=="demo":
+            kb,request,draft,_,_=demo_fixture()
+            candidate=draft if args.alternative else None
+        else:
+            kb=load_knowledge(args.base)
+            request=request_from_object(parse_json(read_bounded(args.request)))
+            candidate=draft_from_object(parse_json(read_bounded(args.candidate))) if args.candidate else None
+        # Bound resource knobs at the CLI boundary.
+        if not (1<=args.max_rounds<=1024 and 1<=args.max_facts<=10000 and 1<=args.max_matches<=1000000):
+            raise ValueError("Limites permitidos: rodadas 1–1024, fatos 1–10000, tentativas 1–1000000")
+        limits=InferenceLimits(args.max_rounds,args.max_facts,args.max_matches)
+        ranker=load_ranker(args.checkpoint)
+        result=AthenasEngine(kb,ranker=ranker,limits=limits).solve(request,candidate=candidate,repair=not args.no_repair)
+        if args.format=="json":
+            _json(result_to_object(result))
+        else:
+            print(result.render())
+            if result.initial_review is not None:
+                print("\nRevisão inicial:", "aprovada" if result.initial_review.approved else "reprovada")
+                for issue in result.initial_review.issues:
+                    print(f"  - {issue.kind.value}: {issue.query}")
+            print("Reparado:", "sim" if result.revised else "não")
+            print("Estado de execução:",result.status.value)
+        return 0 if result.status is RunStatus.VERIFIED else 3
+    except (OSError,UnicodeError,ValueError,TypeError,ArithmeticError,RecursionError) as exc:
+        # Invalid input or inaccessible files: no partial JSON or response.
+        print("Erro de entrada: "+str(exc),file=sys.stderr)
+        return 2

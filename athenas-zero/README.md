@@ -2,10 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.0.9 — integração experimental e crítica.** Athenas integra memória simbólica, inferência, revisão de rascunhos estruturados, reparo e seleção neural de formulações previamente aprovadas. A autoridade factual continua sendo o fecho da base informada, não os pesos do modelo de linguagem. Não há compreensão de perguntas livres ou conversação geral demonstrada.
+**Versão 0.1.0 — protótipo operacional de pesquisa.** Interface de linha de comando local e protocolo JSON, inferência auditável, validação genérica de certificados de prova (inclusive derivações alternativas), revisão, reparo, abstenção e seleção neural de formulações aprovadas. Não há interpretação de perguntas livres ou conversação geral.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
+- [Manual de operação local](docs/OPERACAO.md)
+- [Certificados de prova](src/athenas_zero/certificate.py) · [Relatório E-010](experiments/results/prototype_v1.json)
 - [Núcleo de aprendizado](src/athenas_zero/network.py)
 - [Memória e inferência](src/athenas_zero/knowledge.py)
 - [Tokenização](src/athenas_zero/tokenization.py)
@@ -19,7 +21,24 @@ Laboratório independente de inteligência artificial própria, sem modelos pré
 - [Testes](tests/)
 - [Experimentos](experiments/)
 
-## Executar
+## Executar o protótipo
+
+Na pasta `athenas-zero`, Linux/macOS:
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero --version
+python -m athenas_zero demo
+python -m athenas_zero demo --alternative --no-repair
+python -m athenas_zero query --base examples/diamond/base.json --request examples/diamond/request.json
+python -m athenas_zero verify-proof --base examples/diamond/base.json --certificate examples/diamond/certificate.json
+```
+
+No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma biblioteca externa é necessária para execução. O comando demo não acessa a rede. A opção `--checkpoint models/synthetic_pt_v1/causal_mlp_v1.json` ativa o ranker neural restrito. Consulte o [manual de operação](docs/OPERACAO.md) para o formato de entrada, opções, saídas e limites.
+
+**Aceitação 0.1.0:** 354 testes aprovados; 240/240 estados em três famílias inéditas de regras sintéticas; 174/174 certificados produzidos aprovados; 6/6 provas alternativas previamente rejeitadas pelo modo canônico aceitas sem reparo, 48/48 candidatos adulterados rejeitados/reparados; 10/10 cenários CLI reais. Não se trata de benchmark de compreensão de linguagem natural.
+
+## Executar experimentos
 
 Requisito: Python 3.10 ou superior; somente biblioteca padrão.
 
@@ -31,6 +50,7 @@ PYTHONPATH=src python experiments/evaluate_language.py
 PYTHONPATH=src python experiments/train_language.py
 PYTHONPATH=src python experiments/train_transformer.py
 PYTHONPATH=src python experiments/evaluate_integration.py
+PYTHONPATH=src python experiments/evaluate_prototype.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -149,4 +169,4 @@ Para reproduzir os resultados: `PYTHONPATH=src python experiments/evaluate_integ
 
 ## Próxima etapa
 
-Consolidar o protótipo de pesquisa 0.1.0, com interface local estruturada, verificação de provas alternativas, documentação de contratos e suíte de aceitação. Os checkpoints próprios do MLP e do Transformer permanecem preservados e os experimentos de linguagem continuam independentes.
+Evoluir para 0.1.1: interpretação controlada de enunciados em português para consultas estruturadas, com confirmação, avaliação de ambiguidade e abstenção. Em paralelo, ampliar corpus autorizado e investigação da atenção com novas sementes, evitando usar as respostas livres dos modelos como provas. O resultado de E-009 e os checkpoints anteriores são preservados; a reprodução E-009 usa explicitamente o modo de prova canônica histórico, enquanto o CLI 0.1.0 usa revisão geral por padrão.

@@ -13,6 +13,7 @@ from math import isfinite
 
 from .knowledge import (Answer, InferenceLimitError, InferenceLimits, InferenceResult,
                         KnowledgeBase, Literal, ProofStep, TruthStatus)
+from .certificate import valid_step as _valid_step, verify_certificate
 from .language_model import ContextDataset, NeuralLanguageModel
 from .transformer import CausalTransformer
 
@@ -47,14 +48,6 @@ class QueryRequest:
             raise ValueError("All queries must be ground literals")
         if len(set(self.queries))!=len(self.queries):
             raise ValueError("Duplicate requested query")
-
-
-def _valid_step(s):
-    return (isinstance(s,ProofStep) and isinstance(s.literal,Literal) and s.literal.ground
-            and isinstance(s.sources,tuple) and all(isinstance(x,str) and x.strip() for x in s.sources)
-            and (s.rule is None or (isinstance(s.rule,str) and bool(s.rule.strip())))
-            and isinstance(s.premises,tuple) and all(isinstance(x,Literal) and x.ground for x in s.premises)
-            and type(s.round) is int and s.round>=0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,11 +108,24 @@ def _same_proof(actual,expected):
         return False
 
 
-def review_draft(request: QueryRequest, draft: Draft, closure: InferenceResult) -> Review:
-    """Check coverage, signed status and both canonical proof sets independently."""
+def review_draft(request: QueryRequest, draft: Draft, closure: InferenceResult, *,
+                 knowledge: KnowledgeBase | None=None) -> Review:
+    """Check coverage, signed status and both proofs.
+
+    With knowledge, independently verify any proof certificate against the
+    same trusted knowledge base that produced closure. Without knowledge,
+    retain the 0.0.9 canonical comparison for historical reproducibility.
+    """
+    if knowledge is not None and not isinstance(knowledge,KnowledgeBase):
+        raise TypeError("Expected KnowledgeBase")
     if not isinstance(draft,Draft):
         raise TypeError("Expected Draft")
     expected={a.query:a for a in grounded_draft(request,closure).answers}
+    def matches_proof(actual,canonical,root):
+        if knowledge is None:
+            return _same_proof(actual,canonical)
+        # Completeness of each polarity comes from the trusted closure.
+        return verify_certificate(knowledge,root,actual).valid if canonical else not actual
     seen=set();issues=[]
     for answer in draft.answers:
         q=answer.query
@@ -132,9 +138,9 @@ def review_draft(request: QueryRequest, draft: Draft, closure: InferenceResult) 
         ref=expected[q]
         if answer.status is not ref.status:
             issues.append(ReviewIssue(IssueKind.STATUS,q))
-        if not _same_proof(answer.support,ref.support):
+        if not matches_proof(answer.support,ref.support,q):
             issues.append(ReviewIssue(IssueKind.SUPPORT,q))
-        if not _same_proof(answer.refutation,ref.refutation):
+        if not matches_proof(answer.refutation,ref.refutation,q.opposite()):
             issues.append(ReviewIssue(IssueKind.REFUTATION,q))
     for q in request.queries:
         if q not in seen:
@@ -263,11 +269,14 @@ class EngineResult:
 class AthenasEngine:
     """Finite, structured integration. Never publishes an unreviewed draft."""
     def __init__(self,knowledge: KnowledgeBase,*,ranker: NeuralPhraseRanker | None=None,
-                 limits: InferenceLimits=InferenceLimits()):
+                 limits: InferenceLimits=InferenceLimits(), proof_mode="general"):
         if not isinstance(knowledge,KnowledgeBase) or not isinstance(limits,InferenceLimits):
             raise TypeError("Expected knowledge base and limits")
         if ranker is not None and not isinstance(ranker,NeuralPhraseRanker):
             raise TypeError("Expected own-model phrase ranker")
+        if proof_mode not in ("general","canonical"):
+            raise ValueError("Unknown proof mode")
+        self.proof_mode=proof_mode
         self.knowledge=knowledge
         self.ranker=ranker
         self.limits=limits
@@ -291,7 +300,8 @@ class AthenasEngine:
         except InferenceLimitError as exc:
             return EngineResult(RunStatus.ABSTAINED,None,None,None,None,(),
                                 "fecho lógico incompleto: "+str(exc),0,0)
-        initial=review_draft(request,candidate,closure)
+        authority=self.knowledge if self.proof_mode=="general" else None
+        initial=review_draft(request,candidate,closure,knowledge=authority)
         if not initial.approved and not repair:
             return EngineResult(RunStatus.ABSTAINED,candidate,None,initial,None,(),
                                 "rascunho reprovado pela revisão; reparo desativado.",
@@ -300,7 +310,7 @@ class AthenasEngine:
         # Canonical task order even when a valid candidate listed items differently.
         by_query={a.query:a for a in answer.answers}
         answer=Draft(tuple(by_query[q] for q in request.queries))
-        final=review_draft(request,answer,closure)
+        final=review_draft(request,answer,closure,knowledge=authority)
         if not final.approved:
             return EngineResult(RunStatus.ABSTAINED,candidate,None,initial,final,(),
                                 "reparo não passou pela segunda revisão.",len(closure.steps),closure.match_attempts)
