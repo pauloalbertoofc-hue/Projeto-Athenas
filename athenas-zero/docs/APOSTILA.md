@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.7 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.8 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -4478,6 +4478,171 @@ O primeiro comando de interpretação usa aliases declarados, retorna estado ter
 5. **Intermediário incorreto.** Suponha uma sequência on→off, com o primeiro reconhecido incorretamente como off, mas o segundo correto. O terminal será correto? Sim, ambos terminam off. A trilha é errada, pois o primeiro efeito foi trocado. Por isso medir a trilha integral.
 6. **Independência.** Para três eventos independentes com taxa de acerto 0,8, a chance de todos corretos é 0,512. Pode-se aplicar esse resultado diretamente ao E-017? Não, pares e segmentos se repetem, classes compartilham pesos, e scores não foram calibrados como probabilidades de acerto.
 7. **Problema profissional.** Se o treino converge para CE quase zero e a validação piora, proponha uma mudança de arquitetura/dados que não dependa do teste. Resposta sugerida: escolher regularização e fatoração por validação e contraste de classes, aumentar famílias anotadas e usar calibração nova. Só então avaliar famílias retidas novas. Não baixar o requisito de segurança/utilidade após observar o gabarito.
+
+## Laboratório 0.1.8 — Fatoração condicional, perdas mascaradas e calibração de cadeias
+
+### 1. Do rótulo plano à estrutura semântica
+
+E-017 deixou explícito que o compositor de estados funciona quando recebe eventos corretos, enquanto o reconhecedor aprende parcialmente. Agora investigamos uma hipótese: seria mais eficiente aprender componentes reutilizáveis de significado do que tratar cada combinação como uma classe independente? Pense em "cassou a autorização do laboratório" e "cassou a certificação de auditoria". O efeito de revogar pode compartilhar informação entre relações, mas o predicado não é o mesmo. Além disso, "desejou cassar a autorização do laboratório" não afirma a ocorrência da revogação. A tarefa possui pelo menos três perguntas distintas: há evento afirmado no contrato? Qual relação? Qual efeito?
+
+O problema continua restrito à descrição hipotética de slots fixos e eventos interpretados pela gramática anterior. Não confundimos a primeira pergunta (elegibilidade do texto) com saber se o evento de fato aconteceu no mundo. Uma frase modal, citada ou probabilística pode conter todas as palavras de um evento sem afirmá-lo no contrato.
+
+### 2. Regra da cadeia: não supomos independência
+
+Se \(x\) é a expressão de um segmento e \(a\) a aridade conhecida, seja \(O\in\{0,1\}\) sua elegibilidade como evento, \(P\) o predicado e \(E\in\{A,I,U\}\) o efeito. Para qualquer par elegível \((p,e)\),
+
+\[
+Q(p,e\mid x,a)=P(O=1\mid x,a)\,
+ P(P=p\mid O=1,x,a)\,
+ P(E=e\mid P=p,O=1,x,a).
+\]
+
+A expressão é uma fatoração condicional da distribuição conjunta — não a premissa de que ocorrência, relação e efeito sejam independentes. Se \(o=P(O=1\mid x,a)\), a classe unsupported recebe \(Q(\bot_a\mid x,a)=1-o\). Como cada cabeça é normalizada,
+
+\[
+\sum_{p\in\mathcal P_a}\sum_{e\in\{A,I,U\}} Q(p,e\mid x,a)+Q(\bot_a\mid x,a)
+=o\sum_p P(p\mid O=1,x,a)\cdot 1 +(1-o)=1.
+\]
+
+Portanto, podemos aplicar a mesma regra de confiança e margem da rede plana aos sete scores conjuntos de cada aridade. Continuamos tratando-os como **scores do classificador**, não probabilidade de verdade. A rede plana aprende uma softmax de sete classes por aridade diretamente; a fatorada usa normalizações condicionais.
+
+### 3. Arquiteturas comparáveis, porém não idênticas
+
+Ambas as redes usam 1.455 features de treino (palavras, trigramas, bigramas, bordas e aridade), normalização de colunas ativas \(1/\sqrt{m}\), camada oculta tanh com 18 unidades e leitura dos logits:
+
+\[
+h=\tanh(Wx+b),\qquad z=Vh+c.
+\]
+
+A cabeça de ocorrência tem dois logits por aridade (4 no total), a cabeça de predicado tem dois por aridade (4 no total), e cada predicado tem três logits de efeito (12 no total). Somam-se 20 logits, contra 14 na rede plana. A primeira camada é inicializada de maneira igual por semente. O número de parâmetros é \(H(D+1)+K(H+1)\); temos:
+
+- plana: \(18(1456)+14(19)=26474\);
+- fatorada: \(18(1456)+20(19)=26588\).
+
+A diferença de 114 parâmetros é pequena, mas real. Não alegamos uma ablação com dimensão idêntica: comparamos duas arquiteturas no mesmo vocabulário, largura, dados, sementes, orçamento de treinamento e critério de seleção. Também comparamos a rede E-017 congelada, cujo corpus de treino é diferente. Ganho sobre a rede histórica pode decorrer da ampliação dos dados e não da fatoração.
+
+O arranjo das cabeças é derivado das classes disponíveis no contrato. `_layout` exige todas as combinações de efeito para cada predicado e uma classe fora do contrato por aridade. `factors` retorna o score de ocorrência, dicionário de predicados, dicionário de efeitos por predicado e flag de suporte lexical. `scores` monta a distribuição conjunta pela regra da cadeia acima. Não concatenamos resultados de modelos externos.
+
+### 4. Perda conjunta com supervisão condicional
+
+Se \(y=\bot_a\), a perda é apenas \(L=-\log(1-o)\). Se \(y=(p,e)\), temos:
+
+\[
+L=-\log Q(p,e\mid x,a)=-\log o-\log P(p\mid O=1,x,a)-\log P(e\mid p,O=1,x,a).
+\]
+
+Isso equivale à soma das CEs das cabeças relevantes. **Não atribuímos um predicado ou efeito falso às amostras OOD.** Para elas, não há supervisão das cabeças de predicado e efeito. Em amostra suportada, atualizamos ocorrência, predicado e apenas a cabeça de efeito do predicado verdadeiro. A cabeça de outra aridade e os efeitos de outros predicados são mascarados. Como \(-\log Q(y)\) é a perda em ambos os modelos, podemos comparar CE de validação num mesmo alvo, embora arquiteturas possuam diferentes parametrizações.
+
+Cada softmax de cabeça usa log-sum-exp estável:
+
+\[
+L_\text{head}=M+\log\sum_j e^{z_j-M}-z_y,\qquad M=\max_j z_j.
+\]
+
+Seu gradiente de logit é \(\delta_j=q_j-\mathbf1_{j=y}\). Organizando as contribuições em \(\delta\in\mathbb R^K\), com zeros para cabeças inativas, a regra da cadeia produz
+
+\[
+\nabla_V L=\delta h^\top,\quad \nabla_cL=\delta,\quad
+d_h=(V^\top\delta)\odot(1-h^2),\quad
+\nabla_WL=d_h x^\top,\quad \nabla_bL=d_h.
+\]
+
+Observe a distinção: parâmetros de leitura de cabeças inativas não recebem atualização nessa amostra, mas \(W\) aprende através das cabeças ativas e sua modificação pode mudar predições de outras cabeças em outras amostras. Isso é compartilhamento de representação, não independência. Os gradientes são manuais, verificados para exemplos suportado e OOD por diferenças centrais, depois usados para SGD esparso. A função `factored_loss_gradient` permite inspecionar todos os parâmetros; estabilidade de logits extremos e máscara de aridade também são testadas.
+
+**Exemplo numérico.** Se \(o=0,8\), \(P(\text{access}|O)=0,75\), \(P(I|\text{access},O)=0,9\), o score conjunto de access/inactive é \(0,8\cdot0,75\cdot0,9=0,54\). Mesmo quando o efeito possui score 0,9, a classe conjunta não recebe 0,9, pois a incerteza das outras perguntas importa. A CE para esse alvo é \(-\log(0,54)\approx0,6162\). Se o alvo for unsupported, o score é \(0,2\) e a perda \(-\log(0,2)\approx1,6094\); a derivada deve atuar apenas na cabeça de ocorrência.
+
+### 5. O desenho de um contraste que diagnostica erros
+
+Os 720 segmentos novos de E-018 pertencem a 80 famílias nominais de nove exemplos. Para cada predicado, uma família contém três efeitos contrastantes com o mesmo objeto nominal (por exemplo concessão, revogação e perda de registro da mesma autorização); cada efeito possui forma finita, forma infinitiva e uma contraparte modal/relatada com alvo unsupported. A forma infinitiva é tratada como evento candidato no contrato de composição, não afirmação factual em linguagem natural. Alguns introdutores modais são conhecidos; outros inéditos. Compartilhar parte dos verbos e substantivos é intencional para tornar o contraste difícil, mas também significa que o corpus não representa diversidade lexical irrestrita. O gabarito é sintético e sua autoria não consulta o modelo ou o parser.
+
+Utilizamos cinco partições novas:
+
+| Partição | Expressões | Famílias | Suportadas | Finalidade |
+|---|---:|---:|---:|---|
+| Treino | 216 | 24 | 144 | pesos e features |
+| Validação | 108 | 12 | 72 | época, semente |
+| Calibração de evento | 108 | 12 | 72 | confiança e margem |
+| Calibração de sequência | 108 | 12 | 72 | componentes para cadeias |
+| Teste | 180 | 20 | 120 | avaliação final |
+
+Agregamos somente 232 exemplos históricos do treino de E-017, total de 448. A validação e o teste antigos não fornecem pesos. No nível composto, há 192 sequências de validação, 192 de calibração de sequência e 320 de teste. Os componentes pertencem à respectiva partição, exceto âncoras contratuais históricas. As famílias de calibração de evento e sequência são distintas. Isso evita uma seleção de limiar de sequência sobre os mesmos componentes utilizados para ajustar a política local. As sequências reutilizam componentes e são agrupadas em pares, não observações independentes de língua livre.
+
+As duas arquiteturas receberam três sementes (17, 29, 43) e orçamento de 45 épocas, SGD 0,20. A plana escolhida pela validação foi 29/época 7, CE 0,417787; a fatorada, 17/época 9, CE 0,479511. A comparação de desempenho usa a vencedora de validação de cada arquitetura, não a semente com melhor teste.
+
+### 6. Calibração em dois níveis: confiança de evento e uma heurística de cadeia
+
+Em E-017 a política local era uma grade de confiança/margem; repetimos 54 combinações e o fallback total. Selecionamos na calibração para maximizar suporte exato sob risco entre aceitos e OOD <= 10% (frequências amostrais). Ambas as redes escolheram confiança 0,95 e margem 0,50. A plana acertou 51/72 eventos suportados com 1/52 risco e 1/36 OOD, a fatorada 57/72 com 3/60 risco e 3/36 OOD.
+
+A cadeia é interpretada primeiro sob esses limiares: toda expressão deve ser resolvida e a gramática não pode apresentar escopo incerto. A seguir, para a lista de eventos aprendidos que tiveram scores conjuntos \(q_1,\ldots,q_m\), calculamos um escore de seleção
+
+\[
+S=\prod_{i=1}^{m}q_i.
+\]
+
+Quando todos os eventos são aliases declarados, \(m=0\) e o produto vazio é 1; eles são dispensados da porta de recusa aprendida. A regra de sequência aceita quando \(S\ge\lambda\) e não há fallback de recusa. **Esse produto não é uma probabilidade de acerto da cadeia**: para tratá-lo assim seria necessário conhecer probabilidades calibradas de correção condicional e dependências de eventos. Ele é somente uma heurística que tende a penalizar cadeias longas ou de scores locais menores. Um evento errado com score alto pode ultrapassá-la. Por isso precisamos selecionar e medir separadamente a política de sequência.
+
+Na calibração composta, antes desta porta, a rede plana fez 63/144 trilhas válidas exatas, risco 1/64 e OOD 1/48; a fatorada 106/144, risco 8/114 e OOD 8/48. A plana escolheu limiar 0,90, sem mudar a cobertura ou risco nessa amostra. A fatorada não obteve nenhuma política de produto admissível com aceites: todos os limiares abaixo do fallback ainda violavam as restrições, e escolheu learned_abstain=true. Este fallback é deliberado; não significa que todo score observado individualmente seja inútil, mas sim que não obtivemos suporte empírico para uma porta aprendida de sequência útil. A calibragem seleciona com dados anteriores ao teste; não é lícito removê-la quando o teste parece favorável.
+
+### 7. Resultados: não confundir o ganho de cobertura com a aprovação do modelo
+
+| Reconhecimento no teste de 180 segmentos | Suportados exatos de 120 | Risco | OOD de 60 |
+|---|---:|---:|---:|
+| Alias exato | 0 | indefinido | 0 |
+| Jaccard treino combinado | 96 | 56/152 | 40 |
+| E-017 congelada, fixa | 92 | 66/158 | 50 |
+| Plana retreinada, fixa | 120 | 24/144 | 24 |
+| Plana calibrada | 73 | 3/76 | 3 |
+| Fatorada fixa | 118 | 34/152 | 32 |
+| Fatorada calibrada | 100 | 7/107 | 7 |
+
+A rede fatorada calibrada aumentou suporte exato de 60,83% para 83,33%, e a correção de tríades finita/infinitiva/modal de 29/60 para 42/60. Entretanto, também aumentou o risco entre aceitos de 3,95% para 6,54% e OOD de 5% para 11,67%. O limite de OOD era 10%. Portanto só a plana atendeu conjuntamente aos critérios empíricos de evento. Notamos mais ganho da fatorada em efeito unknown: 38/40 acertos após calibração, contra 25/40 da plana. Isso é hipótese para análise futura, não autorização de uso.
+
+Por modalidade, na avaliação posterior, a fatorada aceitou erroneamente 1/12 casos com "relatou que", 3/12 com "desejou" e 3/8 com "há rumores que". A plana aceitou 1/12 com "desejou" e 2/8 com "há rumores que". A aceitação de marcadores não vistos como evento afirmado continua o principal problema. É possível que o modelo esteja reconhecendo o evento descrito no complemento de uma intenção ou relato, sem aprender o escopo enunciativo. Isso exige pares de treinamento novos e famílias de marcadores realmente retidas; não basta acrescentar manualmente palavras do teste a uma lista proibida, o que seria ajustar o gabarito indireta e retrospectivamente.
+
+### 8. Propagação de erro e a regra que não podemos trocar após o teste
+
+| Composição no teste de 320 | Trilha+terminal exatos de 240 | Estado exato de 240 | Risco de trilha | OOD de 80 |
+|---|---:|---:|---:|---:|
+| Oráculo de classes anotadas | 240 | 240 | 0/240 | 0 |
+| E-017 congelada, fixa | 136 | 161 | 126/262 | 62 |
+| Plana retreinada, fixa | 240 | 240 | 34/274 | 34 |
+| Plana calibrada (evento e sequência) | 93 | 93 | 3/96 | 3 |
+| Fatorada fixa | 237 | 238 | 47/284 | 44 |
+| Fatorada apenas com política de evento | 146 | 146 | 6/152 | 6 |
+| Fatorada calibrada (evento e sequência) | 0 | 0 | indefinido | 0 |
+
+O oráculo novamente mostra correção do motor de composição nestes cenários quando recebe os eventos anotados, sem depender de um modelo de linguagem. A plana calibrada faz 93/240 trilhas exatas, ou 38,75% de suporte; não atinge 50%. Agora observe a armadilha científica: a fatorada somente com regra local no teste faria 146/240 (60,83%), risco 6/152 (3,95%) e OOD 6/80 (7,5%), aparentemente aprovando todos os critérios. Entretanto, a política de sequência não passou a calibração anterior (8/48 OOD antes da porta). Somente o teste mostrou uma amostra mais favorável. Retirar a porta depois de ler a tabela equivaleria a escolher uma política pelo teste. Preservamos a decisão já fixada: recusa do componente aprendido em sequência, com zero aceites inéditos e risco indefinido.
+
+As metas de evento foram atingidas pela plana, não pela fatorada. As metas compostas não foram atingidas por nenhuma arquitetura publicada. A comparação permite afirmar que o reconhecimento melhorou neste corpus sintético em relação à rede histórica, mas não permite declarar fatoração universalmente superior, muito menos estabelecer um limite de risco para a população. As famílias de teste são retidas, porém artificialmente estruturadas e dependentes. Uma mudança de distribuição pode tanto melhorar quanto piorar o resultado; novo teste é obrigatório.
+
+### 9. Engenharia e fronteira de execução
+
+O arquivo [factored_events.py](../src/athenas_zero/factored_events.py) inclui rede, CE e retropropagação de uma MLP por evento, SGD e regra de calibração de sequência aplicada pelo intérprete. O experimentador [train_factored_events.py](../experiments/train_factored_events.py) seleciona pesos por validação, calibra evento e depois sequência em famílias independentes, conserva o baseline plano e o experimental fatorado. Os arquivos de casos de evento e de sequência contêm predições e trilhas compactas para auditoria; o relatório guarda hashes dos casos, corpora e pesos.
+
+~~~bash
+export PYTHONPATH=src
+python data/event_pt_v2/build_corpus.py
+python -m unittest discover -s tests
+python experiments/train_factored_events.py
+python -m athenas_zero interpret-factored-state \
+  --contract examples/temporal/contract.json \
+  --checkpoint models/event_pt_v2/factored_events_v1.json \
+  --arity 2 --text 'liberou o acesso depois bloqueou o acesso'
+~~~
+
+A saída descreve uma hipótese de eventos e estados, sem consultar base, executar ou confirmar ações. Em uma interpretação completa, a trilha especifica fonte declared/learned, e para evento aprendido fatorado, ocorrência, predicado e efeito. A regra de sequência completa possui sua política e escore no envelope. Se qualquer etapa for recusada, terminal e trilha são nulos/vazios. O checkpoint publicado da rede fatorada tem fallback aprendido de sequência; a entrada acima usa dois aliases declarados, por isso funciona. Para observar a baseline plana, use explicitamente o arquivo flat_comparison_v1.json com o mesmo comando; também é modelo de pesquisa, não rota padrão.
+
+631 testes (33 novos), 12/12 cenários CLI. Corpos regenerados com mesmos hashes; duas redes selecionadas, relatórios e arquivos de casos reproduzidos byte a byte. O teste de cálculo confirma que o modelo implementa a fatoração e seus gradientes; o teste empírico evidencia as falhas de reconhecimento. O código e o relatório podem estar corretos mesmo quando uma hipótese se mostra insuficiente.
+
+### 10. Exercícios resolvidos
+
+1. **Normalização conjunta.** Se \(o=0,7\), as probabilidades de predicado são 0,6 e 0,4, e para o primeiro predicado os efeitos são (0,2;0,5;0,3), qual o score \(Q(p_1,I)\)? Resposta: \(0,7\cdot0,6\cdot0,5=0,21\). A classe unsupported vale 0,3.
+2. **Perda mascarada.** Alvo unsupported com \(o=0,9\). Qual a CE? Resposta: \(-\log(0,1)\approx2,3026\). Se a ocorrência é uma softmax (0,1;0,9) com classe alvo índice 0, delta (-0,9;0,9). Predicado e efeito têm zero derivada na leitura.
+3. **Parâmetros.** Quanto custa adicionar seis logits com \(H=18\)? Resposta: \(6(18+1)=114\) parâmetros. Mesmo tronco não significa capacidade idêntica.
+4. **Heurística de sequência.** Dois eventos aprendidos com scores 0,95 e 0,94, e um alias declarado. Escore de cadeia? Resposta \(0,893\); uma porta 0,90 recusa. Não interpretar 0,893 como chance real de a cadeia estar correta.
+5. **Critério conjunto.** Um sistema com 100/120 suportados exatos, 7/107 risco e 7/60 OOD passa cobertura >=50%, risco <=10% e OOD <=10%? Resposta: não; 7/60 ≈ 11,67%, mesmo que os outros dois critérios passem.
+6. **Contaminação pelo teste.** Por que conservar uma política fatorada que se abstém de sequências inéditas quando o diagnóstico local teria passado em teste? Resposta: a política local não superou a calibração de sequência. Ajustá-la com base na mesma amostra de teste invalida a avaliação retida. A alternativa é investigar uma nova regra com nova calibração e novo teste.
+7. **Projeto.** Proponha uma arquitetura de gate de ocorrência independente que compare "revogou a licença", "relatou que revogou a licença" e "desejou revogar a licença". Como evitar memorizar marcadores de teste? Resposta sugerida: separar explicitamente famílias de enunciação completas entre partições, combinar pares mínimos incluindo eventos com léxico compartilhado e modalização variada, aprender representação e gate do zero, medir contraste e falso aceite por família inédita; calibrar evento e sequência em grupos distintos. Nenhuma regra deve declarar autoria ou verdade factual apenas porque uma frase é assertiva na gramática. Essa é a próxima questão E-019.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

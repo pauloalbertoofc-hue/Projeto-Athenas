@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.7 — Manual de operação local
+# Athenas Zero 0.1.8 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.7"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.8"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -168,6 +168,7 @@ python experiments/train_robust_semantic.py
 python experiments/train_semantic_critic.py
 python experiments/evaluate_temporal.py
 python experiments/train_event_learning.py
+python experiments/train_factored_events.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
@@ -181,6 +182,7 @@ python experiments/train_robust_semantic.py --write-report
 python experiments/train_semantic_critic.py --write-report
 python experiments/evaluate_temporal.py --write-report
 python experiments/train_event_learning.py --write-report
+python experiments/train_factored_events.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -362,3 +364,20 @@ Pode-se fornecer `--initial examples/temporal/initial.json` para uma hipótese d
 **Checkpoint publicado:** `always_abstain=true` na política aprendida, pois todos os limiares que atendiam às restrições na calibração apresentaram zero aceites. Aliases declarados são processados normalmente; o segundo exemplo recusa. Não substituir a política por limiar fixo do relatório em operação: apesar de 42/72 eventos inéditos exatos no diagnóstico, houve risco 31/73 e 11/24 falsos aceites OOD. O compositor com eventos anotados acertou 120/120 trilhas e estados; com a decisão neural fixa acertou somente 36/120. Não habilitar esse modo no caminho de confirmação/inferência. Não emite fatos, ID de confirmação ou execução.
 
 Reprodução: `python data/event_pt_v1/build_corpus.py` reescreve os dois corpora; `python experiments/train_event_learning.py` reproduz pesos e relatório E-017 sem gravá-los. A opção `--write-report` regenera esses dois artefatos. Todos os dados e métricas do teste já publicados são históricos para a próxima etapa.
+
+## 14. Cabeças condicionais e revisão de sequência (0.1.8)
+
+~~~bash
+python -m athenas_zero interpret-factored-state --contract examples/temporal/contract.json --checkpoint models/event_pt_v2/factored_events_v1.json --arity 2 --text 'liberou o acesso depois bloqueou o acesso'
+python -m athenas_zero interpret-factored-state --contract examples/temporal/contract.json --checkpoint models/event_pt_v2/flat_comparison_v1.json --arity 2 --text 'concedeu a autorização do laboratório'
+~~~
+
+O comando novo, explícito e experimental, aceita checkpoint conditional_temporal_events com rede factored_event_mlp ou event_softmax_mlp, política de evento e política de sequência; exige fingerprint canônico e classes do contrato. O arquivo fatorado inclui cabeças de ocorrência, predicado e efeito condicional por predicado, compondo scores de classe conjunta. O checkpoint plano é a baseline retreinada em E-018. Aridade, gramática e `--initial` mantêm a semântica hipotética anterior. Não há slots de entidades reais, `--base`, confirmação, certificados ou execução.
+
+Eventos declarados continuam prioritários. Para eventos aprendidos, a decisão local considera confiança, margem e classe OOD; somente após interpretação integral, aplica-se a regra de sequência ao produto dos scores conjuntos dos componentes aprendidos (aliases exatos não entram no produto). Essa pontuação é heurística, não garantia de correção, e não presume independência. Se a regra de sequência recusar, o estado terminal, os predicados ativos e toda a trilha são removidos, mesmo se todos os eventos isolados foram aceitos. Nenhuma proposta parcial é emitida.
+
+O envelope JSON acrescenta `recognition_scope`, `learned_contract_sha256`, `learned_event_policy`, `learned_sequence_policy`, `learned_sequence_score` (null se falhou antes do cálculo) e `learned_rejection`. Passos completos indicam recognition.source declared ou learned; para aprendidos, confidence/margin e, na rede fatorada, occurrence_score/predicate_score/effect_score. Os três fatores multiplicam o score da classe aceita. Código 0 interpretação hipotética, 4 abstenção integral, 2 contrato/entrada/checkpoint inválido.
+
+**Limites publicados:** a rede plana passou os critérios empíricos de evento em E-018, mas não a cobertura de sequência (93/240). A rede fatorada passou risco e cobertura de evento, mas não OOD (7/60); a política de sequência fatorada `learned_abstain=true` é explícita. A variante com apenas regra local aceitou 146/240 sequências corretamente no teste, mas falhou as restrições na calibração separada; não substituir pela regra local retrospectivamente. Dessa forma o artefato publicado fatorado resolve aliases conhecidos e recusa fallback aprendido. Nenhum modo é padrão do motor de inferência.
+
+Reprodução: `python data/event_pt_v2/build_corpus.py` regenera corpora v2; `python experiments/train_factored_events.py` compara pesos, casos e relatório; `--write-report` sobrescreve apenas esses artefatos E-018.

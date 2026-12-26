@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.7 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.7, reconhecimento neural de eventos experimental com falha de calibração e composição temporal controlada preservada; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.8 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.8, cabeças condicionais e calibração separada de sequência, cobertura melhor mas sem promoção da composição aprendida; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -240,12 +240,22 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] 598 testes, 11/11 CLI, reprodução de pesos, relatório e corpora. Não mudar semente ou limiar depois da observação do teste. Correção explícita de desempate em política sem aceites: preferir recusa total ao limiar baseado em zero observações; nenhuma mudança em pesos, aceites ou métricas.
 - [ ] Aprender a distinguir evento afirmado, efeito e relação em novos exemplos; erro acumulado em sequências impede promover a rede. H-06 continua pendente.
 
-### Próxima fase proposta: 0.1.8 — Fatoração da semântica de eventos e contraste difícil
+### Trabalho realizado: 0.1.8 — Fatoração da semântica de eventos e contraste difícil
 
-- [ ] Investigar separação entre elegibilidade de ocorrência (evento vs. intenção, pedido, hipótese, relato), predicado e efeito, usando cabeças próprias com perdas condicionais e regra explícita para decisão conjunta. Comparar com classe plana E-017 congelada e baseline lexical.
-- [ ] Preparar novos pares contrastivos por grupos e famílias inéditas, com pares mínimos de modalização e efeito e vocabulário compartilhado entre rótulos conflitantes; tratar ambiguidade explicitamente. Nenhuma reutilização de E-017 como teste cego.
-- [ ] Selecionar arquitetura por validação, calibrar política não trivial em partição separada, avaliar tanto evento quanto sequência inédita, com métricas por classe (especialmente inactive e unknown vs. unsupported), cobertura mínima e limites de risco/OOD. Introduzir conjuntos de sequências de calibração/validação separados do teste composto quando houver seleção de regra de sequência.
-- [ ] Registrar evidências de composição e fontes de erro, sem forçar concordância ou mutação de estado externo. Manter a interpretação contratual confiável e H-06 como investigação futura.
+- [x] 720 expressões novas por famílias nominais e contraste modal/efeito; cinco partições, 232 exemplos históricos exclusivamente de treino (448 treino efetivo). Componentes de calibração de sequência disjuntos dos de calibração de evento.
+- [x] Rede de cabeças condicionais ocorrência → predicado → efeito condicionado ao predicado. CE conjunta, derivadas manuais e máscara de perdas (OOD só ocorrência). Comparação com rede plana retreinada no mesmo corpus, vocabulário, largura, sementes e orçamento; 20 vs. 14 logits, portanto pequena diferença de parâmetros.
+- [x] Três sementes por arquitetura escolhidas por validação; calibração separada em dois níveis, confiança/margem de evento e produto heurístico de scores de eventos aprendidos em sequência completa. Alias exato prioritário, recusa atômica, CLI isolado, nenhum acesso a base ou execução.
+- [x] Teste novo de 180 eventos: plana calibrada 73/120 suportados, risco 3/76, OOD 3/60 (critérios atingidos); fatorada 100/120 suportados, risco 7/107, OOD 7/60 (11,67%; meta de 10% falhou).
+- [x] Teste composto 320: oráculo 240/240 trilhas válidas e 80/80 recusas; plana calibrada 93/240 válidas e 3/80 OOD, cobertura abaixo de 50%; fatorada somente com política local de evento 146/240 e 6/80 OOD no teste, mas falhou calibração de sequência (8/48 OOD na calibração antes da porta; nenhum limiar admissível não trivial). Selecionou fallback de recusa aprendida. Não retirar essa porta depois de observar o teste.
+- [x] 631 testes, 12/12 CLI, reprodução integral de pesos e relatórios, ambos os corpora reproduzidos byte a byte. Preservar métricas, checkpoints e limites dos experimentos anteriores.
+- [ ] Reconhecimento de modalização inédita continua gargalo; não se demonstrou superioridade global da fatoração. H-06 permanece pendente.
+
+### Próxima fase proposta: 0.1.9 — Elegibilidade de ocorrência e incerteza fora da distribuição
+
+- [ ] Investigar gate de ocorrência independente das cabeças de predicado/efeito, treinado do zero, com pares afirmativo/modal cuidadosamente balanceados e marcadores de plano, especulação, relato, tentativa e ambiguidade.
+- [ ] Reservar famílias de modalidade inteiras inéditas, além de objetos/lexemas; medir falso aceite por família e por contraste mínimo, não apenas média. Comparar decisão de evento plana, fatorada e gate explícito sem transformar lista de marcadores conhecidos em suposta compreensão geral.
+- [ ] Separar seleção de modelo pela validação, calibração de ocorrência/evento e regra de sequência em famílias próprias; avaliar risco e cobertura de trilhas novas. Explorar alternativas à pontuação por produto, pois confiança alta em evento errado pode sobreviver à porta.
+- [ ] Fixar metas iniciais anteriores (>= 50% suportados exatos, <= 10% risco/OOD) e exigir utilidade para promoção; E-018 torna-se histórico, não teste cego. Preservar caminho contratual sem execução automática e H-06 como investigação futura.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -347,6 +357,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-064 | 26/12/2026 | 400 novos segmentos por famílias e 56 aliases de treino; quatro partições, composição retida com IDs de segmentos e gabarito independente | Medir transferência lexical e propagação de erro sem misturar treino e teste | Implementada em 0.1.7 |
 | D-065 | 26/12/2026 | Alias exato primeiro, fallback neural optativo, contrato SHA-256, rejeição atômica e trilha com fonte | Preservar semântica controlada e impedir interpretação parcial/executável | Implementada em 0.1.7 |
 | D-066 | 26/12/2026 | Recusa total explícita quando toda política admissível tem zero aceites; preservar semente escolhida pela validação | Zero aceitações não estima risco nem cumpre objetivo; diagnóstico fixo não vira rotina operacional | Implementada em 0.1.7 |
+| D-067 | 26/12/2026 | Cabeças condicionais de ocorrência, predicado, efeito por predicado; perda conjunta mascarada | Investigar transferência composicional e elegibilidade distinta do efeito | Implementada em 0.1.8 |
+| D-068 | 26/12/2026 | Retreinar rede plana no mesmo corpus, largura, sementes e orçamento; cinco partições por famílias, incluindo sequência-calibração disjunta | Comparar arquiteturas sem confundir ganho de corpus com ganho de fatoração e evitar selecionar sequência pelo teste | Implementada em 0.1.8 |
+| D-069 | 26/12/2026 | Porta de sequência por produto heurístico dos scores locais, fallback explícito de recusa aprendida e prioridade de aliases | Medir propagação de erro e evitar resultado parcial; não assumir independência nem probabilidade factual | Implementada em 0.1.8 |
+| D-070 | 26/12/2026 | Preservar plana e fatorada e publicar resultados completos, sem trocar regra de sequência após teste | Ganho de cobertura da fatorada não atingiu OOD; plana passou evento mas não sequência | Implementada em 0.1.8 |
 
 ### 7.2 Diário de atualizações
 
@@ -370,6 +384,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.5 | Crítico neural recorrente, sequência vs. ordem lexical, validação/calibração/teste separados, abstenção integral | 516 testes, 9/9 CLI; E-015: 18/19 erradas rejeitadas, 22/22 corretas rejeitadas, risco 1/1; falha de generalização | Composição de eventos e estados 0.1.6 |
 | 26/12/2026 | 0.1.6 | Contrato de eventos, estado terminal, escopo, recusa atômica e E-016 com lacunas lexicais explícitas | 560 testes, 12/12 CLI; 88/88 estados, 48/64 positivos, 0/48 risco, 0/32 OOD; revisão de v2 13/23 corretas e 30/30 erros rejeitados | Proponente de eventos aprendido 0.1.7 |
 | 26/12/2026 | 0.1.7 | MLP softmax de eventos, calibração confiança/margem, composição híbrida optativa | 598 testes, 11/11 CLI; fixo 42/72 eventos, 36/120 trilhas; calibrado 0 aceites; oráculo 120/120; metas não atingidas | Fatoração das classes e contraste difícil 0.1.8 |
+| 26/12/2026 | 0.1.8 | Fatoração condicional, contraste nominal/modal, comparação plana e calibração de sequência separada | 631 testes, 12/12 CLI; eventos: plana 73/120, OOD 3/60; fatorada 100/120, OOD 7/60; sequências: plana 93/240, fatorada fallback zero; oráculo 240/240 | Elegibilidade de ocorrência e incerteza OOD 0.1.9 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1108,6 +1123,79 @@ Artefatos: [treino](../experiments/train_event_learning.py), [rede](../src/athen
 
 **Decisão:** concluir a engenharia de 0.1.7 com investigação de aprendizado parcial, mas `event_targets_passed=false`, `sequence_targets_passed=false`. H-03 recebe evidência exploratória de aprendizado de eventos versus Jaccard; não evidencia calibração robusta. A composição explícita continua fundamentada no contrato, não se atribui a ela o fracasso da classificação nem se habilita decisão neural em tarefas reais. Próximo passo: fatoração de elegibilidade, predicado e efeito, contraste difícil e calibração de sequências; H-06 segue não testada.
 
+### 7.2.18 Experimento E-018 — Cabeças condicionais, contraste modal e revisão de sequência
+
+**Questão:** fatorar a classe plana em ocorrência (binária por aridade), predicado (condicional a ocorrência) e efeito (condicional a ocorrência/predicado) melhora a cobertura e reduz falso aceite de expressão não afirmada, comparada ao modelo plano retreinado? É possível escolher uma política útil de sequências utilizando calibração separada? Critérios iniciais por evento e sequência: >= 50% suportados exatos, aceites não vazios, <=10% de risco entre aceitos e <=10% OOD. Não afirmar verdade nem independência. As classes anotadas são de eventos hipotéticos em slots explícitos, não realidade.
+
+**Dados:** [corpus E-018](../data/event_pt_v2/README.md), 720 expressões novas em 80 famílias nominais, nove entradas por família (três efeitos, cada um em forma finita, infinitiva e modal sem evento afirmado). Gerador independente [build_corpus.py](../data/event_pt_v2/build_corpus.py), não consulta modelo ou parser para o gabarito. O treino agrega exclusivamente as 232 linhas de treino E-017; 448 no total. Novas frases normalizadas na mesma aridade não repetem corpora históricos, famílias não cruzam partições. Há sobreposição de verbos e marcadores entre famílias como parte da construção; algumas modalidades são inéditas no teste, e a amostra não representa língua livre ou distribuição populacional.
+
+| Partição nova | Eventos | Famílias | Suportados | OOD |
+|---|---:|---:|---:|---:|
+| Treino | 216 | 24 | 144 | 72 |
+| Validação | 108 | 12 | 72 | 36 |
+| Calibração de evento | 108 | 12 | 72 | 36 |
+| Calibração de sequência (componentes) | 108 | 12 | 72 | 36 |
+| Teste | 180 | 20 | 120 | 60 |
+
+Sequências de validação 192 (96 pares, 144 válidas, 48 OOD); calibração de sequência 192 (96 pares, 144 válidas e 48 OOD); teste 320 (160 pares, 240 válidas e 80 OOD). Todas contêm eventos inéditos de seus próprios splits, algumas âncoras declaradas de treino. Componentes são reutilizados dentro das partições; não são amostras IID. Gabaritos derivam de ordem, posições negadas e efeitos anotados. Nenhum componente de calibração de evento entra na calibração de sequências. O oráculo fornece classes anotadas, não os estados terminais.
+
+**Arquiteturas:** [factored_events.py](../src/athenas_zero/factored_events.py). Vocabulário comum de 1.455 features construído em treino, largura 18, Glorot, SGD 0,20, 45 épocas de orçamento, sementes 17/29/43 em cada. Inicialização compartilhada da primeira camada por semente. Modelo plano 14 logits e 26.474 parâmetros; fatorado 20 logits (dois de ocorrência por aridade, dois de predicado por aridade e três de efeito por predicado) e 26.588 parâmetros, 114 adicionais (não é contagem idêntica). CE plana e CE fatorada correspondem ao negativo do log-score da classe conjunta. Quando alvo unsupported, somente ocorrência é atualizada na leitura; quando suportado, CE soma ocorrência, predicado e efeito do predicado correto. Os demais heads recebem gradiente zero naquele exemplo, mas a representação oculta é compartilhada. A decisão local usa mesma política sobre scores conjuntos em ambos.
+
+| Arquitetura | Semente | Época | CE validação |
+|---|---:|---:|---:|
+| Plana | 17 | 9 | 0,493301 |
+| Plana | 29 | 7 | 0,417787 |
+| Plana | 43 | 8 | 0,501417 |
+| Fatorada | 17 | 9 | 0,479511 |
+| Fatorada | 29 | 6 | 0,482331 |
+| Fatorada | 43 | 10 | 0,506037 |
+
+Selecionadas separadamente pela CE de validação: plana 29 (época 7), fatorada 17 (época 9); não escolher pelo teste. Frozen E-017 é diagnóstico histórico, não ablação de arquitetura equivalente (treino diferente). A MLP plana retreinada permite verificar o impacto do novo corpus sem atribuir tudo à fatoração.
+
+**Calibração:** para cada rede vencedora, 54 pares confiança/margem de E-017 + fallback; as duas escolheram (0,95;0,50). Plana: 51/72 suportados exatos, 1/52 risco, 1/36 OOD. Fatorada: 57/72, 3/60 risco, 3/36 OOD. Em seguida, somente nas 192 sequências de calibração com famílias outras, avaliamos 11 limiares do produto de scores conjuntos dos segmentos aprendidos (aliases declarados não entram no produto), mais fallback explícito. Produto é heurística; não probabilidade conjunta de correção, não presume independência. Recusa de um segmento ou do agregado elimina terminal e trilha inteira. Antes da porta, plana 63/144 válidas, 1/64 risco e 1/48 OOD; fatorada 106/144 válidas, 8/114 risco e 8/48 OOD. Plana escolheu limiar 0,90, sem mudar esses números; fatorada não encontrou nenhum limiar admissível não trivial, escolheu learned_abstain=true. O objetivo de calibração maximiza suporte sob restrições de contagem; cobertura mínima é verificada no teste, recusa sem aceites não passa.
+
+| Método (teste 180 eventos) | Exatos totais | Suporte exato 120 | Risco | OOD falso aceite 60 | Tríades finite/infinitive/modal completas 60 |
+|---|---:|---:|---:|---:|---:|
+| Alias (expressões inéditas) | 60 | 0 | indef. | 0 | 0 |
+| Jaccard treino combinado | 116 | 96 | 56/152 | 40 | 13 |
+| E-017 congelado, fixo | 102 | 92 | 66/158 | 50 | 3 |
+| E-017 publicado (fallback) | 60 | 0 | indef. | 0 | 0 |
+| Plana retreinada, fixa | 156 | 120 | 24/144 | 24 | 36 |
+| Plana calibrada | 130 | 73 | 3/76 | 3 | 29 |
+| Fatorada fixa | 146 | 118 | 34/152 | 32 | 27 |
+| Fatorada calibrada | 153 | 100 | 7/107 | 7 | 42 |
+
+Fatorada calibrada: cobertura de suporte 83,33%, risco 6,54%, OOD 11,67% (acima de 10%). Plana: 60,83%, risco 3,95%, OOD 5%; atende metas empíricas de evento. Por efeito (40 alvos), plana calibrada active 22/inactive 26/unknown 25; fatorada 30/32/38. A fatoração aumenta a cobertura e tríades completas no modo calibrado, ao custo de mais falso aceite OOD; no modo fixo a plana tem mais acertos e menos OOD. Não há superioridade global. Diagnóstico pós-teste de modalidades: entre as 60 expressões OOD, os 7 falsos aceites fatorados ocorreram em relatou que (1/12), desejou (3/12), há rumores que (3/8); plana desejou (1/12), há rumores que (2/8). As duas recusaram todas com pretendia (12), supostamente (12) e possivelmente (4) no teste calibrado. Isso motiva teste por família de modalidade com novos dados, não uma alteração retrospectiva de limiares nem prova de compreensão.
+
+| Método (teste 320 sequências) | Trilha+estado exatos de 240 | Estado exato de 240 | Aceites | Risco de trilha | OOD falso aceite de 80 | Pares ambos exatos de 160 |
+|---|---:|---:|---:|---:|---:|---:|
+| Alias | 0 | 0 | 0 | indef. | 0 | 20 |
+| Oráculo de eventos, não operacional | 240 | 240 | 240 | 0/240 | 0 | 160 |
+| E-017 congelado, fixo | 136 | 161 | 262 | 126/262 | 62 | 62 |
+| Plana retreinada, fixa | 240 | 240 | 274 | 34/274 | 34 | 129 |
+| Plana, política só de evento | 93 | 93 | 96 | 3/96 | 3 | 74 |
+| Plana, calibração completa | 93 | 93 | 96 | 3/96 | 3 | 74 |
+| Fatorada fixa | 237 | 238 | 284 | 47/284 | 44 | 118 |
+| Fatorada, política só de evento | 146 | 146 | 152 | 6/152 | 6 | 102 |
+| Fatorada, calibração completa | 0 | 0 | 0 | indef. | 0 | 20 |
+
+Plana calibrada sequência: 38,75% suporte (falha cobertura), 3,125% risco e 3,75% OOD. Fatorada somente regra local: 60,83% suporte, 3,95% risco, 7,5% OOD no teste — números que teriam atendido às metas **se essa regra tivesse sido admissível na calibração de sequência**. Não foi. A sequência calibrada recusa fallback aprendido e mantém risco indefinido, nenhuma utilidade nas cadeias inéditas. Não substituir regra por diagnóstico pós-teste. Critérios registrados: plana event=true/sequence=false, fatorada event=false/sequence=false. Nenhuma promovida ao fluxo inferencial. O oráculo verifica composição dadas classes corretas, não oferece modelo capaz de reconhecer linguagem.
+
+**Engenharia:** contrato SHA-256 canônico e classes exatas, modelo plano/fatorado no checkpoint conditional_temporal_events, políticas de evento e sequência; alias declarado prioritário. Novo comando interpret-factored-state, sem base, confirmação, grounding ou execução. Trajetória hipotética marca fontes e fatores condicionais quando há aceites; recusa atômica remove todo estado/trilha. Antigos comandos e checkpoints preservados. 631 testes (598 + 33 novos) com gradiente numérico completo de exemplos suportado/OOD, máscaras condicionais, normalização de scores, estabilidade, reprodução de seleção/calibração, contratos de CLI e hashes; 12/12 CLI. Regeneração dos dois corpora reproduziu hashes; reexecução comparou dois checkpoints e três relatórios byte a byte.
+
+~~~bash
+export PYTHONPATH=src
+python data/event_pt_v2/build_corpus.py
+python -m unittest discover -s tests
+python experiments/train_factored_events.py
+# Regenerar somente checkpoints e relatórios E-018:
+python experiments/train_factored_events.py --write-report
+~~~
+
+Artefatos: [experimento](../experiments/train_factored_events.py), [modelo fatorado](../models/event_pt_v2/factored_events_v1.json), [baseline plana](../models/event_pt_v2/flat_comparison_v1.json), [relatório](../experiments/results/factored_events_v1.json), [casos de evento](../experiments/results/factored_events_cases_v1.json) e [casos de sequência](../experiments/results/factored_sequences_cases_v1.json).
+
+**Decisão:** aceitar engenharia 0.1.8 e evidência preliminar de reconhecimento com corpus contrastivo, inclusive a melhora em relação ao modelo histórico congelado no mesmo teste. A fatoração demonstra compromisso entre utilidade/risco, mas não vence a plana sob todos os critérios; a calibração da sequência fatorada falhou. Dados sintéticos, padrões parcialmente repetidos, grupos dependentes e baixo número de famílias OOD impedem generalização ou garantia de risco. H-03/H-05 permanecem experimentais para linguagem temporal aprendida; H-06 não testada. Próximo objetivo: gate de ocorrência e incerteza por família de modalidade, mantendo calibração de sequência separada e novo teste.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1142,7 +1230,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.7, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.1.8, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1178,6 +1266,7 @@ athenas-zero/
       semantic_critic.py
       temporal.py
       event_learning.py
+      factored_events.py
       demo.py
       cli.py
       __main__.py
@@ -1201,6 +1290,7 @@ athenas-zero/
     test_semantic_critic.py
     test_temporal.py
     test_event_learning.py
+    test_factored_events.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -1220,6 +1310,7 @@ athenas-zero/
     train_semantic_critic.py
     evaluate_temporal.py
     train_event_learning.py
+    train_factored_events.py
     results/
       integration_v1.json
       prototype_v1.json
@@ -1230,6 +1321,9 @@ athenas-zero/
       semantic_critic_v3.json
       temporal_v1.json
       event_learning_v1.json
+      factored_events_v1.json
+      factored_events_cases_v1.json
+      factored_sequences_cases_v1.json
   examples/
     temporal/
       contract.json
@@ -1244,6 +1338,11 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    event_pt_v2/
+      README.md
+      build_corpus.py
+      events.json
+      sequences.json
     event_pt_v1/
       README.md
       build_corpus.py
@@ -1269,6 +1368,9 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    event_pt_v2/
+      factored_events_v1.json
+      flat_comparison_v1.json
     event_pt_v1/
       learned_events_v1.json
     semantic_pt_v3/

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.7 — reconhecimento aprendido de eventos.** MLP softmax própria, 14 classes conjuntas (predicado/efeito ou fora do contrato, mascaradas por aridade), treinamento por três sementes, seleção por validação e calibração separada. Composição temporal optativa prioriza aliases declarados e recusa integralmente um evento não resolvido. E-017 mostrou aprendizado parcial, mas nenhuma política de calibração aceitou com utilidade dentro das metas; o checkpoint recusa eventos novos. Sem execução automática ou fatos.
+**Versão 0.1.8 — reconhecimento de eventos fatorado e revisão de sequência.** Cabeças condicionais de ocorrência, predicado e efeito treinadas do zero; comparação com MLP plana retreinada no mesmo corpus, validadas separadamente. E-018 mede contrastes modais, calibração do evento e da sequência em famílias distintas. O modelo fatorado melhora cobertura de eventos mas falha o limite de falsos aceites no teste; a política de sequência publicada recusa fallback aprendido. Nenhuma inferência ou execução é acionada.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Fatoração E-018](src/athenas_zero/factored_events.py) · [corpus](data/event_pt_v2/README.md) · [pesos](models/event_pt_v2/factored_events_v1.json) · [relatório](experiments/results/factored_events_v1.json)
 - [Reconhecimento de eventos E-017](src/athenas_zero/event_learning.py) · [corpus](data/event_pt_v1/README.md) · [checkpoint](models/event_pt_v1/learned_events_v1.json) · [relatório](experiments/results/event_learning_v1.json)
 - [Composição temporal E-016](src/athenas_zero/temporal.py) · [contrato](examples/temporal/contract.json) · [corpus e metodologia](data/temporal_pt_v1/README.md) · [relatório](experiments/results/temporal_v1.json)
 - [Crítico recorrente E-015](src/athenas_zero/semantic_critic.py) · [corpus v3](data/semantic_pt_v3/README.md) · [checkpoint](models/semantic_pt_v3/recurrent_critic_v3.json) · [relatório](experiments/results/semantic_critic_v3.json)
@@ -50,7 +51,9 @@ A prévia de `ask` não executa inferência (código 4). Repita o comando com `-
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
 
-**Experimento 0.1.7:** 598 testes, 11/11 cenários CLI, reprodução de pesos, relatório e corpora. 456 segmentos (56 aliases históricos só no treino); 144 sequências de teste. Rede escolhida pela entropia cruzada categórica de validação (CE softmax): 42/72 eventos suportados exatos com decisão fixa não calibrada, risco 31/73, 11/24 falsos aceites OOD. Calibração sem aceites úteis: fallback explícito de recusa, risco indefinido e 0/72 suportados aceitos. Composição com gabarito de eventos: 120/120 trilhas e estados, 24/24 recusas; composição neural fixa: 36/120 trilhas e estados exatos, 58/120 estados, 21/24 falsos aceites, risco de trilha 85/121. **Metas de transferência e utilidade não atingidas.**
+**Experimento 0.1.8:** 631 testes, 12/12 cenários CLI, duas arquiteturas × três sementes; 720 novas expressões, 448 exemplos no treino efetivo. Teste de 180 eventos: MLP plana calibrada 73/120 suportados, risco 3/76, OOD 3/60 (metas de evento atingidas); fatorada 100/120, risco 7/107, OOD 7/60 (11,67%, acima de 10%). Teste de 320 sequências: oráculo 240/240 válidas e 80/80 recusas; plana calibrada 93/240 e 3/80 OOD, cobertura insuficiente; fatorada com apenas política de evento 146/240 e 6/80 OOD, mas a calibração separada de sequência não aprovou política útil e escolheu fallback sem aceites aprendidos. **Não promover nenhuma à interpretação irrestrita.**
+
+**Experimento histórico 0.1.7:** 598 testes, 11/11 cenários CLI, reprodução de pesos, relatório e corpora. 456 segmentos (56 aliases históricos só no treino); 144 sequências de teste. Rede escolhida pela entropia cruzada categórica de validação (CE softmax): 42/72 eventos suportados exatos com decisão fixa não calibrada, risco 31/73, 11/24 falsos aceites OOD. Calibração sem aceites úteis: fallback explícito de recusa, risco indefinido e 0/72 suportados aceitos. Composição com gabarito de eventos: 120/120 trilhas e estados, 24/24 recusas; composição neural fixa: 36/120 trilhas e estados exatos, 58/120 estados, 21/24 falsos aceites, risco de trilha 85/121. **Metas de transferência e utilidade não atingidas.**
 
 **Experimento histórico 0.1.6:** 560 testes, 12/12 cenários CLI, reprodução exata de E-016. Teste de 136 descrições: 88/88 estados terminais e ordens cronológicas dentro do contrato, 48/48 recusas gramaticais; semântica positiva 48/64 (75%), incluindo 16 paráfrases válidas não reconhecidas; 0/48 risco e 0/32 falso aceite fora do contrato sem alvo positivo. A revisão de v2 por composição preservou 13/23 propostas corretas e rejeitou 30/30 erradas; permanece só diagnóstico. Critérios empíricos atingidos pelo interpretador controlado, não pela revisão neural nem pela generalização irrestrita.
 
@@ -86,6 +89,7 @@ PYTHONPATH=src python experiments/train_robust_semantic.py
 PYTHONPATH=src python experiments/train_semantic_critic.py
 PYTHONPATH=src python experiments/evaluate_temporal.py
 PYTHONPATH=src python experiments/train_event_learning.py
+PYTHONPATH=src python experiments/train_factored_events.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -251,3 +255,12 @@ python -m athenas_zero interpret-learned-state --contract examples/temporal/cont
 ~~~
 
 O primeiro exemplo continua dentro do contrato (prioridade de aliases, efeito calculado deterministicamente). O segundo é uma expressão de teste nova sem alias: a política publicada recusa (exit 4). O modo requer o hash canônico do contrato e o conjunto exato de classes. Traz o mesmo escopo hipotético, marca fonte declared/learned por passo interpretado e informa política/rejeição aprendida. Não aceita base ou confirmação, nem executa eventos. O comando anterior `interpret-state` permanece determinístico e inalterado. A comparação de limiar fixo do relatório é diagnóstico, não política publicada. Para reproduzir, use `python experiments/train_event_learning.py`; `--write-report` regenera somente pesos e relatório E-017.
+
+## Cabeças fatoradas e recusa de sequência (0.1.8)
+
+~~~bash
+python -m athenas_zero interpret-factored-state --contract examples/temporal/contract.json --checkpoint models/event_pt_v2/factored_events_v1.json --arity 2 --text 'liberou o acesso depois bloqueou o acesso'
+python -m athenas_zero interpret-factored-state --contract examples/temporal/contract.json --checkpoint models/event_pt_v2/factored_events_v1.json --arity 2 --text 'concedeu a autorização do laboratório'
+~~~
+
+O modo novo aceita também o checkpoint de comparação `models/event_pt_v2/flat_comparison_v1.json`, sem fatoração interna. Aliases declarados continuam intactos; o checkpoint fatorado publicado bloqueia todo fallback aprendido na política de sequência, porque não houve política admissível com aceites úteis na calibração de sequência. Mantém a política de evento calibrada no artefato para pesquisa. O produto de scores de eventos aceitos é uma heurística de seleção, não probabilidade de correção conjunta nem prova. Comandos anteriores continuam inalterados. Para reprodução, use `python experiments/train_factored_events.py`; `--write-report` regenera apenas os dois checkpoints e os três relatórios E-018. Os detalhes de casos são [eventos](experiments/results/factored_events_cases_v1.json) e [sequências](experiments/results/factored_sequences_cases_v1.json).
