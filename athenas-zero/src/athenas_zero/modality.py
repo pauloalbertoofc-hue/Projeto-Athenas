@@ -187,38 +187,43 @@ class ModalEvents:
                    EventPolicy.from_object(o["event_policy"]),SequencePolicy.from_object(o["sequence_policy"]),o["backbone_sha256"])
 
     def interpret(self,backbone,contract,text,arity,initial=None):
-        if (not isinstance(backbone,ConditionalEvents) or _digest(backbone.to_object())!=self.backbone_sha256
-            or temporal_fingerprint(contract)!=backbone.contract_sha256 or backbone.model.classes!=event_classes(contract)):
-            raise ValueError("Modality backbone or temporal contract fingerprint mismatch")
-        diagnostics={};rejection=None
-        def resolve(words,a):
-            nonlocal rejection
-            phrase=" ".join(words)
-            try:
-                mods,known=self.modality.scores(phrase)
-                allowed,reason=self.modality_policy.decide(mods,known)
-                if not allowed:rejection=reason;return None
-                scores,lexical=backbone.model.scores(phrase,a)
-            except ValueError:
-                rejection="unsupported_event_structure";return None
-            chosen,reason,conf,margin=self.event_policy.decide(scores,lexical)
-            if chosen is None:rejection=reason;return None
-            diagnostics[(a,phrase)]={"source":"learned","confidence":conf,"margin":margin,
-                                      "modality_scores":mods}
-            return EventAlias(chosen.predicate,a,words,chosen.effect)
-        result=contract._interpret(text,arity,initial,resolver=resolve);sequence_score=None
-        if result["status"]=="interpreted":
-            conf=[]
-            for step in result["trace"]:
-                d=diagnostics.get((arity,step["event"]),{"source":"declared"})
-                step["recognition"]=d
-                if d["source"]=="learned":conf.append(d["confidence"])
-            accept,sequence_score,reason=self.sequence_policy.decide(conf)
-            if not accept:result=_abstention(reason,arity,result["initial"]);rejection=reason
-        result.update(recognition_scope="experimental_modality_review_only",
-                      modality_backbone_sha256=self.backbone_sha256,
-                      modality_policy=self.modality_policy.to_object(),
-                      learned_event_policy=self.event_policy.to_object(),
-                      learned_sequence_policy=self.sequence_policy.to_object(),
-                      learned_sequence_score=sequence_score,learned_rejection=rejection)
-        return result
+        return interpret_modal_review(self,backbone,contract,text,arity,initial)
+
+
+def interpret_modal_review(self,backbone,contract,text,arity,initial=None,*,scope="experimental_modality_review_only"):
+    """Shared fail-closed resolution; caller's checkpoint validates model type."""
+    if (not isinstance(backbone,ConditionalEvents) or _digest(backbone.to_object())!=self.backbone_sha256
+        or temporal_fingerprint(contract)!=backbone.contract_sha256 or backbone.model.classes!=event_classes(contract)):
+        raise ValueError("Modality backbone or temporal contract fingerprint mismatch")
+    diagnostics={};rejection=None
+    def resolve(words,a):
+        nonlocal rejection
+        phrase=" ".join(words)
+        try:
+            mods,known=self.modality.scores(phrase)
+            allowed,reason=self.modality_policy.decide(mods,known)
+            if not allowed:rejection=reason;return None
+            scores,lexical=backbone.model.scores(phrase,a)
+        except ValueError:
+            rejection="unsupported_event_structure";return None
+        chosen,reason,conf,margin=self.event_policy.decide(scores,lexical)
+        if chosen is None:rejection=reason;return None
+        diagnostics[(a,phrase)]={"source":"learned","confidence":conf,"margin":margin,
+                                  "modality_scores":mods}
+        return EventAlias(chosen.predicate,a,words,chosen.effect)
+    result=contract._interpret(text,arity,initial,resolver=resolve);sequence_score=None
+    if result["status"]=="interpreted":
+        conf=[]
+        for step in result["trace"]:
+            d=diagnostics.get((arity,step["event"]),{"source":"declared"})
+            step["recognition"]=d
+            if d["source"]=="learned":conf.append(d["confidence"])
+        accept,sequence_score,reason=self.sequence_policy.decide(conf)
+        if not accept:result=_abstention(reason,arity,result["initial"]);rejection=reason
+    result.update(recognition_scope=scope,
+                  modality_backbone_sha256=self.backbone_sha256,
+                  modality_policy=self.modality_policy.to_object(),
+                  learned_event_policy=self.event_policy.to_object(),
+                  learned_sequence_policy=self.sequence_policy.to_object(),
+                  learned_sequence_score=sequence_score,learned_rejection=rejection)
+    return result

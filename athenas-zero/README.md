@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.9 — revisão independente de modalidade.** Dois classificadores softmax próprios, por palavras e por caracteres posicionais, filtram eventos não afirmados antes da resolução pelo backbone fatorado E-018 congelado. E-019 atinge as metas de eventos e sequências prefixais sintéticas; ambos falham em ressalvas sufixais. Modo experimental explícito, sem promoção à linguagem livre, inferência ou execução.
+**Versão 0.2.0 — revisão de modalidade sobre o segmento inteiro.** E-020 compara prefixo, indicadores globais, posição relativa e atenção aprendida de pooling, com backbone E-018 congelado. Modelos global e relativo passam nas metas sintéticas estratificadas por posição/raiz e de sequência; atenção e prefixo não passam todos os critérios. Não confundir classificação textual com verdade ou interpretação de escopo geral. Nenhuma inferência ou execução externa.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Escopo E-020](src/athenas_zero/scope_modality.py) · [corpus](data/event_pt_v4/README.md) · [pesos relativos](models/event_pt_v4/relative_scope_v1.json) · [relatório](experiments/results/scope_v1.json)
 - [Modalidade E-019](src/athenas_zero/modality.py) · [corpus](data/event_pt_v3/README.md) · [pesos subword](models/event_pt_v3/subword_modality_v1.json) · [pesos word](models/event_pt_v3/word_modality_v1.json) · [relatório](experiments/results/modality_v1.json)
 - [Fatoração E-018](src/athenas_zero/factored_events.py) · [corpus](data/event_pt_v2/README.md) · [pesos](models/event_pt_v2/factored_events_v1.json) · [relatório](experiments/results/factored_events_v1.json)
 - [Reconhecimento de eventos E-017](src/athenas_zero/event_learning.py) · [corpus](data/event_pt_v1/README.md) · [checkpoint](models/event_pt_v1/learned_events_v1.json) · [relatório](experiments/results/event_learning_v1.json)
@@ -51,6 +52,8 @@ No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma
 A prévia de `ask` não executa inferência (código 4). Repita o comando com `--confirm` e o identificador completo de uma opção exibida.
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
+
+**Experimento 0.2.0:** 688 testes, 33/33 cenários CLI, quatro modelos × três sementes; 1.296 eventos, 504 sequências e 24 casos empilhados. Teste novo: E-019 72/72 válidos mas 89/252 OOD (70/72 sufixos), prefixo retreinado 36/72 e 0/252 OOD, global 64/72 e 0/252, relativo 65/72 e 0/252, atenção 54/72 com risco 7/61 (11,48%). Global e relativo: 107/132 trilhas exatas, 0/107 risco, 0/84 OOD, 0/24 empilhados. Atenção/prefixo recaíram em recusa de sequência aprendida. Nenhum risco zero amostral é garantia nem prova de escopo discursivo.
 
 **Experimento 0.1.9:** 660 testes, 10/10 cenários CLI, dois gates × três sementes; 780 eventos prefixais, 448 sequências e 72 diagnósticos sufixais. Teste prefixal: ambos gates 69/72 eventos exatos, 1/70 risco, 0/108 OOD; sequência calibrada 98/132, 0/98 risco, 0/60 OOD; oráculo 132/132 e 60/60 recusas. Controle recalibrado sem gate recusou todo fallback aprendido. Subword melhora classificação de modalidade (150/180 contra 144/180), não a decisão integrada. Os dois aceitam 34/72 sufixos indevidos: **não promover para linguagem livre**.
 
@@ -276,3 +279,11 @@ python -m athenas_zero interpret-modal-state --contract examples/temporal/contra
 ~~~
 
 O modo explícito exige o backbone exato pelo hash canônico do checkpoint E-018 e o contrato correspondente. O gate supervisionado usa até três palavras iniciais, quatro modalidades, softmax e SGD próprios. A aprovação exige score asserted mínimo 0,95 e vencedor único; o evento ainda precisa vencer sua própria política e a sequência ser aprovada. Aliases declarados têm precedência. Hipóteses iniciais opcionais, os códigos 0/4/2 e o caráter hipotético permanecem. Não aceita base de conhecimento ou confirmação. Uma frase com ressalva ao final pode passar indevidamente: o gate não modela escopo global e esta versão não autoriza respostas factuais. Use `python experiments/train_modality.py` para reprodução; `--write-report` regenera exclusivamente os dois checkpoints e três relatórios E-019. Veja [casos de evento](experiments/results/modality_cases_v1.json) e [casos de sequência](experiments/results/modality_sequences_cases_v1.json).
+
+## Revisão de segmento completo (0.2.0)
+
+~~~bash
+python -m athenas_zero interpret-scope-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v4/relative_scope_v1.json --arity 2 --text 'liberou o acesso'
+~~~
+
+Modo experimental distinto. Os checkpoints prefix_scope_v1.json, global_scope_v1.json, relative_scope_v1.json e attention_scope_v1.json compartilham o backbone congelado e dados, mas possuem próprias representações, contagens de parâmetros e políticas calibradas. Global e relativo foram úteis no teste novo; atenção pooling (não self-attention) e prefixo têm fallback de sequência sem aceites aprendidos. Nenhum deles habilita consulta à base, confirmação automática ou execução. Os comandos anteriores permanecem compatíveis. O risco é verificado também por posição e família de raiz vista/inédita; os 24 casos empilhados são diagnóstico separado, não teste de aninhamento arbitrário. Reproduza com `python experiments/train_scope.py`; `--write-report` regenera quatro checkpoints e três relatórios E-020. Veja [casos](experiments/results/scope_cases_v1.json) e [sequências](experiments/results/scope_sequences_cases_v1.json).

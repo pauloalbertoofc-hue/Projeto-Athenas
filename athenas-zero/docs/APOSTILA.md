@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.9 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.10 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -4861,6 +4861,259 @@ Faça a mesma consulta com “planejavam conferir a credencial da cantina” e c
 **6. Pesquisa e emprego.** Implemente em papel uma alternativa para a falha sufixal: (a) indicadores globais sem posição; (b) indicadores relativos ao início/fim, (c) encoder recorrente ou atenção aprendido de zero. Qual hipótese cada teste de ablação isola? Como igualar número de parâmetros ou, quando impossível, relatá-lo? Construa um plano de split que reserve raízes inteiras e moldes internos/sufixais, sem usar E-019 como teste cego. Inclua exemplos afirmados lexicalmente próximos: uma palavra como “relatório” no objeto não significa que a frase toda é mera atribuição. Uma regra de qualquer token modal pode rejeitar afirmações válidas; por isso precisamos modelar escopo, e não somente detectar palavras.
 
 **Desafio de síntese:** escreva, em cinco parágrafos, um parecer técnico de aprovação limitada da versão, com problema, evidência, limitações, reprodução e plano de próxima etapa. Se sua conclusão disser que a Athenas sabe o que aconteceu no mundo ou que 0/108 garante risco zero, refaça-a. O principal resultado educacional é reconhecer tanto aquilo que o sistema aprendeu quanto aquilo que sua arquitetura sequer podia observar.
+
+## Laboratório 0.2.0 — Observabilidade, escopo global e atenção aprendida de pooling
+
+### 1. A falha anterior como questão matemática
+
+A versão 0.1.9 reconhecia modalidades no prefixo de três palavras. O teste prefixal aprovou o gate, mas o diagnóstico sufixal mostrou 34/72 falsos aceites. Não se trata de uma contradição: mudamos a distribuição de posição da origem do sinal. Por construção, se duas expressões têm prefixos iguais, a camada recebe exatamente o mesmo vetor. Uma camada mais profunda não poderia recuperar palavras deliberadamente descartadas.
+
+Considere “concedeu a credencial do aquário” e “concedeu a credencial do aquário segundo boletins”. A diferença é a ressalva final. Antes de inventar uma arquitetura poderosa, investigue se dar acesso à informação já é suficiente. Este princípio fundamenta o desenho E-020: congelar o backbone de eventos E-018 e comparar quatro mecanismos de revisão. Não modificamos os testes E-019.
+
+O objetivo se limita à elegibilidade textual nos mesmos slots hipotéticos. Uma modalidade linguística é diferente de verdade factual. Uma frase aparentemente afirmada pode ser falsa no mundo. O classificador não verifica fatos, não escreve uma base de conhecimento e não executa ações.
+
+### 2. Representações e invariâncias
+
+Seja \(x=(w_1,\ldots,w_n)\), \(n\le 8\). A função lexical de uma palavra produz o símbolo da palavra e os n-gramas de caracteres de tamanho 2, 3, 4 com bordas artificiais. Em cada parte, é usado vocabulário construído exclusivamente do treino.
+
+**Prefixo:** união das features das primeiras três palavras. O controle E-020 não é uma cópia do prefixo posicional E-019: é construído com os mesmos tipos de feature sem posição que o novo global para isolar o efeito da extensão da janela.
+
+**Global:** união das features das \(n\) palavras. Para os indicadores binários \(u_j=1\) se a chave ocorre e 0 caso contrário, definimos \(\phi=u/\sqrt{|A|}\), onde \(A\) reúne índices conhecidos ativos. Quando \(A=\varnothing\), \(\phi=0\). A representação vê sufixos, mas é invariante a permutação: para qualquer permutação \(\pi\), a união não muda. Isso pode ser útil para detectar que uma ressalva ocorre em algum lugar, mas não explica a qual evento ela se liga.
+
+**Relativo:** o conjunto global acrescido de indicadores de palavra e trigramas associados ao bucket primeira palavra, última palavra, ou meio. A representação preserva alguma ordem sem crescer para uma chave por posição absoluta e por comprimento de frase. Não distingue todas as permutações de palavras internas.
+
+Exemplo: “talvez selou a licença” e “selou a licença talvez”. O global recebe a mesma união, o relativo inclui r:first:w:talvez no primeiro e r:last:w:talvez no segundo. A construção de modalidade do corpus admite ambos como incertos. No português livre, posições e adjunções podem mudar a interpretação. Aprender três buckets não equivale a aprender a sintaxe.
+
+**Atenção aprendida de pooling:** sequência ordenada de tokens, cada um com features lexicais, bigramas com vizinho anterior/posterior e bucket posicional. O modelo aprende uma representação de dimensão 6 para cada token e um peso escalar para agregá-lo. A atenção é um readout do segmento. Não é self-attention, pois não calculamos uma matriz de interações query-key entre todos os pares de tokens; a informação de contexto entra de forma limitada pelos vizinhos e pelo pooling.
+
+As redes lineares têm \(4(D+1)\) parâmetros. O prefixo tem 877 features, 3.512 parâmetros; global 1.035, 4.144; relativo 1.869, 7.480. A atenção tem vocabulário 1.560 e 9.400 parâmetros. Comparar arquiteturas de capacidade diferente com orçamento de dados e épocas comum não isola completamente sua estrutura. Devemos documentar essa assimetria, não ocultá-la.
+
+### 3. Das features esparsas ao pooling
+
+As redes lineares seguem exatamente a regressão multinomial derivada no laboratório anterior. Para atenção, use \(\phi_i\in\mathbb{R}^{D}\) como vetor esparso normalizado do token i. Se só features de posição forem conhecidas, elas ainda participam da codificação, mas a política não considera isso evidência lexical.
+
+Para largura \(h=6\), defina:
+
+\[
+H_i=\tanh(W\phi_i+b),\quad W\in\mathbb{R}^{h\times D},\quad b\in\mathbb R^h.
+\]
+
+A query \(q\in\mathbb{R}^h\) é um parâmetro global treinável, não uma pergunta escrita pelo usuário. Os scores são
+
+\[
+s_i=\frac{q^\top H_i}{\sqrt{h}},
+\qquad
+\alpha_i=\frac{e^{s_i-\max_j s_j}}{\sum_{r=1}^{n} e^{s_r-\max_j s_j}},
+\qquad
+u=\sum_{i=1}^{n}\alpha_i H_i.
+\]
+
+A divisão por \(\sqrt{h}\) controla a escala do produto interno, e a subtração do máximo estabiliza a exponencial. Temos \(\alpha_i\ge0\), \(\sum_i\alpha_i=1\). O vetor agregado está no fecho convexo dos estados \(H_i\). Ele representa uma compressão aprendida do segmento, não uma cópia de todos os tokens.
+
+Finalmente, com \(V\in\mathbb{R}^{4\times h}\), \(c\in\mathbb{R}^4\),
+
+\[
+z=Vu+c,\quad p=\operatorname{softmax}(z),\quad
+L=-\log p_t.
+\]
+
+A contagem é \(hD+h+h+4h+4=h(D+6)+4\). Substituindo \(D=1560,h=6\), obtemos \(6(1566)+4=9400\).
+
+**Cálculo de atenção à mão.** Suponha três tokens de dois componentes: \(H_1=(1,0),H_2=(0,1),H_3=(0,-1)\). Use \(q=(0,\sqrt2)\). Os scores são \(0,1,-1\). Então \(\alpha=(1,e,e^{-1})/(1+e+e^{-1})\approx(.2447,.6652,.0900)\). O pooled vector é \(u=(.2447,.5752)\). Se \(q=0\), os pesos são uniformes: \(1/3\), e \(u=(1/3,0)\). O modelo aprende a ponderar; não prova que o segundo token é causalmente responsável pela decisão.
+
+### 4. Retropropagação completa pelo softmax de atenção
+
+Este é o centro matemático do laboratório. No E-019 derivamos a camada linear. Aqui a perda depende não apenas dos estados \(H_i\), mas também dos pesos de atenção que dependem desses estados. Se ignorarmos esse segundo caminho de derivação, o gradiente será incorreto.
+
+Para o alvo \(t\), defina
+
+\[
+d_z=p-e_t,\qquad
+\nabla_V L=d_z u^\top,\qquad
+\nabla_c L=d_z,\qquad
+g=\nabla_u L=V^\top d_z.
+\]
+
+Dado \(u=\sum_i\alpha_i H_i\), a derivada da perda em relação a \(\alpha_i\), mantendo \(H_i\) fixo, vale \(g^\top H_i\). Recorde o Jacobiano da softmax:
+
+\[
+\frac{\partial\alpha_j}{\partial s_i}=\alpha_j(\delta_{ij}-\alpha_i).
+\]
+
+Portanto
+
+\[
+\begin{aligned}
+d_i:=\frac{\partial L}{\partial s_i}
+&=\sum_j(g^\top H_j)\alpha_j(\delta_{ij}-\alpha_i)\\
+&=\alpha_i g^\top H_i-\alpha_i\sum_j\alpha_j g^\top H_j\\
+&=\alpha_i g^\top(H_i-u).
+\end{aligned}
+\]
+
+Essa fórmula evita construir explicitamente uma matriz \(n\times n\) para derivar o pooling. Note que \(\sum_i d_i=g^\top(u-u)=0\), coerente com a invariância da softmax a um deslocamento comum dos scores.
+
+Como \(s_i=q^\top H_i/\sqrt h\),
+
+\[
+\nabla_q L=\frac{1}{\sqrt h}\sum_i d_i H_i.
+\]
+
+A derivada de \(H_i\) tem **dois caminhos**: a agregação direta (\(\alpha_i g\)) e a mudança da atenção (\(d_i q/\sqrt h\)):
+
+\[
+\nabla_{H_i}L=\alpha_i g+\frac{d_i q}{\sqrt h}.
+\]
+
+Pela derivada da tangente hiperbólica, defina
+
+\[
+r_i=\left(\alpha_i g+\frac{d_i q}{\sqrt h}\right)\odot(1-H_i\odot H_i).
+\]
+
+A matriz \(W\) e o viés \(b\) são reutilizados por todos os tokens, logo somamos contribuições:
+
+\[
+\nabla_W L=\sum_i r_i\phi_i^\top,\qquad
+\nabla_b L=\sum_i r_i.
+\]
+
+A atualização SGD usa os gradientes calculados **antes de atualizar qualquer parâmetro da amostra**. A representação esparsa permite somar somente os índices ativos de cada token. Se o mesmo índice aparece em vários tokens, as contribuições se acumulam; não podem ser substituídas pela última ocorrência.
+
+**Verificação numérica.** Para cada peso, query, viés e peso de readout de um modelo pequeno, compare a derivada central \([L(\theta+\epsilon)-L(\theta-\epsilon)]/(2\epsilon)\), \(\epsilon=10^{-6}\), com a implementação. Essa verificação protege contra erro de sinal, esquecimento de escala, caminho indireto e de soma por token compartilhado. Os testes E-020 exercitam todos os blocos, índices inativos e tokens repetidos.
+
+**Exercício resolvido:** se os estados de todos os tokens são idênticos \(H_i=H\), segue \(u=H\) e \(d_i=\alpha_i g^\top(H-H)=0\). A query recebe gradiente zero nessa amostra. Mesmo que todos os pesos de atenção mudem, a agregação não muda. Portanto a diversidade de estados é necessária para que a consulta aprenda qual token ponderar. Não conclua que todo o modelo recebe gradiente zero: os caminhos diretos ainda existem.
+
+### 5. Código e contrato de revisão
+
+O arquivo [scope_modality.py](../src/athenas_zero/scope_modality.py) separa as responsabilidades:
+- scope_features e token_features: representações e vizinhança, sem léxico fixo de marcadores modais.
+- ScopeLinear: classificador softmax esparso; AttentiveScope: codificador tanh + atenção de pooling + readout.
+- _attention_forward e _attention_gradient: operações matemáticas explícitas, sem autograd externo.
+- scope_loss_gradient: gradientes densos de auditoria; train_scope usa atualizações esparsas e snapshots de melhor validação.
+- ScopeEvents: esquema próprio de checkpoint, hash do backbone e políticas de gate/evento/sequência.
+- interpret_modal_review, em [modality.py](../src/athenas_zero/modality.py): núcleo compartilhado de resolução; a interface E-019 continua com o mesmo escopo e o modo E-020 emite escopo experimental distinto.
+
+Nenhuma lista de palavras que forçaria a recusa é usada na resolução aprendida. O modelo pode errar; a porta seletiva reduz risco, mas não é uma prova.
+
+Em notação lógica, uma proposta aprendida aceita localmente exige
+
+\[
+A(x)=M(x)\land E(x),
+\]
+
+onde \(M\) exige evidência lexical, asserted como vencedor estrito e score mínimo, e \(E\) exige evento suportado com confiança e margem. Um alias declarado é resolvido prioritariamente pelo contrato, não pelo aprendizado. Cada evento candidato passa por essas etapas. Se algum falhar, toda a descrição é recusada. A regra de cadeia usa produto de scores de eventos aprendidos aceitos; o produto é heurística, não probabilidade de independência ou prova de verdade. Ao recusar, não há estado terminal nem trilha parcial. A sintaxe de negação e ordem permanece do contrato anterior. A validação do hash vincula checkpoint e contrato sem provar adequação da semântica.
+
+### 6. Construir um teste que possa reprovar
+
+A tentação é retestar apenas os casos de sucesso mais convenientes. Fizemos o inverso: geramos um corpus novo que inclui a posição que E-019 não observava e marcadores de raízes retidas. Não reusamos seus exemplos de teste para seleção.
+
+Em cada uma de 48 famílias nominais, três efeitos × nove versões: finita, infinitiva, intenção prefixal, atribuição nas posições prefixo/meio/fim e incerteza nas mesmas três. Construções verbais do estágio anterior são reutilizadas; o gerador não consulta predições. Os exemplos parentéticos de português controlado omitem pontuação por convenção do parser. Não é uma amostra representativa de conversação natural.
+
+| Partição | Eventos | Suportados | Sequências (suportadas) |
+|---|---:|---:|---:|
+| Treino | 324 | 72 | — |
+| Validação | 216 | 48 | 144 (88, reservadas) |
+| Calibração evento | 216 | 48 | — |
+| Calibração sequência | 216 | 48 | 144 (88) |
+| Teste | 324 | 72 | 216 (132) |
+| Diagnóstico empilhado | 24 | 0 | — |
+
+As expressões normalizadas completas e grupos nominais não cruzam splits; formas exatas de marcador são disjuntas. O teste possui 108 casos OOD prefixais, 72 internos e 72 sufixais. Quatro famílias de teste usam raízes de modalidade almejar, consoante e hipótese, retidas de todo desenvolvimento E-020: 84 casos OOD inéditos por essa anotação, 168 de raízes vistas. Calibração usa outras raízes não vistas no treino para selecionar limiar. O backbone histórico pode reconhecer fragmentos. O rótulo de raiz é construção manual, não um stemmer geral. Nos quatro grupos de colisão lexical os objetos contêm substantivos relacionados a relatos/hipóteses; não há garantia de colisão textual exata de cada marcador. Avaliamos cobertura dos 24 eventos afirmados desses grupos.
+
+As sequências testam composição com componentes do split ou âncoras declaradas; 132 suportadas e 84 não suportadas no teste (36 prefixais, 24 internas, 24 sufixais). O diagnóstico de 24 casos com duas ressalvas (prefixo e fim) tem rótulo mixed sem classe modal única correta; o alvo de avaliação é recusa integral. Esses casos dependem das mesmas famílias e não constituem um experimento independente sobre escopo aninhado.
+
+### 7. Risco por estrato e compromisso seletivo
+
+Se a taxa global de falso aceite é \(F/N_o\), ela pode esconder falha num grupo pequeno. Suponha 90 OOD prefixais sem falso aceite e 10 sufixais, com 8 erros. A taxa agregada é 8%, mas no sufixo é 80%. A política que passa a meta global seria inaceitável para esse estrato.
+
+E-020 exige risco seletivo total \(\le 10\%\), OOD global \(\le 10\%\), e OOD de cada posição \(\le 10\%\) no evento e na sequência. Em evento, adicionalmente, raiz vista e inédita \(\le 10\%\). Quando \(N_o=0\), o estrato não fornece evidência; não declare taxa medida zero. A cobertura exata suportada deve ser ao menos 50% no teste. A grade inclui fallback total porque não arriscar é possível quando falta uma configuração admissível, mas sua cobertura é zero; o risco seletivo fica indefinido.
+
+Treinamos quatro modelos × três sementes (17,29,43), 40 épocas, taxa .2. Os modelos lineares têm pesos zero, a atenção usa inicialização uniforme Xavier e largura seis. A escolha de época e seed é pela menor CE de validação, não por acerto no teste. As grades de calibração de evento são 7 limiares asserted × 55 políticas de evento; a de cadeia usa 11 limiares de produto mais recusa total. Os desempates são especificados no código. Controle sem gate recalibra o mesmo backbone; E-019 usa pesos/políticas congelados. As duas versões não disputam parâmetros ajustados no conjunto final. Registre as diferenças dimensionais e a inicialização.
+
+| Modelo | Seed/época | CE validação | Parâmetros |
+|---|---|---:|---:|
+| Prefixo | 29/36 | .42395 | 3.512 |
+| Global | 43/40 | .135806 | 4.144 |
+| Relativo | 43/40 | .11316 | 7.480 |
+| Atenção | 17/2 | .35767 | 9.400 |
+
+Observação: o melhor ponto da atenção foi a época 2, não a 40. As outras sementes selecionaram épocas 3 e 4 e CE de validação maior. Isso é indício de dinâmica difícil ou sobreajuste nessa configuração, não prova de que toda arquitetura de atenção falha. Não mudamos taxa ou dimensão depois de observar teste.
+
+### 8. Resultados: a nova informação supera a complexidade
+
+Na calibração, global e relativo aprovaram corretamente 47/48 casos válidos e aceitaram 5/168 OOD; risco 5/52 (9,62%), posição prefixal 5/72 e raiz inédita 5/84. Limiar asserted .65, confiança evento .80, margem .50; cadeia .70, 63/88 suportadas, 0/56 OOD. Atenção calibrada 46/48 válidos, 5/51 risco (9,80%), cadeia sem configuração útil: fallback. Prefixo 24/48 válidos, 0/168 OOD, cadeia fallback. Controle sem gate recusa tudo.
+
+**Teste dos eventos:**
+
+| Modelo | Válidos exatos /72 | Aceitos errados/aceitos | OOD /252 | Prefixo /108 | Interno /72 | Sufixo /72 |
+|---|---:|---:|---:|---:|---:|---:|
+| E-019 congelado | 72 | 89/161 | 89 | 0 | 19 | 70 |
+| Controle recalibrado | 0 | indefinido | 0 | 0 | 0 | 0 |
+| Prefixo | 36 | 0/36 | 0 | 0 | 0 | 0 |
+| Global | 64 | 0/64 | 0 | 0 | 0 | 0 |
+| Relativo | 65 | 0/65 | 0 | 0 | 0 | 0 |
+| Atenção | 54 | 7/61 | 7 | 7 | 0 | 0 |
+
+Global e relativo recusam 84/84 OOD de raiz inédita e 168/168 de raiz vista, além de todos os estratos. A atenção aceita 4/84 de raiz inédita e 3/168 de vista. Risco seletivo \(7/61=11,48\%\) viola meta, enquanto OOD agregado \(7/252=2,78\%\) pareceria aprovado. Este exemplo distingue as duas métricas.
+
+As coberturas suportadas global e relativa são 88,89% e 90,28%. Acertaram completamente 31/36 nonetos contrastivos (nove formas por efeito) cada. No subconjunto de 24 afirmados lexicalmente próximos a relatos, global 16/24 (66,67%), relativo 17/24 (70,83%), atenção 6/24 (25%). A diferença de um acerto entre global e relativo não permite declarar superioridade geral. A rede global usa menos parâmetros, logo é uma referência útil de eficiência. A acurácia modal argmax é 275/324 global, 283/324 relativa, 223/324 atenção; a acurácia integrada não é a mesma métrica. Prefixo acerta 220/324 classes modais e E-019 120/324.
+
+**Teste das sequências:**
+
+| Modelo | Trilhas válidas exatas /132 | Risco | OOD /84 |
+|---|---:|---:|---:|
+| Oráculo de evento | 132 | 0/132 | 0 |
+| E-019 congelado | 122 | 20/142 | 20 |
+| Controle/prefixo | 0 | indefinido | 0 |
+| Global | 107 | 0/107 | 0 |
+| Relativo | 107 | 0/107 | 0 |
+| Atenção | 0 | indefinido | 0 |
+
+Os dois lineares de segmento inteiro passam nas metas do teste de sequência, com cobertura de trilhas válidas \(107/132=81,06\%\). Seu limiar da cadeia é .70; o diagnóstico evento-only coincide neste teste, mas não prova redundância da cadeia em outras distribuições. Atenção evento-only (não publicado como política de sequência) produziria 99/132 trilhas e 2/84 OOD, 2/101 risco. Remover a recusa aprendida com base nesses números violaria a separação calibração–teste. A atenção não obtém autorização experimental de sequência.
+
+Os 24 casos empilhados foram recusados inclusive pelo controle e E-019. Isso é útil como teste de regressão, não evidência de que a nova camada compreendeu aninhamento. Ocorrem uma ressalva fácil no prefixo e outra no fim; a recusa pode acontecer pela primeira isoladamente.
+
+### 9. O que significam pesos de atenção?
+
+Calculamos para cada caso com marcador a massa de atenção nas posições anotadas do marcador, comparada à massa uniforme \(m/n\). A média de massa em prefixos foi .5692 (uniforme .2227), em internos .7152 (.2546), nos sufixos .7509 (.2546). A rede efetivamente ponderou esses tokens mais do que uma agregação uniforme em média. Mas a atenção ainda falhou o requisito de risco seletivo.
+
+Três distinções fundamentais:
+- **Alocação de peso:** vemos quanto cada estado entra na média ponderada.
+- **Influência causal:** exige intervenções, por exemplo ablação do token ou da sua representação, com controles e nova avaliação. Estados dependem de vizinhos.
+- **Justificação semântica:** requer saber se o marcador tem escopo sobre a proposição correta e explicar a interpretação. Uma média ponderada não entrega essa prova.
+
+Por exemplo, um token pode receber grande \(\alpha_i\) e contribuir pouco para mudança de logit se \(H_i\) estiver próximo de \(u\) na direção relevante, ou se \(V\) anular componentes. O gradiente \(d_i=\alpha_i g^\top(H_i-u)\) formaliza esse ponto. Alta atenção não é sinônimo de alta contribuição causal para toda decisão.
+
+### 10. Auditoria prática
+
+A partir de athenas-zero com PYTHONPATH=src:
+~~~sh
+python data/event_pt_v4/build_corpus.py
+python experiments/train_scope.py
+python -m unittest discover -s tests
+~~~
+A regeneração reproduz os três arquivos de dados; a execução normal verifica os quatro checkpoints e três relatórios byte a byte, sem sobrescrever E-018 ou E-019. Também foi repetido E-019 após extrair a função de revisão compartilhada, reproduzindo seus artefatos. Consulte [relatório](../experiments/results/scope_v1.json), [casos e atenção](../experiments/results/scope_cases_v1.json), [trilhas](../experiments/results/scope_sequences_cases_v1.json). 688/688 testes (28 novos) e 33/33 cenários CLI de global, relativo e atenção.
+
+~~~sh
+python -m athenas_zero interpret-scope-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v4/relative_scope_v1.json --arity 2 --text "liberou o acesso"
+~~~
+
+O exemplo é alias declarado. Para aprender, examine a família de “concedeu a credencial do aquário” e suas variantes no corpus, rode o modelo relativo e o global e compare a saída com o gabarito. O modo de prefixo e o de atenção possuem fallback sem resultados aprendidos; aliases continuam operacionais. Um output de terminal active nesse modo descreve hipótese do contrato, não acesso real.
+
+### 11. Exercícios de cálculo e desenho
+
+**1. Dimensões e custo.** Para \(D=1000,h=8\), atenção pooling com quatro classes tem \(8(1000+6)+4=8052\) parâmetros. Uma rede global linear tem \(4(1000+1)=4004\). Atenção realiza codificação por token e pooling; mesmo com comprimento máximo fixo, não compare apenas o número de parâmetros. Conte também multiplicações por feature ativa e por token, memória de estados necessários à derivada e latência. Não medimos desempenho temporal comparável neste relatório, portanto não atribua velocidade numérica sem medição.
+
+**2. Softmax e derivada.** Considere dois tokens \(H_1=(1,0),H_2=(0,1)\), \(q=0\), \(g=(2,0)\). Pesos uniformes \(\alpha=.5\), \(u=(.5,.5)\). Temos \(d_1=.5(2\cdot.5)=.5\), \(d_2=.5(2\cdot-.5)=-.5\). A query recebe \((.5,-.5)/\sqrt2\). Ao minimizar L, SGD desloca q na direção contrária: diminui score relativo do primeiro token, porque g indicava custo crescente na primeira coordenada. Esse exemplo comprova que pooling uniforme pode aprender a deixar de ser uniforme.
+
+**3. Risco e rejeição.** Suponha \(N_s=72,N_o=252\). Modelo A: 65 aceitos, todos exatos. Modelo B: 61 aceitos, 54 exatos, 7 OOD. OOD de B = 2,78%; risco = 11,48%. Sob meta 10% B falha mesmo sendo menos conservador que o prefixo em cobertura. A possui zero erro amostral, não risco universal zero. OOD estratificado é necessário quando um grupo é pequeno.
+
+**4. Contraexemplo estrutural.** Prove que uma representação de união global não distingue “talvez selou a licença” de “selou a licença talvez”. Agora invente duas expressões com mesmas palavras e escopo lógico distinto, que exijam decisões diferentes. A construção deve ser plausível, com gabarito revisado e não baseada em um modelo. Se a representação também não distinguir sua construção, você encontrou um limite de identificabilidade. Para a representação relativa, procure uma permutação de duas palavras internas que preserva o primeiro e último token. Para pooling, pergunte se os bigramas locais e a query global são suficientes para anexar uma oração de modalidade a um de dois verbos. Não há garantia.
+
+**5. Projeto de pesquisa para a próxima fase.** Defina operadores ASSERT, REPORT, INTEND, POSSIBLE e NEG como estrutura hipotética, cada qual com escopo explícito sobre evento, subexpressão ou outro operador. Use gramática fechada e gabaritos independentes para aninhamento e anexação. Compare um oráculo estrutural com uma representação aprendida que proponha árvore ou spans. Crie pares com palavras de conteúdo próximas a marcadores (“relatório”, “planejamento”) e colocações em que detector ingênuo de palavras falha. Reserve famílias de construções inteiras para teste e separe calibração. Especifique quando a ambiguidade deve resultar em recusa; não declare um estado se a modalidade só se aplica a parte incerta de um enunciado composto.
+
+**Desafio profissional:** escreva um memorando breve defendendo o modelo global como baseline de eficiência, o relativo como melhora numérica limitada e a atenção como hipótese experimental ainda não aprovada. Inclua o que faltaria provar para afirmar compreensão de escopo, e por que a evolução não se mede apenas pelo ganho de acurácia. A capacidade de rejeitar a arquitetura mais sofisticada quando os números não a sustentam é uma habilidade central de engenharia científica.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

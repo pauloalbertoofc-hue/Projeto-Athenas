@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.9 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.9, revisão de modalidade independente sobre backbone congelado, metas prefixais cumpridas mas stress sufixal reprovado; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.10 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.0, revisão de modalidade de segmento inteiro sobre backbone congelado; controles lineares global/relativo passam metas estratificadas sintéticas, atenção falha risco e recusa sequência; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -90,7 +90,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.1.7 | Reconhecimento neural de eventos | Separar reconhecimento da composição; calibrar risco | Concluído como investigação; metas falharam |
 | 0.1.8 | Fatoração condicional | Comparação plana e fatorada, calibração separada de sequência | Concluído como investigação; limitação OOD/sequência |
 | 0.1.9 | Revisão independente de modalidade | Comparar gates, congelar backbone e testar famílias novas | Concluído: 660 testes, metas prefixais cumpridas, stress sufixal falhou |
-| 0.2.0 (proposto) | Escopo global e revisão composicional de modalidade | Teste novo de prefixos, sufixos, modalidade interna e escopo; ablação de posição e calibração independente | Pendente |
+| 0.2.0 | Escopo global e revisão composicional de modalidade | Teste novo de prefixos, sufixos, modalidade interna e escopo; ablação de posição e calibração independente | Concluído como investigação: 688 testes; global e relativo passam metas por estrato; atenção/prefixo não |
+| 0.2.1 (proposto) | Escopo lógico e vínculo entre operadores e eventos | Contrastes de anexação, citação, negação, múltiplos eventos; árvore explícita versus baselines aprendidos | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -263,13 +264,20 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Resultado: ambos gates 69/72 eventos válidos, 1/70 risco, 0/108 falsos aceites; 98/132 sequências completas, 0/98 risco, 0/60 OOD. Sem gate, recusa total após recalibração. Subword 150/180 classes modais exatas contra 144/180 word, mas sem ganho integrado.
 - [x] Diagnóstico de escopo: ambos aceitam 34/72 ressalvas sufixais indevidamente. Sem promoção para língua livre; preservação da gramática explícita, dos checkpoints e dos relatórios antigos. 660/660 testes e 10/10 cenários CLI, reexecução idêntica.
 
-### Próxima fase proposta: 0.2.0 — Escopo global de modalidade em eventos
+### Trabalho realizado: 0.2.0 — Escopo de modalidade no segmento inteiro
 
-- [ ] Construir representação de toda a sentença/segmento, capaz de reconhecer marcadores depois do verbo/objeto e no interior, sem listas de produção nem alterar o teste E-019.
-- [ ] Comparar prefixo, features globais sem posição, posição relativa, e um modelo de contexto recorrente ou atenção própria; controlar orçamento, dimensionalidade e conjuntos de treino.
-- [ ] Novo corpus de famílias e construções inteiras retidas, incluindo intenções, relatos, ressalvas sufixais, indícios e casos afirmados lexicalmente similares. Separar “ocorrência textual” de “verdade”, manter a convenção de infinitivo nu documentada.
-- [ ] Calibrar conjuntamente evento/modalidade e separadamente cadeia, definir metas para estratos de posição e risco, preservar recusas integrais. E-019 torna-se diagnóstico histórico, nunca teste cego para seleção.
-- [ ] Não ampliar execução, autonomia, memória factual ou H-06 sem evidência correspondente.
+- [x] Quatro representações comparadas em dados e orçamento de treino comuns: prefixo de três palavras, indicadores globais, posição relativa, pooling de atenção aprendido de zero. Redes lineares esparsas e gradientes de atenção próprios; sem transformer pronto ou modelos externos. Atenção readout não é self-attention e parâmetros não são iguais.
+- [x] 1.296 expressões, 48 famílias, 504 sequências; 24 diagnósticos de ressalvas empilhadas. Retenção de formas exatas e três famílias de raiz inteiras no teste, em relação a todo desenvolvimento E-020. Estratos de posição prefixal/interna/sufixal, raiz vista/inédita e cobertura afirmativa de grupo com substantivos de colisão lexical.
+- [x] Seleção por CE de validação; calibração local conjunta e de sequência separada, limites de 10% risco/OOD global e OOD por posição e por raiz no evento; 50% cobertura válida mínima no teste. Estoque histórico congelado.
+- [x] Teste: global 64/72, relativo 65/72 eventos exatos; ambos 0/252 OOD (108 prefixais, 72 internos, 72 sufixais, 84 de raiz inédita). 107/132 trilhas exatas e 0/84 OOD. Prefixo 36/72, sequência fallback; atenção 54/72, risco 7/61 e sequência fallback. Diagnóstico empilhado 0/24 em todos, inclusive controles, logo não prova aninhamento.
+- [x] 688 testes e 33/33 CLI; quatro checkpoints e três relatórios reproduzidos, corpora idênticos. Mantidos os comandos históricos; revisão compartilhada não muda a saída E-019. Atenção é evidência de distribuição de pesos, não explicação causal. Sem promoção à linguagem livre.
+
+### Próxima fase proposta: 0.2.1 — Anexação de operadores, escopo lógico e múltiplos eventos
+
+- [ ] Distinguir marcador como palavra de conteúdo/objeto de marcador com escopo sobre a proposição. Contrastes com vocabulário idêntico e anexação distinta; retenção de moldes inteiros.
+- [ ] Projetar representação explícita de operadores e subexpressões (árvore ou grafo de escopo), com relação entre modalidade, negação, citação e evento, e sem resolver ambiguidades arbitrariamente.
+- [ ] Oráculo estrutural para separar falhas da análise aprendida, da semântica do evento e da composição; comparar representação global/relativa congelada com um modelo de contexto ou análise de escopo próprios. Ajustar orçamento sem olhar teste.
+- [ ] Medir recusa correta e cobertura estratificadas, consistência de pares mínimos, trilha/árvore exatas e conflito entre múltiplos eventos no mesmo segmento. Não promover estado factual, execução ou língua livre só pelo desempenho em sintéticos.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -379,6 +387,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-072 | 26/12/2026 | Comparar palavras e subwords posicionais com mesmos dados e orçamento; formas exatas retidas, três sementes | Medir transferência lexical e evitar tratar marcadores como compreensão geral | Implementada em 0.1.9 |
 | D-073 | 26/12/2026 | Seleção CE, calibração conjunta gate/evento e depois sequência separada; controle congelado sem gate recalibrado | Controlar risco seletivo, cobertura e composição | Implementada em 0.1.9 |
 | D-074 | 26/12/2026 | Publicar stress sufixal separado e não alterar limiares após resultados | Metas prefixais cumpridas, mas escopo global insuficiente; manter pesquisa optativa | Implementada em 0.1.9 |
+| D-075 | 26/12/2026 | Comparar prefixo/global/relativo e pooling de atenção aprendido; mesma divisão e orçamento, dimensões explícitas | Medir acesso à posição de modalidade e efeito de capacidade sem alegar igualdade de parâmetros | Implementada em 0.2.0 |
+| D-076 | 26/12/2026 | Retenção de famílias de raiz inteiras e falsos aceites estratificados por posição e novidade; calibração do evento/sequência separadas | Evitar ocultar erros de modalidade numa média | Implementada em 0.2.0 |
+| D-077 | 26/12/2026 | Compartilhar resolução fail-closed com E-019; novo esquema e comando preservam hash, prioridade de alias e política de recusa | Manter compatibilidade histórica e impedir combinação acidental dos pesos | Implementada em 0.2.0 |
+| D-078 | 26/12/2026 | Publicar quatro modelos, inclusive atenção reprovada e prefixo com fallback; manter stress empilhado diagnóstico | Complexidade não é prova de qualidade; avaliar escopo aninhado à parte | Implementada em 0.2.0 |
 
 ### 7.2 Diário de atualizações
 
@@ -404,6 +416,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.7 | MLP softmax de eventos, calibração confiança/margem, composição híbrida optativa | 598 testes, 11/11 CLI; fixo 42/72 eventos, 36/120 trilhas; calibrado 0 aceites; oráculo 120/120; metas não atingidas | Fatoração das classes e contraste difícil 0.1.8 |
 | 26/12/2026 | 0.1.8 | Fatoração condicional, contraste nominal/modal, comparação plana e calibração de sequência separada | 631 testes, 12/12 CLI; eventos: plana 73/120, OOD 3/60; fatorada 100/120, OOD 7/60; sequências: plana 93/240, fatorada fallback zero; oráculo 240/240 | Elegibilidade de ocorrência e incerteza OOD 0.1.9 |
 | 26/12/2026 | 0.1.9 | Revisão modal independente, palavras/subwords e backbone congelado; contraste prefixal e stress sufixal | 660 testes, 10/10 CLI; ambos gates 69/72 eventos, 0/108 OOD; 98/132 sequências, 0/60 OOD; stress 34/72 falso aceite | Escopo global de modalidade 0.2.0 |
+| 26/12/2026 | 0.2.0 | Escopo do segmento, quatro arquiteturas, retenção de raiz e calibração estratificada | 688 testes, 33/33 CLI; global 64/72 e relativo 65/72, 0/252 OOD, 107/132 trilhas, 0/84 OOD; atenção 7/61 risco e fallback | Anexação de operadores e escopo lógico 0.2.1 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1274,6 +1287,70 @@ python -m unittest discover -s tests
 
 **Decisão:** engenharia 0.1.9 concluída; ambos os modelos experimentais passam somente no teste prefixal delimitado. Escolha de publicar ambos para auditar a ausência de diferença integrada, sem declarar vencedor geral. Reprovação sufixal impede promover reconhecimento a língua livre. H-03/H-05 seguem apoiadas apenas no domínio experimental; H-06 não testada. Próxima versão 0.2.0: escopo de modalidade ao longo do segmento, controles de posição, novo teste de modalidades internas/sufixais e compostas. Critérios por estrato, não otimizar E-019 após observar. Não confundir reconhecer formulação com verificar acontecimento.
 
+### 7.2.20 Experimento E-020 — Segmento completo, posição relativa e pooling de atenção
+
+**Problema:** E-019 funcionou no teste prefixal, mas aceitou ressalvas ao final. A janela de três palavras não contém a informação de escopo sufixal. A intervenção E-020 compara representações e atenção aprendidas do zero, preservando o backbone fatorado E-018, sem retreino dos eventos nem mudança dos testes anteriores. E-019 subword é controle histórico congelado.
+
+**Arquiteturas:** [scope_modality.py](../src/athenas_zero/scope_modality.py). (1) Prefixo: união de indicadores de palavras e n-gramas 2–4 de caracteres das três primeiras palavras; difere da representação posicional E-019, e é controle de mesma família de features que global. (2) Global: mesmo tipo de indicador esparso em todas as palavras do segmento. (3) Relativo: global acrescido de indicadores de palavras e trigramas em buckets primeira, última, meio. As redes lineares aprendem W,b com softmax quatro classes, CE categórica e SGD, inicialização zero e escala 1/sqrt(n de indicadores conhecidos). (4) AttentiveScope: n-gramas e palavra de cada token, features de vizinho adjacente e bucket posicional; embedding tanh compartilhado de largura seis, query treinável q, score q·h_i/sqrt(6), softmax entre tokens, média ponderada u, softmax de classe com W_out,b_out. Gradientes manuais de toda a cadeia (inclui Jacobiano do softmax de atenção e tanh); Xavier uniforme, SGD. Atenção pooling não é self-attention entre tokens e não fornece explicação causal ou árvore sintática. Posição pura não conta como evidência lexical para atenção. Dimensões distintas são um confounder da comparação de capacidade; ninguém declara vitória intrínseca da arquitetura.
+
+Para a interpretação compartilhamos a função de revisão de E-019 sem alterar seu resultado; novo esquema scope_temporal_review e comando interpret-scope-state exigem checkpoint de revisão e backbone E-018 exato por hash. Aliases do contrato prioritários; gate asserted deve vencer e cruzar limiar, evento precisa de classe suportada, confiança e margem, e sequência precisa de produto heurístico aprovado. Sem trilha parcial na recusa, sem base ou execução e sem certeza factual. O modo novo é optativo.
+
+**Dados:** [event_pt_v4](../data/event_pt_v4/README.md), gerador independente de rótulos baseado em construções verbais anteriores. 1.296 expressões em 48 famílias × 27 (3 efeitos × 9 formas: duas afirmadas, intenção prefixal, atribuição nas três posições, incerteza nas três). Desloca o mesmo marcador para início, depois do primeiro verbo ou fim; formas parentéticas sem pontuação por contrato. Formas exatas segregadas, expressão normalizada por aridade não repete corpora históricos/alias/partição, grupo nominal segregado. Novelty de raiz é anotação dos moldes: treino oito raízes; calibração inclui cogitar/pelos/presumir, teste retém almejar/consoante/hipótese sem exposição em todo desenvolvimento E-020. Não garante ausência no backbone E-018 ou no mundo. 12 famílias de teste, quatro com raízes inteiras novas; 4 de colisão lexical por substantivos semanticamente/ortograficamente associados a relatos e hipóteses, não necessariamente marcadores exatos. 24 casos mistos empilhados (uma ressalva no início, outra ao fim) dependentes do teste, diagnóstico, rótulo evento não suportado sem alvo modal único. Sem teste de escopo aninhado geral.
+
+| Partição | Famílias | Eventos (suportados) | Sequências (suportadas) |
+|---|---:|---:|---:|
+| Treino | 12 | 324 (72) | — |
+| Validação | 8 | 216 (48) | 144 (88; reservadas) |
+| Calibração evento | 8 | 216 (48) | — |
+| Calibração sequência | 8 | 216 (48) | 144 (88) |
+| Teste | 12 | 324 (72) | 216 (132) |
+| Stress empilhado | mesmas 12 | 24 (0) | — |
+
+**Protocolo:** 4 modelos × seeds 17,29,43, 40 épocas, taxa .2, largura 6 atenção. Seleção de época/seed por CE validação. Prefixo 877 features, 3.512 parâmetros, seed29 época36 CE .42395; global 1.035 features, 4.144 parâmetros, seed43 época40 CE .135806; relativo 1.869 features, 7.480 parâmetros, seed43 época40 CE .11316; atenção 1.560 features, 9.400 parâmetros, seed17 época2 CE .35767 (validações das demais seeds e curvas completas no relatório). Limites pré-declarados: risco seletivo e OOD total ≤10%, OOD de cada posição e raiz vista/inédita ≤10% no evento; cadeia tem OOD por posição ≤10%; mínimo 50% dos casos válidos exatos no teste. Calibração conjunta 385 candidatos gate/evento, sequência 12 candidatos independentes; fallback total admissível mas sem utilidade. Controle sem gate reaplica grade no mesmo conjunto e com os mesmos estratos; E-019 usa política antiga, não retunada.
+
+| Calibração | Gate / confiança / margem | Eventos válidos exatos | Risco | OOD | Seq. produto / válidas exatas |
+|---|---|---:|---:|---:|---|
+| Controle | — / fallback | 0/48 | indef. | 0/168 | fallback, 0/88 |
+| Prefixo | .85/.70/.50 | 24/48 | 0/24 | 0/168 | fallback, 0/88 |
+| Global | .65/.80/.50 | 47/48 | 5/52 | 5/168 | .70, 63/88 |
+| Relativo | .65/.80/.50 | 47/48 | 5/52 | 5/168 | .70, 63/88 |
+| Atenção | .65/.80/.50 | 46/48 | 5/51 | 5/168 | fallback, 0/88 |
+
+Global/relativo/atenção: 5/72 OOD prefixais e 5/84 raiz inédita na calibração de evento, zero nos outros estratos; a cadeia global/relativa recusou 56/56 OOD e 0/63 risco. O teste não orientou nenhuma seleção.
+
+| Teste evento | Suportados exatos | Erros/aceitos | OOD total | Prefixo/108 | Interno/72 | Sufixo/72 | Raiz inédita/84 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E-019 congelado | 72/72 | 89/161 | 89/252 | 0 | 19 | 70 | 40 |
+| Controle recalibrado | 0/72 | indef. | 0/252 | 0 | 0 | 0 | 0 |
+| Prefixo | 36/72 | 0/36 | 0/252 | 0 | 0 | 0 | 0 |
+| Global | 64/72 | 0/64 | 0/252 | 0 | 0 | 0 | 0 |
+| Relativo | 65/72 | 0/65 | 0/252 | 0 | 0 | 0 | 0 |
+| Atenção | 54/72 | 7/61 | 7/252 | 7 | 0 | 0 | 4 |
+
+Atenção falha risco seletivo (11,48%) apesar de OOD por posição e raiz dentro de limite. Argmax modal isolado E-019 120/324, prefixo 220/324, global 275/324, relativo 283/324, atenção 223/324. CE de teste respectivamente 2.995788, .550214, .423690, .397011, .769089. Global/relativo acertaram 31/36 nonetos inteiros; prefixo 0/36, atenção 20/36. Subconjunto de 24 afirmados de colisão lexical: 16/24 global, 17/24 relativo, 6/24 atenção, 12/24 prefixo; ainda se perde utilidade. Não atribuir a vantagem relativa de um evento à arquitetura sem outras amostras.
+
+| Teste de sequência | Válidas exatas | Risco | OOD | OOD prefixal/36, interno/24, sufixal/24 |
+|---|---:|---:|---:|---|
+| Oráculo | 132/132 | 0/132 | 0/84 | 0,0,0 |
+| E-019 publicado | 122/132 | 20/142 | 20/84 | 0,3,17 |
+| Controle | 0/132 | indef. | 0/84 | 0,0,0 |
+| Prefixo | 0/132 | indef. | 0/84 | 0,0,0 |
+| Global | 107/132 | 0/107 | 0/84 | 0,0,0 |
+| Relativo | 107/132 | 0/107 | 0/84 | 0,0,0 |
+| Atenção | 0/132 | indef. | 0/84 | 0,0,0 |
+
+Só portas locais da atenção (diagnóstico pós-hoc): 99/132 suportadas e 2/84 OOD, 2/101 risco. Não remover fallback após observar teste. A política .70 de global/relativo não muda decisões do teste versus somente evento; não inferir que sempre será redundante. Os 24 empilhados foram todos recusados, inclusive E-019 e controles; não demonstram vantagem causal de nova representação no stress. A massa média de atenção sobre marcadores prefixais .5692 (uniforme .2227), internos .7152 (.2546), sufixais .7509 (.2546); alocação aprendida não implica explicação causal ou decisão correta. Quanto maior a complexidade, maior o dever de medir benefícios reais.
+
+**Verificação e artefatos:** [relatório](../experiments/results/scope_v1.json), [casos](../experiments/results/scope_cases_v1.json), [sequências](../experiments/results/scope_sequences_cases_v1.json); checkpoints [prefixo](../models/event_pt_v4/prefix_scope_v1.json), [global](../models/event_pt_v4/global_scope_v1.json), [relativo](../models/event_pt_v4/relative_scope_v1.json), [atenção](../models/event_pt_v4/attention_scope_v1.json). 688/688 testes (660 + 28), 33/33 CLI nos modos global/relativo/atenção. Gradiente numérico de todos pesos, query, vieses e readout em modelo pequeno, chaves inativas, normalização da atenção, posição sem léxico, train-only vocabulário, determinismo, hash, aliases, recusa atômica. Segunda execução verifica quatro checkpoints e três relatórios; gerador reproduziu três corpora byte a byte. Com PYTHONPATH=src a partir de athenas-zero:
+
+~~~sh
+python data/event_pt_v4/build_corpus.py
+python experiments/train_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** global e relativo aprovados somente nas metas pré-fixadas sintéticas, incluindo estratos de posição e raiz; manter ambos e controles para auditoria. Atenção e prefixo não passam conjuntamente as metas, preservar recusa de sequência. Não há prova de estrutura sintática, anexação de operadores, negação de modalidade ou múltiplos escopos reais. Dados não IID, moldes parcialmente conhecidos, limiares amostrais e custos distintos; não promover operação autônoma/língua livre. H-03/H-05 seguem delimitadas; H-06 não testada. Próxima fase: representar explicitamente escopo e anexação e avaliar interpretações em novo corpus que mantenha vocabulário semelhante e varie estrutura lógica.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1308,7 +1385,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.9, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.0, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1344,7 +1421,8 @@ athenas-zero/
       semantic_critic.py
       temporal.py
       event_learning.py
-      modality.py
+      scope_modality.py
+    modality.py
     factored_events.py
       demo.py
       cli.py
@@ -1369,6 +1447,7 @@ athenas-zero/
     test_semantic_critic.py
     test_temporal.py
     test_event_learning.py
+    test_scope_modality.py
     test_modality.py
     test_factored_events.py
   experiments/
@@ -1390,6 +1469,7 @@ athenas-zero/
     train_semantic_critic.py
     evaluate_temporal.py
     train_event_learning.py
+    train_scope.py
     train_modality.py
     train_factored_events.py
     results/
@@ -1403,6 +1483,9 @@ athenas-zero/
       temporal_v1.json
       event_learning_v1.json
       factored_events_v1.json
+      scope_v1.json
+      scope_cases_v1.json
+      scope_sequences_cases_v1.json
       modality_v1.json
       modality_cases_v1.json
       modality_sequences_cases_v1.json
@@ -1422,6 +1505,12 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    event_pt_v4/
+      README.md
+      build_corpus.py
+      events.json
+      stacked_stress.json
+      sequences.json
     event_pt_v3/
       README.md
       build_corpus.py
@@ -1458,6 +1547,11 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    event_pt_v4/
+      prefix_scope_v1.json
+      global_scope_v1.json
+      relative_scope_v1.json
+      attention_scope_v1.json
     event_pt_v3/
       word_modality_v1.json
       subword_modality_v1.json

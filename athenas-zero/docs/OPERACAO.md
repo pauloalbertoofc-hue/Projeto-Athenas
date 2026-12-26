@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.9 — Manual de operação local
+# Athenas Zero 0.2.0 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.9"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.2.0"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -406,3 +406,21 @@ python experiments/train_modality.py
 python -m unittest discover -s tests
 ~~~
 A execução normal verifica igualdade dos artefatos publicados; `--write-report` regenera exclusivamente E-019. Os pesos E-018 permanecem congelados.
+
+## 16. Escopo de modalidade do segmento (0.2.0)
+
+~~~bash
+python -m athenas_zero interpret-scope-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v4/relative_scope_v1.json --arity 2 --text 'liberou o acesso'
+~~~
+
+O formato novo exige um checkpoint scope_temporal_review, um backbone E-018 exato e o contrato correspondente. Não é o formato modal_temporal_review E-019. O núcleo de revisão foi compartilhado sem alterar a saída antiga; a chave recognition_scope passa a experimental_full_segment_modality_review_only apenas no comando novo. Em passos aprendidos, mantém recognition.modality_scores, confidence e margin. O hash canônico vincula a versão exata; aliases declarados continuam prioritários. O modo não produz fatos verificados, não aceita --base nem --confirm e não executa. Códigos 0/4/2 e --initial seguem a semântica anterior; recusa integral tem terminal nulo e trilha vazia.
+
+Para comparação, use --checkpoint com outro arquivo de models/event_pt_v4: prefix_scope_v1.json, global_scope_v1.json, attention_scope_v1.json. Os modelos global e relativo atingiram as metas prefixal, interna e sufixal no experimento sintético; prefixo e atenção tiveram política de sequência de recusa aprendida. Não remover o fallback com base em observação posterior do teste. Pesos de atenção são diagnóstico de pooling, não explicação causal; estão no relatório de casos, não são justificativa factual.
+
+Reprodução independente do serviço:
+~~~bash
+python data/event_pt_v4/build_corpus.py
+python experiments/train_scope.py
+python -m unittest discover -s tests
+~~~
+O treino verifica igualdade de quatro checkpoints e três relatórios; --write-report regenera só E-020. Os checkpoints E-018 e E-019 não são modificados. Não há suporte a discurso livre, escopo aninhado de múltiplos eventos ou verdade no mundo; os casos empilhados não testam aninhamento, só múltiplas ressalvas no segmento.

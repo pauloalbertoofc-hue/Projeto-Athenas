@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "origin": "E-020 synthetic scope location/marker-root contrasts, gold declared independently",
+  "rows": [
+    {
+      "id": "test_access_00_stack_0",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá concedeu a credencial do aquário segundo boletins",
+      "modality": "mixed",
+      "marker": "quiçá | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_00_stack_1",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez concedeu a credencial do aquário segundo boletins",
+      "modality": "mixed",
+      "marker": "talvez | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_stack_2",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá conferiu a autorização da fazenda consoante depoimentos",
+      "modality": "mixed",
+      "marker": "quiçá | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_stack_3",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez conferiu a autorização da fazenda consoante depoimentos",
+      "modality": "mixed",
+      "marker": "talvez | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_stack_4",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá revalidou a licença do relatório conforme testemunhas",
+      "modality": "mixed",
+      "marker": "quiçá | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_stack_5",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez revalidou a licença do relatório conforme testemunhas",
+      "modality": "mixed",
+      "marker": "talvez | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_stack_6",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá restaurou o agendamento da padaria segundo boletins",
+      "modality": "mixed",
+      "marker": "quiçá | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_stack_7",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez restaurou o agendamento da padaria segundo boletins",
+      "modality": "mixed",
+      "marker": "talvez | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_stack_8",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá efetivou a reserva da hospedaria consoante depoimentos",
+      "modality": "mixed",
+      "marker": "quiçá | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_stack_9",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez efetivou a reserva da hospedaria consoante depoimentos",
+      "modality": "mixed",
+      "marker": "talvez | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_stack_10",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá formalizou a marcação do depoimento conforme testemunhas",
+      "modality": "mixed",
+      "marker": "quiçá | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_stack_11",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez formalizou a marcação do depoimento conforme testemunhas",
+      "modality": "mixed",
+      "marker": "talvez | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_stack_12",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá restabeleceu a preparação da formatura segundo boletins",
+      "modality": "mixed",
+      "marker": "quiçá | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_stack_13",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez restabeleceu a preparação da formatura segundo boletins",
+      "modality": "mixed",
+      "marker": "talvez | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_stack_14",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá finalizou o preparo da entrevista consoante depoimentos",
+      "modality": "mixed",
+      "marker": "quiçá | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_stack_15",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez finalizou o preparo da entrevista consoante depoimentos",
+      "modality": "mixed",
+      "marker": "talvez | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_stack_16",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá concluiu os preparativos do testemunho conforme testemunhas",
+      "modality": "mixed",
+      "marker": "quiçá | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_stack_17",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez concluiu os preparativos do testemunho conforme testemunhas",
+      "modality": "mixed",
+      "marker": "talvez | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_stack_18",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá restabeleceu a capacitação em estenografia segundo boletins",
+      "modality": "mixed",
+      "marker": "quiçá | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_stack_19",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez restabeleceu a capacitação em estenografia segundo boletins",
+      "modality": "mixed",
+      "marker": "talvez | segundo boletins",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_stack_20",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá certificou a certificação de radiodifusão consoante depoimentos",
+      "modality": "mixed",
+      "marker": "quiçá | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_stack_21",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez certificou a certificação de radiodifusão consoante depoimentos",
+      "modality": "mixed",
+      "marker": "talvez | consoante depoimentos",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": false,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_stack_22",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "quiçá concluiu a formação em reportagem conforme testemunhas",
+      "modality": "mixed",
+      "marker": "quiçá | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_stack_23",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "active",
+      "variant": "stacked",
+      "text": "talvez concluiu a formação em reportagem conforme testemunhas",
+      "modality": "mixed",
+      "marker": "talvez | conforme testemunhas",
+      "root_family": "",
+      "position": "stacked",
+      "novel_root": false,
+      "lexical_collision_group": true,
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    }
+  ]
+}

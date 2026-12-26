@@ -16,6 +16,7 @@ from .temporal import TemporalContract
 from .event_learning import LearnedEvents
 from .factored_events import ConditionalEvents
 from .modality import ModalEvents
+from .scope_modality import ScopeEvents
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -125,6 +126,11 @@ def parser():
     modal.add_argument("--checkpoint",required=True);modal.add_argument("--text",required=True)
     modal.add_argument("--arity",required=True,type=int,choices=(1,2))
     modal.add_argument("--initial",help="Arquivo JSON de hipóteses iniciais")
+    scope=subs.add_parser("interpret-scope-state",help="Revisão de modalidade sobre o segmento; experimental")
+    scope.add_argument("--contract",required=True);scope.add_argument("--backbone",required=True)
+    scope.add_argument("--checkpoint",required=True);scope.add_argument("--text",required=True)
+    scope.add_argument("--arity",required=True,type=int,choices=(1,2))
+    scope.add_argument("--initial",help="Arquivo JSON de hipóteses iniciais")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -221,7 +227,7 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
-        if args.command in ("interpret-state","interpret-learned-state","interpret-factored-state","interpret-modal-state"):
+        if args.command in ("interpret-state","interpret-learned-state","interpret-factored-state","interpret-modal-state","interpret-scope-state"):
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
             initial=parse_json(read_bounded(args.initial)) if args.initial is not None else None
             if args.initial is not None and not isinstance(initial,dict):
@@ -236,6 +242,10 @@ def main(argv=None):
                 modal=ModalEvents.from_object(parse_json(read_bounded(args.checkpoint)))
                 backbone=ConditionalEvents.from_object(parse_json(read_bounded(args.backbone)))
                 result=modal.interpret(backbone,contract,args.text,args.arity,initial)
+            elif args.command=="interpret-scope-state":
+                scope=ScopeEvents.from_object(parse_json(read_bounded(args.checkpoint)))
+                backbone=ConditionalEvents.from_object(parse_json(read_bounded(args.backbone)))
+                result=scope.interpret(backbone,contract,args.text,args.arity,initial)
             else:
                 result=contract.interpret(args.text,args.arity,initial)
             _json({"schema":SCHEMA,"version":__version__,**result})
