@@ -1,0 +1,5286 @@
+{
+  "schema": 1,
+  "origin": "Test-only compositions using event targets, not interpreter output.",
+  "rows": [
+    {
+      "id": "ready_reversal_0_00",
+      "group": "ready_reversal_0",
+      "arity": 1,
+      "text": "cumpriu os preparativos restantes depois desistiu dos preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_active_00_00",
+        "test_ready_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_reversal_0_01",
+      "group": "ready_reversal_0",
+      "arity": 1,
+      "text": "desistiu dos preparativos restantes depois cumpriu os preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_inactive_00_00",
+        "test_ready_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_retrospective_0_00",
+      "group": "ready_retrospective_0",
+      "arity": 1,
+      "text": "cumpriu os preparativos restantes antes de desistir dos preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_active_00_00",
+        "test_ready_inactive_00_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_retrospective_0_01",
+      "group": "ready_retrospective_0",
+      "arity": 1,
+      "text": "cumpriu os preparativos restantes depois de desistir dos preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_active_00_00",
+        "test_ready_inactive_00_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_negated_0_00",
+      "group": "ready_negated_0",
+      "arity": 1,
+      "text": "cumpriu os preparativos restantes em seguida não desistiu dos preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_active_00_00",
+        "test_ready_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_negated_0_01",
+      "group": "ready_negated_0",
+      "arity": 1,
+      "text": "não cumpriu os preparativos restantes em seguida desistiu dos preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_active_00_00",
+        "test_ready_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_unknown_0_00",
+      "group": "ready_unknown_0",
+      "arity": 1,
+      "text": "cumpriu os preparativos restantes então perdeu o arquivo de preparação",
+      "initial": {},
+      "parts": [
+        "test_ready_active_00_00",
+        "test_ready_unknown_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ready_unknown_0_01",
+      "group": "ready_unknown_0",
+      "arity": 1,
+      "text": "perdeu o arquivo de preparação então cumpriu os preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_ready_unknown_00_00",
+        "test_ready_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_multi_0_00",
+      "group": "ready_multi_0",
+      "arity": 1,
+      "text": "concluiu o treinamento e depois cumpriu os preparativos restantes e depois desistiu dos preparativos restantes",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_ready_active_00_00",
+        "test_ready_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_multi_0_01",
+      "group": "ready_multi_0",
+      "arity": 1,
+      "text": "concluiu o treinamento e depois desistiu dos preparativos restantes e depois cumpriu os preparativos restantes",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_ready_inactive_00_00",
+        "test_ready_active_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_unsupported_0_00",
+      "group": "ready_unsupported_0",
+      "arity": 1,
+      "text": "concluiu o preparo depois pensou em terminar a capacitação",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_unsupported_1_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "ready_unsupported_0_01",
+      "group": "ready_unsupported_0",
+      "arity": 1,
+      "text": "pensou em terminar a capacitação em seguida cumpriu os preparativos restantes",
+      "initial": {},
+      "parts": [
+        "test_unsupported_1_00_00",
+        "test_ready_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "ready_reversal_1_00",
+      "group": "ready_reversal_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de preparo depois desconstituiu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_active_01_00",
+        "test_ready_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_reversal_1_01",
+      "group": "ready_reversal_1",
+      "arity": 1,
+      "text": "desconstituiu sua condição de preparo depois restabeleceu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_inactive_01_00",
+        "test_ready_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_retrospective_1_00",
+      "group": "ready_retrospective_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de preparo antes de desconstituir sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_active_01_00",
+        "test_ready_inactive_01_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_retrospective_1_01",
+      "group": "ready_retrospective_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de preparo depois de desconstituir sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_active_01_00",
+        "test_ready_inactive_01_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_negated_1_00",
+      "group": "ready_negated_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de preparo em seguida não desconstituiu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_active_01_00",
+        "test_ready_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_negated_1_01",
+      "group": "ready_negated_1",
+      "arity": 1,
+      "text": "não restabeleceu sua condição de preparo em seguida desconstituiu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_active_01_00",
+        "test_ready_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_unknown_1_00",
+      "group": "ready_unknown_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de preparo então deixou a prontidão sem comprovação",
+      "initial": {},
+      "parts": [
+        "test_ready_active_01_00",
+        "test_ready_unknown_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ready_unknown_1_01",
+      "group": "ready_unknown_1",
+      "arity": 1,
+      "text": "deixou a prontidão sem comprovação então restabeleceu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_unknown_01_00",
+        "test_ready_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_multi_1_00",
+      "group": "ready_multi_1",
+      "arity": 1,
+      "text": "concluiu o treinamento e depois restabeleceu sua condição de preparo e depois desconstituiu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_ready_active_01_00",
+        "test_ready_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_multi_1_01",
+      "group": "ready_multi_1",
+      "arity": 1,
+      "text": "concluiu o treinamento e depois desconstituiu sua condição de preparo e depois restabeleceu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_ready_inactive_01_00",
+        "test_ready_active_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_unsupported_1_00",
+      "group": "ready_unsupported_1",
+      "arity": 1,
+      "text": "concluiu o preparo depois cogitou interromper o preparo",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_unsupported_1_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "ready_unsupported_1_01",
+      "group": "ready_unsupported_1",
+      "arity": 1,
+      "text": "cogitou interromper o preparo em seguida restabeleceu sua condição de preparo",
+      "initial": {},
+      "parts": [
+        "test_unsupported_1_01_00",
+        "test_ready_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "ready_reversal_2_00",
+      "group": "ready_reversal_2",
+      "arity": 1,
+      "text": "acabou a preparação necessária depois interrompeu a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_active_02_00",
+        "test_ready_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_reversal_2_01",
+      "group": "ready_reversal_2",
+      "arity": 1,
+      "text": "interrompeu a preparação necessária depois acabou a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_inactive_02_00",
+        "test_ready_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_retrospective_2_00",
+      "group": "ready_retrospective_2",
+      "arity": 1,
+      "text": "acabou a preparação necessária antes de interromper a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_active_02_00",
+        "test_ready_inactive_02_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_retrospective_2_01",
+      "group": "ready_retrospective_2",
+      "arity": 1,
+      "text": "acabou a preparação necessária depois de interromper a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_active_02_00",
+        "test_ready_inactive_02_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_negated_2_00",
+      "group": "ready_negated_2",
+      "arity": 1,
+      "text": "acabou a preparação necessária em seguida não interrompeu a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_active_02_00",
+        "test_ready_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_negated_2_01",
+      "group": "ready_negated_2",
+      "arity": 1,
+      "text": "não acabou a preparação necessária em seguida interrompeu a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_active_02_00",
+        "test_ready_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_unknown_2_00",
+      "group": "ready_unknown_2",
+      "arity": 1,
+      "text": "acabou a preparação necessária então ficou sem informação sobre o preparo",
+      "initial": {},
+      "parts": [
+        "test_ready_active_02_00",
+        "test_ready_unknown_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ready_unknown_2_01",
+      "group": "ready_unknown_2",
+      "arity": 1,
+      "text": "ficou sem informação sobre o preparo então acabou a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_ready_unknown_02_00",
+        "test_ready_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_multi_2_00",
+      "group": "ready_multi_2",
+      "arity": 1,
+      "text": "concluiu o treinamento e depois acabou a preparação necessária e depois interrompeu a preparação necessária",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_ready_active_02_00",
+        "test_ready_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "ready_multi_2_01",
+      "group": "ready_multi_2",
+      "arity": 1,
+      "text": "concluiu o treinamento e depois interrompeu a preparação necessária e depois acabou a preparação necessária",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_ready_inactive_02_00",
+        "test_ready_active_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "ready",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "ready_unsupported_2_00",
+      "group": "ready_unsupported_2",
+      "arity": 1,
+      "text": "concluiu o preparo depois perguntou se a formação fora invalidada",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_unsupported_1_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "ready_unsupported_2_01",
+      "group": "ready_unsupported_2",
+      "arity": 1,
+      "text": "perguntou se a formação fora invalidada em seguida acabou a preparação necessária",
+      "initial": {},
+      "parts": [
+        "test_unsupported_1_02_00",
+        "test_ready_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "trained_reversal_0_00",
+      "group": "trained_reversal_0",
+      "arity": 1,
+      "text": "cumpriu o treinamento profissional depois teve o treinamento profissional revogado",
+      "initial": {},
+      "parts": [
+        "test_trained_active_00_00",
+        "test_trained_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_reversal_0_01",
+      "group": "trained_reversal_0",
+      "arity": 1,
+      "text": "teve o treinamento profissional revogado depois cumpriu o treinamento profissional",
+      "initial": {},
+      "parts": [
+        "test_trained_inactive_00_00",
+        "test_trained_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_retrospective_0_00",
+      "group": "trained_retrospective_0",
+      "arity": 1,
+      "text": "cumpriu o treinamento profissional antes de ter o treinamento profissional revogado",
+      "initial": {},
+      "parts": [
+        "test_trained_active_00_00",
+        "test_trained_inactive_00_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_retrospective_0_01",
+      "group": "trained_retrospective_0",
+      "arity": 1,
+      "text": "cumpriu o treinamento profissional depois de ter o treinamento profissional revogado",
+      "initial": {},
+      "parts": [
+        "test_trained_active_00_00",
+        "test_trained_inactive_00_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_negated_0_00",
+      "group": "trained_negated_0",
+      "arity": 1,
+      "text": "cumpriu o treinamento profissional em seguida não teve o treinamento profissional revogado",
+      "initial": {},
+      "parts": [
+        "test_trained_active_00_00",
+        "test_trained_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_negated_0_01",
+      "group": "trained_negated_0",
+      "arity": 1,
+      "text": "não cumpriu o treinamento profissional em seguida teve o treinamento profissional revogado",
+      "initial": {},
+      "parts": [
+        "test_trained_active_00_00",
+        "test_trained_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_unknown_0_00",
+      "group": "trained_unknown_0",
+      "arity": 1,
+      "text": "cumpriu o treinamento profissional então perdeu o arquivo de certificação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_00_00",
+        "test_trained_unknown_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "trained_unknown_0_01",
+      "group": "trained_unknown_0",
+      "arity": 1,
+      "text": "perdeu o arquivo de certificação então cumpriu o treinamento profissional",
+      "initial": {},
+      "parts": [
+        "test_trained_unknown_00_00",
+        "test_trained_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_multi_0_00",
+      "group": "trained_multi_0",
+      "arity": 1,
+      "text": "concluiu o preparo e depois cumpriu o treinamento profissional e depois teve o treinamento profissional revogado",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_trained_active_00_00",
+        "test_trained_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_multi_0_01",
+      "group": "trained_multi_0",
+      "arity": 1,
+      "text": "concluiu o preparo e depois teve o treinamento profissional revogado e depois cumpriu o treinamento profissional",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_trained_inactive_00_00",
+        "test_trained_active_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_unsupported_0_00",
+      "group": "trained_unsupported_0",
+      "arity": 1,
+      "text": "concluiu o treinamento depois imaginou que estava preparada",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_unsupported_1_03_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "trained_unsupported_0_01",
+      "group": "trained_unsupported_0",
+      "arity": 1,
+      "text": "imaginou que estava preparada em seguida cumpriu o treinamento profissional",
+      "initial": {},
+      "parts": [
+        "test_unsupported_1_03_00",
+        "test_trained_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "trained_reversal_1_00",
+      "group": "trained_reversal_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de qualificação depois desconstituiu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_01_00",
+        "test_trained_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_reversal_1_01",
+      "group": "trained_reversal_1",
+      "arity": 1,
+      "text": "desconstituiu sua condição de qualificação depois restabeleceu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_inactive_01_00",
+        "test_trained_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_retrospective_1_00",
+      "group": "trained_retrospective_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de qualificação antes de desconstituir sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_01_00",
+        "test_trained_inactive_01_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_retrospective_1_01",
+      "group": "trained_retrospective_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de qualificação depois de desconstituir sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_01_00",
+        "test_trained_inactive_01_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_negated_1_00",
+      "group": "trained_negated_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de qualificação em seguida não desconstituiu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_01_00",
+        "test_trained_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_negated_1_01",
+      "group": "trained_negated_1",
+      "arity": 1,
+      "text": "não restabeleceu sua condição de qualificação em seguida desconstituiu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_01_00",
+        "test_trained_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_unknown_1_00",
+      "group": "trained_unknown_1",
+      "arity": 1,
+      "text": "restabeleceu sua condição de qualificação então deixou a qualificação sem comprovação",
+      "initial": {},
+      "parts": [
+        "test_trained_active_01_00",
+        "test_trained_unknown_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "trained_unknown_1_01",
+      "group": "trained_unknown_1",
+      "arity": 1,
+      "text": "deixou a qualificação sem comprovação então restabeleceu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_trained_unknown_01_00",
+        "test_trained_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_multi_1_00",
+      "group": "trained_multi_1",
+      "arity": 1,
+      "text": "concluiu o preparo e depois restabeleceu sua condição de qualificação e depois desconstituiu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_trained_active_01_00",
+        "test_trained_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_multi_1_01",
+      "group": "trained_multi_1",
+      "arity": 1,
+      "text": "concluiu o preparo e depois desconstituiu sua condição de qualificação e depois restabeleceu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_trained_inactive_01_00",
+        "test_trained_active_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_unsupported_1_00",
+      "group": "trained_unsupported_1",
+      "arity": 1,
+      "text": "concluiu o treinamento depois planejou buscar o comprovativo de prontidão",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_unsupported_1_04_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "trained_unsupported_1_01",
+      "group": "trained_unsupported_1",
+      "arity": 1,
+      "text": "planejou buscar o comprovativo de prontidão em seguida restabeleceu sua condição de qualificação",
+      "initial": {},
+      "parts": [
+        "test_unsupported_1_04_00",
+        "test_trained_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "trained_reversal_2_00",
+      "group": "trained_reversal_2",
+      "arity": 1,
+      "text": "acabou o curso de formação depois teve a certificação cassada",
+      "initial": {},
+      "parts": [
+        "test_trained_active_02_00",
+        "test_trained_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_reversal_2_01",
+      "group": "trained_reversal_2",
+      "arity": 1,
+      "text": "teve a certificação cassada depois acabou o curso de formação",
+      "initial": {},
+      "parts": [
+        "test_trained_inactive_02_00",
+        "test_trained_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_retrospective_2_00",
+      "group": "trained_retrospective_2",
+      "arity": 1,
+      "text": "acabou o curso de formação antes de ter a certificação cassada",
+      "initial": {},
+      "parts": [
+        "test_trained_active_02_00",
+        "test_trained_inactive_02_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_retrospective_2_01",
+      "group": "trained_retrospective_2",
+      "arity": 1,
+      "text": "acabou o curso de formação depois de ter a certificação cassada",
+      "initial": {},
+      "parts": [
+        "test_trained_active_02_00",
+        "test_trained_inactive_02_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_negated_2_00",
+      "group": "trained_negated_2",
+      "arity": 1,
+      "text": "acabou o curso de formação em seguida não teve a certificação cassada",
+      "initial": {},
+      "parts": [
+        "test_trained_active_02_00",
+        "test_trained_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_negated_2_01",
+      "group": "trained_negated_2",
+      "arity": 1,
+      "text": "não acabou o curso de formação em seguida teve a certificação cassada",
+      "initial": {},
+      "parts": [
+        "test_trained_active_02_00",
+        "test_trained_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_unknown_2_00",
+      "group": "trained_unknown_2",
+      "arity": 1,
+      "text": "acabou o curso de formação então ficou sem informação sobre o treinamento",
+      "initial": {},
+      "parts": [
+        "test_trained_active_02_00",
+        "test_trained_unknown_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "trained_unknown_2_01",
+      "group": "trained_unknown_2",
+      "arity": 1,
+      "text": "ficou sem informação sobre o treinamento então acabou o curso de formação",
+      "initial": {},
+      "parts": [
+        "test_trained_unknown_02_00",
+        "test_trained_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "trained",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_multi_2_00",
+      "group": "trained_multi_2",
+      "arity": 1,
+      "text": "concluiu o preparo e depois acabou o curso de formação e depois teve a certificação cassada",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_trained_active_02_00",
+        "test_trained_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "trained_multi_2_01",
+      "group": "trained_multi_2",
+      "arity": 1,
+      "text": "concluiu o preparo e depois teve a certificação cassada e depois acabou o curso de formação",
+      "initial": {},
+      "parts": [
+        "anchor_028_00",
+        "test_trained_inactive_02_00",
+        "test_trained_active_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "ready",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "trained",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "trained",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "trained_unsupported_2_00",
+      "group": "trained_unsupported_2",
+      "arity": 1,
+      "text": "concluiu o treinamento depois ouviu dizer que a formação expirou",
+      "initial": {},
+      "parts": [
+        "anchor_042_00",
+        "test_unsupported_1_05_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "trained_unsupported_2_01",
+      "group": "trained_unsupported_2",
+      "arity": 1,
+      "text": "ouviu dizer que a formação expirou em seguida acabou o curso de formação",
+      "initial": {},
+      "parts": [
+        "test_unsupported_1_05_00",
+        "test_trained_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "access_reversal_0_00",
+      "group": "access_reversal_0",
+      "arity": 2,
+      "text": "renovou a licença de ingresso depois extinguiu a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_active_00_00",
+        "test_access_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_reversal_0_01",
+      "group": "access_reversal_0",
+      "arity": 2,
+      "text": "extinguiu a licença de ingresso depois renovou a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_inactive_00_00",
+        "test_access_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_retrospective_0_00",
+      "group": "access_retrospective_0",
+      "arity": 2,
+      "text": "renovou a licença de ingresso antes de extinguir a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_active_00_00",
+        "test_access_inactive_00_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_retrospective_0_01",
+      "group": "access_retrospective_0",
+      "arity": 2,
+      "text": "renovou a licença de ingresso depois de extinguir a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_active_00_00",
+        "test_access_inactive_00_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_negated_0_00",
+      "group": "access_negated_0",
+      "arity": 2,
+      "text": "renovou a licença de ingresso em seguida não extinguiu a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_active_00_00",
+        "test_access_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_negated_0_01",
+      "group": "access_negated_0",
+      "arity": 2,
+      "text": "não renovou a licença de ingresso em seguida extinguiu a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_active_00_00",
+        "test_access_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_unknown_0_00",
+      "group": "access_unknown_0",
+      "arity": 2,
+      "text": "renovou a licença de ingresso então perdeu o arquivo de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_active_00_00",
+        "test_access_unknown_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "access_unknown_0_01",
+      "group": "access_unknown_0",
+      "arity": 2,
+      "text": "perdeu o arquivo de ingresso então renovou a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_access_unknown_00_00",
+        "test_access_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_multi_0_00",
+      "group": "access_multi_0",
+      "arity": 2,
+      "text": "confirmou a reserva e depois renovou a licença de ingresso e depois extinguiu a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_access_active_00_00",
+        "test_access_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_multi_0_01",
+      "group": "access_multi_0",
+      "arity": 2,
+      "text": "confirmou a reserva e depois extinguiu a licença de ingresso e depois renovou a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_access_inactive_00_00",
+        "test_access_active_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_unsupported_0_00",
+      "group": "access_unsupported_0",
+      "arity": 2,
+      "text": "liberou o acesso depois pensou em desativar a reserva",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_unsupported_2_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "access_unsupported_0_01",
+      "group": "access_unsupported_0",
+      "arity": 2,
+      "text": "pensou em desativar a reserva em seguida renovou a licença de ingresso",
+      "initial": {},
+      "parts": [
+        "test_unsupported_2_00_00",
+        "test_access_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "access_reversal_1_00",
+      "group": "access_reversal_1",
+      "arity": 2,
+      "text": "devolveu a autorização de acesso depois retirou a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_active_01_00",
+        "test_access_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_reversal_1_01",
+      "group": "access_reversal_1",
+      "arity": 2,
+      "text": "retirou a autorização de acesso depois devolveu a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_inactive_01_00",
+        "test_access_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_retrospective_1_00",
+      "group": "access_retrospective_1",
+      "arity": 2,
+      "text": "devolveu a autorização de acesso antes de retirar a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_active_01_00",
+        "test_access_inactive_01_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_retrospective_1_01",
+      "group": "access_retrospective_1",
+      "arity": 2,
+      "text": "devolveu a autorização de acesso depois de retirar a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_active_01_00",
+        "test_access_inactive_01_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_negated_1_00",
+      "group": "access_negated_1",
+      "arity": 2,
+      "text": "devolveu a autorização de acesso em seguida não retirou a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_active_01_00",
+        "test_access_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_negated_1_01",
+      "group": "access_negated_1",
+      "arity": 2,
+      "text": "não devolveu a autorização de acesso em seguida retirou a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_active_01_00",
+        "test_access_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_unknown_1_00",
+      "group": "access_unknown_1",
+      "arity": 2,
+      "text": "devolveu a autorização de acesso então deixou a autorização sem comprovação",
+      "initial": {},
+      "parts": [
+        "test_access_active_01_00",
+        "test_access_unknown_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "access_unknown_1_01",
+      "group": "access_unknown_1",
+      "arity": 2,
+      "text": "deixou a autorização sem comprovação então devolveu a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_access_unknown_01_00",
+        "test_access_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_multi_1_00",
+      "group": "access_multi_1",
+      "arity": 2,
+      "text": "confirmou a reserva e depois devolveu a autorização de acesso e depois retirou a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_access_active_01_00",
+        "test_access_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_multi_1_01",
+      "group": "access_multi_1",
+      "arity": 2,
+      "text": "confirmou a reserva e depois retirou a autorização de acesso e depois devolveu a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_access_inactive_01_00",
+        "test_access_active_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_unsupported_1_00",
+      "group": "access_unsupported_1",
+      "arity": 2,
+      "text": "liberou o acesso depois cogitou restringir o ingresso",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_unsupported_2_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "access_unsupported_1_01",
+      "group": "access_unsupported_1",
+      "arity": 2,
+      "text": "cogitou restringir o ingresso em seguida devolveu a autorização de acesso",
+      "initial": {},
+      "parts": [
+        "test_unsupported_2_01_00",
+        "test_access_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "access_reversal_2_00",
+      "group": "access_reversal_2",
+      "arity": 2,
+      "text": "tornou a entrada permitida novamente depois tornou a entrada proibida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_active_02_00",
+        "test_access_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_reversal_2_01",
+      "group": "access_reversal_2",
+      "arity": 2,
+      "text": "tornou a entrada proibida novamente depois tornou a entrada permitida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_inactive_02_00",
+        "test_access_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_retrospective_2_00",
+      "group": "access_retrospective_2",
+      "arity": 2,
+      "text": "tornou a entrada permitida novamente antes de tornar a entrada proibida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_active_02_00",
+        "test_access_inactive_02_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_retrospective_2_01",
+      "group": "access_retrospective_2",
+      "arity": 2,
+      "text": "tornou a entrada permitida novamente depois de tornar a entrada proibida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_active_02_00",
+        "test_access_inactive_02_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_negated_2_00",
+      "group": "access_negated_2",
+      "arity": 2,
+      "text": "tornou a entrada permitida novamente em seguida não tornou a entrada proibida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_active_02_00",
+        "test_access_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_negated_2_01",
+      "group": "access_negated_2",
+      "arity": 2,
+      "text": "não tornou a entrada permitida novamente em seguida tornou a entrada proibida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_active_02_00",
+        "test_access_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_unknown_2_00",
+      "group": "access_unknown_2",
+      "arity": 2,
+      "text": "tornou a entrada permitida novamente então ficou sem informação sobre a passagem",
+      "initial": {},
+      "parts": [
+        "test_access_active_02_00",
+        "test_access_unknown_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "access_unknown_2_01",
+      "group": "access_unknown_2",
+      "arity": 2,
+      "text": "ficou sem informação sobre a passagem então tornou a entrada permitida novamente",
+      "initial": {},
+      "parts": [
+        "test_access_unknown_02_00",
+        "test_access_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_multi_2_00",
+      "group": "access_multi_2",
+      "arity": 2,
+      "text": "confirmou a reserva e depois tornou a entrada permitida novamente e depois tornou a entrada proibida novamente",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_access_active_02_00",
+        "test_access_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "access_multi_2_01",
+      "group": "access_multi_2",
+      "arity": 2,
+      "text": "confirmou a reserva e depois tornou a entrada proibida novamente e depois tornou a entrada permitida novamente",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_access_inactive_02_00",
+        "test_access_active_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "access",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "access_unsupported_2_00",
+      "group": "access_unsupported_2",
+      "arity": 2,
+      "text": "liberou o acesso depois perguntou se a marcação fora desfeita",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_unsupported_2_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "access_unsupported_2_01",
+      "group": "access_unsupported_2",
+      "arity": 2,
+      "text": "perguntou se a marcação fora desfeita em seguida tornou a entrada permitida novamente",
+      "initial": {},
+      "parts": [
+        "test_unsupported_2_02_00",
+        "test_access_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "reserve_reversal_0_00",
+      "group": "reserve_reversal_0",
+      "arity": 2,
+      "text": "reativou a marcação do espaço depois suprimiu a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_00_00",
+        "test_reserve_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_reversal_0_01",
+      "group": "reserve_reversal_0",
+      "arity": 2,
+      "text": "suprimiu a marcação do espaço depois reativou a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_inactive_00_00",
+        "test_reserve_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_retrospective_0_00",
+      "group": "reserve_retrospective_0",
+      "arity": 2,
+      "text": "reativou a marcação do espaço antes de suprimir a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_00_00",
+        "test_reserve_inactive_00_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_retrospective_0_01",
+      "group": "reserve_retrospective_0",
+      "arity": 2,
+      "text": "reativou a marcação do espaço depois de suprimir a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_00_00",
+        "test_reserve_inactive_00_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_negated_0_00",
+      "group": "reserve_negated_0",
+      "arity": 2,
+      "text": "reativou a marcação do espaço em seguida não suprimiu a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_00_00",
+        "test_reserve_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_negated_0_01",
+      "group": "reserve_negated_0",
+      "arity": 2,
+      "text": "não reativou a marcação do espaço em seguida suprimiu a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_00_00",
+        "test_reserve_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unknown_0_00",
+      "group": "reserve_unknown_0",
+      "arity": 2,
+      "text": "reativou a marcação do espaço então perdeu o arquivo de agendamento",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_00_00",
+        "test_reserve_unknown_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unknown_0_01",
+      "group": "reserve_unknown_0",
+      "arity": 2,
+      "text": "perdeu o arquivo de agendamento então reativou a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_reserve_unknown_00_00",
+        "test_reserve_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_multi_0_00",
+      "group": "reserve_multi_0",
+      "arity": 2,
+      "text": "liberou o acesso e depois reativou a marcação do espaço e depois suprimiu a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_reserve_active_00_00",
+        "test_reserve_inactive_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_multi_0_01",
+      "group": "reserve_multi_0",
+      "arity": 2,
+      "text": "liberou o acesso e depois suprimiu a marcação do espaço e depois reativou a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_reserve_inactive_00_00",
+        "test_reserve_active_00_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unsupported_0_00",
+      "group": "reserve_unsupported_0",
+      "arity": 2,
+      "text": "confirmou a reserva depois imaginou que a passagem estava liberada",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_unsupported_2_03_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "reserve_unsupported_0_01",
+      "group": "reserve_unsupported_0",
+      "arity": 2,
+      "text": "imaginou que a passagem estava liberada em seguida reativou a marcação do espaço",
+      "initial": {},
+      "parts": [
+        "test_unsupported_2_03_00",
+        "test_reserve_active_00_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "reserve_reversal_1_00",
+      "group": "reserve_reversal_1",
+      "arity": 2,
+      "text": "deu validade ao agendamento reservado depois retirou validade do agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_01_00",
+        "test_reserve_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_reversal_1_01",
+      "group": "reserve_reversal_1",
+      "arity": 2,
+      "text": "retirou validade do agendamento reservado depois deu validade ao agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_inactive_01_00",
+        "test_reserve_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_retrospective_1_00",
+      "group": "reserve_retrospective_1",
+      "arity": 2,
+      "text": "deu validade ao agendamento reservado antes de retirar validade do agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_01_00",
+        "test_reserve_inactive_01_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_retrospective_1_01",
+      "group": "reserve_retrospective_1",
+      "arity": 2,
+      "text": "deu validade ao agendamento reservado depois de retirar validade do agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_01_00",
+        "test_reserve_inactive_01_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_negated_1_00",
+      "group": "reserve_negated_1",
+      "arity": 2,
+      "text": "deu validade ao agendamento reservado em seguida não retirou validade do agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_01_00",
+        "test_reserve_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_negated_1_01",
+      "group": "reserve_negated_1",
+      "arity": 2,
+      "text": "não deu validade ao agendamento reservado em seguida retirou validade do agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_01_00",
+        "test_reserve_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unknown_1_00",
+      "group": "reserve_unknown_1",
+      "arity": 2,
+      "text": "deu validade ao agendamento reservado então deixou a marcação sem comprovação",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_01_00",
+        "test_reserve_unknown_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unknown_1_01",
+      "group": "reserve_unknown_1",
+      "arity": 2,
+      "text": "deixou a marcação sem comprovação então deu validade ao agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_reserve_unknown_01_00",
+        "test_reserve_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_multi_1_00",
+      "group": "reserve_multi_1",
+      "arity": 2,
+      "text": "liberou o acesso e depois deu validade ao agendamento reservado e depois retirou validade do agendamento reservado",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_reserve_active_01_00",
+        "test_reserve_inactive_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_multi_1_01",
+      "group": "reserve_multi_1",
+      "arity": 2,
+      "text": "liberou o acesso e depois retirou validade do agendamento reservado e depois deu validade ao agendamento reservado",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_reserve_inactive_01_00",
+        "test_reserve_active_01_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unsupported_1_00",
+      "group": "reserve_unsupported_1",
+      "arity": 2,
+      "text": "confirmou a reserva depois planejou buscar o comprovativo de entrada",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_unsupported_2_04_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "reserve_unsupported_1_01",
+      "group": "reserve_unsupported_1",
+      "arity": 2,
+      "text": "planejou buscar o comprovativo de entrada em seguida deu validade ao agendamento reservado",
+      "initial": {},
+      "parts": [
+        "test_unsupported_2_04_00",
+        "test_reserve_active_01_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "reserve_reversal_2_00",
+      "group": "reserve_reversal_2",
+      "arity": 2,
+      "text": "recuperou a reserva anteriormente suspensa depois encerrou a reserva anteriormente vigente",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_02_00",
+        "test_reserve_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_reversal_2_01",
+      "group": "reserve_reversal_2",
+      "arity": 2,
+      "text": "encerrou a reserva anteriormente vigente depois recuperou a reserva anteriormente suspensa",
+      "initial": {},
+      "parts": [
+        "test_reserve_inactive_02_00",
+        "test_reserve_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_retrospective_2_00",
+      "group": "reserve_retrospective_2",
+      "arity": 2,
+      "text": "recuperou a reserva anteriormente suspensa antes de encerrar a reserva anteriormente vigente",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_02_00",
+        "test_reserve_inactive_02_01"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_retrospective_2_01",
+      "group": "reserve_retrospective_2",
+      "arity": 2,
+      "text": "recuperou a reserva anteriormente suspensa depois de encerrar a reserva anteriormente vigente",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_02_00",
+        "test_reserve_inactive_02_01"
+      ],
+      "order": [
+        1,
+        0
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_negated_2_00",
+      "group": "reserve_negated_2",
+      "arity": 2,
+      "text": "recuperou a reserva anteriormente suspensa em seguida não encerrou a reserva anteriormente vigente",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_02_00",
+        "test_reserve_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        1
+      ],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": true,
+          "before": "active",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_negated_2_01",
+      "group": "reserve_negated_2",
+      "arity": 2,
+      "text": "não recuperou a reserva anteriormente suspensa em seguida encerrou a reserva anteriormente vigente",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_02_00",
+        "test_reserve_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [
+        0
+      ],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": true,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unknown_2_00",
+      "group": "reserve_unknown_2",
+      "arity": 2,
+      "text": "recuperou a reserva anteriormente suspensa então ficou sem informação sobre a reserva",
+      "initial": {},
+      "parts": [
+        "test_reserve_active_02_00",
+        "test_reserve_unknown_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "unknown",
+          "negated": false,
+          "before": "active",
+          "after": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unknown_2_01",
+      "group": "reserve_unknown_2",
+      "arity": 2,
+      "text": "ficou sem informação sobre a reserva então recuperou a reserva anteriormente suspensa",
+      "initial": {},
+      "parts": [
+        "test_reserve_unknown_02_00",
+        "test_reserve_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "reserve",
+          "effect": "unknown",
+          "negated": false,
+          "before": "unknown",
+          "after": "unknown"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_multi_2_00",
+      "group": "reserve_multi_2",
+      "arity": 2,
+      "text": "liberou o acesso e depois recuperou a reserva anteriormente suspensa e depois encerrou a reserva anteriormente vigente",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_reserve_active_02_00",
+        "test_reserve_inactive_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "inactive"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "active",
+          "after": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "reserve_multi_2_01",
+      "group": "reserve_multi_2",
+      "arity": 2,
+      "text": "liberou o acesso e depois encerrou a reserva anteriormente vigente e depois recuperou a reserva anteriormente suspensa",
+      "initial": {},
+      "parts": [
+        "anchor_000_00",
+        "test_reserve_inactive_02_00",
+        "test_reserve_active_02_00"
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "negated": [],
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_trace": [
+        {
+          "surface_index": 0,
+          "predicate": "access",
+          "effect": "active",
+          "negated": false,
+          "before": "unknown",
+          "after": "active"
+        },
+        {
+          "surface_index": 1,
+          "predicate": "reserve",
+          "effect": "inactive",
+          "negated": false,
+          "before": "unknown",
+          "after": "inactive"
+        },
+        {
+          "surface_index": 2,
+          "predicate": "reserve",
+          "effect": "active",
+          "negated": false,
+          "before": "inactive",
+          "after": "active"
+        }
+      ]
+    },
+    {
+      "id": "reserve_unsupported_2_00",
+      "group": "reserve_unsupported_2",
+      "arity": 2,
+      "text": "confirmou a reserva depois ouviu dizer que a reserva expirou",
+      "initial": {},
+      "parts": [
+        "anchor_014_00",
+        "test_unsupported_2_05_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    },
+    {
+      "id": "reserve_unsupported_2_01",
+      "group": "reserve_unsupported_2",
+      "arity": 2,
+      "text": "ouviu dizer que a reserva expirou em seguida recuperou a reserva anteriormente suspensa",
+      "initial": {},
+      "parts": [
+        "test_unsupported_2_05_00",
+        "test_reserve_active_02_00"
+      ],
+      "order": [
+        0,
+        1
+      ],
+      "negated": [],
+      "expected_terminal": null,
+      "expected_trace": null
+    }
+  ]
+}

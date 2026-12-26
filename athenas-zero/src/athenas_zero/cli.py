@@ -13,6 +13,7 @@ from .semantic import SemanticMLP, propose
 from .robust_semantic import SelectiveSemanticModel
 from .semantic_critic import SemanticReview
 from .temporal import TemporalContract
+from .event_learning import LearnedEvents
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -109,6 +110,10 @@ def parser():
     temporal.add_argument("--text",required=True)
     temporal.add_argument("--arity",required=True,type=int,choices=(1,2))
     temporal.add_argument("--initial",help="Arquivo JSON de estados hipotéticos iniciais (opcional)")
+    learned=subs.add_parser("interpret-learned-state",help="Reconhecer eventos por modelo próprio experimental; sem execução")
+    learned.add_argument("--contract",required=True);learned.add_argument("--checkpoint",required=True)
+    learned.add_argument("--text",required=True);learned.add_argument("--arity",required=True,type=int,choices=(1,2))
+    learned.add_argument("--initial",help="Arquivo JSON de estados hipotéticos iniciais")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -205,12 +210,16 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
-        if args.command=="interpret-state":
+        if args.command in ("interpret-state","interpret-learned-state"):
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
             initial=parse_json(read_bounded(args.initial)) if args.initial is not None else None
             if args.initial is not None and not isinstance(initial,dict):
                 raise ValueError("Expected initial state object")
-            result=contract.interpret(args.text,args.arity,initial)
+            if args.command=="interpret-learned-state":
+                learned=LearnedEvents.from_object(parse_json(read_bounded(args.checkpoint)))
+                result=learned.interpret(contract,args.text,args.arity,initial)
+            else:
+                result=contract.interpret(args.text,args.arity,initial)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["status"]=="interpreted" else 4
         if args.command=="review-proposal":

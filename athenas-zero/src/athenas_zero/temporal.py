@@ -131,7 +131,7 @@ class TemporalContract:
                 states[k] = State(v)
         return states
 
-    def _parse(self, words, arity):
+    def _parse(self, words, arity, resolver=None):
         # Longest connectors first. No precedence guessing for mixed binary
         # and chain operators; accept exactly one binary temporal relation.
         markers = sorted([(m, "binary", reverse) for m, reverse in _BINARY]
@@ -157,6 +157,11 @@ class TemporalContract:
             neg = part[0] == "não"
             key = part[1:] if neg else part
             alias = idx.get((arity, key))
+            if alias is None and resolver is not None:
+                alias = resolver(key, arity)
+                if alias is not None and (not isinstance(alias, EventAlias) or alias.words != key
+                        or alias.arity != arity or (alias.predicate, arity) not in {(x.predicate, x.arity) for x in self.labels}):
+                    raise ValueError("Resolved event violates temporal contract")
             if alias is None:
                 return None, "unknown_or_unsupported_event"
             events.append(Event(alias, neg, j))
@@ -165,6 +170,10 @@ class TemporalContract:
         return tuple(events), None
 
     def interpret(self, text, arity, initial=None):
+        return self._interpret(text, arity, initial)
+
+    def _interpret(self, text, arity, initial=None, *, resolver=None):
+        """Internal opt-in resolution hook. Exact aliases have priority."""
         states = self.initial_state(arity, initial)
         start = {k: v.value for k, v in sorted(states.items())}
         if not isinstance(text, str) or not 1 <= len(text) <= MAX_TEXT:
@@ -175,7 +184,7 @@ class TemporalContract:
             return _abstention("unsupported_syntax", arity, start)
         if len(words) > MAX_WORDS:
             return _abstention("word_limit", arity, start)
-        events, reason = self._parse(words, arity)
+        events, reason = self._parse(words, arity, resolver)
         if events is None:
             return _abstention(reason, arity, start)
         trace = []

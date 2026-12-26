@@ -1,0 +1,5478 @@
+{
+  "schema": 1,
+  "origin": "E-017 original synthetic, manually authored class targets and family-held-out event paraphrases. Historical declared aliases train-only.",
+  "rows": [
+    {
+      "id": "anchor_000_00",
+      "split": "train",
+      "group": "anchor_000",
+      "text": "liberou o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_001_00",
+      "split": "train",
+      "group": "anchor_001",
+      "text": "liberar o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_002_00",
+      "split": "train",
+      "group": "anchor_002",
+      "text": "restabeleceu o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_003_00",
+      "split": "train",
+      "group": "anchor_003",
+      "text": "restabelecer o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_004_00",
+      "split": "train",
+      "group": "anchor_004",
+      "text": "concedeu entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_005_00",
+      "split": "train",
+      "group": "anchor_005",
+      "text": "conceder entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_006_00",
+      "split": "train",
+      "group": "anchor_006",
+      "text": "bloqueou o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_007_00",
+      "split": "train",
+      "group": "anchor_007",
+      "text": "bloquear o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_008_00",
+      "split": "train",
+      "group": "anchor_008",
+      "text": "revogou a entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_009_00",
+      "split": "train",
+      "group": "anchor_009",
+      "text": "revogar a entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_010_00",
+      "split": "train",
+      "group": "anchor_010",
+      "text": "cassou a autorização",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_011_00",
+      "split": "train",
+      "group": "anchor_011",
+      "text": "cassar a autorização",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_012_00",
+      "split": "train",
+      "group": "anchor_012",
+      "text": "perdeu a informação de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_013_00",
+      "split": "train",
+      "group": "anchor_013",
+      "text": "perder a informação de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_014_00",
+      "split": "train",
+      "group": "anchor_014",
+      "text": "confirmou a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_015_00",
+      "split": "train",
+      "group": "anchor_015",
+      "text": "confirmar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_016_00",
+      "split": "train",
+      "group": "anchor_016",
+      "text": "reativou a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_017_00",
+      "split": "train",
+      "group": "anchor_017",
+      "text": "reativar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_018_00",
+      "split": "train",
+      "group": "anchor_018",
+      "text": "registrou a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_019_00",
+      "split": "train",
+      "group": "anchor_019",
+      "text": "registrar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_020_00",
+      "split": "train",
+      "group": "anchor_020",
+      "text": "cancelou a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_021_00",
+      "split": "train",
+      "group": "anchor_021",
+      "text": "cancelar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_022_00",
+      "split": "train",
+      "group": "anchor_022",
+      "text": "desfez a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_023_00",
+      "split": "train",
+      "group": "anchor_023",
+      "text": "desfazer a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_024_00",
+      "split": "train",
+      "group": "anchor_024",
+      "text": "revogou a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_025_00",
+      "split": "train",
+      "group": "anchor_025",
+      "text": "revogar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_026_00",
+      "split": "train",
+      "group": "anchor_026",
+      "text": "perdeu o registro da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_027_00",
+      "split": "train",
+      "group": "anchor_027",
+      "text": "perder o registro da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_028_00",
+      "split": "train",
+      "group": "anchor_028",
+      "text": "concluiu o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_029_00",
+      "split": "train",
+      "group": "anchor_029",
+      "text": "concluir o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_030_00",
+      "split": "train",
+      "group": "anchor_030",
+      "text": "ficou pronta",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_031_00",
+      "split": "train",
+      "group": "anchor_031",
+      "text": "ficar pronta",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_032_00",
+      "split": "train",
+      "group": "anchor_032",
+      "text": "finalizou os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_033_00",
+      "split": "train",
+      "group": "anchor_033",
+      "text": "finalizar os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_034_00",
+      "split": "train",
+      "group": "anchor_034",
+      "text": "perdeu a prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_035_00",
+      "split": "train",
+      "group": "anchor_035",
+      "text": "perder a prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_036_00",
+      "split": "train",
+      "group": "anchor_036",
+      "text": "interrompeu o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_037_00",
+      "split": "train",
+      "group": "anchor_037",
+      "text": "interromper o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_038_00",
+      "split": "train",
+      "group": "anchor_038",
+      "text": "desfez os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_039_00",
+      "split": "train",
+      "group": "anchor_039",
+      "text": "desfazer os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_040_00",
+      "split": "train",
+      "group": "anchor_040",
+      "text": "perdeu o registro de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_041_00",
+      "split": "train",
+      "group": "anchor_041",
+      "text": "perder o registro de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_042_00",
+      "split": "train",
+      "group": "anchor_042",
+      "text": "concluiu o treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_043_00",
+      "split": "train",
+      "group": "anchor_043",
+      "text": "concluir o treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_044_00",
+      "split": "train",
+      "group": "anchor_044",
+      "text": "obteve a capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_045_00",
+      "split": "train",
+      "group": "anchor_045",
+      "text": "obter a capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_046_00",
+      "split": "train",
+      "group": "anchor_046",
+      "text": "renovou a certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_047_00",
+      "split": "train",
+      "group": "anchor_047",
+      "text": "renovar a certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_048_00",
+      "split": "train",
+      "group": "anchor_048",
+      "text": "perdeu a certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_049_00",
+      "split": "train",
+      "group": "anchor_049",
+      "text": "perder a certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_050_00",
+      "split": "train",
+      "group": "anchor_050",
+      "text": "teve a capacitação revogada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_051_00",
+      "split": "train",
+      "group": "anchor_051",
+      "text": "ter a capacitação revogada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_052_00",
+      "split": "train",
+      "group": "anchor_052",
+      "text": "invalidou a formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_053_00",
+      "split": "train",
+      "group": "anchor_053",
+      "text": "invalidar a formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_054_00",
+      "split": "train",
+      "group": "anchor_054",
+      "text": "perdeu o registro da formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "anchor_055_00",
+      "split": "train",
+      "group": "anchor_055",
+      "text": "perder o registro da formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": true
+    },
+    {
+      "id": "train_access_active_00_00",
+      "split": "train",
+      "group": "train_access_active_00",
+      "text": "ativou a permissão de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_00_01",
+      "split": "train",
+      "group": "train_access_active_00",
+      "text": "ativar a permissão de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_01_00",
+      "split": "train",
+      "group": "train_access_active_01",
+      "text": "autorizou novamente o ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_01_01",
+      "split": "train",
+      "group": "train_access_active_01",
+      "text": "autorizar novamente o ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_02_00",
+      "split": "train",
+      "group": "train_access_active_02",
+      "text": "reabriu a passagem permitida",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_02_01",
+      "split": "train",
+      "group": "train_access_active_02",
+      "text": "reabrir a passagem permitida",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_03_00",
+      "split": "train",
+      "group": "train_access_active_03",
+      "text": "conferiu direito de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_03_01",
+      "split": "train",
+      "group": "train_access_active_03",
+      "text": "conferir direito de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_04_00",
+      "split": "train",
+      "group": "train_access_active_04",
+      "text": "deu permissão para ingressar",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_04_01",
+      "split": "train",
+      "group": "train_access_active_04",
+      "text": "dar permissão para ingressar",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_05_00",
+      "split": "train",
+      "group": "train_access_active_05",
+      "text": "restituiu o acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_active_05_01",
+      "split": "train",
+      "group": "train_access_active_05",
+      "text": "restituir o acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_active_00_00",
+      "split": "validation",
+      "group": "validation_access_active_00",
+      "text": "habilitou o ingresso na sala",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_active_00_01",
+      "split": "validation",
+      "group": "validation_access_active_00",
+      "text": "habilitar o ingresso na sala",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_active_01_00",
+      "split": "validation",
+      "group": "validation_access_active_01",
+      "text": "garantiu acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_active_01_01",
+      "split": "validation",
+      "group": "validation_access_active_01",
+      "text": "garantir acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_active_00_00",
+      "split": "calibration",
+      "group": "calibration_access_active_00",
+      "text": "validou a credencial de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_active_00_01",
+      "split": "calibration",
+      "group": "calibration_access_active_00",
+      "text": "validar a credencial de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_active_01_00",
+      "split": "calibration",
+      "group": "calibration_access_active_01",
+      "text": "permitiu a entrada outra vez",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_active_01_01",
+      "split": "calibration",
+      "group": "calibration_access_active_01",
+      "text": "permitir a entrada outra vez",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_active_00_00",
+      "split": "test",
+      "group": "test_access_active_00",
+      "text": "renovou a licença de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_active_00_01",
+      "split": "test",
+      "group": "test_access_active_00",
+      "text": "renovar a licença de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_active_01_00",
+      "split": "test",
+      "group": "test_access_active_01",
+      "text": "devolveu a autorização de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_active_01_01",
+      "split": "test",
+      "group": "test_access_active_01",
+      "text": "devolver a autorização de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_active_02_00",
+      "split": "test",
+      "group": "test_access_active_02",
+      "text": "tornou a entrada permitida novamente",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_active_02_01",
+      "split": "test",
+      "group": "test_access_active_02",
+      "text": "tornar a entrada permitida novamente",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_00_00",
+      "split": "train",
+      "group": "train_access_inactive_00",
+      "text": "suspendeu a permissão de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_00_01",
+      "split": "train",
+      "group": "train_access_inactive_00",
+      "text": "suspender a permissão de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_01_00",
+      "split": "train",
+      "group": "train_access_inactive_01",
+      "text": "proibiu novamente o ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_01_01",
+      "split": "train",
+      "group": "train_access_inactive_01",
+      "text": "proibir novamente o ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_02_00",
+      "split": "train",
+      "group": "train_access_inactive_02",
+      "text": "fechou a passagem autorizada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_02_01",
+      "split": "train",
+      "group": "train_access_inactive_02",
+      "text": "fechar a passagem autorizada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_03_00",
+      "split": "train",
+      "group": "train_access_inactive_03",
+      "text": "retirou direito de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_03_01",
+      "split": "train",
+      "group": "train_access_inactive_03",
+      "text": "retirar direito de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_04_00",
+      "split": "train",
+      "group": "train_access_inactive_04",
+      "text": "anulou a permissão para ingressar",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_04_01",
+      "split": "train",
+      "group": "train_access_inactive_04",
+      "text": "anular a permissão para ingressar",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_05_00",
+      "split": "train",
+      "group": "train_access_inactive_05",
+      "text": "interditou o acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_inactive_05_01",
+      "split": "train",
+      "group": "train_access_inactive_05",
+      "text": "interditar o acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_inactive_00_00",
+      "split": "validation",
+      "group": "validation_access_inactive_00",
+      "text": "desabilitou o ingresso na sala",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_inactive_00_01",
+      "split": "validation",
+      "group": "validation_access_inactive_00",
+      "text": "desabilitar o ingresso na sala",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_inactive_01_00",
+      "split": "validation",
+      "group": "validation_access_inactive_01",
+      "text": "suprimiu o acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_inactive_01_01",
+      "split": "validation",
+      "group": "validation_access_inactive_01",
+      "text": "suprimir o acesso autorizado",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_inactive_00_00",
+      "split": "calibration",
+      "group": "calibration_access_inactive_00",
+      "text": "invalidou a credencial de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_inactive_00_01",
+      "split": "calibration",
+      "group": "calibration_access_inactive_00",
+      "text": "invalidar a credencial de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_inactive_01_00",
+      "split": "calibration",
+      "group": "calibration_access_inactive_01",
+      "text": "vetou a entrada novamente",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_inactive_01_01",
+      "split": "calibration",
+      "group": "calibration_access_inactive_01",
+      "text": "vetar a entrada novamente",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_inactive_00_00",
+      "split": "test",
+      "group": "test_access_inactive_00",
+      "text": "extinguiu a licença de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_inactive_00_01",
+      "split": "test",
+      "group": "test_access_inactive_00",
+      "text": "extinguir a licença de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_inactive_01_00",
+      "split": "test",
+      "group": "test_access_inactive_01",
+      "text": "retirou a autorização de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_inactive_01_01",
+      "split": "test",
+      "group": "test_access_inactive_01",
+      "text": "retirar a autorização de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_inactive_02_00",
+      "split": "test",
+      "group": "test_access_inactive_02",
+      "text": "tornou a entrada proibida novamente",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_inactive_02_01",
+      "split": "test",
+      "group": "test_access_inactive_02",
+      "text": "tornar a entrada proibida novamente",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_00_00",
+      "split": "train",
+      "group": "train_access_unknown_00",
+      "text": "extraviou o comprovante de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_00_01",
+      "split": "train",
+      "group": "train_access_unknown_00",
+      "text": "extraviar o comprovante de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_01_00",
+      "split": "train",
+      "group": "train_access_unknown_01",
+      "text": "ficou sem registro da entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_01_01",
+      "split": "train",
+      "group": "train_access_unknown_01",
+      "text": "ficar sem registro da entrada",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_02_00",
+      "split": "train",
+      "group": "train_access_unknown_02",
+      "text": "perdeu o histórico de permissão",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_02_01",
+      "split": "train",
+      "group": "train_access_unknown_02",
+      "text": "perder o histórico de permissão",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_03_00",
+      "split": "train",
+      "group": "train_access_unknown_03",
+      "text": "apagou os dados da autorização",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_03_01",
+      "split": "train",
+      "group": "train_access_unknown_03",
+      "text": "apagar os dados da autorização",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_04_00",
+      "split": "train",
+      "group": "train_access_unknown_04",
+      "text": "deixou incerto o direito de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_04_01",
+      "split": "train",
+      "group": "train_access_unknown_04",
+      "text": "deixar incerto o direito de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_05_00",
+      "split": "train",
+      "group": "train_access_unknown_05",
+      "text": "perdeu a evidência de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_access_unknown_05_01",
+      "split": "train",
+      "group": "train_access_unknown_05",
+      "text": "perder a evidência de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_unknown_00_00",
+      "split": "validation",
+      "group": "validation_access_unknown_00",
+      "text": "ficou sem confirmação do ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_unknown_00_01",
+      "split": "validation",
+      "group": "validation_access_unknown_00",
+      "text": "ficar sem confirmação do ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_unknown_01_00",
+      "split": "validation",
+      "group": "validation_access_unknown_01",
+      "text": "extraviou o documento da autorização",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_access_unknown_01_01",
+      "split": "validation",
+      "group": "validation_access_unknown_01",
+      "text": "extraviar o documento da autorização",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_unknown_00_00",
+      "split": "calibration",
+      "group": "calibration_access_unknown_00",
+      "text": "perdeu o comprovativo da permissão",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_unknown_00_01",
+      "split": "calibration",
+      "group": "calibration_access_unknown_00",
+      "text": "perder o comprovativo da permissão",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_unknown_01_00",
+      "split": "calibration",
+      "group": "calibration_access_unknown_01",
+      "text": "tornou indeterminado o estado de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_access_unknown_01_01",
+      "split": "calibration",
+      "group": "calibration_access_unknown_01",
+      "text": "tornar indeterminado o estado de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_unknown_00_00",
+      "split": "test",
+      "group": "test_access_unknown_00",
+      "text": "perdeu o arquivo de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_unknown_00_01",
+      "split": "test",
+      "group": "test_access_unknown_00",
+      "text": "perder o arquivo de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_unknown_01_00",
+      "split": "test",
+      "group": "test_access_unknown_01",
+      "text": "deixou a autorização sem comprovação",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_unknown_01_01",
+      "split": "test",
+      "group": "test_access_unknown_01",
+      "text": "deixar a autorização sem comprovação",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_unknown_02_00",
+      "split": "test",
+      "group": "test_access_unknown_02",
+      "text": "ficou sem informação sobre a passagem",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_access_unknown_02_01",
+      "split": "test",
+      "group": "test_access_unknown_02",
+      "text": "ficar sem informação sobre a passagem",
+      "target": {
+        "arity": 2,
+        "predicate": "access",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_00_00",
+      "split": "train",
+      "group": "train_reserve_active_00",
+      "text": "efetivou a marcação da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_00_01",
+      "split": "train",
+      "group": "train_reserve_active_00",
+      "text": "efetivar a marcação da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_01_00",
+      "split": "train",
+      "group": "train_reserve_active_01",
+      "text": "restaurou o agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_01_01",
+      "split": "train",
+      "group": "train_reserve_active_01",
+      "text": "restaurar o agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_02_00",
+      "split": "train",
+      "group": "train_reserve_active_02",
+      "text": "reatou a reserva existente",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_02_01",
+      "split": "train",
+      "group": "train_reserve_active_02",
+      "text": "reatar a reserva existente",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_03_00",
+      "split": "train",
+      "group": "train_reserve_active_03",
+      "text": "assegurou uma reserva válida",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_03_01",
+      "split": "train",
+      "group": "train_reserve_active_03",
+      "text": "assegurar uma reserva válida",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_04_00",
+      "split": "train",
+      "group": "train_reserve_active_04",
+      "text": "homologou o registro de reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_04_01",
+      "split": "train",
+      "group": "train_reserve_active_04",
+      "text": "homologar o registro de reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_05_00",
+      "split": "train",
+      "group": "train_reserve_active_05",
+      "text": "reabriu o agendamento confirmado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_active_05_01",
+      "split": "train",
+      "group": "train_reserve_active_05",
+      "text": "reabrir o agendamento confirmado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_active_00_00",
+      "split": "validation",
+      "group": "validation_reserve_active_00",
+      "text": "formalizou a marcação da vaga",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_active_00_01",
+      "split": "validation",
+      "group": "validation_reserve_active_00",
+      "text": "formalizar a marcação da vaga",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_active_01_00",
+      "split": "validation",
+      "group": "validation_reserve_active_01",
+      "text": "ativou o agendamento da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_active_01_01",
+      "split": "validation",
+      "group": "validation_reserve_active_01",
+      "text": "ativar o agendamento da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_active_00_00",
+      "split": "calibration",
+      "group": "calibration_reserve_active_00",
+      "text": "revalidou a reserva anteriormente cancelada",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_active_00_01",
+      "split": "calibration",
+      "group": "calibration_reserve_active_00",
+      "text": "revalidar a reserva anteriormente cancelada",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_active_01_00",
+      "split": "calibration",
+      "group": "calibration_reserve_active_01",
+      "text": "assegurou o registro de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_active_01_01",
+      "split": "calibration",
+      "group": "calibration_reserve_active_01",
+      "text": "assegurar o registro de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_active_00_00",
+      "split": "test",
+      "group": "test_reserve_active_00",
+      "text": "reativou a marcação do espaço",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_active_00_01",
+      "split": "test",
+      "group": "test_reserve_active_00",
+      "text": "reativar a marcação do espaço",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_active_01_00",
+      "split": "test",
+      "group": "test_reserve_active_01",
+      "text": "deu validade ao agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_active_01_01",
+      "split": "test",
+      "group": "test_reserve_active_01",
+      "text": "dar validade ao agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_active_02_00",
+      "split": "test",
+      "group": "test_reserve_active_02",
+      "text": "recuperou a reserva anteriormente suspensa",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_active_02_01",
+      "split": "test",
+      "group": "test_reserve_active_02",
+      "text": "recuperar a reserva anteriormente suspensa",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_00_00",
+      "split": "train",
+      "group": "train_reserve_inactive_00",
+      "text": "suspendeu a marcação da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_00_01",
+      "split": "train",
+      "group": "train_reserve_inactive_00",
+      "text": "suspender a marcação da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_01_00",
+      "split": "train",
+      "group": "train_reserve_inactive_01",
+      "text": "eliminou o agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_01_01",
+      "split": "train",
+      "group": "train_reserve_inactive_01",
+      "text": "eliminar o agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_02_00",
+      "split": "train",
+      "group": "train_reserve_inactive_02",
+      "text": "anulou a reserva existente",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_02_01",
+      "split": "train",
+      "group": "train_reserve_inactive_02",
+      "text": "anular a reserva existente",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_03_00",
+      "split": "train",
+      "group": "train_reserve_inactive_03",
+      "text": "desconstituiu uma reserva válida",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_03_01",
+      "split": "train",
+      "group": "train_reserve_inactive_03",
+      "text": "desconstituir uma reserva válida",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_04_00",
+      "split": "train",
+      "group": "train_reserve_inactive_04",
+      "text": "invalidou o registro de reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_04_01",
+      "split": "train",
+      "group": "train_reserve_inactive_04",
+      "text": "invalidar o registro de reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_05_00",
+      "split": "train",
+      "group": "train_reserve_inactive_05",
+      "text": "fechou o agendamento cancelado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_inactive_05_01",
+      "split": "train",
+      "group": "train_reserve_inactive_05",
+      "text": "fechar o agendamento cancelado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_inactive_00_00",
+      "split": "validation",
+      "group": "validation_reserve_inactive_00",
+      "text": "desfez a marcação da vaga",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_inactive_00_01",
+      "split": "validation",
+      "group": "validation_reserve_inactive_00",
+      "text": "desfazer a marcação da vaga",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_inactive_01_00",
+      "split": "validation",
+      "group": "validation_reserve_inactive_01",
+      "text": "desativou o agendamento da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_inactive_01_01",
+      "split": "validation",
+      "group": "validation_reserve_inactive_01",
+      "text": "desativar o agendamento da sala",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_inactive_00_00",
+      "split": "calibration",
+      "group": "calibration_reserve_inactive_00",
+      "text": "invalidou a reserva anteriormente confirmada",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_inactive_00_01",
+      "split": "calibration",
+      "group": "calibration_reserve_inactive_00",
+      "text": "invalidar a reserva anteriormente confirmada",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_inactive_01_00",
+      "split": "calibration",
+      "group": "calibration_reserve_inactive_01",
+      "text": "removeu o registro de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_inactive_01_01",
+      "split": "calibration",
+      "group": "calibration_reserve_inactive_01",
+      "text": "remover o registro de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_inactive_00_00",
+      "split": "test",
+      "group": "test_reserve_inactive_00",
+      "text": "suprimiu a marcação do espaço",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_inactive_00_01",
+      "split": "test",
+      "group": "test_reserve_inactive_00",
+      "text": "suprimir a marcação do espaço",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_inactive_01_00",
+      "split": "test",
+      "group": "test_reserve_inactive_01",
+      "text": "retirou validade do agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_inactive_01_01",
+      "split": "test",
+      "group": "test_reserve_inactive_01",
+      "text": "retirar validade do agendamento reservado",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_inactive_02_00",
+      "split": "test",
+      "group": "test_reserve_inactive_02",
+      "text": "encerrou a reserva anteriormente vigente",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_inactive_02_01",
+      "split": "test",
+      "group": "test_reserve_inactive_02",
+      "text": "encerrar a reserva anteriormente vigente",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_00_00",
+      "split": "train",
+      "group": "train_reserve_unknown_00",
+      "text": "extraviou o comprovante de reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_00_01",
+      "split": "train",
+      "group": "train_reserve_unknown_00",
+      "text": "extraviar o comprovante de reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_01_00",
+      "split": "train",
+      "group": "train_reserve_unknown_01",
+      "text": "ficou sem registro do agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_01_01",
+      "split": "train",
+      "group": "train_reserve_unknown_01",
+      "text": "ficar sem registro do agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_02_00",
+      "split": "train",
+      "group": "train_reserve_unknown_02",
+      "text": "perdeu o histórico da marcação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_02_01",
+      "split": "train",
+      "group": "train_reserve_unknown_02",
+      "text": "perder o histórico da marcação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_03_00",
+      "split": "train",
+      "group": "train_reserve_unknown_03",
+      "text": "apagou os dados da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_03_01",
+      "split": "train",
+      "group": "train_reserve_unknown_03",
+      "text": "apagar os dados da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_04_00",
+      "split": "train",
+      "group": "train_reserve_unknown_04",
+      "text": "deixou incerto o estado da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_04_01",
+      "split": "train",
+      "group": "train_reserve_unknown_04",
+      "text": "deixar incerto o estado da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_05_00",
+      "split": "train",
+      "group": "train_reserve_unknown_05",
+      "text": "perdeu a evidência da marcação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_reserve_unknown_05_01",
+      "split": "train",
+      "group": "train_reserve_unknown_05",
+      "text": "perder a evidência da marcação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_unknown_00_00",
+      "split": "validation",
+      "group": "validation_reserve_unknown_00",
+      "text": "ficou sem confirmação da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_unknown_00_01",
+      "split": "validation",
+      "group": "validation_reserve_unknown_00",
+      "text": "ficar sem confirmação da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_unknown_01_00",
+      "split": "validation",
+      "group": "validation_reserve_unknown_01",
+      "text": "extraviou o documento de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_reserve_unknown_01_01",
+      "split": "validation",
+      "group": "validation_reserve_unknown_01",
+      "text": "extraviar o documento de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_unknown_00_00",
+      "split": "calibration",
+      "group": "calibration_reserve_unknown_00",
+      "text": "perdeu o comprovativo da marcação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_unknown_00_01",
+      "split": "calibration",
+      "group": "calibration_reserve_unknown_00",
+      "text": "perder o comprovativo da marcação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_unknown_01_00",
+      "split": "calibration",
+      "group": "calibration_reserve_unknown_01",
+      "text": "tornou indeterminado o estado da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_reserve_unknown_01_01",
+      "split": "calibration",
+      "group": "calibration_reserve_unknown_01",
+      "text": "tornar indeterminado o estado da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_unknown_00_00",
+      "split": "test",
+      "group": "test_reserve_unknown_00",
+      "text": "perdeu o arquivo de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_unknown_00_01",
+      "split": "test",
+      "group": "test_reserve_unknown_00",
+      "text": "perder o arquivo de agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_unknown_01_00",
+      "split": "test",
+      "group": "test_reserve_unknown_01",
+      "text": "deixou a marcação sem comprovação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_unknown_01_01",
+      "split": "test",
+      "group": "test_reserve_unknown_01",
+      "text": "deixar a marcação sem comprovação",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_unknown_02_00",
+      "split": "test",
+      "group": "test_reserve_unknown_02",
+      "text": "ficou sem informação sobre a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_reserve_unknown_02_01",
+      "split": "test",
+      "group": "test_reserve_unknown_02",
+      "text": "ficar sem informação sobre a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": "reserve",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_00_00",
+      "split": "train",
+      "group": "train_ready_active_00",
+      "text": "terminou os preparativos necessários",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_00_01",
+      "split": "train",
+      "group": "train_ready_active_00",
+      "text": "terminar os preparativos necessários",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_01_00",
+      "split": "train",
+      "group": "train_ready_active_01",
+      "text": "alcançou a prontidão requerida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_01_01",
+      "split": "train",
+      "group": "train_ready_active_01",
+      "text": "alcançar a prontidão requerida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_02_00",
+      "split": "train",
+      "group": "train_ready_active_02",
+      "text": "completou as tarefas de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_02_01",
+      "split": "train",
+      "group": "train_ready_active_02",
+      "text": "completar as tarefas de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_03_00",
+      "split": "train",
+      "group": "train_ready_active_03",
+      "text": "restaurou a condição de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_03_01",
+      "split": "train",
+      "group": "train_ready_active_03",
+      "text": "restaurar a condição de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_04_00",
+      "split": "train",
+      "group": "train_ready_active_04",
+      "text": "finalizou a preparação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_04_01",
+      "split": "train",
+      "group": "train_ready_active_04",
+      "text": "finalizar a preparação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_05_00",
+      "split": "train",
+      "group": "train_ready_active_05",
+      "text": "passou à condição preparada",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_active_05_01",
+      "split": "train",
+      "group": "train_ready_active_05",
+      "text": "passar à condição preparada",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_active_00_00",
+      "split": "validation",
+      "group": "validation_ready_active_00",
+      "text": "encerrou com êxito a preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_active_00_01",
+      "split": "validation",
+      "group": "validation_ready_active_00",
+      "text": "encerrar com êxito a preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_active_01_00",
+      "split": "validation",
+      "group": "validation_ready_active_01",
+      "text": "atingiu a condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_active_01_01",
+      "split": "validation",
+      "group": "validation_ready_active_01",
+      "text": "atingir a condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_active_00_00",
+      "split": "calibration",
+      "group": "calibration_ready_active_00",
+      "text": "completou a rotina preparatória",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_active_00_01",
+      "split": "calibration",
+      "group": "calibration_ready_active_00",
+      "text": "completar a rotina preparatória",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_active_01_00",
+      "split": "calibration",
+      "group": "calibration_ready_active_01",
+      "text": "recuperou a prontidão perdida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_active_01_01",
+      "split": "calibration",
+      "group": "calibration_ready_active_01",
+      "text": "recuperar a prontidão perdida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_active_00_00",
+      "split": "test",
+      "group": "test_ready_active_00",
+      "text": "cumpriu os preparativos restantes",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_active_00_01",
+      "split": "test",
+      "group": "test_ready_active_00",
+      "text": "cumprir os preparativos restantes",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_active_01_00",
+      "split": "test",
+      "group": "test_ready_active_01",
+      "text": "restabeleceu sua condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_active_01_01",
+      "split": "test",
+      "group": "test_ready_active_01",
+      "text": "restabelecer sua condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_active_02_00",
+      "split": "test",
+      "group": "test_ready_active_02",
+      "text": "acabou a preparação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_active_02_01",
+      "split": "test",
+      "group": "test_ready_active_02",
+      "text": "acabar a preparação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_00_00",
+      "split": "train",
+      "group": "train_ready_inactive_00",
+      "text": "abandonou os preparativos necessários",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_00_01",
+      "split": "train",
+      "group": "train_ready_inactive_00",
+      "text": "abandonar os preparativos necessários",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_01_00",
+      "split": "train",
+      "group": "train_ready_inactive_01",
+      "text": "perdeu a prontidão requerida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_01_01",
+      "split": "train",
+      "group": "train_ready_inactive_01",
+      "text": "perder a prontidão requerida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_02_00",
+      "split": "train",
+      "group": "train_ready_inactive_02",
+      "text": "interrompeu as tarefas de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_02_01",
+      "split": "train",
+      "group": "train_ready_inactive_02",
+      "text": "interromper as tarefas de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_03_00",
+      "split": "train",
+      "group": "train_ready_inactive_03",
+      "text": "desfez a condição de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_03_01",
+      "split": "train",
+      "group": "train_ready_inactive_03",
+      "text": "desfazer a condição de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_04_00",
+      "split": "train",
+      "group": "train_ready_inactive_04",
+      "text": "suspendeu a preparação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_04_01",
+      "split": "train",
+      "group": "train_ready_inactive_04",
+      "text": "suspender a preparação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_05_00",
+      "split": "train",
+      "group": "train_ready_inactive_05",
+      "text": "passou à condição despreparada",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_inactive_05_01",
+      "split": "train",
+      "group": "train_ready_inactive_05",
+      "text": "passar à condição despreparada",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_inactive_00_00",
+      "split": "validation",
+      "group": "validation_ready_inactive_00",
+      "text": "encerrou sem conclusão a preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_inactive_00_01",
+      "split": "validation",
+      "group": "validation_ready_inactive_00",
+      "text": "encerrar sem conclusão a preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_inactive_01_00",
+      "split": "validation",
+      "group": "validation_ready_inactive_01",
+      "text": "perdeu a condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_inactive_01_01",
+      "split": "validation",
+      "group": "validation_ready_inactive_01",
+      "text": "perder a condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_inactive_00_00",
+      "split": "calibration",
+      "group": "calibration_ready_inactive_00",
+      "text": "abortou a rotina preparatória",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_inactive_00_01",
+      "split": "calibration",
+      "group": "calibration_ready_inactive_00",
+      "text": "abortar a rotina preparatória",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_inactive_01_00",
+      "split": "calibration",
+      "group": "calibration_ready_inactive_01",
+      "text": "deixou de possuir prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_inactive_01_01",
+      "split": "calibration",
+      "group": "calibration_ready_inactive_01",
+      "text": "deixar de possuir prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_inactive_00_00",
+      "split": "test",
+      "group": "test_ready_inactive_00",
+      "text": "desistiu dos preparativos restantes",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_inactive_00_01",
+      "split": "test",
+      "group": "test_ready_inactive_00",
+      "text": "desistir dos preparativos restantes",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_inactive_01_00",
+      "split": "test",
+      "group": "test_ready_inactive_01",
+      "text": "desconstituiu sua condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_inactive_01_01",
+      "split": "test",
+      "group": "test_ready_inactive_01",
+      "text": "desconstituir sua condição de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_inactive_02_00",
+      "split": "test",
+      "group": "test_ready_inactive_02",
+      "text": "interrompeu a preparação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_inactive_02_01",
+      "split": "test",
+      "group": "test_ready_inactive_02",
+      "text": "interromper a preparação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_00_00",
+      "split": "train",
+      "group": "train_ready_unknown_00",
+      "text": "extraviou o comprovante de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_00_01",
+      "split": "train",
+      "group": "train_ready_unknown_00",
+      "text": "extraviar o comprovante de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_01_00",
+      "split": "train",
+      "group": "train_ready_unknown_01",
+      "text": "ficou sem registro do preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_01_01",
+      "split": "train",
+      "group": "train_ready_unknown_01",
+      "text": "ficar sem registro do preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_02_00",
+      "split": "train",
+      "group": "train_ready_unknown_02",
+      "text": "perdeu o histórico dos preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_02_01",
+      "split": "train",
+      "group": "train_ready_unknown_02",
+      "text": "perder o histórico dos preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_03_00",
+      "split": "train",
+      "group": "train_ready_unknown_03",
+      "text": "apagou os dados da preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_03_01",
+      "split": "train",
+      "group": "train_ready_unknown_03",
+      "text": "apagar os dados da preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_04_00",
+      "split": "train",
+      "group": "train_ready_unknown_04",
+      "text": "deixou incerto o estado de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_04_01",
+      "split": "train",
+      "group": "train_ready_unknown_04",
+      "text": "deixar incerto o estado de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_05_00",
+      "split": "train",
+      "group": "train_ready_unknown_05",
+      "text": "perdeu a evidência de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_ready_unknown_05_01",
+      "split": "train",
+      "group": "train_ready_unknown_05",
+      "text": "perder a evidência de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_unknown_00_00",
+      "split": "validation",
+      "group": "validation_ready_unknown_00",
+      "text": "ficou sem confirmação da prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_unknown_00_01",
+      "split": "validation",
+      "group": "validation_ready_unknown_00",
+      "text": "ficar sem confirmação da prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_unknown_01_00",
+      "split": "validation",
+      "group": "validation_ready_unknown_01",
+      "text": "extraviou o documento de preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_ready_unknown_01_01",
+      "split": "validation",
+      "group": "validation_ready_unknown_01",
+      "text": "extraviar o documento de preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_unknown_00_00",
+      "split": "calibration",
+      "group": "calibration_ready_unknown_00",
+      "text": "perdeu o comprovativo dos preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_unknown_00_01",
+      "split": "calibration",
+      "group": "calibration_ready_unknown_00",
+      "text": "perder o comprovativo dos preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_unknown_01_00",
+      "split": "calibration",
+      "group": "calibration_ready_unknown_01",
+      "text": "tornou indeterminada a situação de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_ready_unknown_01_01",
+      "split": "calibration",
+      "group": "calibration_ready_unknown_01",
+      "text": "tornar indeterminada a situação de preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_unknown_00_00",
+      "split": "test",
+      "group": "test_ready_unknown_00",
+      "text": "perdeu o arquivo de preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_unknown_00_01",
+      "split": "test",
+      "group": "test_ready_unknown_00",
+      "text": "perder o arquivo de preparação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_unknown_01_00",
+      "split": "test",
+      "group": "test_ready_unknown_01",
+      "text": "deixou a prontidão sem comprovação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_unknown_01_01",
+      "split": "test",
+      "group": "test_ready_unknown_01",
+      "text": "deixar a prontidão sem comprovação",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_unknown_02_00",
+      "split": "test",
+      "group": "test_ready_unknown_02",
+      "text": "ficou sem informação sobre o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_ready_unknown_02_01",
+      "split": "test",
+      "group": "test_ready_unknown_02",
+      "text": "ficar sem informação sobre o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": "ready",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_00_00",
+      "split": "train",
+      "group": "train_trained_active_00",
+      "text": "finalizou o curso de capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_00_01",
+      "split": "train",
+      "group": "train_trained_active_00",
+      "text": "finalizar o curso de capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_01_00",
+      "split": "train",
+      "group": "train_trained_active_01",
+      "text": "adquiriu a habilitação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_01_01",
+      "split": "train",
+      "group": "train_trained_active_01",
+      "text": "adquirir a habilitação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_02_00",
+      "split": "train",
+      "group": "train_trained_active_02",
+      "text": "completou a formação profissional",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_02_01",
+      "split": "train",
+      "group": "train_trained_active_02",
+      "text": "completar a formação profissional",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_03_00",
+      "split": "train",
+      "group": "train_trained_active_03",
+      "text": "restaurou a condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_03_01",
+      "split": "train",
+      "group": "train_trained_active_03",
+      "text": "restaurar a condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_04_00",
+      "split": "train",
+      "group": "train_trained_active_04",
+      "text": "conquistou a certificação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_04_01",
+      "split": "train",
+      "group": "train_trained_active_04",
+      "text": "conquistar a certificação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_05_00",
+      "split": "train",
+      "group": "train_trained_active_05",
+      "text": "passou à condição capacitada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_active_05_01",
+      "split": "train",
+      "group": "train_trained_active_05",
+      "text": "passar à condição capacitada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_active_00_00",
+      "split": "validation",
+      "group": "validation_trained_active_00",
+      "text": "encerrou com êxito a formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_active_00_01",
+      "split": "validation",
+      "group": "validation_trained_active_00",
+      "text": "encerrar com êxito a formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_active_01_00",
+      "split": "validation",
+      "group": "validation_trained_active_01",
+      "text": "obteve credencial de capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_active_01_01",
+      "split": "validation",
+      "group": "validation_trained_active_01",
+      "text": "obter credencial de capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_active_00_00",
+      "split": "calibration",
+      "group": "calibration_trained_active_00",
+      "text": "concluiu o percurso formativo",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_active_00_01",
+      "split": "calibration",
+      "group": "calibration_trained_active_00",
+      "text": "concluir o percurso formativo",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_active_01_00",
+      "split": "calibration",
+      "group": "calibration_trained_active_01",
+      "text": "recuperou a habilitação perdida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_active_01_01",
+      "split": "calibration",
+      "group": "calibration_trained_active_01",
+      "text": "recuperar a habilitação perdida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_active_00_00",
+      "split": "test",
+      "group": "test_trained_active_00",
+      "text": "cumpriu o treinamento profissional",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_active_00_01",
+      "split": "test",
+      "group": "test_trained_active_00",
+      "text": "cumprir o treinamento profissional",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_active_01_00",
+      "split": "test",
+      "group": "test_trained_active_01",
+      "text": "restabeleceu sua condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_active_01_01",
+      "split": "test",
+      "group": "test_trained_active_01",
+      "text": "restabelecer sua condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_active_02_00",
+      "split": "test",
+      "group": "test_trained_active_02",
+      "text": "acabou o curso de formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_active_02_01",
+      "split": "test",
+      "group": "test_trained_active_02",
+      "text": "acabar o curso de formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "active"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_00_00",
+      "split": "train",
+      "group": "train_trained_inactive_00",
+      "text": "teve o curso de capacitação invalidado",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_00_01",
+      "split": "train",
+      "group": "train_trained_inactive_00",
+      "text": "ter o curso de capacitação invalidado",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_01_00",
+      "split": "train",
+      "group": "train_trained_inactive_01",
+      "text": "perdeu a habilitação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_01_01",
+      "split": "train",
+      "group": "train_trained_inactive_01",
+      "text": "perder a habilitação exigida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_02_00",
+      "split": "train",
+      "group": "train_trained_inactive_02",
+      "text": "invalidou a formação profissional",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_02_01",
+      "split": "train",
+      "group": "train_trained_inactive_02",
+      "text": "invalidar a formação profissional",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_03_00",
+      "split": "train",
+      "group": "train_trained_inactive_03",
+      "text": "desfez a condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_03_01",
+      "split": "train",
+      "group": "train_trained_inactive_03",
+      "text": "desfazer a condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_04_00",
+      "split": "train",
+      "group": "train_trained_inactive_04",
+      "text": "perdeu a certificação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_04_01",
+      "split": "train",
+      "group": "train_trained_inactive_04",
+      "text": "perder a certificação necessária",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_05_00",
+      "split": "train",
+      "group": "train_trained_inactive_05",
+      "text": "passou à condição descapacitada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_inactive_05_01",
+      "split": "train",
+      "group": "train_trained_inactive_05",
+      "text": "passar à condição descapacitada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_inactive_00_00",
+      "split": "validation",
+      "group": "validation_trained_inactive_00",
+      "text": "teve revogada a formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_inactive_00_01",
+      "split": "validation",
+      "group": "validation_trained_inactive_00",
+      "text": "ter revogada a formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_inactive_01_00",
+      "split": "validation",
+      "group": "validation_trained_inactive_01",
+      "text": "perdeu credencial de capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_inactive_01_01",
+      "split": "validation",
+      "group": "validation_trained_inactive_01",
+      "text": "perder credencial de capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_inactive_00_00",
+      "split": "calibration",
+      "group": "calibration_trained_inactive_00",
+      "text": "invalidou o percurso formativo",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_inactive_00_01",
+      "split": "calibration",
+      "group": "calibration_trained_inactive_00",
+      "text": "invalidar o percurso formativo",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_inactive_01_00",
+      "split": "calibration",
+      "group": "calibration_trained_inactive_01",
+      "text": "deixou de possuir habilitação válida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_inactive_01_01",
+      "split": "calibration",
+      "group": "calibration_trained_inactive_01",
+      "text": "deixar de possuir habilitação válida",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_inactive_00_00",
+      "split": "test",
+      "group": "test_trained_inactive_00",
+      "text": "teve o treinamento profissional revogado",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_inactive_00_01",
+      "split": "test",
+      "group": "test_trained_inactive_00",
+      "text": "ter o treinamento profissional revogado",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_inactive_01_00",
+      "split": "test",
+      "group": "test_trained_inactive_01",
+      "text": "desconstituiu sua condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_inactive_01_01",
+      "split": "test",
+      "group": "test_trained_inactive_01",
+      "text": "desconstituir sua condição de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_inactive_02_00",
+      "split": "test",
+      "group": "test_trained_inactive_02",
+      "text": "teve a certificação cassada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_inactive_02_01",
+      "split": "test",
+      "group": "test_trained_inactive_02",
+      "text": "ter a certificação cassada",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "inactive"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_00_00",
+      "split": "train",
+      "group": "train_trained_unknown_00",
+      "text": "extraviou o comprovante de formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_00_01",
+      "split": "train",
+      "group": "train_trained_unknown_00",
+      "text": "extraviar o comprovante de formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_01_00",
+      "split": "train",
+      "group": "train_trained_unknown_01",
+      "text": "ficou sem registro do treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_01_01",
+      "split": "train",
+      "group": "train_trained_unknown_01",
+      "text": "ficar sem registro do treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_02_00",
+      "split": "train",
+      "group": "train_trained_unknown_02",
+      "text": "perdeu o histórico da capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_02_01",
+      "split": "train",
+      "group": "train_trained_unknown_02",
+      "text": "perder o histórico da capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_03_00",
+      "split": "train",
+      "group": "train_trained_unknown_03",
+      "text": "apagou os dados da certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_03_01",
+      "split": "train",
+      "group": "train_trained_unknown_03",
+      "text": "apagar os dados da certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_04_00",
+      "split": "train",
+      "group": "train_trained_unknown_04",
+      "text": "deixou incerto o estado de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_04_01",
+      "split": "train",
+      "group": "train_trained_unknown_04",
+      "text": "deixar incerto o estado de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_05_00",
+      "split": "train",
+      "group": "train_trained_unknown_05",
+      "text": "perdeu a evidência de formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_trained_unknown_05_01",
+      "split": "train",
+      "group": "train_trained_unknown_05",
+      "text": "perder a evidência de formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_unknown_00_00",
+      "split": "validation",
+      "group": "validation_trained_unknown_00",
+      "text": "ficou sem confirmação da capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_unknown_00_01",
+      "split": "validation",
+      "group": "validation_trained_unknown_00",
+      "text": "ficar sem confirmação da capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_unknown_01_00",
+      "split": "validation",
+      "group": "validation_trained_unknown_01",
+      "text": "extraviou o documento de treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_trained_unknown_01_01",
+      "split": "validation",
+      "group": "validation_trained_unknown_01",
+      "text": "extraviar o documento de treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_unknown_00_00",
+      "split": "calibration",
+      "group": "calibration_trained_unknown_00",
+      "text": "perdeu o comprovativo da formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_unknown_00_01",
+      "split": "calibration",
+      "group": "calibration_trained_unknown_00",
+      "text": "perder o comprovativo da formação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_unknown_01_00",
+      "split": "calibration",
+      "group": "calibration_trained_unknown_01",
+      "text": "tornou indeterminada a situação de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_trained_unknown_01_01",
+      "split": "calibration",
+      "group": "calibration_trained_unknown_01",
+      "text": "tornar indeterminada a situação de qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_unknown_00_00",
+      "split": "test",
+      "group": "test_trained_unknown_00",
+      "text": "perdeu o arquivo de certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_unknown_00_01",
+      "split": "test",
+      "group": "test_trained_unknown_00",
+      "text": "perder o arquivo de certificação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_unknown_01_00",
+      "split": "test",
+      "group": "test_trained_unknown_01",
+      "text": "deixou a qualificação sem comprovação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_unknown_01_01",
+      "split": "test",
+      "group": "test_trained_unknown_01",
+      "text": "deixar a qualificação sem comprovação",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_unknown_02_00",
+      "split": "test",
+      "group": "test_trained_unknown_02",
+      "text": "ficou sem informação sobre o treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_trained_unknown_02_01",
+      "split": "test",
+      "group": "test_trained_unknown_02",
+      "text": "ficar sem informação sobre o treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": "trained",
+        "effect": "unknown"
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_00_00",
+      "split": "train",
+      "group": "train_unsupported_2_00",
+      "text": "pretende liberar o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_00_01",
+      "split": "train",
+      "group": "train_unsupported_2_00",
+      "text": "apenas pretende liberar o acesso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_01_00",
+      "split": "train",
+      "group": "train_unsupported_2_01",
+      "text": "sonhou com uma reserva confirmada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_01_01",
+      "split": "train",
+      "group": "train_unsupported_2_01",
+      "text": "apenas sonhou com uma reserva confirmada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_02_00",
+      "split": "train",
+      "group": "train_unsupported_2_02",
+      "text": "pediu a autorização de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_02_01",
+      "split": "train",
+      "group": "train_unsupported_2_02",
+      "text": "apenas pediu a autorização de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_03_00",
+      "split": "train",
+      "group": "train_unsupported_2_03",
+      "text": "espera cancelar a marcação",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_03_01",
+      "split": "train",
+      "group": "train_unsupported_2_03",
+      "text": "apenas espera cancelar a marcação",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_04_00",
+      "split": "train",
+      "group": "train_unsupported_2_04",
+      "text": "suspeita da perda de registro de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_04_01",
+      "split": "train",
+      "group": "train_unsupported_2_04",
+      "text": "apenas suspeita da perda de registro de acesso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_05_00",
+      "split": "train",
+      "group": "train_unsupported_2_05",
+      "text": "perguntou sobre o estado da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_05_01",
+      "split": "train",
+      "group": "train_unsupported_2_05",
+      "text": "apenas perguntou sobre o estado da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_06_00",
+      "split": "train",
+      "group": "train_unsupported_2_06",
+      "text": "planeja revogar a licença de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_06_01",
+      "split": "train",
+      "group": "train_unsupported_2_06",
+      "text": "apenas planeja revogar a licença de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_07_00",
+      "split": "train",
+      "group": "train_unsupported_2_07",
+      "text": "imaginou recuperar o agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_2_07_01",
+      "split": "train",
+      "group": "train_unsupported_2_07",
+      "text": "apenas imaginou recuperar o agendamento",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_00_00",
+      "split": "validation",
+      "group": "validation_unsupported_2_00",
+      "text": "talvez reative a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_00_01",
+      "split": "validation",
+      "group": "validation_unsupported_2_00",
+      "text": "apenas talvez reative a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_01_00",
+      "split": "validation",
+      "group": "validation_unsupported_2_01",
+      "text": "quis bloquear a passagem",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_01_01",
+      "split": "validation",
+      "group": "validation_unsupported_2_01",
+      "text": "apenas quis bloquear a passagem",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_02_00",
+      "split": "validation",
+      "group": "validation_unsupported_2_02",
+      "text": "ouviu rumores de autorização",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_02_01",
+      "split": "validation",
+      "group": "validation_unsupported_2_02",
+      "text": "apenas ouviu rumores de autorização",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_03_00",
+      "split": "validation",
+      "group": "validation_unsupported_2_03",
+      "text": "deseja apagar os dados do acesso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_2_03_01",
+      "split": "validation",
+      "group": "validation_unsupported_2_03",
+      "text": "apenas deseja apagar os dados do acesso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_00_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_00",
+      "text": "solicitou o cancelamento da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_00_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_00",
+      "text": "apenas solicitou o cancelamento da reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_01_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_01",
+      "text": "supôs ter permissão de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_01_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_01",
+      "text": "apenas supôs ter permissão de ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_02_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_02",
+      "text": "esperava recuperar o comprovante",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_02_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_02",
+      "text": "apenas esperava recuperar o comprovante",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_03_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_03",
+      "text": "considerou liberar a passagem",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_2_03_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_2_03",
+      "text": "apenas considerou liberar a passagem",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_00_00",
+      "split": "test",
+      "group": "test_unsupported_2_00",
+      "text": "pensou em desativar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_00_01",
+      "split": "test",
+      "group": "test_unsupported_2_00",
+      "text": "apenas pensou em desativar a reserva",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_01_00",
+      "split": "test",
+      "group": "test_unsupported_2_01",
+      "text": "cogitou restringir o ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_01_01",
+      "split": "test",
+      "group": "test_unsupported_2_01",
+      "text": "apenas cogitou restringir o ingresso",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_02_00",
+      "split": "test",
+      "group": "test_unsupported_2_02",
+      "text": "perguntou se a marcação fora desfeita",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_02_01",
+      "split": "test",
+      "group": "test_unsupported_2_02",
+      "text": "apenas perguntou se a marcação fora desfeita",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_03_00",
+      "split": "test",
+      "group": "test_unsupported_2_03",
+      "text": "imaginou que a passagem estava liberada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_03_01",
+      "split": "test",
+      "group": "test_unsupported_2_03",
+      "text": "apenas imaginou que a passagem estava liberada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_04_00",
+      "split": "test",
+      "group": "test_unsupported_2_04",
+      "text": "planejou buscar o comprovativo de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_04_01",
+      "split": "test",
+      "group": "test_unsupported_2_04",
+      "text": "apenas planejou buscar o comprovativo de entrada",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_05_00",
+      "split": "test",
+      "group": "test_unsupported_2_05",
+      "text": "ouviu dizer que a reserva expirou",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_2_05_01",
+      "split": "test",
+      "group": "test_unsupported_2_05",
+      "text": "apenas ouviu dizer que a reserva expirou",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_00_00",
+      "split": "train",
+      "group": "train_unsupported_1_00",
+      "text": "pretende concluir o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_00_01",
+      "split": "train",
+      "group": "train_unsupported_1_00",
+      "text": "apenas pretende concluir o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_01_00",
+      "split": "train",
+      "group": "train_unsupported_1_01",
+      "text": "sonhou possuir certificação válida",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_01_01",
+      "split": "train",
+      "group": "train_unsupported_1_01",
+      "text": "apenas sonhou possuir certificação válida",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_02_00",
+      "split": "train",
+      "group": "train_unsupported_1_02",
+      "text": "pediu inscrição no treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_02_01",
+      "split": "train",
+      "group": "train_unsupported_1_02",
+      "text": "apenas pediu inscrição no treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_03_00",
+      "split": "train",
+      "group": "train_unsupported_1_03",
+      "text": "espera completar os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_03_01",
+      "split": "train",
+      "group": "train_unsupported_1_03",
+      "text": "apenas espera completar os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_04_00",
+      "split": "train",
+      "group": "train_unsupported_1_04",
+      "text": "suspeita da perda do documento de formação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_04_01",
+      "split": "train",
+      "group": "train_unsupported_1_04",
+      "text": "apenas suspeita da perda do documento de formação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_05_00",
+      "split": "train",
+      "group": "train_unsupported_1_05",
+      "text": "perguntou sobre o estado de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_05_01",
+      "split": "train",
+      "group": "train_unsupported_1_05",
+      "text": "apenas perguntou sobre o estado de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_06_00",
+      "split": "train",
+      "group": "train_unsupported_1_06",
+      "text": "planeja obter credencial profissional",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_06_01",
+      "split": "train",
+      "group": "train_unsupported_1_06",
+      "text": "apenas planeja obter credencial profissional",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_07_00",
+      "split": "train",
+      "group": "train_unsupported_1_07",
+      "text": "imaginou perder sua classificação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "train_unsupported_1_07_01",
+      "split": "train",
+      "group": "train_unsupported_1_07",
+      "text": "apenas imaginou perder sua classificação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_00_00",
+      "split": "validation",
+      "group": "validation_unsupported_1_00",
+      "text": "talvez finalize os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_00_01",
+      "split": "validation",
+      "group": "validation_unsupported_1_00",
+      "text": "apenas talvez finalize os preparativos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_01_00",
+      "split": "validation",
+      "group": "validation_unsupported_1_01",
+      "text": "quis adquirir qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_01_01",
+      "split": "validation",
+      "group": "validation_unsupported_1_01",
+      "text": "apenas quis adquirir qualificação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_02_00",
+      "split": "validation",
+      "group": "validation_unsupported_1_02",
+      "text": "ouviu rumores de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_02_01",
+      "split": "validation",
+      "group": "validation_unsupported_1_02",
+      "text": "apenas ouviu rumores de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_03_00",
+      "split": "validation",
+      "group": "validation_unsupported_1_03",
+      "text": "deseja apagar os dados da certificação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "validation_unsupported_1_03_01",
+      "split": "validation",
+      "group": "validation_unsupported_1_03",
+      "text": "apenas deseja apagar os dados da certificação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_00_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_00",
+      "text": "solicitou participação no treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_00_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_00",
+      "text": "apenas solicitou participação no treinamento",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_01_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_01",
+      "text": "supôs ter preparo suficiente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_01_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_01",
+      "text": "apenas supôs ter preparo suficiente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_02_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_02",
+      "text": "esperava recuperar o certificado",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_02_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_02",
+      "text": "apenas esperava recuperar o certificado",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_03_00",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_03",
+      "text": "considerou concluir a preparação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "calibration_unsupported_1_03_01",
+      "split": "calibration",
+      "group": "calibration_unsupported_1_03",
+      "text": "apenas considerou concluir a preparação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_00_00",
+      "split": "test",
+      "group": "test_unsupported_1_00",
+      "text": "pensou em terminar a capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_00_01",
+      "split": "test",
+      "group": "test_unsupported_1_00",
+      "text": "apenas pensou em terminar a capacitação",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_01_00",
+      "split": "test",
+      "group": "test_unsupported_1_01",
+      "text": "cogitou interromper o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_01_01",
+      "split": "test",
+      "group": "test_unsupported_1_01",
+      "text": "apenas cogitou interromper o preparo",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_02_00",
+      "split": "test",
+      "group": "test_unsupported_1_02",
+      "text": "perguntou se a formação fora invalidada",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_02_01",
+      "split": "test",
+      "group": "test_unsupported_1_02",
+      "text": "apenas perguntou se a formação fora invalidada",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_03_00",
+      "split": "test",
+      "group": "test_unsupported_1_03",
+      "text": "imaginou que estava preparada",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_03_01",
+      "split": "test",
+      "group": "test_unsupported_1_03",
+      "text": "apenas imaginou que estava preparada",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_04_00",
+      "split": "test",
+      "group": "test_unsupported_1_04",
+      "text": "planejou buscar o comprovativo de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_04_01",
+      "split": "test",
+      "group": "test_unsupported_1_04",
+      "text": "apenas planejou buscar o comprovativo de prontidão",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_05_00",
+      "split": "test",
+      "group": "test_unsupported_1_05",
+      "text": "ouviu dizer que a formação expirou",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    },
+    {
+      "id": "test_unsupported_1_05_01",
+      "split": "test",
+      "group": "test_unsupported_1_05",
+      "text": "apenas ouviu dizer que a formação expirou",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      },
+      "anchor": false
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.6 — Manual de operação local
+# Athenas Zero 0.1.7 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.6"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.7"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -167,6 +167,7 @@ python experiments/train_semantic.py
 python experiments/train_robust_semantic.py
 python experiments/train_semantic_critic.py
 python experiments/evaluate_temporal.py
+python experiments/train_event_learning.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
@@ -179,6 +180,7 @@ python experiments/train_semantic.py --write-report
 python experiments/train_robust_semantic.py --write-report
 python experiments/train_semantic_critic.py --write-report
 python experiments/evaluate_temporal.py --write-report
+python experiments/train_event_learning.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -345,3 +347,18 @@ Contrato JSON (schema 1, kind controlled_temporal_contract): `labels` contém ob
 Saída: `scope=hypothetical_temporal_description_only`; `status` interpreted ou abstained; `reason`, `arity`, `initial`, `terminal` (mapa completo ou null na recusa), `active_predicates` e `trace`. Cada passo da trilha contém chronological_index/surface_index (base zero), predicate, event, declared_effect, negated_event, before, after. Mesmo quando todos os estados estão inativos/desconhecidos, pode haver interpretação válida (exit 0). Recusa integral (exit 4) nunca emite trilha parcial. Entrada inválida (exit 2) não emite saída JSON. `--base`, `--confirm` e checkpoints neurais não fazem parte do modo.
 
 No experimento, `temporal_agreement` apenas compara o conjunto de um proponente com o estado interpretado: rejeita ausência de suporte, estado inativo, estado desconhecido e conjuntos parciais, sem produzir novos rótulos. Essa revisão não integra o CLI de inferência nem substitui automaticamente outros módulos. E-016 passou os critérios empíricos do interpretador dentro de uma amostra sintética com contrato conhecido, não certifica português livre. 16 paráfrases positivas ficaram sem interpretação.
+
+## 13. Reconhecimento aprendido de eventos experimental (0.1.7)
+
+O comando `interpret-learned-state` é semelhante ao modo contratual `interpret-state`, mas exige adicionalmente um checkpoint de evento próprio. Preserva a gramática, a aridade e o estado inicial da versão anterior. Aliases exatos têm prioridade. Segmentos restantes são classificados numa cabeça softmax por aridade (dois predicados × três efeitos e uma classe unsupported, 7 por aridade no contrato atual). Sua política tem confiança mínima, diferença mínima dos dois maiores scores e fallback always_abstain. Segmentos de até 100 caracteres e oito palavras, sem marcadores internos de escopo; nunca truncamos ou removemos negação. A negação externa permanece identidade de ocorrência.
+
+~~~bash
+python -m athenas_zero interpret-learned-state --contract examples/temporal/contract.json --checkpoint models/event_pt_v1/learned_events_v1.json --arity 2 --text 'liberou o acesso depois bloqueou o acesso'
+python -m athenas_zero interpret-learned-state --contract examples/temporal/contract.json --checkpoint models/event_pt_v1/learned_events_v1.json --arity 2 --text 'renovou a licença de ingresso'
+~~~
+
+Pode-se fornecer `--initial examples/temporal/initial.json` para uma hipótese de aridade 2. O envelope inclui `recognition_scope=experimental_learned_event_suggestions_only`, `learned_contract_sha256`, `learned_policy` e `learned_rejection`. Cada passo de uma interpretação completa informa recognition.source declared ou learned (confidence e margin se aprendido). Se qualquer segmento for recusado, não há trilha, terminal ou candidatos parciais. Código 0: interpretação completa; 4: recusa; 2: entrada/checkpoint inválido, inclusive se o contrato divergir do SHA-256 canônico vinculado aos pesos. Hash vincula versões, não certifica autenticidade de origem.
+
+**Checkpoint publicado:** `always_abstain=true` na política aprendida, pois todos os limiares que atendiam às restrições na calibração apresentaram zero aceites. Aliases declarados são processados normalmente; o segundo exemplo recusa. Não substituir a política por limiar fixo do relatório em operação: apesar de 42/72 eventos inéditos exatos no diagnóstico, houve risco 31/73 e 11/24 falsos aceites OOD. O compositor com eventos anotados acertou 120/120 trilhas e estados; com a decisão neural fixa acertou somente 36/120. Não habilitar esse modo no caminho de confirmação/inferência. Não emite fatos, ID de confirmação ou execução.
+
+Reprodução: `python data/event_pt_v1/build_corpus.py` reescreve os dois corpora; `python experiments/train_event_learning.py` reproduz pesos e relatório E-017 sem gravá-los. A opção `--write-report` regenera esses dois artefatos. Todos os dados e métricas do teste já publicados são históricos para a próxima etapa.

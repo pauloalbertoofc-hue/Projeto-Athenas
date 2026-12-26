@@ -26,6 +26,8 @@ from .robust_semantic import RejectBand, SelectiveSemanticModel
 from .semantic_critic import (RecurrentCritic, SemanticReview, critic_loss_gradient, critic_vocabulary,
                               proposer_fingerprint, review_labels, train_critic)
 from .temporal import State, EventAlias, Event, TemporalContract, temporal_agreement
+from .event_learning import (EventClass, EventSample, EventNet, EventPolicy, LearnedEvents,
+                             event_classes, event_features, event_loss_gradient, train_events, temporal_fingerprint)
 from .losses import Loss
 from .network import (
     DenseLayer, DenseNetwork, LayerGradient, LayerTrace, NetworkExample,
@@ -36,8 +38,10 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.1.6"
+__version__ = "0.1.7"
 __all__ = [
+    "EventClass", "EventSample", "EventNet", "EventPolicy", "LearnedEvents",
+    "event_classes", "event_features", "event_loss_gradient", "train_events", "temporal_fingerprint",
     "State", "EventAlias", "Event", "TemporalContract", "temporal_agreement",
     "RecurrentCritic", "SemanticReview", "critic_loss_gradient", "critic_vocabulary",
     "proposer_fingerprint", "review_labels", "train_critic",

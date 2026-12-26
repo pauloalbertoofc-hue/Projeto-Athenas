@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.6 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.7 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -4291,6 +4291,193 @@ O comando retorna 0 quando a descrição inteira é interpretável (mesmo sem pr
 5. **Limites do contrato.** "Liberou o acesso depois talvez bloqueou o acesso". Seria correto aproveitar o prefixo? Resposta: não, pois a segunda cláusula pode mudar o estado terminal. A saída precisa ser abstenção integral.
 6. **Risco e cobertura.** Se a crítica preserva 13 de 23 propostas corretas e rejeita 30 de 30 erradas, que medida torna a sua adoção problemática? Resposta: 10/23 falso alarme e cobertura de suporte 13/64; 0/13 risco observado é insuficiente para declarar benefício geral.
 7. **Projeto de aprendizado.** Formule um classificador de evento com saída (predicado, efeito), sem aprender o estado terminal diretamente. Como testar? Resposta sugerida: dados por famílias de paráfrases e eventos, treino próprio, um baseline por aliases e outro por similaridade, validação para arquitetura/pesos, calibração separada de rejeição; depois combinar eventos em cadeias inéditas. Medir erro individual e erro de composição: um erro em qualquer evento pode alterar o estado final. Não sobrescreva automaticamente estados com hipóteses incertas. Esse é o programa de pesquisa da próxima versão.
+
+## Laboratório 0.1.7 — Aprendizagem de eventos, softmax mascarada e propagação de erro
+
+### 1. O que deve aprender uma IA modular?
+
+O interpretador anterior sabe compor eventos descritos pelo contrato. Se fornecermos a ele dois símbolos como "ativar access" e "inativar access" juntamente com sua ordem, ele calcula o estado terminal. O que não sabe fazer é ligar expressões inéditas a tais símbolos. A tarefa de E-017 é precisamente essa ligação, ou **grounding semântico de evento** no sentido limitado de escolher uma classe computacional (não resolver entidades reais). Não estamos ensinando a rede a afirmar que o evento ocorreu, nem a executar uma ação.
+
+Em vez de pedir a uma rede que mapeie a descrição inteira diretamente ao conjunto de estados finais, decompomos o processo:
+
+\[
+\text{texto}\longrightarrow\text{segmentação e ordem}\longrightarrow
+\text{eventos reconhecidos}\longrightarrow\text{transições}\longrightarrow s_T.
+\]
+
+A segmentação e a ordem ainda pertencem à gramática controlada. A rede aprende a classificar um segmento que não tem alias exato; o operador de transição permanece matemático. Isso deverá nos permitir localizar o gargalo, em vez de chamar todo erro de "falta de raciocínio". A independência do módulo também permite testar a composição com um oráculo que fornece apenas os eventos corretos.
+
+### 2. Definição das classes: evento desconhecido não é evento fora do domínio
+
+Se a aridade é \(a\), temos o conjunto de predicados \(\mathcal P_a\). Cada evento suportado possui um efeito \(v\in\{A,I,U\}\), ativo, inativo e desconhecido. Definimos classes:
+
+\[
+\mathcal C_a=\mathcal P_a\times\{A,I,U\}\ \cup\ \{\bot_a\}.
+\]
+
+O símbolo \(\bot_a\) representa expressão sem evento compatível afirmado. É distinto de \((p,U)\), que representa **um evento de perda de evidência** ou de estado informacional conhecido. Uma expressão como "pretende bloquear o acesso" não afirma que o acesso está inativo; "perdeu a informação de acesso", no contrato, descreve a passagem para desconhecido. Os rótulos são anotações didáticas e podem simplificar ambiguidade pragmática real.
+
+Como existem dois predicados por aridade, temos sete classes elegíveis por aridade (seis efeitos conjuntos e uma classe fora do contrato) e catorze classes no modelo completo. O segmento tem exatamente uma classe esperada; aqui a tarefa é multiclasse, não multirrótulo como E-013. Negação de ocorrência é interpretada pela gramática externa: "não X" não vira nova classe e não determina por si o efeito inverso. Segmentos com outros marcadores estruturais não são truncados ou transformados para caber no classificador.
+
+### 3. Representação esparsa e função de decisão
+
+Seja \(x\in\mathbb R^D\) o vetor binário normalizado de features reconhecidas: aridade, palavras, trigramas de caracteres, bigramas e bordas. Para \(m>0\) features ativas, cada componente ativa vale \(1/\sqrt m\), preservando norma unitária. Utilizamos somente o vocabulário construído com o treino; a presença de uma feature de aridade não é evidência lexical suficiente. Não fornecemos embeddings de terceiros ou pesos pré-treinados.
+
+A rede escolhida tem 18 unidades e uma única camada oculta tanh:
+
+\[
+h=\tanh(Wx+b),\qquad z=Vh+c.
+\]
+
+As formas são \(W\in\mathbb R^{H\times D}\), \(b\in\mathbb R^H\), \(V\in\mathbb R^{K\times H}\), \(c\in\mathbb R^K\). Aqui \(D=1162,\ H=18,\ K=14\). O total é
+
+\[
+H(D+1)+K(H+1)=18(1163)+14(19)=21200.
+\]
+
+Uma única camada de leitura produz os logits de todas as classes. A aridade, conhecida explicitamente, restringe os logits que competem na softmax. Se \(\mathcal I_a\) é o conjunto dos índices elegíveis, defina
+
+\[
+p_j=\frac{\exp(z_j-M)}{\sum_{k\in\mathcal I_a}\exp(z_k-M)},\quad j\in\mathcal I_a,\qquad M=\max_{k\in\mathcal I_a}z_k.
+\]
+
+Para os demais índices não calculamos probabilidade nesta distribuição. A subtração de \(M\) conserva razões, mantém todos os expoentes não positivos e evita overflow. A soma dos sete scores elegíveis é um. Isso não equivale a uma probabilidade calibrada de verdade; são scores do classificador no domínio anotado.
+
+### 4. Entropia cruzada categórica e retropropagação
+
+Se o índice alvo é \(y\in\mathcal I_a\), a perda de classificação é
+
+\[
+L=-\log p_y=M+\log\left(\sum_{k\in\mathcal I_a}\exp(z_k-M)\right)-z_y.
+\]
+
+Usar log-sum-exp evita avaliar diretamente o logaritmo de uma probabilidade arredondada a zero. A derivada em relação a um logit elegível é
+
+\[
+\delta^z_j=p_j-\mathbf1_{\{j=y\}},
+\]
+
+e é zero para índices de outra aridade. A demonstração decorre de \(\partial\log\sum \exp(z_k)/\partial z_j=\operatorname{softmax}(z)_j\); a parcela \(-z_y\) fornece a segunda contribuição. Para a matriz de saída e o viés temos,
+
+\[
+\nabla_V L=\delta^z h^\top,\qquad \nabla_c L=\delta^z.
+\]
+
+Na camada oculta,
+
+\[
+\delta^h=(V^\top\delta^z)\odot (1-h^2),\qquad \nabla_W L=\delta^h x^\top,\qquad \nabla_b L=\delta^h.
+\]
+
+Como \(x\) é esparso, apenas as colunas ativas de \(W\) recebem atualização naquele exemplo; as linhas de \(V\) de outra aridade permanecem inalteradas. No código `_forward` calcula ativações, logits, scores e log-sum-exp; `_gradient` produz deltas mascarados; `event_loss_gradient` expõe a derivada completa para testes por diferenças centrais; `train_events` executa SGD. Não há autograd de terceiros. Comparamos cada parâmetro de uma rede pequena com \((L(\theta_i+\epsilon)-L(\theta_i-\epsilon))/(2\epsilon)\). Uma derivada correta permite aprendizagem, mas não garante dados bem definidos, capacidade de generalização ou calibração.
+
+### 5. Separação do protocolo, rejeição e sobreajuste
+
+Que dados uma rede poderá usar para definir o vocabulário, pesos, arquitetura e política? São quatro decisões distintas. E-017 usa 400 expressões novas + 56 aliases fixos de E-016 apenas no treino. A autoria dos alvos é anterior à avaliação do modelo. Bases finitas e variantes infinitivas pertencem ao mesmo grupo, para que o teste não receba simplesmente outra flexão de uma frase de treino. Há sobreposição de palavras compartilhadas entre classes e famílias, não um vocabulário disjunto de língua livre.
+
+| Partição | Segmentos | Grupos | Suportados | OOD | Uso |
+|---|---:|---:|---:|---:|---|
+| Treino | 232 | 144 | 200 | 32 | vocabulário e pesos |
+| Validação | 64 | 32 | 48 | 16 | época e semente |
+| Calibração | 64 | 32 | 48 | 16 | confiança/margem |
+| Teste | 96 | 48 | 72 | 24 | avaliação retida |
+
+Três redes são treinadas a partir de Glorot, sementes 17/29/43, taxa 0,20 e 45 épocas de orçamento. Escolhemos a época de menor CE de validação de cada rede e a melhor semente segundo esse mesmo critério. As épocas selecionadas foram 5, 7 e 4, respectivamente; CEs de validação 1,084606, 1,093970 e 1,042807. Assim a semente escolhida é 43, época 4. Na última época de treino desta rede, a CE do treino caiu para 0,002874, enquanto a validação subiu para 1,364571. É um exemplo típico de **sobreajuste**: aprender a reproduzir o treino com quase nenhum erro não significa aprender a regra que gera novos exemplos. Parar cedo com validação ajuda, mas não garante transferência.
+
+Depois de congelar pesos, use a calibração para escolher um par \((\tau,\mu)\). Seja \(p_{(1)}\ge p_{(2)}\) a ordem dos dois maiores scores. Aceitamos a classe vencedora somente se:
+
+- houver suporte de features lexicais e a classe escolhida for suportada;
+- \(p_{(1)}\ge \tau\);
+- \(p_{(1)}-p_{(2)}>0\) e \(p_{(1)}-p_{(2)}\ge\mu\).
+
+Empate, classe OOD ou falta de suporte produz recusa. A grade de 9 valores de confiança e 6 margens fornece 54 políticas; mais a recusa total. O objetivo é maximizar o número de eventos suportados exatamente reconhecidos, sob risco entre aceites e taxa OOD de no máximo 10%. Cobertura suportada mínima de 50% é o critério de utilidade do teste. Essas restrições são frequências observadas, não garantias de risco populacional.
+
+No caso concreto, treze políticas satisfizeram as restrições de contagem na calibração, mas **todas aceitavam zero segmentos**. Um limiar que não aceitou nada não fornece evidência de risco zero nem deve permitir aceites desconhecidos em operação. Escolhemos explicitamente a política always_abstain para o componente aprendido. O desempate inicial escolheria um limiar sem aceites, corrigido para recusa total a partir do resultado da calibração (sem mudança em pesos, semente ou métricas observadas). O risco de uma política sem aceites é indefinido.
+
+### 6. Resultados de reconhecimento: aprendizado parcial não é autorização
+
+Comparamos alias exato (nenhuma das 96 expressões de teste é igual a um alias declarado), vizinho Jaccard sobre treino, decisão fixa da rede por maior score com recusa da classe unsupported, e rede calibrada. Todos os métodos recebem a aridade. O vizinho usa features de treino e, em empate de classes ou vencedor OOD, recusa.
+
+| Método | Conjunto/classe exata de 96 | Suportado exato de 72 | Aceites | Risco | OOD aceito de 24 |
+|---|---:|---:|---:|---:|---:|
+| Alias declarado | 24 | 0 | 0 | indefinido | 0 |
+| Jaccard | 49 | 40 | 76 | 36/76 | 15 |
+| MLP fixa escolhida na validação | 55 | 42 | 73 | 31/73 | 11 |
+| Política calibrada | 24 | 0 | 0 | indefinido | 0 |
+
+A MLP sem filtro adicional mostrou um pequeno ganho de dois reconhecimentos corretos de eventos suportados frente ao Jaccard (42 vs. 40). Entretanto, aceitou 31 segmentos errados entre 73 (42,47%); 11/24 OOD. A classe de efeito ativo teve 15/24 acertos suportados, a de inativo 10/24, a de desconhecido 17/24. A elegibilidade OOD teve 13/24 recusas corretas. A rede da semente 29 fez 68/96 no diagnóstico bruto e a 17 fez 64/96, porém elas não foram as melhores na validação. Selecioná-las depois de olhar o teste seria usar informação da resposta para ajustar o modelo. Precisamos de outra amostra retida, não de uma justificativa para escolher a posteriori.
+
+Uma objeção possível é que, como o alias exato recusa toda expressão nova, a rede já é útil por aceitar algumas corretas. Mas seu risco excede amplamente os limites. Outro erro possível é dizer que recusa total é "mais segura" e portanto resolve o problema. Ela não distingue expressões; preserva o contrato exato sem aumentar a capacidade. A meta é combinar precisão com utilidade, e o resultado não atingiu isso.
+
+### 7. Composição híbrida: a política local não implica política de sequência
+
+O método `LearnedEvents.interpret` vincula via SHA-256 o checkpoint ao contrato temporal canônico e exige o conjunto exato de classes. A rotina determinística dá prioridade a alias conhecido, usa a rede apenas em segmento não encontrado, e recusa a sequência inteira se algum segmento não for resolvido. Atribuição de efeito resulta de uma classe aceita; a composição mantém a ordem, negação de evento como identidade, estado inicial e atualização local descritos em E-016. A saída contém fonte declared/learned na trilha, confiança e margem de evento aprendido, e diagnóstico de recusa. Nenhum estado é persistido e nenhum evento é executado. O comando `interpret-state` mantém o caminho anterior, sem fallback.
+
+Um segmento errado pode modificar uma coordenada que depois é sobrescrita. Por isso precisamos avaliar **a trilha inteira**, além do terminal. Defina \(E_t=\{\text{o evento }t\text{ está incorreto}\}\). O erro de trilha depende da união de falhas locais e falhas de escopo. Mesmo se cada evento tivesse probabilidade de erro condicional \(q\) idêntica e independente (hipótese não demonstrada), a probabilidade de pelo menos um erro em \(T\) seria
+
+\[
+P(\text{algum erro})=1-(1-q)^T.
+\]
+
+Exemplo: com erro 0,1 por evento independente, duas etapas dão 19% de risco de algum erro e quatro dão 34,39%. Se os erros forem dependentes, a fórmula não se aplica; um limite de união \(P(\cup_t E_t)\le\sum_tP(E_t)\) permanece válido, mas só se as probabilidades de erro forem conhecidas para a população relevante. No nosso experimento não o são. Tampouco o limiar de confiança é uma estimativa de tais probabilidades. A seleção pela calibração de segmentos não constitui calibração de sequência.
+
+Construímos 144 sequências retidas (72 grupos de pares), cada uma contendo ao menos um segmento de teste, algumas com âncoras declaradas. A autoria fornece ordem, posições negadas, classes e efeitos; os estados e a trilha esperada são calculados a partir das anotações, sem consultar o modelo. Há 120 sequências válidas e 24 com segmento OOD; segmentos são reutilizados em pares, de modo que essas linhas não formam 144 amostras independentes.
+
+| Método | Trilha e terminal exatos de 120 | Terminal exato de 120 | Aceites | Risco de trilha | OOD aceito de 24 |
+|---|---:|---:|---:|---:|---:|
+| Alias exato | 0 | 0 | 0 | indefinido | 0 |
+| Oráculo de eventos | 120 | 120 | 120 | 0/120 | 0 |
+| Híbrido neural fixo | 36 | 58 | 121 | 85/121 | 21 |
+| Híbrido calibrado | 0 | 0 | 0 | indefinido | 0 |
+
+Que significa um oráculo? Uma função de bancada que recebe os rótulos de referência para os componentes inéditos, mas não recebe os estados finais. Seu resultado 120/120 e 24/24 recusas demonstra que a composição do contrato calcula corretamente o gabarito nestes cenários quando os eventos são corretos. Não é um reconhecedor que o produto tenha em operação. Em comparação, o híbrido fixo possui 58 estados terminais válidos corretos e somente 36 trilhas inteiras corretas. Os outros 22 acertos de terminal ocultam algum erro intermediário. Uma avaliação apenas do resultado final teria escondido essas falhas. O risco de trilha do híbrido fixo é 70,25%, falseamento de sequências OOD 87,5%. A política calibrada não teve aceites novos; nenhum dos dois critérios de utilidade foi alcançado.
+
+### 8. Próxima hipótese: fatorar ocorrência, predicado e efeito
+
+A classe plana representa cada combinação como uma saída distinta. Em poucos dados, aprender \((\text{access},I)\) pode não transferir a \((\text{reserve},I)\), mesmo que a semântica de revogação seja semelhante. Além disso, a classe OOD mistura diferentes razões de não ocorrência afirmada. Podemos formular uma etapa adicional mediante fatores condicionais:
+
+\[
+P(p,v,\text{evento}\mid x,a)=P(\text{evento}\mid x,a)
+\,P(p\mid \text{evento},x,a)
+\,P(v\mid p,\text{evento},x,a).
+\]
+
+Essa igualdade é uma fatoração pela regra da cadeia, não uma hipótese de independência. Uma arquitetura com cabeças separadas pode aprender representações compartilhadas para efeitos e predicados, com perdas condicionais aos rótulos aplicáveis; o limiar conjunto deve ser calibrado, não obtido multiplicando scores arbitrários e chamando-os de confiança. A nova hipótese deverá ser comparada com a rede plana e baselines em famílias novas, pares mínimos de modalidade ("revogou" vs. "pretende revogar"), efeitos concorrentes (revogação vs. perda de registro) e classes balanceadas. Também precisará de dados próprios de calibração de sequências se desejarmos escolher uma regra de risco no nível composto. A meta permanece uma IA capaz de aprender, não a expansão manual interminável de aliases.
+
+### 9. Auditoria, código e laboratório
+
+- [Rede própria e composição](../src/athenas_zero/event_learning.py): classes, features, CE gradiente, SGD, política seletiva, fallback e hash do contrato.
+- [Corpus e metodologia](../data/event_pt_v1/README.md): gabaritos por famílias, eventos e sequências.
+- [Experimento](../experiments/train_event_learning.py): pesos escolhidos pela validação, calibração e comparações, inclusive oráculo de componentes.
+- [Checkpoint](../models/event_pt_v1/learned_events_v1.json) e [relatório](../experiments/results/event_learning_v1.json): políticas e diagnósticos completos.
+- [Testes](../tests/test_event_learning.py): cálculo, mascara, treinamento, contratos, atomicidade e reprodução.
+
+~~~bash
+export PYTHONPATH=src
+python data/event_pt_v1/build_corpus.py
+python -m unittest discover -s tests
+python experiments/train_event_learning.py
+python -m athenas_zero interpret-learned-state \
+  --contract examples/temporal/contract.json \
+  --checkpoint models/event_pt_v1/learned_events_v1.json \
+  --arity 2 --text 'liberou o acesso depois bloqueou o acesso'
+python -m athenas_zero interpret-learned-state \
+  --contract examples/temporal/contract.json \
+  --checkpoint models/event_pt_v1/learned_events_v1.json \
+  --arity 2 --text 'renovou a licença de ingresso'
+~~~
+
+O primeiro comando de interpretação usa aliases declarados, retorna estado terminal inactive no predicado access e marca a fonte como declared. O segundo é um segmento novo e será recusado com exit 4 pela política publicada; não é defeito de execução, é a fronteira deliberadamente escolhida. A reexecução integral reproduziu pesos e relatório; a regeneração de ambos os corpora produziu os mesmos hashes; 598 testes e 11/11 cenários CLI aprovados. Os critérios de pesquisa nos testes de eventos e de sequência falharam. Não promover a rede experimental ao caminho operacional de prova. Todos os resultados, incluindo os das outras sementes, são históricos para a próxima rodada.
+
+### 10. Exercícios resolvidos
+
+1. **Quantidade de parâmetros.** Se \(D=600,H=16,K=14\), calcule o total. Resposta: \(16(601)+14(17)=9854\). As classes não elegíveis têm pesos, mas não recebem gradiente da CE naquele segmento.
+2. **Softmax e estabilidade.** Dois logits 1000 e 999. Quais scores? Resposta: subtraia 1000 e normalize \((1,e^{-1})\), obtendo aproximadamente \((0,7311,0,2689)\). Se o alvo é o segundo, gradiente \((0,7311,-0,7311)\).
+3. **Recusa.** Uma classe suportada tem score 0,65 e o segundo 0,4: distribuição válida? Não, a soma dos dois já excede 1. Se fossem 0,65 e 0,30, com outros 0,05, confiança 0,6 e margem 0,4, a diferença é 0,35 e a decisão deve recusar.
+4. **Máscara.** Por que não devemos comparar score de uma classe de aridade 1 ao score de aridade 2 na mesma normalização? Resposta: os slots explícitos excluem essa classe; misturar logits adicionaria competição inadmissível e mudaria a função de perda.
+5. **Intermediário incorreto.** Suponha uma sequência on→off, com o primeiro reconhecido incorretamente como off, mas o segundo correto. O terminal será correto? Sim, ambos terminam off. A trilha é errada, pois o primeiro efeito foi trocado. Por isso medir a trilha integral.
+6. **Independência.** Para três eventos independentes com taxa de acerto 0,8, a chance de todos corretos é 0,512. Pode-se aplicar esse resultado diretamente ao E-017? Não, pares e segmentos se repetem, classes compartilham pesos, e scores não foram calibrados como probabilidades de acerto.
+7. **Problema profissional.** Se o treino converge para CE quase zero e a validação piora, proponha uma mudança de arquitetura/dados que não dependa do teste. Resposta sugerida: escolher regularização e fatoração por validação e contraste de classes, aumentar famílias anotadas e usar calibração nova. Só então avaliar famílias retidas novas. Não baixar o requisito de segurança/utilidade após observar o gabarito.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

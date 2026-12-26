@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.6 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.6, composição temporal controlada com estados e trilha auditável; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.7 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.7, reconhecimento neural de eventos experimental com falha de calibração e composição temporal controlada preservada; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -230,13 +230,22 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Revisão composicional de proposta neural v2 rejeitou 30/30 erradas e preservou 13/23 corretas; ainda baixa cobertura suportada (13/64), não promovida a filtro obrigatório.
 - [ ] Não demonstrado entendimento temporal geral: a gramática e as transições são hand-coded; não houve treino novo. Nenhuma leitura de base, grounding de entidades ou execução de eventos neste modo. H-06 permanece pendente.
 
-### Próxima fase proposta: 0.1.7 — Aprender a reconhecer o evento, preservar a composição
+### Trabalho realizado: 0.1.7 — Aprender a reconhecer o evento, preservar a composição
 
-- [ ] Criar corpus original de expressões de eventos por famílias lexicais inéditas: classificar tipo de evento, predicado e efeito (inclusive evidência perdida), não estado terminal da frase inteira.
-- [ ] Implementar um proponente de eventos treinado do zero, comparando alias exato e similaridade/MLP com um modelo próprio; medir conjunto completo de transições, risco, cobertura e generalização a paráfrases nunca vistas. Reservar treino, validação, calibração e teste por famílias.
-- [ ] Estudar composição de eventos aprendidos com a álgebra de estados existente, mantendo escopo e ordem explícitos; rejeitar toda sequência com evento, ordem ou efeito incertos. Comparar baseline de contrato fixo, proponente isolado, sistema híbrido e erro propagado pela cadeia.
-- [ ] Preservar limiares de utilidade (>= 50% suporte exato e <= 10% risco e OOD como critérios empíricos iniciais) e exigir medição de cobertura nas paráfrases; não confundir expansão manual de aliases com aprendizado. E-016 passa a histórico e não é teste cego.
-- [ ] Manter H-06 (crítica de produção criativa) como investigação futura, e não habilitar inferência/execução automática por concordância de modelos.
+- [x] Corpus original de 400 segmentos novos + 56 aliases históricos de treino, famílias separadas em treino, validação, calibração e teste; 144 cenários compostos retidos construídos com expressões de teste e âncoras fixas.
+- [x] MLP própria de classes conjuntas de predicado/efeito, incluindo classe unsupported por aridade, softmax mascarada, CE e gradientes manuais, treino com três sementes (21.200 parâmetros). Vocabulário apenas de treino.
+- [x] Alias exato e Jaccard de treino como baselines, decisão fixa, política confiança/margem selecionada em calibração separada, oráculo de eventos e comparação do sistema híbrido por trilha e estado terminal.
+- [x] Resolução aprendida somente para segmento não declarado; interpretação explícita da ordem/negação, rejeição de toda a sequência no primeiro evento não resolvido, fingerprint do contrato. CLI separado, sem execução de eventos, inferência ou confirmação.
+- [x] Teste: decisão fixa 42/72 suportados exatos, 31/73 risco, 11/24 falsos aceites fora do contrato; calibração sem aceites úteis (fallback always_abstain). Composição com eventos anotados 120/120 trilhas e estados exatos, 24/24 recusas; composição fixa 36/120 trilhas exatas e 58/120 estados, 21/24 falsos aceites OOD. As metas de evento e sequência **não foram atingidas**.
+- [x] 598 testes, 11/11 CLI, reprodução de pesos, relatório e corpora. Não mudar semente ou limiar depois da observação do teste. Correção explícita de desempate em política sem aceites: preferir recusa total ao limiar baseado em zero observações; nenhuma mudança em pesos, aceites ou métricas.
+- [ ] Aprender a distinguir evento afirmado, efeito e relação em novos exemplos; erro acumulado em sequências impede promover a rede. H-06 continua pendente.
+
+### Próxima fase proposta: 0.1.8 — Fatoração da semântica de eventos e contraste difícil
+
+- [ ] Investigar separação entre elegibilidade de ocorrência (evento vs. intenção, pedido, hipótese, relato), predicado e efeito, usando cabeças próprias com perdas condicionais e regra explícita para decisão conjunta. Comparar com classe plana E-017 congelada e baseline lexical.
+- [ ] Preparar novos pares contrastivos por grupos e famílias inéditas, com pares mínimos de modalização e efeito e vocabulário compartilhado entre rótulos conflitantes; tratar ambiguidade explicitamente. Nenhuma reutilização de E-017 como teste cego.
+- [ ] Selecionar arquitetura por validação, calibrar política não trivial em partição separada, avaliar tanto evento quanto sequência inédita, com métricas por classe (especialmente inactive e unknown vs. unsupported), cobertura mínima e limites de risco/OOD. Introduzir conjuntos de sequências de calibração/validação separados do teste composto quando houver seleção de regra de sequência.
+- [ ] Registrar evidências de composição e fontes de erro, sem forçar concordância ou mutação de estado externo. Manter a interpretação contratual confiável e H-06 como investigação futura.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -334,6 +343,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-060 | 26/12/2026 | Gramática finita de ordem cronológica/retrospectiva, escopo binário exclusivo, trilha e recusa atômica | Não adivinhar escopo temporal nem aproveitar prefixo incompleto | Implementada em 0.1.6 |
 | D-061 | 26/12/2026 | Gabaritos de estado e de suporte semântico separados, incluindo lacunas de aliases; ablação de ordem superficial e subconjunto compatível com redes anteriores | Evitar declarar acerto por recusar paráfrase positiva; medir utilidade e efeito da ordem | Implementada em 0.1.6 |
 | D-062 | 26/12/2026 | Exigir cobertura suportada >= 50%, risco, OOD e falso aceite sem alvo <= 10%; revisão composicional de v2 somente diagnóstica | Boa rejeição isolada não basta e contrato conhecido não é aprendizagem | Implementada em 0.1.6 |
+| D-063 | 26/12/2026 | Classes conjuntas por aridade (predicado, efeito) mais unsupported, CE softmax e MLP própria | Separar reconhecimento de evento da composição e tratar competição exclusiva entre classes | Implementada em 0.1.7 |
+| D-064 | 26/12/2026 | 400 novos segmentos por famílias e 56 aliases de treino; quatro partições, composição retida com IDs de segmentos e gabarito independente | Medir transferência lexical e propagação de erro sem misturar treino e teste | Implementada em 0.1.7 |
+| D-065 | 26/12/2026 | Alias exato primeiro, fallback neural optativo, contrato SHA-256, rejeição atômica e trilha com fonte | Preservar semântica controlada e impedir interpretação parcial/executável | Implementada em 0.1.7 |
+| D-066 | 26/12/2026 | Recusa total explícita quando toda política admissível tem zero aceites; preservar semente escolhida pela validação | Zero aceitações não estima risco nem cumpre objetivo; diagnóstico fixo não vira rotina operacional | Implementada em 0.1.7 |
 
 ### 7.2 Diário de atualizações
 
@@ -356,6 +369,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.4 | Seis treinos, corpus contrastivo v2, política seletiva e comparação com v1 congelado | 494 testes, E-014: 37/64 conjuntos exatos, 13/32 falsos aceites, risco 16/34; metas não transferiram | Verificador semântico e sequência 0.1.5 |
 | 26/12/2026 | 0.1.5 | Crítico neural recorrente, sequência vs. ordem lexical, validação/calibração/teste separados, abstenção integral | 516 testes, 9/9 CLI; E-015: 18/19 erradas rejeitadas, 22/22 corretas rejeitadas, risco 1/1; falha de generalização | Composição de eventos e estados 0.1.6 |
 | 26/12/2026 | 0.1.6 | Contrato de eventos, estado terminal, escopo, recusa atômica e E-016 com lacunas lexicais explícitas | 560 testes, 12/12 CLI; 88/88 estados, 48/64 positivos, 0/48 risco, 0/32 OOD; revisão de v2 13/23 corretas e 30/30 erros rejeitados | Proponente de eventos aprendido 0.1.7 |
+| 26/12/2026 | 0.1.7 | MLP softmax de eventos, calibração confiança/margem, composição híbrida optativa | 598 testes, 11/11 CLI; fixo 42/72 eventos, 36/120 trilhas; calibrado 0 aceites; oráculo 120/120; metas não atingidas | Fatoração das classes e contraste difícil 0.1.8 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1034,6 +1048,66 @@ Arquivos: [corpus e protocolo](../data/temporal_pt_v1/README.md), [experimento](
 
 **Decisão:** concluir 0.1.6. Os critérios empíricos foram atingidos pelo interpretador determinístico nesta amostra (`test_empirical_targets_passed=true`), não pela revisão neural nem pelo português irrestrito. A lacuna lexical dos 16 positivos é a fronteira explícita. O mecanismo não aprende por si; hand-coded é uma baseline para a futura IA aprendida, não substituto da meta. H-05 recebe diagnóstico favorável de redução de erros no recorte com custo alto de cobertura; H-03 temporal aprendida e H-06 continuam abertas. Próxima etapa: proponente de eventos aprendido e composição de transições, sem acesso automático à base.
 
+### 7.2.17 Experimento E-017 — Reconhecimento neural de eventos e propagação composicional de erro
+
+**Questão:** em vez de aprender o estado terminal da expressão inteira, aprender a classificar segmentos em (predicado, efeito) e preservar a semântica composicional de E-016. Testar reconhecimento de paráfrases inéditas e erro acumulado. Critérios por evento e sequência: cobertura suportada exata >= 50%, risco condicional <= 10% com aceites não vazios, e falsos aceites OOD <= 10%. Hipótese de que a separação de reconhecimento e composição pode oferecer aprendizagem maior do que a tabela fixa; não confundir a confirmação de funções matemáticas com generalização lexical.
+
+**Dados:** [corpus E-017](../data/event_pt_v1/README.md) gerado por autoria original com classes anotadas, sem importar rede ou interpretador. 400 novas expressões (base e variante infinitiva para eventos, base e variante prefixada em OOD) e 56 aliases históricos só no treino. Grupos são famílias de paráfrases; palavras/raízes podem repetir entre famílias, sem duplicatas normalizadas de novas frases na mesma aridade entre splits e experimentos históricos. Os 56 aliases são exceção declarada de conhecimento disponível no treino. Teste não contém aliases declarados. Partições:
+
+| Split | Casos | Grupos | Suportadas | OOD | Âncoras |
+|---|---:|---:|---:|---:|---:|
+| Treino | 232 | 144 | 200 | 32 | 56 |
+| Validação | 64 | 32 | 48 | 16 | 0 |
+| Calibração | 64 | 32 | 48 | 16 | 0 |
+| Teste | 96 | 48 | 72 | 24 | 0 |
+
+Composição de teste: 144 sequências, 72 grupos de pares, 120 válidas e 24 com segmento OOD. Usam componentes de teste e algumas âncoras fixas; cada cenário registra índices de fontes, ordem, posições negadas, estado inicial, trilha e estado esperados. Gabaritos derivam dos efeitos anotados e ordem escolhida pelo autor, não de saídas do parser/neural. O oráculo usa eventos anotados, não terminal de referência. As sequências reutilizam segmentos e não constituem amostras independentes. Corpos pequenos e sintéticos não representam língua portuguesa livre.
+
+**Rede:** [event_learning.py](../src/athenas_zero/event_learning.py). Vocabulário treinado apenas nas 232 linhas de treino: 1.162 features de aridade, palavra, trigramas, bigramas e bordas; normalização esparsa (1/\sqrt{m}), camada tanh com 18 unidades, 14 logits (sete elegíveis por aridade: dois predicados × três efeitos + unsupported). Cada segmento admite exatamente uma classe. CE categórica numericamente estável com máscara, gradientes próprios e SGD, taxa 0,20, Glorot, 45 épocas de orçamento, sementes 17/29/43. 21.200 parâmetros em cada rede. Escolha época e semente exclusivamente pela menor CE na validação; calibrar somente rede escolhida. Grade 9 níveis de confiança × 6 margens + fallback total; rejeitar classe unsupported, ausência de feature lexical, empate ou insuficiência de confiança/margem.
+
+| Semente | Época selecionada | CE treino | CE validação | Diagnóstico bruto no teste |
+|---|---:|---:|---:|---:|
+| 17 | 5 | 0,204689 | 1,084606 | 64/96 |
+| 29 | 7 | 0,064346 | 1,093970 | 68/96 |
+| 43 | 4 | 0,302381 | 1,042807 | 55/96 |
+
+Escolha 43, época 4. Na época 45 da semente 43, treino CE 0,002874 e validação 1,364571: sinal de sobreajuste no protocolo sintético. Não substituir pela semente 29 retrospectivamente. Na calibração, 13/55 políticas satisfizeram as restrições de contagem, mas todas com zero aceites. Foi corrigido o desempate para selecionar explicitamente always_abstain nessa situação (antes, a regra de desempate entre aceites vazios escolhia limiar 0,95/margem 0,50; ambos com zero aceites na calibração e no teste). A correção operacional se baseia exclusivamente na ausência de aceites da calibração e não altera pesos, seleção de arquitetura nem métricas; evita que um limiar sem observações úteis possa futuramente liberar sugestões. Risco indefinido, não zero. O fallback é publicado e mantido como não promovido.
+
+| Método no teste de eventos (96) | Exatos (inclui recusa OOD) | Suportados exatos de 72 | Aceites | Risco | Falso aceite OOD de 24 |
+|---|---:|---:|---:|---:|---:|
+| Alias exato (só novidade) | 24 | 0 | 0 | indefinido | 0 |
+| Vizinho Jaccard (treino) | 49 | 40 | 76 | 36/76 | 15 |
+| MLP escolhida, decisão fixa (sem limiar adicional) | 55 | 42 | 73 | 31/73 | 11 |
+| MLP escolhida, calibrada | 24 | 0 | 0 | indefinido | 0 |
+
+Na decisão fixa, cobertura suportada 58,33%, risco 42,47% e OOD 45,83%. Acertos por efeito (24 por efeito): active 15, inactive 10, unknown 17; OOD 13/24 rejeitados. Não basta elevar a confiança em classe plana: o espaço de eventos é semanticamente confuso e a calibração não obteve margem útil. Os scores não são probabilidades de verdade factual.
+
+**Composição e propagação.** Alias exato tem prioridade; apenas segmentos fora da tabela podem solicitar fallback neural. O hash canônico do contrato e as classes exatas vinculam pesos ao protocolo. A gramática de E-016 continua decidindo ordem e escopo; negação externa é identidade de ocorrência; somente os eventos completos aceitos geram trilha. A saída experimental não tem grounding de entidades, confirmação, base, certificados ou execução. Comparamos os estados terminais e a trilha completa (predicado, efeito, índices, negação, before/after). Um estado terminal correto pode ocultar transição errada posteriormente sobrescrita.
+
+| Método no teste de sequência (144) | Trilha+terminal exatos de 120 | Terminal exato de 120 | Aceites | Risco de trilha | Falso aceite OOD de 24 | Pares ambos exatos de 72 |
+|---|---:|---:|---:|---:|---:|---:|
+| Alias exato | 0 | 0 | 0 | indefinido | 0 | 12 |
+| Oráculo de eventos (não operacional) | 120 | 120 | 120 | 0/120 | 0 | 72 |
+| Híbrido, decisão neural fixa | 36 | 58 | 121 | 85/121 | 21 | 19 |
+| Híbrido, política calibrada | 0 | 0 | 0 | indefinido | 0 | 12 |
+
+A versão fixa acertou 30% das trilhas válidas e 48,33% dos estados, com 22 estados terminais corretos apesar da trilha errada. Risco entre aceites 70,25%; taxa de falso aceite OOD 87,5%. Reconhecimento de cada segmento é gargalo e suas falhas se propagam: basta um efeito incorreto, a não ser que uma transição posterior o sobrescreva. O oráculo demonstra funcionamento da composição dadas classes corretas, não fornece uma solução de reconhecimento de linguagem. A política calibrada recusa todos os cenários inéditos; não há promoção a componente obrigatório. Conjuntos de teste publicizados e dependentes exigem novos grupos; nenhuma garantia estatística de população.
+
+**Reprodução:** 598 testes (560 históricos + 38 novos), 11/11 cenários CLI. Gradientes numéricos da MLP e máscara por aridade, determinismo, schema, prioridade de aliases, fingerprint inalterado, recusa atômica, ausência de execução, reprodução de todos os pesos e relatório. Reexecução de geração do corpus produziu exatamente os mesmos hashes. Comandos:
+
+```bash
+export PYTHONPATH=src
+python data/event_pt_v1/build_corpus.py
+python -m unittest discover -s tests
+python experiments/train_event_learning.py
+# Regerar somente checkpoint e relatório de E-017:
+python experiments/train_event_learning.py --write-report
+```
+
+Artefatos: [treino](../experiments/train_event_learning.py), [rede](../src/athenas_zero/event_learning.py), [corpus](../data/event_pt_v1/README.md), [checkpoint](../models/event_pt_v1/learned_events_v1.json), [relatório por caso, semente e política](../experiments/results/event_learning_v1.json).
+
+**Decisão:** concluir a engenharia de 0.1.7 com investigação de aprendizado parcial, mas `event_targets_passed=false`, `sequence_targets_passed=false`. H-03 recebe evidência exploratória de aprendizado de eventos versus Jaccard; não evidencia calibração robusta. A composição explícita continua fundamentada no contrato, não se atribui a ela o fracasso da classificação nem se habilita decisão neural em tarefas reais. Próximo passo: fatoração de elegibilidade, predicado e efeito, contraste difícil e calibração de sequências; H-06 segue não testada.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1068,7 +1142,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.6, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.1.7, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1103,6 +1177,7 @@ athenas-zero/
       robust_semantic.py
       semantic_critic.py
       temporal.py
+      event_learning.py
       demo.py
       cli.py
       __main__.py
@@ -1125,6 +1200,7 @@ athenas-zero/
     test_robust_semantic.py
     test_semantic_critic.py
     test_temporal.py
+    test_event_learning.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -1143,6 +1219,7 @@ athenas-zero/
     train_robust_semantic.py
     train_semantic_critic.py
     evaluate_temporal.py
+    train_event_learning.py
     results/
       integration_v1.json
       prototype_v1.json
@@ -1152,6 +1229,7 @@ athenas-zero/
       robust_semantic_v2.json
       semantic_critic_v3.json
       temporal_v1.json
+      event_learning_v1.json
   examples/
     temporal/
       contract.json
@@ -1166,6 +1244,11 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    event_pt_v1/
+      README.md
+      build_corpus.py
+      events.json
+      sequences.json
     temporal_pt_v1/
       README.md
       corpus.json
@@ -1186,6 +1269,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    event_pt_v1/
+      learned_events_v1.json
     semantic_pt_v3/
       recurrent_critic_v3.json
     semantic_pt_v2/
