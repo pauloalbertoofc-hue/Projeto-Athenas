@@ -1,0 +1,839 @@
+# ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
+
+**Apostila de formação científica e profissional · Volume I**  
+**Edição 1.0 | Dezembro de 2026 | Português brasileiro**  
+**Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
+
+## Prefácio
+
+O estudo da inteligência artificial não deve começar pela aparência de um chatbot, nem pela memorização de uma biblioteca. Começa por uma pergunta: como representar um problema de maneira que um computador consiga tratá-lo, e como verificar se o mecanismo construído realmente adquiriu a capacidade que lhe atribuímos?
+
+Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
+
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos de código deste volume são exercícios ilustrativos e ainda não constituem a implementação versionada da Athenas. Os resultados numéricos são deduzidos ou previstos; não se alega que os experimentos foram executados.
+
+O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
+
+## Sumário
+
+- [Capítulo 1 — A natureza da inteligência artificial](#capítulo-1--a-natureza-da-inteligência-artificial)
+- [Capítulo 2 — A linguagem da matemática](#capítulo-2--a-linguagem-da-matemática)
+- [Capítulo 3 — A álgebra linear e a representação](#capítulo-3--a-álgebra-linear-e-a-representação)
+- [Capítulo 4 — Computação, algoritmos e engenharia](#capítulo-4--computação-algoritmos-e-engenharia)
+- [Capítulo 5 — Cálculo e otimização](#capítulo-5--cálculo-e-otimização)
+- [Capítulo 6 — Probabilidade, estatística e informação](#capítulo-6--probabilidade-estatística-e-informação)
+- [Capítulo 7 — O neurônio artificial](#capítulo-7--o-neurônio-artificial)
+- [Capítulo 8 — Aprendizado de máquina](#capítulo-8--aprendizado-de-máquina)
+- [Capítulo 9 — Redes profundas e retropropagação](#capítulo-9--redes-profundas-e-retropropagação)
+- [Capítulo 10 — Lógica, memória e inferência](#capítulo-10--lógica-memória-e-inferência)
+- [Capítulo 11 — Linguagem natural e modelos de linguagem](#capítulo-11--linguagem-natural-e-modelos-de-linguagem)
+- [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
+- [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
+- [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
+- [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
+- [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
+
+---
+
+## Capítulo 1 — A natureza da inteligência artificial
+
+### 1.1 Problema, representação e comportamento
+
+Inteligência artificial é um campo de estudo que investiga sistemas computacionais capazes de desempenhar tarefas que envolvem, por exemplo, aprendizagem, percepção, inferência, planejamento e linguagem. Não há uma única definição que resolva todos os debates sobre inteligência. Convém tratar cada capacidade como um objeto mensurável.
+
+Uma calculadora resolve expressões aritméticas com exatidão, mas não aprende a partir da experiência. Um sistema de regras pode deduzir fatos novos, mas não necessariamente adaptar suas regras. Uma rede neural aprende relações estatísticas mediante ajustes numéricos, mas não garante que suas conclusões sejam verdadeiras.
+
+Considere o problema de reconhecer uma fruta: podemos programar regras sobre cor e forma, medir semelhanças a exemplos ou treinar uma função que classifique imagens. Essas abordagens não são equivalentes. A primeira explicita o conhecimento; a segunda usa a proximidade; a terceira modifica parâmetros a partir de exemplos.
+
+### 1.2 Três níveis de análise
+
+1. **Problema computacional:** o que deve ser calculado? Que tipo de saída é aceitável?
+2. **Representação e algoritmo:** como codificar o problema? Quais operações transformam entrada em saída?
+3. **Implementação:** como essas operações são realizadas em hardware e software?
+
+Um erro comum é avançar diretamente ao terceiro nível. Um sistema sofisticado pode não resolver o problema pretendido se sua função objetivo estiver errada.
+
+### 1.3 Paradigmas
+
+| Paradigma | Mecanismo | Limitação típica |
+|---|---|---|
+| Simbólico | Fatos, regras, busca e inferência | Fragilidade diante de linguagem ambígua e conhecimento incompleto |
+| Estatístico | Probabilidades e estimação | Hipóteses distribucionais podem falhar |
+| Neural | Composição de funções parametrizadas, ajustadas por dados | Custo, opacidade e generalização imperfeita |
+| Evolutivo | Busca por variação e seleção | Custo de avaliação e ausência de garantia de ótimo |
+| Híbrido | Combinação de mecanismos | Interfaces complexas e propagação de erros |
+
+Athenas Zero poderá investigar a abordagem híbrida. A escolha precisa ser apoiada em experimentos, e não apenas em uma preferência arquitetônica.
+
+**Questões:** (1A) Por que armazenar respostas prontas não demonstra aprendizagem? (1B) Dê um caso em que uma dedução simbólica possa ser mais adequada que uma previsão neural.
+
+---
+
+## Capítulo 2 — A linguagem da matemática
+
+### 2.1 Números, propriedades e prioridade de operações
+
+Os naturais servem à contagem; os inteiros admitem negativos; os racionais são representáveis por razões de inteiros (denominador não nulo); os reais abrangem também irracionais. Computadores não representam arbitrariamente todos os reais com precisão infinita.
+
+Uma expressão é uma combinação de símbolos e operações. Uma equação declara igualdade entre expressões. Resolver uma equação significa encontrar valores que tornam essa igualdade verdadeira. Ao somar a mesma quantidade aos dois membros ou multiplicá-los por um número não nulo, preservamos as soluções.
+
+Exemplo: solve $3x+2=14$. Subtraindo 2, $3x=12$. Dividindo por 3, $x=4$. A operação inversa explica a solução; a regra não é uma receita arbitrária.
+
+### 2.2 Funções: a relação fundamental
+
+Uma função associa a cada elemento do domínio exatamente um elemento do contradomínio. Escrevemos $f:A\to B$. Quando $f(x)=2x+1$, fornecemos uma regra: para a entrada 3 a saída é 7.
+
+A inclinação da função afim $f(x)=ax+b$ é $a$; o termo $b$ desloca sua interseção com o eixo vertical. Modelos neurais usam inúmeras transformações afins, combinadas com não linearidades.
+
+A composição $g(f(x))$ aplica primeiro $f$ e depois $g$. Essa ordem importa: para $f(x)=2x$ e $g(x)=x+3$, $g(f(1))=5$, mas $f(g(1))=8$. Uma rede neural é, em grande medida, uma composição de funções.
+
+### 2.3 Potências, exponenciais e logaritmos
+
+Uma potência inteira positiva $a^n$ é uma multiplicação repetida. A função exponencial $e^x$ é especial porque sua taxa instantânea de variação é ela própria. O logaritmo natural, $\ln x$, é sua inversa para $x>0$.
+
+$$\ln(ab)=\ln a+\ln b,\qquad \ln(a^k)=k\ln a\quad(a,b>0).$$
+
+O logaritmo permite converter produtos de probabilidades em somas, úteis para evitar valores extremamente pequenos e para formular a perda de modelos de linguagem. A desigualdade $e^z>0$ para todo $z$ real será utilizada na função sigmoid.
+
+### 2.4 Somatórios, conjuntos e demonstrações
+
+O símbolo $\sum_{i=1}^n a_i$ significa $a_1+a_2+\cdots+a_n$. Se $a=(2,3,5)$, a soma é 10. Uma soma ponderada multiplica cada elemento por seu peso antes de somá-los.
+
+$$z=\sum_{i=1}^{n}w_i x_i+b.$$
+
+É essencial compreender o índice $i$: não representa uma multiplicação, mas uma posição variável.
+
+Conjuntos permitem representar coleções sem repetição. A união reúne elementos; a interseção retém os comuns. Uma relação pode associar pares ordenados. Em matemática discreta, essas ideias fundamentam grafos, conjuntos de dados e inferência.
+
+Demonstrações podem ser diretas, por contraposição, por contradição ou por indução. Uma demonstração por indução estabelece um caso base e prova que a validade em $n$ implica validade em $n+1$. Exemplo:
+
+$$1+2+\cdots+n=\frac{n(n+1)}{2}.$$
+
+Caso $n=1$: ambos os membros valem 1. Suponha a fórmula válida para $n$. Ao somar $n+1$, teremos $n(n+1)/2+n+1=(n+1)(n+2)/2$. Logo, a fórmula vale para todo inteiro positivo.
+
+**Exercícios:** (2A) resolva $5x-7=18$ e justifique as operações; (2B) calcule $\sum_{i=1}^4 i^2$; (2C) explique por que a composição não é necessariamente comutativa; (2D) demonstre a fórmula da soma dos primeiros $n$ números ímpares.
+
+**Aplicação:** experimento 0.0.1 — criar operações que traduzam notação matemática em código.
+
+---
+
+## Capítulo 3 — A álgebra linear e a representação
+
+### 3.1 Vetores e dimensão
+
+Um escalar é um valor único. Um vetor de $\mathbb{R}^n$ é uma lista ordenada de $n$ reais. Um vetor pode representar coordenadas geométricas, características de uma observação ou a representação latente de uma palavra. A dimensão expressa quantas coordenadas são necessárias nessa representação, não necessariamente dimensões físicas.
+
+Se $x=(1,2)$ e $y=(3,4)$, então $x+y=(4,6)$ e $2x=(2,4)$. Operações entre vetores exigem convenções dimensionais. O produto interno padrão é
+
+$$x^\top y=\sum_{i=1}^n x_i y_i.$$
+
+Para os vetores anteriores, $1\cdot3+2\cdot4=11$. A norma euclidiana $\|x\|_2=\sqrt{x^\top x}$ mede comprimento. A distância entre vetores é $\|x-y\|_2$. O cosseno entre vetores não nulos é $x^\top y/(\|x\|_2\|y\|_2)$; pode medir alinhamento, mas não prova identidade semântica.
+
+### 3.2 Matrizes e transformações
+
+Uma matriz de $m$ linhas e $n$ colunas pertence a $\mathbb{R}^{m\times n}$. Na convenção de vetores-coluna, $A\in\mathbb{R}^{m\times n}$ transforma $x\in\mathbb{R}^n$ em $Ax\in\mathbb{R}^m$.
+
+$$
+A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\quad x=\begin{pmatrix}2\\1\end{pmatrix},\quad Ax=\begin{pmatrix}4\\10\end{pmatrix}.
+$$
+
+A multiplicação de matrizes deriva de compor transformações. Se $A$ tem forma $m\times n$ e $B$ tem forma $n\times p$, então $AB$ tem forma $m\times p$, e $(AB)_{ij}=\sum_{k=1}^n A_{ik}B_{kj}$. As dimensões internas devem coincidir. Em geral $AB\ne BA$.
+
+Uma transformação linear preserva soma e multiplicação por escalar. $Wx+b$, quando $b\ne0$, é afim, não estritamente linear. A função de uma camada neural tem precisamente essa forma antes da ativação.
+
+### 3.3 Espaços vetoriais, bases e tensores
+
+Um conjunto de vetores linearmente independentes não contém um vetor que possa ser escrito como combinação linear dos demais. Uma base é um conjunto independente que gera o espaço. O posto de uma matriz representa a dimensão de sua imagem; deficiência de posto implica perda de informação sobre algumas direções.
+
+Para uma matriz quadrada, um autovetor não nulo satisfaz $Av=\lambda v$. Nesse caso a transformação mantém sua direção, podendo alterar magnitude e sinal. A decomposição em valores singulares $A=U\Sigma V^\top$ permite investigar direções dominantes e aproximações de posto reduzido.
+
+No aprendizado profundo, **tensor** é frequentemente o nome de um arranjo multidimensional: um lote de 8 sequências de 16 tokens representados por vetores de 32 coordenadas tem forma $(8,16,32)$. O termo matemático mais geral possui significado próprio ligado a transformações e espaços vetoriais; não convém confundir as duas acepções.
+
+### 3.4 Laboratório de implementação
+
+~~~python
+def dot(a, b):
+    if len(a) != len(b):
+        raise ValueError("Dimensões incompatíveis")
+    if not a:
+        raise ValueError("Vetor vazio não admitido neste laboratório")
+    return sum(x * y for x, y in zip(a, b))
+
+
+def matvec(A, x):
+    if not A or not x:
+        raise ValueError("Matriz e vetor precisam de elementos")
+    if any(len(row) != len(x) for row in A):
+        raise ValueError("Forma da matriz incompatível")
+    return [dot(row, x) for row in A]
+
+
+assert dot([1, 2], [3, 4]) == 11
+assert matvec([[1, 2], [3, 4]], [2, 1]) == [4, 10]
+~~~
+
+O código percorre cada linha, verifica a quantidade de colunas e aplica o produto interno. A verificação evita o truncamento silencioso de zip quando as listas têm comprimentos diferentes. A primeira versão usa listas Python para revelar o mecanismo. NumPy poderá posteriormente representar os mesmos objetos em memória de maneira mais eficiente.
+
+**Exercícios:** (3A) compute $(2,-1,4)^\top(3,2,1)$; (3B) multiplique uma matriz $2\times3$ por uma $3\times4$ e indique a forma resultante; (3C) explique por que uma transformação afim com viés não preserva o vetor zero; (3D) adicione testes de entradas inválidas ao laboratório e compare duas implementações.
+
+**Aplicação:** versão 0.0.1 — operações numéricas, formas e testes.
+
+---
+
+## Capítulo 4 — Computação, algoritmos e engenharia
+
+### 4.1 Dados e código
+
+Um algoritmo é uma sequência finita de operações bem definidas para resolver um problema. A programação o expressa em linguagem executável. Uma variável vincula um nome a um dado; funções encapsulam operações; módulos agrupam responsabilidades; contratos definem entradas, saídas e erros.
+
+Python possui inteiros de precisão arbitrária limitada pelos recursos disponíveis, mas seu tipo float geralmente representa números de ponto flutuante de precisão dupla. A expressão 0.1 + 0.2 não é necessariamente exatamente 0.3 em representação binária. Comparamos números aproximados com tolerâncias, não com igualdade indiscriminada.
+
+~~~python
+from math import isclose
+assert isclose(0.1 + 0.2, 0.3, rel_tol=1e-9, abs_tol=1e-12)
+~~~
+
+Uma tolerância relativa controla diferenças proporcionalmente à magnitude; uma absoluta é importante perto de zero. O valor apropriado depende da tarefa.
+
+### 4.2 Complexidade
+
+A notação assintótica $O(g(n))$ descreve um limite superior de crescimento, sob condições adequadas, e não o tempo exato de execução. Somar $n$ números custa $O(n)$ operações. Multiplicar densamente uma matriz $m\times n$ por uma $n\times p$ pelo algoritmo convencional custa $O(mnp)$. Um algoritmo que inspeciona todos os pares de $n$ tokens tem custo quadrático no comprimento.
+
+O custo espacial mede memória adicional utilizada. Para avaliar uma implementação, defina o tamanho da entrada, meça tempo e memória e compare curvas. Mais parâmetros não significam automaticamente melhor inteligência, e mesmo a mesma complexidade pode esconder diferenças grandes de eficiência.
+
+### 4.3 Estruturas de dados
+
+- Lista: sequência indexada, adequada a pequenos vetores.
+- Dicionário/hash: referência rápida aproximada por chave em condições usuais.
+- Fila: primeiro a entrar, primeiro a sair; útil em busca em largura.
+- Pilha: último a entrar, primeiro a sair; útil em travessia e chamadas.
+- Árvore: relações hierárquicas, índices e decomposição.
+- Grafo: nós e arestas, útil para conhecimento, dependências e busca.
+
+Um grafo pode representar proposições como (Athenas, possui, módulo de memória). A estrutura não torna a afirmação verdadeira; é preciso preservar sua procedência.
+
+### 4.4 Engenharia de pesquisa
+
+Organize cada biblioteca em funções pequenas e testáveis, mas sem fragmentação artificial. Cada interface deve declarar tipos, formas, unidades e condições de erro. Testes unitários verificam componentes; integração verifica interação; regressão impede que um comportamento validado seja perdido.
+
+Git registra versões do conteúdo. Um commit descreve uma mudança coerente; uma ramificação isola trabalho; uma revisão identifica consequências. Dados volumosos não devem ser copiados indiscriminadamente ao Git; mantenha manifestos de origem, versão e hash. Sementes controlam fontes de aleatoriedade, mas não garantem reprodutibilidade bit a bit entre plataformas.
+
+**Exercícios:** (4A) por que procurar todos os pares de 100 elementos não é equivalente a visitar cada elemento uma vez? (4B) liste testes normais, extremos e inválidos para dot; (4C) explique a diferença entre uma exceção e um resultado numérico incorreto.
+
+---
+
+## Capítulo 5 — Cálculo e otimização
+
+### 5.1 Limites e continuidade
+
+A derivada nasce do estudo da variação instantânea. Um limite $\lim_{x\to a} f(x)=L$ afirma que as saídas podem ficar arbitrariamente próximas de $L$ quando $x$ se aproxima suficientemente de $a$ (sem exigir $x=a$). Mais rigorosamente: para todo $\varepsilon>0$ existe $\delta>0$ tal que $0<|x-a|<\delta$ implica $|f(x)-L|<\varepsilon$.
+
+Uma função é contínua em $a$ quando seu valor existe e coincide com o limite. Nem toda função contínua é derivável: $|x|$ forma um canto em zero.
+
+### 5.2 Derivada: de onde vem a fórmula
+
+A inclinação de uma secante é a diferença de saídas dividida pela diferença de entradas. Aproximando as duas entradas, obtemos
+
+$$f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}.$$
+
+Para $f(x)=x^2$, expandimos $(x+h)^2=x^2+2xh+h^2$. O quociente torna-se $2x+h$ para $h\ne0$. Tomando o limite, $f'(x)=2x$. A regra não foi decorada: surgiu da definição.
+
+Se $f(x)=x^3$, a expansão dá $3x^2+3xh+h^2$. Logo $f'(x)=3x^2$. Para potências inteiras positivas, o teorema binomial permite a generalização. Outras potências exigem cuidado com o domínio.
+
+### 5.3 Regras e composição
+
+Regra do produto: $(uv)'=u'v+uv'$. Regra da cadeia: se $y=f(g(x))$, então
+
+$$\frac{dy}{dx}=f'(g(x))\,g'(x).$$
+
+Exemplo: $(2x+1)^2$ tem derivada $2(2x+1)\cdot2=8x+4$. A regra da cadeia é central para a retropropagação, porque redes são funções compostas.
+
+A integral definida pode ser construída como limite de somas de Riemann; para condições usuais de continuidade, representa acumulação e área algébrica. Pelo teorema fundamental do cálculo, se $F'=f$ então $\int_a^b f(x)\,dx=F(b)-F(a)$. Exemplo $\int_0^2 2x\,dx=[x^2]_0^2=4$. Derivadas descrevem variação; integrais acumulam variação.
+
+### 5.4 Derivadas parciais, gradientes e jacobianos
+
+Para $f(x,y)=x^2+3xy+y^2$, variamos $x$ mantendo $y$ fixo: $\partial_x f=2x+3y$. Analogamente, $\partial_y f=3x+2y$. O gradiente reúne essas derivadas:
+
+$$\nabla f=(2x+3y,\ 3x+2y)^\top.$$
+
+O gradiente de uma função diferenciável aponta para a direção de maior aumento local na métrica euclidiana, quando não é zero. A matriz jacobiana reúne derivadas parciais das saídas de uma função vetorial. A Hessiana reúne derivadas de segunda ordem de uma função escalar e informa curvatura local.
+
+### 5.5 Otimização e descida do gradiente
+
+Considere $L(w)=(w-3)^2$. Seu mínimo está em $w=3$ e $L'(w)=2(w-3)$. Queremos reduzir a perda, portanto deslocamos o parâmetro contra a derivada:
+
+$$w_{t+1}=w_t-\eta L'(w_t),$$
+
+onde $\eta$ é taxa de aprendizado. Com $w_0=0$ e $\eta=0{,}1$, temos gradiente $-6$, novo peso $0{,}6$ e perda $5{,}76$, menor que 9. Aqui $w_{t+1}-3=(1-2\eta)(w_t-3)$: há convergência para $0<\eta<1$. Essa condição é específica deste exemplo, não universal.
+
+Verificar gradientes numericamente:
+
+$$\frac{\partial L}{\partial w}\approx\frac{L(w+\epsilon)-L(w-\epsilon)}{2\epsilon}.$$
+
+A aproximação central sofre erro de truncamento e arredondamento; $\epsilon$ excessivamente pequeno pode piorar a estimativa por cancelamento. Compare com a derivada analítica em vários pontos.
+
+~~~python
+def loss(w):
+    return (w - 3.0) ** 2
+
+w, eta = 0.0, 0.1
+e = 1e-5
+numeric_grad = (loss(w + e) - loss(w - e)) / (2 * e)
+analytic_grad = 2 * (w - 3.0)
+assert abs(numeric_grad - analytic_grad) < 1e-6
+w -= eta * analytic_grad
+~~~
+
+**Exercícios:** (5A) derive $x^3$ pela definição; (5B) derive $(3x-2)^2$ pela cadeia; (5C) calcule a segunda atualização de $w$ no exemplo; (5D) investigue $\eta=1{,}1$: o que ocorre e por quê? (5E) calcule $\int_0^3 x^2 dx$.
+
+**Aplicação:** 0.0.3 — gradientes analíticos, diferenças finitas e regressão.
+
+---
+
+## Capítulo 6 — Probabilidade, estatística e informação
+
+### 6.1 Incerteza
+
+Uma variável aleatória associa resultados de um experimento a valores numéricos. Uma distribuição atribui probabilidades a eventos. Para eventos mutuamente exclusivos, a probabilidade da união é a soma. Para uma variável discreta, a soma das probabilidades possíveis é 1.
+
+A esperança $\mathbb E[X]=\sum_x xP(X=x)$ é uma média ponderada. A variância $\mathbb E[(X-\mathbb E[X])^2]$ mede dispersão quadrática. Não é uma probabilidade. Em uma moeda justa, representando cara por 1 e coroa por 0, a esperança é 0,5 e a variância é 0,25.
+
+### 6.2 Condicionamento e Bayes
+
+Para $P(B)>0$, $P(A\mid B)=P(A\cap B)/P(B)$. Pela simetria da interseção,
+
+$$P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}.$$
+
+É o teorema de Bayes: atualiza a probabilidade de uma hipótese à luz de uma observação. Se uma hipótese vale 10% a priori, um sinal aparece em 80% dos casos dessa hipótese e em 20% dos demais, então $P(H\mid S)=0{,}08/(0{,}08+0{,}18)\approx30{,}77\%$. A evidência não torna a hipótese certa.
+
+### 6.3 Amostragem, inferência e generalização
+
+Uma amostra é apenas parte da população. Erros observados nela não são necessariamente iguais aos erros na população. Um intervalo de confiança frequentista de 95% refere-se à cobertura do procedimento em repetições, não a uma probabilidade posterior de 95% do parâmetro fixo. Um resultado com poucos exemplos não sustenta afirmações amplas.
+
+Separar dados em treino, validação e teste é indispensável para investigar generalização. Treino ajusta parâmetros; validação escolhe hiperparâmetros; teste estima desempenho em dados mantidos fora das decisões. Ajustar o modelo reiteradamente ao teste transforma esse conjunto em validação.
+
+### 6.4 Entropia e entropia cruzada
+
+Para distribuição discreta $p$, a entropia em bits é
+
+$$H(p)=-\sum_i p_i\log_2 p_i,$$
+
+com convenção $0\log0=0$. Uma moeda justa tem entropia de 1 bit; uma moeda determinística, 0. A entropia cruzada entre distribuição verdadeira $p$ e previsão $q$ é $-\sum_i p_i\ln q_i$, em nats quando usamos logaritmo natural. Uma previsão que atribui probabilidade pequena ao evento observado recebe penalidade alta.
+
+Para uma observação de classe correta $k$, a perda é $-\ln q_k$. Se $q_k=0{,}9$, a perda é aproximadamente 0,105; se $q_k=0{,}1$, é aproximadamente 2,303.
+
+A divergência de Kullback–Leibler é $D_{KL}(p\|q)=\sum_i p_i\ln(p_i/q_i)$ sob as condições de suporte adequadas. É não negativa e geralmente não simétrica; mede diferença entre distribuições, mas não é uma distância métrica.
+
+**Exercícios:** (6A) compute a esperança de um dado comum; (6B) refaça o cálculo de Bayes sem olhar a fórmula; (6C) compare as perdas de previsões 0,8 e 0,2 para a classe observada; (6D) explique por que um corpus de teste com trechos duplicados do treino invalida parte da avaliação.
+
+---
+
+## Capítulo 7 — O neurônio artificial
+
+### 7.1 Modelo matemático
+
+Um neurônio artificial simples calcula uma transformação afim seguida de uma função de ativação:
+
+$$z=w^\top x+b=\sum_i w_i x_i+b,\qquad \hat y=f(z).$$
+
+$w$ é o vetor de pesos, $x$ representa a entrada e $b$ é o viés. O viés permite deslocar a fronteira de decisão. Os pesos não são "palavras" nem regras explícitas; são parâmetros ajustáveis que influenciam a saída.
+
+Para $x=(0{,}8,0{,}4)$, $w=(0{,}6,-0{,}3)$ e $b=0{,}1$, $z=0{,}48-0{,}12+0{,}1=0{,}46$. A sigmoid é
+
+$$\sigma(z)=\frac{1}{1+e^{-z}},$$
+
+e sua saída é aproximadamente 0,6130. Ela mapeia reais no intervalo aberto $(0,1)$. Isso não significa que qualquer saída sigmoid seja automaticamente uma probabilidade calibrada.
+
+### 7.2 Derivação da sigmoid
+
+Reescreva $\sigma(z)=(1+e^{-z})^{-1}$. Pela regra da cadeia,
+
+$$\sigma'(z)=\frac{e^{-z}}{(1+e^{-z})^2}=\sigma(z)(1-\sigma(z)).$$
+
+Quando $z$ é muito positivo ou muito negativo, a derivada tende a zero. Em redes profundas isso pode contribuir para gradientes muito pequenos.
+
+Outras funções: $\operatorname{ReLU}(z)=\max(0,z)$, não derivável em zero (implementações escolhem um subgradiente ou convenção); $\tanh(z)$, com saída em $(-1,1)$; e softmax, que normaliza um vetor de pontuações em uma distribuição.
+
+### 7.3 Laboratório de neurônio
+
+~~~python
+from math import exp, isclose
+
+def sigmoid(z):
+    # As duas formas são equivalentes matematicamente.
+    # Esta divisão evita exp de valores positivos muito grandes.
+    if z >= 0:
+        return 1.0 / (1.0 + exp(-z))
+    e = exp(z)
+    return e / (1.0 + e)
+
+def neuron(x, w, b):
+    if len(x) != len(w) or not x:
+        raise ValueError("Dimensões inválidas")
+    z = sum(x_i * w_i for x_i, w_i in zip(x, w)) + b
+    return sigmoid(z)
+
+assert isclose(neuron([.8, .4], [.6, -.3], .1), .6130141761,
+               rel_tol=1e-8)
+assert sigmoid(0) == .5
+assert 0.0 <= sigmoid(-1000) <= sigmoid(1000) <= 1.0
+~~~
+
+Em precisão finita, valores extremos podem arredondar para 0 ou 1. Essa é uma questão numérica, distinta do intervalo matemático aberto. Não calcularemos logaritmos dessas probabilidades arredondadas de maneira ingênua durante o treinamento.
+
+### 7.4 Perceptron e fronteira
+
+Um classificador linear decide uma classe pelo sinal de $w^\top x+b$. O algoritmo perceptron atualiza pesos quando erra uma classificação. Converge sob hipóteses de separabilidade linear, não para qualquer conjunto de dados.
+
+XOR associa 1 a $(0,1)$ e $(1,0)$ e 0 a $(0,0)$ e $(1,1)$. Uma única fronteira reta não separa esses quatro pontos. Essa limitação motiva camadas não lineares.
+
+**Exercícios:** (7A) calcule a soma ponderada de $(1,3)$ com pesos $(-2,1)$ e viés 0; (7B) derive $\sigma'(z)$ e avalie em zero; (7C) explique por que o viés modifica a fronteira de decisão; (7D) proponha testes de estabilidade.
+
+---
+
+## Capítulo 8 — Aprendizado de máquina
+
+### 8.1 Aprendizado e função de perda
+
+Aprendizado consiste em ajustar parâmetros em função dos dados e de um critério objetivo. Um programa que devolve todas as respostas memorizadas não demonstra capacidade de generalização. Precisamos distinguir parâmetros aprendidos (pesos) de hiperparâmetros escolhidos pelo pesquisador (taxa de aprendizado, tamanho da camada etc.).
+
+No aprendizado supervisionado, há exemplos com alvos. No não supervisionado, procura-se regularidades sem alvos externos específicos. No auto-supervisionado, o próprio dado fornece o alvo (como prever o próximo token). No aprendizado por reforço, um agente seleciona ações e recebe recompensas, procurando otimizar um retorno esperado.
+
+### 8.2 Regressão linear
+
+Se $\hat y=wx+b$, o erro quadrático médio (MSE) para $n$ observações é
+
+$$L(w,b)=\frac1n\sum_{i=1}^n(wx_i+b-y_i)^2.$$
+
+Derivando cada termo:
+
+$$\frac{\partial L}{\partial w}=\frac2n\sum_i x_i(wx_i+b-y_i),\qquad
+\frac{\partial L}{\partial b}=\frac2n\sum_i(wx_i+b-y_i).$$
+
+Os pesos são ajustados simultaneamente com os gradientes calculados no mesmo estado.
+
+~~~python
+pairs = [(0., 1.), (1., 3.), (2., 5.)]
+w, b, eta = 0., 0., 0.05
+
+for epoch in range(1000):
+    n = len(pairs)
+    errors = [(w*x+b-y, x) for x, y in pairs]
+    dw = 2 * sum(err*x for err, x in errors) / n
+    db = 2 * sum(err for err, _ in errors) / n
+    w, b = w-eta*dw, b-eta*db
+
+assert abs(w-2) < 1e-3 and abs(b-1) < 1e-3
+~~~
+
+Os dados foram construídos por $y=2x+1$, logo conhecemos o alvo. O experimento verifica capacidade numérica de aprender essa relação; seria insuficiente para avaliar generalização em dados ruidosos. O próximo trabalho é reservar observações inéditas e adicionar ruído controlado.
+
+### 8.3 Classificação, perda e métricas
+
+Para classificação binária, a entropia cruzada de uma amostra com rótulo $y\in\{0,1\}$ e previsão $p$ é
+
+$$L=-[y\ln p+(1-y)\ln(1-p)].$$
+
+Uma implementação robusta calcula a perda diretamente dos logits, evitando logaritmos de valores arredondados a zero. Um limiar de 0,5 pode transformar previsões em classes, embora o limiar deva depender do custo dos erros e da validação.
+
+A matriz de confusão contabiliza verdadeiros positivos, falsos positivos, verdadeiros negativos e falsos negativos. Precisão $TP/(TP+FP)$ e revocação $TP/(TP+FN)$ respondem a perguntas diferentes; F1 é a média harmônica de ambas (quando os denominadores estão definidos). Acurácia pode ser enganosa com classes muito desequilibradas.
+
+### 8.4 Regularização e sobreajuste
+
+Um modelo com erro pequeno no treino e erro grande no teste pode estar sobreajustado. Regularização L2, parada antecipada e arquitetura adequada podem ajudar; nenhuma solução é universal. A função objetivo regularizada pode assumir $L+\lambda\sum_j w_j^2$. O gradiente inclui $2\lambda w_j$.
+
+**Exercícios:** (8A) compute MSE para alvos $(1,3)$ e previsões $(2,1)$; (8B) explique o que é um baseline; (8C) proponha uma divisão de 100 amostras e descreva como impedir duplicatas entre os conjuntos; (8D) explique a razão de um modelo memorizar e não generalizar.
+
+---
+
+## Capítulo 9 — Redes profundas e retropropagação
+
+### 9.1 Composição de camadas
+
+Adotando vetores-coluna, uma camada $l$ computa
+
+$$z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)},\qquad a^{(l)}=f^{(l)}(z^{(l)}).$$
+
+Se todas as ativações forem identidades, a composição das camadas é afim, independentemente da profundidade. Portanto duas camadas afins sem não linearidade não conseguem solucionar XOR como classificador linear.
+
+### 9.2 Uma demonstração mínima de retropropagação
+
+Considere $h=\sigma(w_1x+b_1)$, $\hat y=w_2h+b_2$ e $L=\tfrac12(\hat y-y)^2$. A cadeia de derivadas fornece
+
+$$
+\frac{\partial L}{\partial w_2}=(\hat y-y)h,\qquad
+\frac{\partial L}{\partial w_1}=(\hat y-y)w_2h(1-h)x.
+$$
+
+Para $x=1$, pesos 1, vieses 0, alvo 1, temos $h\approx0{,}73106$ e $\hat y-y\approx-0{,}26894$. O gradiente de $w_2$ é aproximadamente -0,19661; o de $w_1$, -0,05288. Descendo o gradiente, os pesos aumentam nesse exemplo.
+
+A retropropagação é um procedimento eficiente para computar derivadas reutilizando resultados intermediários. Não é sinônimo de otimização: o gradiente informa sensibilidade; o otimizador decide como mudar parâmetros.
+
+### 9.3 Otimizadores, inicialização e fluxo de gradientes
+
+Descida de gradiente em lote usa todos os exemplos; métodos estocásticos usam amostras ou minibatches. Momentum acumula direção de atualização; Adam estima momentos de primeira e segunda ordem dos gradientes e aplica correções de viés. Antes de implementar Adam, estudaremos suas recorrências e compararemos com SGD em problema controlado.
+
+Inicializar todos os pesos de uma mesma camada com valores idênticos pode preservar simetrias e dificultar que neurônios desenvolvam funções diferentes. Inicializações aleatórias adequadas às dimensões ajudam a controlar a escala das ativações. Gradientes podem explodir ou desaparecer; normalização, inicialização e arquitetura influenciam o fenômeno.
+
+### 9.4 Laboratório XOR
+
+O XOR pode ser representado exatamente em entradas binárias com uma rede pequena usando ReLU:
+
+$$h_1=\max(0,x_1+x_2),\quad h_2=\max(0,x_1+x_2-1),\quad \hat y=h_1-2h_2.$$
+
+| Entrada | $h_1$ | $h_2$ | Saída |
+|---|---:|---:|---:|
+| (0,0) | 0 | 0 | 0 |
+| (0,1) | 1 | 0 | 1 |
+| (1,0) | 1 | 0 | 1 |
+| (1,1) | 2 | 1 | 0 |
+
+Isto é uma construção manual, não evidência de aprendizado. O verdadeiro experimento inicializará parâmetros aleatórios, calculará gradientes, treinará e comparará a rede a um classificador linear.
+
+**Exercícios:** (9A) derive os gradientes dos vieses no exemplo; (9B) mostre algebricamente por que a composição de duas transformações afins é afim; (9C) compute o XOR manual para as quatro entradas; (9D) defina um teste de diferença finita por parâmetro.
+
+---
+
+## Capítulo 10 — Lógica, memória e inferência
+
+### 10.1 Proposições
+
+Uma proposição possui valor de verdade no modelo lógico adotado. Na lógica clássica, $\neg P$ é negação; $P\land Q$ é conjunção; $P\lor Q$ é disjunção; $P\to Q$ é implicação material, falsa apenas quando antecedente é verdadeiro e consequente falso.
+
+Modus ponens: de $P$ e $P\to Q$, conclui-se $Q$. Não se pode concluir $P$ apenas porque $Q$ é verdadeiro. Esse erro é a afirmação do consequente.
+
+### 10.2 Predicados e quantificação
+
+Predicados descrevem propriedades e relações. $\forall x(P(x)\to Q(x))$ afirma que todo elemento com propriedade $P$ também tem propriedade $Q$. $\exists x P(x)$ afirma existência de ao menos um elemento com a propriedade. Com fatos e regras apropriadas, pode-se aplicar uma regra geral a um indivíduo.
+
+### 10.3 Inferência computacional
+
+Encadeamento progressivo parte de fatos conhecidos e aplica regras até atingir o objetivo ou um ponto fixo. Encadeamento regressivo parte da conclusão desejada e procura premissas que a sustentem. No caso finito de regras simples abaixo, o conjunto de fatos só cresce e a busca termina porque não existem infinitas consequências possíveis.
+
+~~~python
+def infer(facts, rules):
+    known = set(facts)
+    while True:
+        new = {conclusion for premises, conclusion in rules
+               if set(premises).issubset(known)} - known
+        if not new:
+            return known
+        known.update(new)
+
+rules = [
+    (["numero", "inteiro_positivo"], "natural_positivo"),
+    (["natural_positivo"], "racional"),
+]
+assert "racional" in infer({"numero", "inteiro_positivo"}, rules)
+~~~
+
+Este mecanismo opera com símbolos proposicionais fixos; não é um solucionador geral da lógica de predicados. Tampouco trata negação, prioridade de regras ou contradições. O experimento futuro deverá acrescentar representação de origem, condições e estado desconhecido.
+
+### 10.4 Memória e conhecimento
+
+A memória pode ser persistente (registros em disco), de trabalho (contexto atual), associativa (recuperação aproximada) ou paramétrica (informação distribuída nos pesos). Guardar informação em arquivo não equivale a treinar um modelo. Recuperar um fato não demonstra que ele foi compreendido.
+
+Athenas deverá distinguir afirmações observadas, inferidas, contestadas e desconhecidas. Uma memória científica registra objeto, fonte, data, confiança e revisão. Uma ausência em um catálogo incompleto não justifica concluir a falsidade do fato.
+
+**Exercícios:** (10A) diferencie modus ponens de afirmação do consequente; (10B) proponha uma cadeia de três regras e mostre as inferências; (10C) explique por que duas fontes conflitantes não devem ser fundidas em um único fato sem revisão.
+
+---
+
+## Capítulo 11 — Linguagem natural e modelos de linguagem
+
+### 11.1 Linguagem, significado e representação
+
+Linguística computacional investiga como formalizar aspectos da linguagem. Morfologia estuda constituição das palavras; sintaxe, suas relações estruturais; semântica, significados; pragmática, intenção em contexto. "Bicha", por exemplo, pode designar fila em Portugal e carregar outros sentidos no Brasil. A sequência de caracteres é a mesma, mas a interpretação exige contexto e conhecimento da situação.
+
+### 11.2 Tokenização
+
+Um tokenizador transforma texto em unidades e índices. Caracteres, bytes, palavras e subpalavras são escolhas distintas. Um tokenizador por palavra pode ter vocabulário grande e enfrentar palavras desconhecidas. Um tokenizador por caracteres possui vocabulário menor, mas sequências mais longas.
+
+Byte-pair encoding (BPE), em sua forma clássica aplicada a tokenização, aprende fusões sucessivas de pares frequentes de unidades em um corpus de treino. Athenas deverá construir seu próprio vocabulário e regras de fusão ou estudar uma alternativa; nenhum tokenizador já treinado será incorporado.
+
+Cuidados: Unicode, normalização, quebras de linha, marcadores especiais, reversibilidade e tratamento de unidades desconhecidas. Dividir os dados antes de ajustar o tokenizador evita vazamento de informações.
+
+### 11.3 Modelagem probabilística
+
+Pela regra da cadeia da probabilidade,
+
+$$P(t_1,\ldots,t_n)=\prod_{i=1}^n P(t_i\mid t_1,\ldots,t_{i-1}).$$
+
+Um modelo de linguagem autorregressivo estima essas distribuições condicionais. Um unigram model ignora contexto; bigram usa apenas o token anterior. Embora simples, bigramas constituem um excelente baseline.
+
+~~~python
+from collections import Counter, defaultdict
+
+def fit_bigrams(sequences):
+    counts = defaultdict(Counter)
+    for tokens in sequences:
+        seq = ["<BOS>", *tokens, "<EOS>"]
+        for prev, nxt in zip(seq, seq[1:]):
+            counts[prev][nxt] += 1
+    return counts
+
+def prob_next(counts, prev, nxt, vocabulary, alpha=1.0):
+    if nxt not in vocabulary or alpha <= 0:
+        raise ValueError("Token ou suavização inválida")
+    row = counts.get(prev, {})
+    return ((row.get(nxt, 0) + alpha)
+            / (sum(row.values()) + alpha * len(vocabulary)))
+~~~
+
+Com um vocabulário de saídas contendo todos os tokens possíveis (inclusive EOS, mas não BOS), a suavização aditiva atribui probabilidades não nulas a pares não vistos. Esse modelo não compreende textos como um leitor humano; apenas estima regularidades locais.
+
+### 11.4 Embeddings e avaliação
+
+Uma matriz de embeddings $E\in\mathbb{R}^{V\times d}$ associa cada token do vocabulário de tamanho $V$ a um vetor de dimensão $d$. Os vetores poderão ser inicializados e aprendidos com os demais parâmetros do modelo. Não constituem um dicionário inequívoco de conceitos.
+
+A perplexidade de um modelo em $N$ tokens é
+
+$$\operatorname{PPL}=\exp\left(-\frac1N\sum_{i=1}^N\ln P_\theta(t_i\mid t_{<i})\right).$$
+
+Perplexidade menor indica melhor previsão no conjunto avaliado, com o mesmo protocolo e tokenização. Não garante factualidade, raciocínio ou qualidade artística. Comparar perplexidades entre tokenizações diferentes diretamente pode ser enganoso.
+
+Na geração, escolhemos o próximo token a partir da distribuição e o acrescentamos à sequência. Temperatura positiva divide logits antes do softmax; valores menores concentram a distribuição e valores maiores a tornam mais dispersa. Isso altera amostragem, não necessariamente a qualidade do modelo.
+
+**Exercícios:** (11A) represente uma frase em tokens de caractere e de palavra; (11B) explique a suavização; (11C) calcule a probabilidade de dois tokens condicionais com probabilidades 0,5 e 0,25; (11D) por que fluência não demonstra verdade?
+
+---
+
+## Capítulo 12 — Atenção e Transformers
+
+### 12.1 O problema de contexto
+
+Um bigrama não distingue adequadamente dependências entre palavras distantes. Redes recorrentes mantêm estado sequencial; mecanismos de atenção permitem que posições ponderem representações de outras posições. Um Transformer emprega atenção e outras operações, mas não é somente uma camada de atenção.
+
+Para uma matriz $X$ de $T$ tokens por dimensão $d$, calculamos projeções treináveis:
+
+$$Q=XW_Q,\quad K=XW_K,\quad V=XW_V.$$
+
+Na convenção usada aqui, cada linha é um token. Se as dimensões de consultas e chaves forem $d_k$, o produto $QK^\top$ tem forma $T\times T$. A atenção escalada é
+
+$$\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.$$
+
+Softmax atua por linha. $M$ é uma máscara aplicada aos escores antes de normalizar, por exemplo com $-\infty$ nas posições futuras proibidas. O fator $\sqrt{d_k}$ reduz a sensibilidade dos escores ao crescimento da dimensão sob hipóteses usuais sobre as variáveis.
+
+### 12.2 Softmax e estabilidade
+
+$$s_i=\frac{e^{z_i}}{\sum_j e^{z_j}}.$$
+
+Subtrair o máximo dos logits não modifica o resultado, pois o fator exponencial comum cancela. Para logits $(1,2)$, a distribuição é aproximadamente $(0{,}269,0{,}731)$.
+
+~~~python
+from math import exp
+
+def softmax(values):
+    if not values:
+        raise ValueError("Logits vazios")
+    m = max(values)
+    e = [exp(v-m) for v in values]
+    total = sum(e)
+    return [v/total for v in e]
+~~~
+
+Este exemplo supõe logits finitos. Em uma versão com mascaramento, devemos assegurar pelo menos uma posição válida por linha, pois uma linha completamente mascarada exigiria tratamento especial.
+
+### 12.3 Exemplo manual de atenção causal
+
+Suponha duas posições e escores, antes da máscara:
+
+$$S=\begin{pmatrix}1&2\\0&0\end{pmatrix}.$$
+
+Para predição autorregressiva, a primeira posição não pode consultar a segunda. Com máscara causal, os pesos da primeira linha são $(1,0)$; da segunda, $(0{,}5,0{,}5)$. Se os valores forem $V=((2,0),(0,4))$, a atenção resulta em $((2,0),(1,2))$. Isso demonstra como a máscara evita acesso ao futuro durante treinamento.
+
+### 12.4 Bloco completo
+
+Um modelo Transformer autorregressivo contém, tipicamente, embeddings, informação de posição, blocos de autoatenção causal (às vezes multi-head), camadas feed-forward com ativação não linear, conexões residuais, normalização e projeção final para logits de vocabulário. A ordenação e as variantes desses elementos são decisões arquitetônicas.
+
+Em atenção multi-head, diferentes projeções aprendem representações com subespaços distintos e as saídas são concatenadas e projetadas. Atenção densa convencional requer escores de ordem $T^2$ e custo de multiplicação de ordem $T^2d$ quando a dimensão relevante é $d$. Otimizações de implementação podem reduzir memória ou modificar esse custo, mas deverão ser mensuradas.
+
+### 12.5 Treinamento do zero
+
+O primeiro Transformer próprio deverá ser pequeno, com configuração explícita: vocabulário, dimensão, número de cabeças, camadas, contexto, lote e etapas. A inicialização deve ser própria. O alvo é prever tokens deslocados em uma posição, usando apenas contexto permitido. Serão avaliados gradientes, proteção causal, custos, perdas e comparação com modelos probabilísticos simples. Não vamos supor que um Transformer pequeno tenha capacidade conversacional comparável a sistemas comerciais.
+
+**Exercícios:** (12A) se $T=5$ e $d_k=4$, indique a forma de $QK^\top$; (12B) explique por que subtrair o máximo antes do softmax preserva a saída; (12C) calcule os pesos de uma linha com três escores iguais; (12D) desenhe a máscara causal $4\times4$; (12E) explique por que dobrar o contexto quadruplica o número de pares na atenção densa.
+
+---
+
+## Capítulo 13 — Arquitetura cognitiva e crítica
+
+### 13.1 A independência do núcleo
+
+Uma arquitetura modular não precisa ser uma sociedade de agentes. Athenas Zero é concebida como uma inteligência experimental cujas partes podem usar representações distintas e colaborar através de contratos. Um componente de memória não é uma segunda personalidade; um validador não é necessariamente um modelo neural.
+
+Planejamento transforma objetivos em ações ordenadas e verifica precondições. Em tarefas pequenas, busca em grafos pode bastar. Um algoritmo de busca em largura encontra caminho de menor número de arestas em grafo sem pesos, sob condições usuais. Para custos variados não negativos, Dijkstra é uma alternativa; A* usa heurística admissível para estudar eficiência e optimalidade.
+
+### 13.2 Uma inteligência crítica e criativa
+
+Crítica não significa multiplicar objeções. A crítica útil identifica omissões, conflitos, consequências e alternativas. A criação útil preserva restrições e explora graus de liberdade. A avaliação deve distinguir evidência constatada, hipótese plausível e preferência estética.
+
+Considere um pedido com dois produtos: continuar quatro versos na mesma voz e inventar um segundo poema com a mesma essência sem repetir a abordagem. A primeira entrega mede fidelidade; a segunda, novidade conceitual e preservação de essência. Um único poema refinado não cumpre ambos os objetivos.
+
+Uma especificação inicial para verificação algorítmica é representar tarefas como uma lista de entregas obrigatórias, restrições duras, preferências e critérios. A checagem pode usar regras exatas quando disponíveis; avaliação semântica e criativa é mais difícil e exigirá exemplos, rubricas e julgamento humano. Não basta escrever "módulo crítico" no diagrama.
+
+### 13.3 Avaliação por ablação
+
+Para investigar se um módulo realmente acrescenta valor, compare um sistema completo e uma variante sem o módulo, conservando tanto quanto possível dados, orçamento e protocolo. Repita com sementes distintas quando houver aleatoriedade. Meça também o custo: uma melhoria de 1% pode não justificar dez vezes a latência.
+
+Exemplo de rubrica de instruções compostas (0 a 2 por critério): cobertura de cada entrega, respeito a restrições, validade técnica e originalidade. Defina previamente exemplos e descrições de cada nível; inclua medição de consistência entre avaliadores quando possível. Evite confundir aprovação pessoal com generalização.
+
+### 13.4 Ferramentas e autonomia operacional
+
+Quando a inteligência executar ações, seu plano deverá ser distinto da autorização. Ferramentas exigem contratos, escopo de permissões, limites de recursos, registro de ações e validação das entradas. Acesso aberto a dados ou comandos não indica inteligência superior. Nesta fase, nenhuma ferramenta autônoma externa é necessária.
+
+**Exercícios:** (13A) decomponha uma tarefa de software em finalidade, entregáveis, limites e liberdade criativa; (13B) crie um contraexemplo em que uma revisão crítica piore um resultado correto; (13C) proponha um experimento por ablação para memória; (13D) explique por que passar testes unitários não garante qualidade de produto.
+
+---
+
+## Capítulo 14 — Treinamento, avaliação e pesquisa
+
+### 14.1 O custo de aprender
+
+Treinar do zero exige dados, operações computacionais, memória e tempo. Um modelo com $P$ parâmetros de 32 bits necessita de aproximadamente $4P$ bytes só para armazenar os pesos. Um milhão de parâmetros FP32 ocupa aproximadamente 4 MB decimais. Durante o treinamento, gradientes, estados do otimizador, ativações, buffers e cópias demandam memória adicional.
+
+Adam convencional mantém dois estados por parâmetro; com pesos, gradientes e ambos os estados em FP32, o subtotal é cerca de $16P$ bytes, antes de ativações e outros componentes. A capacidade de treinamento não pode ser estimada só pelo número de parâmetros.
+
+Um modelo com poucos parâmetros ainda pode ser caro se processar muitos dados e longas sequências. GPUs aceleram certas multiplicações em paralelo. Precisão reduzida pode melhorar eficiência, mas exige cuidado com estabilidade; não iniciaremos por otimização prematura.
+
+### 14.2 Dados, licenças e preparação
+
+Dados sintéticos controlados são excelentes para verificar mecanismos iniciais. Para linguagem natural, o corpus precisa de manifesto com origem, licença, hash, formato, método de limpeza, volume, divisão de conjuntos e regras de uso. Não treinar em segredos, dados pessoais sem autorização ou conteúdo cuja licença não permita o uso pretendido.
+
+Evite contaminação entre as divisões. Reserve um conjunto de teste que não seja usado repetidamente para escolher a arquitetura. Quando houver múltiplas variantes, estabeleça orçamento comparável. Em modelos de linguagem, depender apenas de dados semelhantes aos do treino impede avaliar extrapolação.
+
+### 14.3 Experimento científico
+
+Uma hipótese deve poder falhar. "O núcleo é inteligente" não define teste. "Uma rede com camada oculta reduz o erro no XOR em relação ao perceptron, sob estas condições" é testável.
+
+Um relatório inclui pergunta, hipóteses, mecanismo, ambiente, dados, baseline, procedimento, resultados, incerteza, limitações e interpretação. Uma tabela de resultados vazia é preferível a dados inventados.
+
+| Métrica planejada | Baseline | Variante | Diferença | Estado |
+|---|---|---|---|---|
+| Exatidão no XOR | — | — | — | Não executado |
+| Perda final de validação | — | — | — | Não executado |
+| Tempo de treino | — | — | — | Não executado |
+
+Para testar regressão, a solução analítica é um baseline natural. Para linguagem, use unigramas e bigramas treinados sob condições comparáveis. Para inferência, use conjuntos gerados de regras com respostas conhecidas. Para criação textual, use rubricas humanas explícitas e não apenas métricas automáticas.
+
+### 14.4 Reprodutibilidade e portfólio
+
+Uma experiência reproduzível informa versão do código, versão do interpretador e dependências, hardware, comandos, origem e divisão dos dados, configuração, semente, métricas e artefatos produzidos. O histórico não deve omitir resultados negativos.
+
+A partir dos módulos, prepare relatórios de pesquisa pequenos que demonstrem habilidades: implementação, análise matemática, comparação experimental, testes e comunicação. Em entrevistas, explicar um gradiente ou um erro de generalização é mais significativo do que apresentar um chatbot sem conhecer seus mecanismos.
+
+**Exercícios:** (14A) estime o subtotal FP32 de pesos, gradientes e dois estados Adam para 5 milhões de parâmetros; (14B) explique a diferença entre validação e teste; (14C) escreva uma hipótese refutável sobre o modelo de linguagem; (14D) elabore um plano de reprodução.
+
+---
+
+## Capítulo 15 — Trilha avançada e formação profissional
+
+### 15.1 Currículo e pré-requisitos
+
+O presente volume fornece uma primeira exposição fundamentada, não um substituto de todas as disciplinas universitárias. A progressão a seguir exige estudo dedicado e implementação. A duração dependerá do diagnóstico e da disponibilidade; a ordem de dependências é mais importante que um calendário rígido.
+
+| Unidade posterior | Fundamentos exigidos | Conteúdo a aprofundar | Evidência de domínio |
+|---|---|---|---|
+| Matemática elementar e pré-cálculo | Aritmética | Equações, desigualdades, exponenciais, logaritmos, trigonometria, funções e gráficos | Resolver e justificar problemas inéditos |
+| Cálculo I | Álgebra e funções | Limites rigorosos, continuidade, diferenciação e integração; teoremas do valor médio e fundamental | Demonstrações e modelagem de taxa de variação |
+| Cálculo II | Cálculo I | Técnicas de integração, sequências, séries, Taylor, convergência | Justificar critérios de convergência e aproximação |
+| Cálculo multivariável e vetorial | Cálculo I, vetores | Gradiente, jacobiano, Hessiana, integrais múltiplas, divergência, rotacional e teoremas integrais | Derivar gradientes de funções vetoriais e otimizar com restrições |
+| Álgebra linear rigorosa | Álgebra | Espaços, bases, sistemas, transformações, espectro, SVD, mínimos quadrados | Implementar operações e decomposições; provar propriedades |
+| Análise real | Cálculo e lógica | Completude, convergência, continuidade uniforme e séries de funções | Demonstrar resultados com quantificadores |
+| Equações diferenciais | Cálculo e álgebra linear | EDOs, sistemas, estabilidade; introdução a EDPs | Resolver e simular sistemas dinâmicos |
+| Probabilidade e estatística | Cálculo e conjuntos | Distribuições, variáveis conjuntas, LLN, CLT, estimação, Bayes e inferência | Quantificar incerteza e avaliar experimentos |
+| Métodos numéricos | Cálculo e álgebra linear | Condicionamento, erros, solução de sistemas, diferenciação e integração numéricas | Comparar estabilidade e erro de algoritmos |
+| Matemática discreta e lógica | Álgebra | Combinatória, grafos, provas, lógica proposicional e predicados | Implementar busca e inferência |
+| Otimização avançada | Cálculo multivariável | Convexidade, Lagrange, KKT, SGD, momentum, Adam, regularização | Derivar e comparar otimizadores |
+| Ciência da computação | Programação | Estruturas de dados, complexidade, sistemas, arquitetura, bancos de dados, concorrência | Construir programas testáveis e medir eficiência |
+| ML clássico | Estatística e otimização | Regressões, árvores, k-NN, SVM, PCA, clustering, avaliação | Implementar baselines, comparar e justificar escolhas |
+| Deep learning | Álgebra linear e cálculo | MLP, CNN, RNN, normalização, inicialização, autodiff, treinamento | Implementar backprop e treinar modelos próprios |
+| Linguística e NLP | Probabilidade, programação | Morfologia, sintaxe, semântica, corpora, tokenizadores, embeddings, modelos sequenciais | Construir tokenizador e modelo de linguagem |
+| Transformers e pós-treino | Deep learning, NLP | Atenção, posição, máscaras, pré-treinamento autorregressivo, ajuste por instruções, avaliação e preferências | Treinar modelo próprio pequeno e medir seu comportamento |
+| Aprendizado por reforço | Probabilidade, sistemas | Processos de decisão de Markov, Bellman, exploração, políticas e valor | Resolver ambiente sintético com baseline |
+| MLOps e engenharia de IA | Software, ML | Dados, rastreamento de experimentos, checkpoints, monitoramento, segurança e implantação | Pipeline reproduzível, análise de recursos e documentação |
+| Tópicos de pesquisa | Disciplinas anteriores | Teoria da informação, causalidade, aprendizado neuro-simbólico, interpretabilidade e arquiteturas cognitivas | Protocolo de pesquisa, ablação e relatório crítico |
+
+Análise complexa, teoria de grupos, topologia, geometria diferencial, cálculo tensorial e análise funcional poderão constituir uma trilha matemática adicional, sobretudo para formação científica abrangente. Não são pré-requisitos universais do primeiro modelo de linguagem, mas não devem ser excluídos do projeto educacional.
+
+### 15.2 Método de estudo de cada ciclo
+
+1. Leia o capítulo, identifique símbolos e reconstrua uma definição em suas palavras.
+2. Resolva um exemplo manual, antes de observar o programa.
+3. Acompanhe a implementação realizada pelo assistente, questionando as escolhas.
+4. Preveja a saída para um caso novo; compare com a saída real quando o código for executado.
+5. Leia o teste que valida a propriedade e proponha um teste que possa fazê-lo falhar.
+6. Registre o conceito aprendido e uma limitação no diário do projeto.
+
+Não se exige que o estudante escreva todo o código. Exige-se que possa explicar como ele funciona, localizar falhas e identificar o que seria necessário para reproduzir o resultado. A autonomia progressiva será avaliada por problemas novos, não pela quantidade de páginas lidas.
+
+### 15.3 Primeiro ciclo dirigido: 0.0.1
+
+**Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
+
+O assistente deverá criar o núcleo numérico e seus testes, explicar cada componente, executar os testes e registrar evidências reais. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. Após isso, avançaremos para a função de ativação e seu cálculo.
+
+---
+
+## Apêndice — Gabarito, glossário e bibliografia
+
+### A. Respostas comentadas (seleção)
+
+- **1A:** respostas prontas podem coincidir com exemplos conhecidos sem que o sistema ajuste parâmetros ou generalize. **1B:** uma regra explícita e válida pode ser deduzida de fatos por lógica, sem treinar um classificador.
+- **2A:** $5x=25$, $x=5$. **2B:** $1+4+9+16=30$. **2C:** o resultado de uma função pode modificar a entrada da próxima; composição depende da ordem. **2D:** base 1 = $1^2$; supondo soma igual a $n^2$, adicionar o ímpar seguinte $2n+1$ produz $(n+1)^2$.
+- **3A:** $6-2+4=8$. **3B:** $2\times4$. **3C:** $W0+b=b$, não zero em geral. Em 3D, inclua dimensão diferente e vetor vazio segundo o contrato adotado.
+- **4A:** 100 visitas crescem linearmente; pares não ordenados são $100\cdot99/2=4950$, crescimento quadrático. **4C:** exceção torna uma condição inválida explícita; saída numericamente errada pode parecer utilizável e propagar erro.
+- **5A:** expansão binomial fornece $3x^2$ no limite. **5B:** $6(3x-2)=18x-12$. **5C:** $0{,}6-0{,}1(-4{,}8)=1{,}08$. **5D:** fator do erro $1-2(1{,}1)=-1{,}2$: alternância e crescimento em magnitude. **5E:** $[x^3/3]_0^3=9$.
+- **6A:** $(1+2+\cdots+6)/6=3{,}5$. **6C:** perdas $-\ln 0{,}8\approx0{,}223$ e $-\ln0{,}2\approx1{,}609$. **6D:** o modelo é avaliado com informação que já viu, superestimando generalização.
+- **7A:** $-2+3=1$, $\sigma(1)\approx0{,}731$. **7B:** $\sigma(0)=1/2$, derivada $1/4$. **7C:** viés altera o ponto em que a soma ponderada cruza zero.
+- **8A:** $(1^2+(-2)^2)/2=2{,}5$. **8B:** método de referência ao qual se compara desempenho. **8C:** uma divisão possível é 70/15/15, com agrupamento de duplicatas antes da divisão.
+- **9A:** $\partial L/\partial b_2=\hat y-y$ e $\partial L/\partial b_1=(\hat y-y)w_2h(1-h)$. **9B:** $A(Bx+c)+d=ABx+(Ac+d)$.
+- **10A:** de $P\to Q$ e $P$, deduzimos $Q$, mas $Q$ sozinho não implica $P$. **10C:** a incerteza e a procedência precisam ser preservadas.
+- **11C:** $0{,}5\cdot0{,}25=0{,}125$. **11D:** previsão estatística de texto e correspondência factual são propriedades distintas.
+- **12A:** $5\times5$. **12B:** $e^{z_i-m}=e^{-m}e^{z_i}$; o fator cancela na razão. **12C:** $(1/3,1/3,1/3)$. **12D:** máscara zero na diagonal e abaixo dela, $-\infty$ acima. **12E:** $(2T)^2=4T^2$.
+- **13B:** uma regra ingênua pode marcar como repetição uma reprise literária deliberada e eliminar a estrutura da obra. Indique o falso alerta.
+- **14A:** $5\,000\,000\cdot16=80\,000\,000$ bytes, ou 80 MB decimais, sem ativações e buffers. **14B:** validação orienta escolhas; teste estima desempenho após congelar essas escolhas.
+
+As questões abertas restantes serão discutidas em aula e no registro de cada experimento. Respostas alternativas fundamentadas são aceitáveis.
+
+### B. Glossário bilíngue
+
+| Português | Inglês | Significado operacional |
+|---|---|---|
+| Peso | Weight | Parâmetro que ajusta contribuição de uma entrada |
+| Viés | Bias | Termo aditivo de transformação afim |
+| Função de perda | Loss function | Quantificação matemática do erro |
+| Gradiente | Gradient | Vetor de derivadas parciais de uma função escalar |
+| Retropropagação | Backpropagation | Cálculo eficiente de gradientes em funções compostas |
+| Taxa de aprendizado | Learning rate | Escala de alteração dos parâmetros |
+| Passada completa | Epoch | Percurso completo do conjunto de treino |
+| Minilote | Mini-batch | Subconjunto utilizado em uma atualização |
+| Sobreajuste | Overfitting | Ajuste que prejudica generalização |
+| Conjunto retido | Holdout set | Dados reservados fora de uma etapa de ajuste |
+| Ponto de restauração | Checkpoint | Estado salvo para recuperar treinamento ou inferência |
+| Atenção | Attention | Ponderação aprendida de representações |
+| Embedding | Embedding | Representação numérica vetorial de uma entidade |
+| Inferência | Inference | Obtenção de saída de modelo ou conclusão lógica, conforme contexto |
+| Ablação | Ablation | Experimento removendo ou modificando componente |
+| Reprodutibilidade | Reproducibility | Possibilidade de reproduzir procedimento e verificar resultados |
+
+### C. Leituras de referência para aprofundamento
+
+Referências bibliográficas recomendadas, não fontes de trechos copiados. O texto desta apostila é uma exposição original; não se indica edição ou página específica sem verificação.
+
+1. GILBERT STRANG — *Introduction to Linear Algebra*. Base conceitual e computacional da álgebra linear.
+2. MARC PETER DEISENROTH; A. ALDO FAISAL; CHENG SOON ONG — *Mathematics for Machine Learning*. Integra álgebra linear, cálculo, probabilidade e otimização.
+3. MICHAEL SPIVAK — *Calculus*. Estudo de cálculo com atenção a demonstrações e rigor.
+4. DAVID C. LAY e colaboradores — *Linear Algebra and Its Applications*. Exercícios e aplicações.
+5. THOMAS H. CORMEN e colaboradores — *Introduction to Algorithms*. Algoritmos e análise de complexidade.
+6. STUART RUSSELL; PETER NORVIG — *Artificial Intelligence: A Modern Approach*. IA simbólica, probabilística, aprendizado e planejamento.
+7. IAN GOODFELLOW; YOSHUA BENGIO; AARON COURVILLE — *Deep Learning*. Fundamentos de redes neurais e otimização.
+8. DAN JURAFSKY; JAMES H. MARTIN — *Speech and Language Processing*. Linguística computacional e modelos de linguagem.
+9. RICHARD S. SUTTON; ANDREW G. BARTO — *Reinforcement Learning: An Introduction*. Aprendizado por reforço.
+10. ASHISH VASWANI e colaboradores — *Attention Is All You Need* (2017). Artigo fundamental sobre a arquitetura Transformer.
+
+### D. Política editorial
+
+A apostila será expandida à medida que os experimentos forem realizados. Quando houver código real, cada capítulo pertinente deverá vincular o arquivo, sua versão e os resultados obtidos. Correções matemáticas ou técnicas serão registradas no histórico de evolução. Não serão transformados resultados previstos em resultados observados, nem serão ocultadas limitações.
+
+**Encerramento do Volume I:** a primeira tarefa não é ensinar Athenas a conversar. É construir um mecanismo cujas operações conhecemos e cuja capacidade de funcionar conseguimos demonstrar. O primeiro neurônio, embora pequeno, deve estar apoiado em uma base matemática e computacional que possamos defender.
