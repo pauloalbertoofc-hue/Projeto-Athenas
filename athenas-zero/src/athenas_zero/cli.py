@@ -20,6 +20,7 @@ from .scope_modality import ScopeEvents
 from .structured_scope import StructuredProposer
 from .completeness import CompletenessGuard
 from .recovery import RecoveryProposer
+from .factor_scope import FactorScopeProposer
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -149,6 +150,8 @@ def parser():
     context.add_argument("--grammar",required=True);context.add_argument("--contract",required=True);context.add_argument("--checkpoint",required=True);context.add_argument("--text",required=True)
     review=subs.add_parser("review-scope-set",help="Revisar conjuntos de árvores do envelope lexical; não emite estado")
     review.add_argument("--grammar",required=True);review.add_argument("--contract",required=True);review.add_argument("--generator",required=True);review.add_argument("--checkpoint",required=True);review.add_argument("--text",required=True)
+    factor=subs.add_parser("factor-scope-set",help="Propor escopo com licenciamento de quadro lexical; sem estado")
+    for flag in ("grammar","contract","checkpoint","text"):factor.add_argument("--"+flag,required=True)
     recovery=subs.add_parser("recover-scope-set",help="Recuperar hipóteses por união de geradores independentes; sem estado")
     for flag in ("grammar","contract","generator","checkpoint","text"):recovery.add_argument("--"+flag,required=True)
     guard=subs.add_parser("guard-scope-set",help="Avaliar completude de conjunto sem emitir estado")
@@ -249,6 +252,13 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="factor-scope-set":
+            grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
+            contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
+            model=FactorScopeProposer.from_object(parse_json(read_bounded(args.checkpoint)))
+            result=model.propose(grammar,contract,args.text)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="proposed" else 4
         if args.command=="recover-scope-set":
             grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))

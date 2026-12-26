@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.16 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.17 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6041,6 +6041,118 @@ O exemplo de relato tem duas árvores recuperadas (status ambiguous); verificar 
 
 **Competência esperada:** compreender aprendizagem multi-rótulo e suas derivadas, formular hipóteses sobre diversificação de modelos, provar propriedade de união de lattices sob limites, auditar erros com oráculos, avaliação por estratos e calibração, sem extrapolar um experimento sintético para inteligência generalista.
 
+
+
+## Laboratório 0.2.7 — Invariância, fatoração de quadros e generalização composicional
+
+### I. O que exatamente deve generalizar?
+
+Reconhecer palavras de uma frase e generalizar a combinação de palavras em uma estrutura inédita não são a mesma competência. Em E-026, a chart poderia enumerar novos arranjos de constituintes se recebesse todos os intervalos/papéis corretos. Contudo, os modelos locais dependiam de características externas ao span, e o revisor/guarda tinham experiência limitada com novas composições. Além disso, aceitar automaticamente "autorizou a visita" porque se aprendeu "autorizou a passagem" é indevido na convenção artificial: o verbo não é toda a relação. Uma autorização de visita é uma frase perfeitamente possível em português; apenas não pertence ao domínio finito que construímos. O sistema deve saber quando sua competência é limitada.
+
+E-027 investiga duas hipóteses: invariância à posição externa, e licenciamento lexical por componentes. O experimento foi executado com objetivos separados de avaliação. Uma melhoria agregada é insuficiente para garantir generalização: devemos examinar o estrato de estruturas que o treinamento não continha.
+
+### II. Invariância e o teorema local
+
+Defina o span $s=x_{i:j}$, isto é, a sequência de palavras entre os índices $i$ e $j$ (excluído o último). Um classificador contextual computa
+
+$$
+q_k(x,i,j)=\sigma(b_k+W_k^\top\phi(x,i,j)).
+$$
+
+Mesmo se dois spans forem textualmente iguais, $\phi$ pode mudar com posição, vizinhança ou sentença. O modelo local usa uma função apenas do span:
+
+$$
+\phi_L(x,i,j)=f(x_{i:j}),\qquad
+x_{i:j}=x'_{i':j'}\Rightarrow \phi_L(x,i,j)=\phi_L(x',i',j').
+$$
+
+Logo, para pesos fixos, $q_{L,k}(x,i,j)=q_{L,k}(x',i',j')$. Esta é uma propriedade arquitetural, verificável por teste, não um resultado probabilístico observado. Em [factor_scope.py](../src/athenas_zero/factor_scope.py) a função local_features chama a representação do span isolado e retira as features de borda, vizinhança esquerda/direita e respectivas interações. A entrada contém palavras, seus prefixos/sufixos, posições internas, comprimento e pares internos. Isso garante invariância por relocação textual, **não** invariância por paráfrase, mudança de modificador interno ou semântica.
+
+Considere a frase "se desmentira expressivamente que autorizara a passagem no cercado então ...". Uma representação local do operador é a mesma se a frase começar diretamente por ele. Mas a expressão "idealizara cuidadosamente ainda" tem comprimento e conteúdo diferentes de "idealizara enfaticamente". O modelo ainda pode falhar nessa transferência. Além disso, o português natural contém ambiguidades que exigem contexto; uma arquitetura cega a ele pode ser inadequada em outra tarefa. A hipótese local é plausível somente para a convenção operacional deste laboratório. Comparamos dois modelos multi-head sigmoid com as mesmas amostras, taxa, épocas, sementes e orçamento; as políticas de limiar são escolhidas independentemente por validação. Assim estudamos a arquitetura sem atribuir todas as diferenças do pipeline a essa única escolha.
+
+### III. Separar papel e compatibilidade lexical
+
+Um evento em nosso corpus tem tipicamente cauda artigo, objeto, relação, local. A regra de extração não lista verbos nem objetos licenciados, mas assume essa forma e local de uma palavra. Em um composto de registro, se existe "que" na parte anterior, o primeiro termo após o último que é núcleo interno; o primeiro termo total é externo. Prefixos de quatro caracteres fornecem uma aproximação morfológica. Assim abstraímos a chave
+
+$$
+K(s)=(\text{prefixo externo},\text{prefixo interno},\text{artigo},\text{objeto literal},\text{relação}).
+$$
+
+Para "autorizara a passagem no jardim", a chave é (auto, auto, a, passagem, no). O local é variável, não entra na chave. Para "registrara bem que autorizara a passagem no jardim", a chave é (regi, auto, a, passagem, no). Para "autorizara a remessa no jardim", a chave muda. A compatibilidade de remessa com confirmar não implica compatibilidade de remessa com autorizar segundo este domínio.
+
+O classificador de quadro é um modelo BCE logístico próprio com características de núcleo, objeto, artigo, relação, par e interações de chave, prefixo/sufixo do objeto, comprimento e presença de que. Seja $r(s)=\sigma(w^\top\psi(s)+b)$ o escore de quadro, e $D=\{K(s) : s\text{ é event positivo em gen_train}\}$. $D$ é aprendido por observação de spans anotados, não obtido de dicionário externo. O limiar de papel $\tau$ e de quadro $\gamma$ são selecionados antes de teste. Temos três critérios de ablação (além do modelo contextual):
+
+$$
+\begin{aligned}
+A_L(s)&=\mathbf 1[q_{\rm event}(s)\ge\tau],\\
+A_S(s)&=A_L(s)\,\mathbf 1[\text{quadro extraível}]\mathbf 1[r(s)\ge\gamma],\\
+A_F(s)&=A_S(s)\,\mathbf 1[K(s)\in D].
+\end{aligned}
+$$
+
+Também se exige evidência lexical inicial e validade formal do span. Os aliases declarados têm prioridade; operadores não são julgados pelo gate de evento. Como estas são conjunções de indicadores, para o mesmo $\tau,\gamma$, $A_F\le A_S\le A_L$. Mais rigor significa menos propostas, jamais mais. Isso não prova melhoria de acerto: a supressão de um papel necessário pode destruir toda uma árvore. A chave literal torna o suporte conservador e incapaz de admitir um objeto válido inédito em tarefa aberta. Nosso teste mantém os objetos válidos da convenção, varia as formas inteiras e desafia pares incompatíveis e objetos de foil. A ablação score existe precisamente para descobrir se há ganho adicional da máscara de suporte, em vez de presumir seu valor.
+
+### IV. Dados e risco por estratos
+
+O corpus autoral E-027 de 2132 sentenças possui oito partições: 337/169 ajuste/validação para cada um dos três componentes gerador, revisor e guarda; calibração 241, teste 373. Superfícies não declaradas de papéis são distintas entre componentes e de etapas anteriores, mas moldes e raízes se compartilham. Teste: 265 válidas, 108 OOD (48 pares incompatíveis com objeto conhecido, 48 objetos não licenciados, 12 fáceis), 36 válidas de três topologias inéditas. A calibração tem duas outras recombinações (16 challenge), nunca os três moldes reservados ao teste. A chart com papéis oraculares verifica o gold.
+
+Um classificador com 95% de acerto agregado pode ainda falhar em todo um estrato minoritário. Para cada estrato $h$, podemos medir
+
+$$
+C_h=\frac{\#\text{conjuntos exatos válidos em }h}{\#\text{válidos em }h},\quad
+R_h=\frac{\#\text{conjuntos errados emitidos em }h}{\#\text{emitidos em }h}.
+$$
+
+Risco com denominador zero não é taxa de acerto; é indefinido. Para OOD medimos aceites pelo total de OOD no estrato. A cobertura geral pondera pela frequência dos estratos, logo pode ocultar falha sistemática. Exigimos limites de risco, OOD, falsa unicidade, negativos stress <=10%, também limites específicos para foils pair/object e blind_gold_removed; cobertura geral e de topologias inéditas e positivos stress >=50% no teste. Se uma meta falhar, a pesquisa pode ser útil, porém o modelo não deve ser promovido por conveniência.
+
+As cabeças treinaram 18 épocas (taxa .65, sementes 17/29), ambas selecionaram semente 17 época 18, 12005 parâmetros. O gate recebeu 540 superfícies únicas (72 positivas,468 negativas), validação 252, 254 parâmetros e 9 chaves de suporte; semente 17 época 19. A calibração de geração escolheu context .45, local .55, score/factor .55 e quadro .85 com a mesma prioridade de teto; revisor listwise .9/.05 e guarda .9, os dois treinados em suas próprias famílias. Guardião não usa referência intacta quando o stress remove hipótese.
+
+### V. Resultados: o êxito parcial não autoriza aprovação
+
+| Gerador no mesmo teste | Teto oracular / 265 | Teto novel / 36 | OOD com envelope / 108 |
+|---|---:|---:|---:|
+| E-026 congelado | 172 | 3 | 84 |
+| Contextual pareado | 181 | 12 | 21 |
+| Local | 193 | 24 | 36 |
+| Local + escore de quadro | 193 | 24 | 0 |
+| Local + escore e suporte | 193 | 24 | 0 |
+
+O componente local obteve maior teto nesse teste, embora a perda BCE de validação do contextual seja menor. O gate de escore elimina os 36 OOD do envelope local sem sacrificar gold representável. Adicionar suporte duro não altera as métricas desta amostra; por isso não há evidência experimental de benefício adicional da regra $D$. A comparação E-026 e E-027 envolve novos dados e modelos, não uma ablação causal isolada. Os modelos local/context foram pareados para a comparação de representação.
+
+| Pipeline | Exatos / 265 | Errados / emitidos | OOD aceitos / 108 | Novel exatos / 36 |
+|---|---:|---:|---:|---:|
+| E-026 congelado | 136 | 27/163 | 16 | 3 |
+| E-027 revisor sem guarda | 193 | 0/193 | 0 | 24 |
+| E-027 completo | 181 | 0/181 | 0 | 12 |
+
+A cobertura geral sobe de 51,32% para 68,30% e risco observado cai de 16,56% para zero. Mas em topologias inéditas alcança só 33,33%, aquém do critério de 50%. O revisor acerta os 24 casos representáveis de topologia nova; a guarda rejeita todos os 12 nested_right corretos. Nos stress cegos, o revisor aceita 192/192 positivos e 120/240 negativos; o guarda 180/192 e 0/240, incluindo todos os 120 blind_gold_removed rejeitados. O guarda aprendeu a recusar casos incompletos, mas às custas de conjuntos certos. Não houve OOD com envelope não vazio na rota fatorada do teste, nem adições/substituições/remoções irrelevantes em stress; logo não podemos afirmar que a guarda tenha aprendido tais contrastes aqui. Recusa de OOD nessa amostra é efeito de geração.
+
+**Diagnóstico posterior (não usado para ajustar):** dos 72 golds ausentes, todos pertencem a seis moldes com intenção. O treino de gerador usa dois modificadores nas marcas de intenção ("cuidadosamente ainda"), outras partições usam um. Isso é confundimento de comprimento com partição. Por exemplo, "idealizara enfaticamente a revisão do cercado" tem chave suportada, mas escores de quadro .561 e papel event .009, abaixo dos limiares. A presença de suporte não resgata a negativa da cabeça. "idealizara enfaticamente cancelara o cadastro no cercado" tem score de intend .069. Já em cond_nested_right, o gerador e revisor resolvem, mas o guarda, com confiança .785961 no caso test_00, recusa por limiar .9. Propor nova hipótese exige novos dados, não alterar thresholds com base nesses exemplos.
+
+**Decisão experimental: target_pass=false.** Preservar resultados e checkpoint, não substituir E-026. O código é utilizável apenas como laboratório explícito. 951 testes automatizados, 5 verificações CLI e reprodução de corpus/checkpoint/relatórios demonstram funcionamento e determinismo do experimento, não aprovação da hipótese geral. A próxima etapa cruzará os comprimentos e tipos de modificador com papéis, objetos e posição de modo independente e estudará guardas que compõem evidências por constituintes.
+
+### VI. Auditoria prática e exercícios
+
+Na raiz athenas-zero:
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero factor-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/factor_scope_pt_v1/factor_scope_v1.json --text 'se declarara enfaticamente que confirmara a remessa no cercado então desmentira expressivamente que cancelara o cadastro no cercado'
+python data/factor_scope_pt_v1/build_corpus.py
+python experiments/train_factor_scope.py
+python -m unittest discover -s tests
+~~~
+
+Consulte [relatório](../experiments/results/factor_scope_v1.json) e [casos](../experiments/results/factor_scope_cases_v1.json). A saída do CLI é proposta sem estado, com diagnósticos de quantidade de papéis e quadros suportados. Não utilize checkpoint de pesquisa para executar ações, nem edite limiares para forçar aceite. O exemplo permite uma estrutura novel correta na convenção.
+
+1. **Prova de invariância:** demonstre a igualdade dos logits para spans iguais em contextos distintos. Dê contraexemplo em que dois spans semanticamente semelhantes não possuem features iguais.
+2. **Fatoração:** calcule as chaves para autorização de passagem, confirmação de remessa e autorização de remessa. Com as duas primeiras no suporte, quais pares passam a máscara? Por que a máscara pode rejeitar frase natural válida?
+3. **Conjuntos:** prove $A_F\le A_S\le A_L$ quando os limiares são fixos. Por que a comparação sob limiares calibrados independentemente não precisa respeitar essa inclusão? Construa um caso em que retirar um papel elimina todas as árvores.
+4. **Estatística:** calcule a cobertura geral e novel dos dois pipelines E-027; explique por que 181/265 pode satisfazer uma meta e simultaneamente falhar outra. Calcule o risco E-026 sobre emitidos, não todos os exemplos. Explique por que 0/108 não é certeza de risco populacional zero.
+5. **Desenho fatorial:** tome três comprimentos de modificador e quatro famílias de intenção. Construa uma matriz de combinações treino/validação/calibração/teste de modo que todos os fatores apareçam em treino, mas algumas combinações sejam reservadas. Defina um teste que distinga invariância a comprimento de memorização de frase.
+6. **Guarda:** considere as duas árvores condicionais nested_right completas. Proponha uma função que agregue evidência por filhos e penalize grupos incompletos sem inferir que um texto longo é suspeito. Qual experimento compararia essa função com a guarda global?
+7. **Ética metodológica:** explique por que baixar o limiar de .9 depois de observar .785961 no teste transformaria o teste em ajuste. Como propõe uma nova experiência e como registra uma não promoção?
+
+**Competência esperada:** formular invariância como propriedade matemática, construir modelos de características fatoradas e ablações, distinguir restrição operacional de semântica aberta, medir generalização por estratos, identificar confundimentos e preservar uma falha experimental em vez de ocultá-la.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

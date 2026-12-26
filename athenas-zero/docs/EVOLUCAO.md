@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.16 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.6, recuperação por gerador multi-rótulo independente e união de lattices, revisor e guarda treinados em famílias próprias; metas sintéticas atingidas, perda em topologias condicionais inéditas e falsos aceites OOD persistem; sem promoção a estado ou língua livre.  
+**Edição:** 2.17 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.7, experimento de invariância local e quadros lexicais; ganhos sintéticos de recusa e cobertura, mas meta de topologias inéditas não atingida; E-027 não promovido como substituto de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -97,7 +97,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.4 | Revisão estruturada e cobertura de hipóteses lexicais | Envelope expandido, grupos de anexação inseparáveis, softmax listwise sobre conjuntos e rejeição | Concluído: 869 testes; aditivo 152/183 válidos, 3/155 risco e 0/85 falsa unicidade; rejeição competitiva ausente no treino |
 | 0.2.5 | Crítica sob envelope incompleto e adversarial | Guarda binária, negativos competitivos e intervenções por grupo | Concluído: 894 testes, 125/146 exatos, 2/127 risco, 0/60 OOD, 2/387 negativos de contraste aceitos |
 | 0.2.6 | Recuperação independente de papéis ausentes | Cabeças sigmoid, união de lattices, revisão e guarda cegos a referência intacta, famílias por componente | Concluído: 922 testes, teto 190/205 em união versus 157/205 antigo, 187/205 exatos, 2/189 risco |
-| 0.2.7 (proposto) | Generalização composicional e léxico fatorado | Aprender fronteiras e objetos sob novas construções condicionais e foils de mesma raiz; métricas por estrato | Pendente |
+| 0.2.7 | Generalização composicional e léxico fatorado | Cabeças locais/contextuais pareadas, escore e suporte de quadro, métricas estratificadas | Executado: 951 testes; 181/265 exatos, 0/108 OOD; nova topologia 12/36 abaixo de 50%, não promovido |
+| 0.2.8 (proposto) | Invariância a modificadores e crítica composicional por constituintes | Cruzar comprimentos e adverbiais; fatorar papel/fronteira; guarda por subárvores e metas específicas | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -325,12 +326,19 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Considerar recusa explícita ou pedido de esclarecimento se o desacordo não for resolvido. Preservar todos os checkpoints publicados. Não executar ações ou estados derivados de proposta aprendida.
 
 
-### Próxima fase proposta: 0.2.7 — Generalização composicional e léxico fatorado
+### Trabalho realizado: 0.2.7 — Generalização composicional e léxico fatorado
 
 - Investigar o efeito de posição e contexto em spans dentro de estruturas inéditas: em E-026 todos os 15 golds irrepresentáveis são de topologias condicionais inéditas, e três conjuntos recuperáveis por combinação cruzada foram recusados pelo revisor.
 - Construir corpus de novas famílias estruturais com combinações separadas de raízes, objetos, posição e conectores; balancear condição inicial/final, profundidade, marcador isolado e encadeamento. Teste com topologias combinadas não vistas e foils cuja raiz é conhecida, mas objeto muda. Não usar os casos históricos para escolher pesos ou limiares.
 - Comparar fatoração de evidência de núcleo verbal, objeto e limite de span, invariância a contexto irrelevante, e modelo atual congelado. Medir tanto recuperação lexical e oráculo de conjunto quanto decisão de emissão. Definir metas para estratos difíceis separadas da média; recusa total não conta como resolução.
 - Preservar limites computacionais e todos os checkpoints; testar formas de esclarecimento sem executar estados. Nenhum modelo externo.
+
+### Próxima fase proposta: 0.2.8 — Invariância a modificadores e crítica composicional por constituintes
+
+- Construir novo corpus cruzando quantidade de modificadores (zero, um, dois), raízes e posição com papéis de intenção; separar objeto de marcador, comprimento de rótulo e contexto exterior. Reservar recombinações efetivamente inéditas no teste e evitar que um comprimento identifique uma partição.
+- Comparar features de núcleo e frame invariantes a modificadores, classificação local E-027 congelada e modelos fatorados por constituintes. Medir recall de spans intent/event por comprimento e combinação, teto do chart e custo. Preservar gate e ablação de suporte; não presumir que uma chave licenciada certifica sentido.
+- Treinar guarda composicional que avalie subárvores ou grupos (não somente características globais de texto) para reduzir recusa de estruturas nested_right completas. Separar stress sem gold, falsos aceites por objetos incompatíveis e falsos negativos em estruturas completas.
+- Manter meta de >=50% em topologias inéditas (além de metas agregadas e por estratos) e avaliar em corpus novo. Não alterar limiares do experimento histórico. E-026 e E-027 continuam disponíveis para pesquisa; não executar estado.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -468,7 +476,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-100 | 26/12/2026 | Segundo gerador com BCE multi-rótulo ponderada e características próprias | Não depender do softmax exclusivo nem dos escores E-023 | Implementada em 0.2.6 |
 | D-101 | 26/12/2026 | Unir lattices antes do chart, revisor e guarda próprios com proveniência | Permitir análises cruzadas; preservar grupos completos e limites | Implementada em 0.2.6 |
 | D-102 | 26/12/2026 | Separar treino/validação de cada componente e stress sem referência intacta | Evitar avaliação do revisor apenas em texto memorizado pelo gerador e eliminar observação direta da árvore removida | Implementada em 0.2.6 |
-| D-103 | 26/12/2026 | Priorizar topologias inéditas e discriminação objeto/raiz; métricas estratificadas | 15 golds irrepresentáveis condicionais, três cruzados recusados e dois OOD de verbo conhecido aceitos | Proposta 0.2.7 |
+| D-103 | 26/12/2026 | Priorizar topologias inéditas e discriminação objeto/raiz; métricas estratificadas | 15 golds irrepresentáveis condicionais, três cruzados recusados e dois OOD de verbo conhecido aceitos | Implementada em 0.2.7 |
+| D-104 | 26/12/2026 | Comparar classificação contextual e local pareadas, fatorar escore e suporte de quadro | Isolar contexto externo e avaliar objeto incompatível sem decorar localidade | Implementada em 0.2.7 |
+| D-105 | 26/12/2026 | Não promover E-027 apesar dos ganhos agregados | 12/36 estruturas novas corretas, meta 50%; 12 golds completos recusados | Decisão de pesquisa 0.2.7 |
+| D-106 | 26/12/2026 | Cruzar comprimentos/modificadores e avaliar guarda por constituintes | 72 golds perdidos em moldes com intenção e 12 nested_right recusados; comprimento confunde partição | Proposta 0.2.8 |
 
 ### 7.2 Diário de atualizações
 
@@ -501,6 +512,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.4 | Envelope expandido, fechamento por grupos lexicais, revisor listwise | 869 testes, 10/10 CLI; aditivo 152/183 (3/155 risco), estruturado 146/183 (12/158), 0/85 falsas unicidades e 0/48 OOD ambos; oráculo limitado 155/183 | Crítica de envelope incompleto 0.2.5 |
 | 26/12/2026 | 0.2.5 | Guarda de exatidão e negativos competitivos por grupo | 894 testes, 10/10 CLI; 125/146 exatos, risco 2/127 versus 48/173 E-024; 0/60 OOD versus 45/60; 186/186 positivos e 2/387 negativos stress aceitos | Recuperação independente 0.2.6 |
 | 26/12/2026 | 0.2.6 | Gerador multi-rótulo independente, união antes do chart e guarda sem referência intacta | 922 testes, 5/5 CLI; 190/205 oráculo união versus 157/205 antigo, 187/205 exatos, 2/189 risco, 2/60 OOD; stress 14/510 negativos aceitos | Generalização composicional e lexical 0.2.7 |
+| 26/12/2026 | 0.2.7 | Invariância local, gate de quadro e teste por topologia/objeto | 951 testes, 5/5 CLI; 181/265 exatos, 0/181 risco, 0/108 OOD, mas 12/36 novos <50%; E-027 não promovido | Modificadores e guarda composicional 0.2.8 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1686,6 +1698,54 @@ python -m unittest discover -s tests
 **Decisão:** promover E-026 somente como proposta experimental neste domínio artificial; resultados atingiram metas agregadas. Não modificar E-023/24/25 nem promover inferência de estado. Escolhas de modelo, critérios, corpus e protocolo foram feitas pelo desenvolvimento. Próxima etapa 0.2.7: estudar generalização de topologias condicionais e discriminação núcleo-objeto-fronteira, com estratos de avaliação independentes e critérios específicos de recusa.  
 
 
+
+### 7.2.27 Experimento E-027 — Invariância local e fatoração núcleo/objeto
+
+**Data/versão:** 26/12/2026, 0.2.7. **Hipótese:** reduzir dependência de posição externa ao span pode melhorar a composição em estruturas novas; um gate de compatibilidade de quadro que exige evidência específica do núcleo e objeto pode reduzir extrapolação espúria com o mesmo verbo. A classificação local não pretende ser universal: há usos em que contexto é decisivo; aqui a convenção operacional declara papéis por superfície. O método, corpus e critérios foram escolhas do desenvolvimento para testar essa hipótese.
+
+**Implementação:** [factor_scope.py](../src/athenas_zero/factor_scope.py), [train_factor_scope.py](../experiments/train_factor_scope.py), CLI factor-scope-set, [test_factor_scope.py](../tests/test_factor_scope.py). Reuso de arquitetura e treino multi-head sigmoid E-026, dois modelos com pesos novos, mesma amostragem/partições/limites e sementes. Context usa features E-026; local usa features puramente do span (remove edge, left/right, leftfirst/lastright), mantém conteúdo/posição interna. Logo para span textual igual, sua representação local é idêntica mesmo mudando palavras exteriores. Independente de posições externas, não de comprimento ou modificador interno. Limiar/priors de cada variante avaliados na validação. Gate fatorado: extração de cauda artigo + objeto + relação + local de uma palavra, com pelo menos um termo de núcleo antes. Prefixos de quatro caracteres do primeiro termo exterior e primeiro após último que (ou primeiro termo se não há que), artigo, objeto literal, relação formam chave. Não há lista explícita de verbos ou objetos válidos; suporte é conjunto de 9 chaves observadas em spans event positivos do gen_train. Classificador BCE separado aprende features de chave, núcleo, objeto, par, morfologia, comprimento e que. A rota factor exige evidência lexical, sigmoid de papel >= limiar, gate score >= limiar e chave observada. Variante score remove suporte duro; variantes context/local não usam gate. Restrição sobre eventos não declarados, aliases prioritários e operadores não submetidos a gate de eventos. Trata-se de envelope conservador fechado: rejeitar objeto novo pode ser erro se a tarefa permitir novos objetos. Revisor listwise com descritores de quadro e papéis, guarda binária apenas conserva/recusa união de grupos. Sem execução de estado nem modelo externo; novo checkpoint não precisa dos históricos durante inferência, gramática/contrato vinculados. E-026 congelado é baseline de teste.
+
+**Dados:** [corpus](../data/factor_scope_pt_v1/README.md), 2132 sentenças. gen_train/review_train/guard_train 337 cada; respectivas validações 169 cada; calibração 241; teste 373 (169 únicas,96 ambíguas,108 OOD), um controle declarado por divisão. Spans positivos não declarados disjuntos de E-022–26 e entre oito divisões; raízes e frames licenciados se repetem. 48 foils pair de teste (núcleo conhecido/objeto conhecido mas relação não licenciada), 48 foils object (objetos não licenciados), 12 fáceis; pares/objetos de foil distintos dos usados no ajuste E-027. OOD task-relative, não português incorreto como categoria geral. Cinco moldes condicionais compartilhados, dois novos exclusivos da calibração (challenge,16 válidos), três exclusivos do teste (novel,36 válidos). Gold autoral validado por chart com papéis oraculares. Confundimento detectado após teste: gen_train usa "cuidadosamente ainda" (dois modificadores) nas intenções, demais partições usam um; mudança de comprimento não foi cruzada com família, dificultando interpretação causal da generalização lexical. Não corrigimos corpus/pesos após examinar o teste.
+
+**Treinamento:** frame deduplica superfícies candidatas que satisfazem forma de quadro e verifica consistência de rótulo. 540 (72 positivos,468 negativos) de treino, 252 (36/216) de validação, 254 parâmetros, sementes 17/29, 25 épocas, taxa .5, seleção 17 época 19. Cabeças local/context: exatamente mesmas ocorrências amostradas (636 positivas,24 multirrótulo,192 negativas completas,1908 negativas de 11904; validação 318 positivas,108 negativas completas,5574 outras); 12005 parâmetros cada, 18 épocas taxa .65, ambas semente 17 época 18 (BCE ponderadas .0224538130 context e .0263106092 local). Avaliação de limiares na gen_validation: papel .35/.45/.55/.65/.75/.85/.9/.95, para gate .3/.5/.7/.85/.95. Maximizar representável, minimizar estouros/OOD não vazios/grupos, desempate limiares maiores. Context .45, local .55, score/factor .55/.85; teto 85/115 em todas, OOD não vazios 0/54 context,13/54 local,0/54 score/factor. Seleção de rota factor definida previamente, ablações não usadas para ajustar após teste.
+
+**Revisor e guarda:** 168 alvos exatos e 169 sem opções (zero rejeições competitivas) em review_train; validação 84 exatos,85 sem opções. Revisor 782 parâmetros, 22 épocas taxa .35, semente 29 época 22, política .9/.05 por cobertura e risco em review_validation (85/115 exatos, zero erros). Guarda 576 variantes (336 positivas,240 negativas) de 168 sentenças, 288 (168/120) de 84 na validação, peso total unitário; 1388 parâmetros, SGD 32 épocas taxa .6, semente 29 época 32. Stress cego usa apenas envelope reduzido, sem referência intacta; por haver poucos espúrios, apenas variantes completo, omitido e blind_gold_removed foram produzidas (mais ordinário). Não houve negativos OOD competitivos, adições ou remoções de irrelevantes nessa etapa — zero falsos aceites OOD não demonstra capacidade do guarda de detectar tais alternativas. Calibration 241: limites agregados <=10% de risco, OOD, falsa unicidade e negativos stress; adicionalmente <=10% blind_gold_removed e OOD por foil_pair/foil_object; maximizar exatos, challenge, positivos stress, minimizar negativos e desempate limiar maior. Selecionado .9: 129/169 exatos, 0/129 risco, 0/72 OOD, 16/16 challenge; 128/128 positivos e 0/160 negativos stress (0/80 blind). Metas de teste adicionais >=50% cobertura geral, >=50% positivas stress e >=50% cobertura novel. Escolhas finalizadas antes de preparar teste.
+
+| Geração (teste de 373) | Representável / 265 | Novel / 36 | OOD envelopes não vazios / 108 |
+|---|---:|---:|---:|
+| E-026 congelado | 172 | 3 | 84 |
+| Contextual novo | 181 | 12 | 21 |
+| Local novo | 193 | 24 | 36 |
+| Local + score quadro | 193 | 24 | 0 |
+| Local + score e suporte | 193 | 24 | 0 |
+
+Nenhum estouro. Contextual tem BCE de validação menor mas teto de test novel menor: perda de classificação local não substitui métrica composicional. Local vs context mede diferença empírica com dados e arquitetura pareados, porém limiares próprios calibrados por modo. 36 envelopes OOD local correspondem a foils pair; score e factor eliminam todos os OOD deste teste sem perder representáveis em relação à geração local. Métricas de score e suporte coincidem integralmente: não há evidência de valor incremental do suporte duro, incluir a regra é uma escolha conservadora que pode sacrificar objetos válidos inéditos em outro domínio. E-026 não foi ajustado aos dados novos; diferença não é efeito causal isolado. Gate recebeu forma de quadro explícita, portanto não aprendeu sintaxe de português geral.
+
+| Pipeline no mesmo teste | Exatos / 265 | Risco (errados/emitidos) | OOD aceitos / 108 | Novel exatos / 36 |
+|---|---:|---:|---:|---:|
+| E-026 congelado | 136 | 27/163 | 16 | 3 |
+| E-027 sem guarda | 193 | 0/193 | 0 | 24 |
+| E-027 completo | 181 | 0/181 | 0 | 12 |
+
+E-027 completo: 68,30% cobertura, 0/96 falsa unicidade, 0/48 pares incompatíveis e 0/48 objetos não licenciados aceitos. Ganha 72 exatos sobre E-026 e perde 27, saldo 45. O risco de zero erros entre 181 aceites é medida amostral, não garantia populacional. 193/265 no teto; 72 golds não representáveis (12 cada intent_event, intent, seq com intenção, cond_intent_possible, cond_intent_atom, cond_record_right). Diagnóstico pós-teste, sem ajuste: test_00_intent_event (idealizara enfaticamente a revisão do cercado) tem suporte de quadro verdadeiro, score quadro .561 < .85 e score papel event .009 < .55; test_00_intent tem score intend .069; posição externa não resolve adverbial/comprimento interno. As 12 cond_report_neg novas são exatas; 12 cond_record_right não representáveis e 12 cond_nested_right novas representáveis, revisor acerta todas estas últimas mas guarda recusa. Exemplo test_00_cond_nested_right: revisor .999934, guarda .785961 < .9. Isso mostra perda tanto de geração quanto de decisão; não atribuir causalidade exclusiva à mudança de comprimento sem controle fatorial novo.
+
+| Stress cego | Positivos aceitos / 192 | Negativos aceitos / 240 | Blind removido / 120 |
+|---|---:|---:|---:|
+| Revisor | 192 | 120 | 120 |
+| Guarda isolada | 180 | 0 | 0 |
+
+Guarda conserva 93,75% positivos stress, rejeita todos os negativos observados, mas sacrifica 12 conjuntos corretos em estruturas nested_right. Revisor não teve negativos competitivos reais no treino de opções, e stress não incluiu OOD não vazios nesta amostra. As metas de risco e stress passaram, cobertura geral passou, mas cobertura novel 12/36 =33,33% <50%; **target_pass=false**. A validação/calibração favorável (challenge 16/16) não substitui teste inédito. Não promover E-027 como substituto de E-026. Publicar módulo experimental, checkpoint e falhas para permitir auditoria; manter parâmetros escolhidos antes dos resultados. H-06 não testada.
+
+**Reprodução/testes:** 951/951 (922+29), 5/5 CLI, corpus regenerado SHA-256 idêntico, checkpoint e dois relatórios verificados byte a byte. Testes de invariância local vs contextual, chave de quadro, suporte aprendido/pontuação separada, pares incompatíveis, aliases, recusa atômica, schema/hash, ausência de estado/gold e referência intacta. [Checkpoint](../models/factor_scope_pt_v1/factor_scope_v1.json), [relatório](../experiments/results/factor_scope_v1.json), [casos](../experiments/results/factor_scope_cases_v1.json).
+~~~bash
+export PYTHONPATH=src
+python data/factor_scope_pt_v1/build_corpus.py
+python experiments/train_factor_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** engenharia e experiência concluídas, promoção negada em razão de meta pré-definida não cumprida. Preservar histórico e rotas anteriores, não alterar pesos com base no teste. E-028 vai cruzar modificadores/comprimentos, investigar papel e frame independentes de adornos internos e guarda que reconheça estruturas compostas por constituintes, com novas famílias e métricas específicas.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1720,7 +1780,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.6, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.7, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1762,6 +1822,7 @@ athenas-zero/
       structured_scope.py
       completeness.py
       recovery.py
+      factor_scope.py
     scope_modality.py
     modality.py
     factored_events.py
@@ -1794,6 +1855,7 @@ athenas-zero/
     test_structured_scope.py
     test_completeness.py
     test_recovery.py
+    test_factor_scope.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1822,6 +1884,7 @@ athenas-zero/
     train_structured_scope.py
     train_completeness.py
     train_recovery.py
+    train_factor_scope.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1848,6 +1911,8 @@ athenas-zero/
       completeness_cases_v1.json
       recovery_v1.json
       recovery_cases_v1.json
+      factor_scope_v1.json
+      factor_scope_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1872,6 +1937,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    factor_scope_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     recovery_pt_v1/
       README.md
       build_corpus.py
@@ -1940,6 +2009,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    factor_scope_pt_v1/
+      factor_scope_v1.json
     recovery_pt_v1/
       recovery_v1.json
     completeness_pt_v1/

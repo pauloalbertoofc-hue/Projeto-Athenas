@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.6 — gerador independente e recuperação por união de lattices.** E-026 treina cinco cabeças logísticas multi-rótulo de papéis desde zero, combina seu lattice ao E-023 congelado e treina revisor e guardião em famílias distintas. Novo teste sintético: teto oracular antigo 157/205, independente 175/205, união 190/205. Pipeline E-026 187/205 exatos, risco 2/189, OOD 2/60, falsa unicidade 0/84; E-025 congelado no mesmo corpus 128/205, risco 45/173, OOD 36/60. Não executa estado; 15 casos novos não têm conjunto representável e dois foils foram aceitos.
+**Versão 0.2.7 — fatoração lexical e invariância de span (experimento não promovido).** E-027 compara papéis contextuais e locais treinados nas mesmas famílias, com classificador e suporte aprendido para quadros de núcleo–objeto. No novo teste sintético, E-026 congelado acerta 136/265 válidos, aceita 16/108 OOD e tem risco 27/163; E-027 acerta 181/265, 0/108 OOD e 0/181 risco. O teto da geração E-027 é 193/265; o estrato de topologias inéditas tem 12/36 exatos, abaixo da meta de 50%. O resultado não promove E-027 como substituto de E-026, e não demonstra compreensão de língua livre.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Fatoração E-027 (pesquisa)](src/athenas_zero/factor_scope.py) · [corpus](data/factor_scope_pt_v1/README.md) · [checkpoint](models/factor_scope_pt_v1/factor_scope_v1.json) · [relatório](experiments/results/factor_scope_v1.json)
 - [Recuperação E-026](src/athenas_zero/recovery.py) · [corpus](data/recovery_pt_v1/README.md) · [checkpoint](models/recovery_pt_v1/recovery_v1.json) · [relatório](experiments/results/recovery_v1.json)
 - [Guardião E-025](src/athenas_zero/completeness.py) · [corpus](data/completeness_pt_v1/README.md) · [pesos competitivos](models/completeness_pt_v1/competitive_guard_v1.json) · [relatório](experiments/results/completeness_v1.json)
 - [Revisão estruturada E-024](src/athenas_zero/structured_scope.py) · [corpus](data/structured_scope_pt_v1/README.md) · [pesos aditivos](models/structured_scope_pt_v1/additive_review_v1.json) · [relatório](experiments/results/structured_scope_v1.json)
@@ -64,6 +65,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
+
+**Experimento 0.2.7:** 951 testes, 5/5 CLI; 2132 sentenças, oito partições. Teste 373, 265 válidos, 108 OOD. Teto congelado 172, contextual 181, local 193, local + escore quadro 193, local + escore e suporte 193; OOD com envelope 84/21/36/0/0. Pipeline 181/265, risco 0/181, 0/108 OOD, falsa unicidade 0/96, porém 12/36 topologias inéditas. Revisor sem guarda 193; guarda recusa 12 corretamente representáveis. Contrastes cegos 180/192 positivos e 0/240 negativos aceitos, incluindo 0/120 remoções gold. Metas inéditas falharam; preserva-se como experimento, não promoção.
 
 **Experimento 0.2.3:** 819 testes, 12/12 CLI, 768 sentenças. Teste 255 casos: 207 válidos (98 únicos, 109 ambíguos), 48 OOD; 36 topologias reservadas ao teste. Oráculo 207/207, E-022 congelado 11/207, quatro políticas calibradas somente declarado 3/207. Não confundir zero falsas unicidades por recusa com capacidade aprendida. Diagnóstico de maior cobertura é separado e não publicado como política.
 
@@ -375,3 +378,16 @@ python -m unittest discover -s tests
 ```
 
 E-026 treina cinco cabeças sigmoid por span; não é probabilisticamente exclusivo como softmax. A união ocorre sobre pares (intervalo, papel) antes de executar chart, não apenas sobre conjuntos de árvores. Pode produzir análises cruzadas; preserva aliases declarados e recusa integral por limites. Revisor listwise com características de proveniência both/old/independent/cross; guarda competitiva não recebe referência intacta ou gold. O checkpoint combina pesos e políticas novos, vincula hash do gerador congelado e da gramática. Não retreina E-023, E-024 ou E-025. O teste usa distribuição artificial, não texto livre. A execução normal verifica checkpoint e relatórios; --write-report regenera apenas E-026.
+
+
+## Fatoração local de quadro lexical (0.2.7, pesquisa não promovida)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero factor-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/factor_scope_pt_v1/factor_scope_v1.json --text 'se declarara enfaticamente que confirmara a remessa no cercado então desmentira expressivamente que cancelara o cadastro no cercado'
+python data/factor_scope_pt_v1/build_corpus.py
+python experiments/train_factor_scope.py
+python -m unittest discover -s tests
+```
+
+Uma cabeça local não depende das palavras exteriores ao span. O evento aprendido exige limiar de papel, escore de quadro e suporte da chave núcleo exterior/interior + artigo/objeto/relação observado em positivos de ajuste. É hipótese lexical fechada; um novo objeto válido sem suporte será recusado. Revisor e guarda aprovam apenas conjuntos completos de grupos; aliases declarados e limites mantidos. A CLI usa checkpoint explicitamente escolhido e não substitui a rota E-026. Na avaliação, score e suporte tiveram métricas de envelope idênticas: não há evidência de benefício adicional do suporte duro neste corpus. Metas globais de risco, cobertura e stress passaram, mas o requisito de topologias inéditas falhou. A execução normal verifica checkpoint e dois relatórios; --write-report regenera só E-027.

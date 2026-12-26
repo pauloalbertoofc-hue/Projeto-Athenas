@@ -48,8 +48,11 @@ from .training import BatchGradient, Example, TrainingConfig, TrainingResult, ba
 
 from .recovery import RoleExample, RoleNet, RecoveryProposer, train_roles, role_gradient
 
-__version__ = "0.2.6"
+from .factor_scope import FrameGate, FactorScopeProposer, local_features, frame_key
+
+__version__ = "0.2.7"
 __all__ = [
+    "FrameGate", "FactorScopeProposer", "local_features", "frame_key",
     "RoleExample", "RoleNet", "RecoveryProposer", "train_roles", "role_gradient",
     "SetExample", "SetNet", "SetPolicy", "StructuredProposer", "lexical_signature", "group_trees", "set_loss_gradient", "train_sets",
     "ContextSample", "ContextNet", "LatticePolicy", "ContextProposer", "context_features", "context_loss_gradient", "train_context",

@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.6 — Manual de operação local
+# Athenas Zero 0.2.7 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -561,3 +561,25 @@ python experiments/train_recovery.py
 python -m unittest discover -s tests
 ~~~
 A execução sem flag verifica integralmente o checkpoint e dois relatórios. --write-report regenera exclusivamente E-026. O peso do E-023 é apenas lido.
+
+
+## 23. Quadros fatorados e invariância local (0.2.7, pesquisa não promovida)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero factor-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/factor_scope_pt_v1/factor_scope_v1.json --text 'se declarara enfaticamente que confirmara a remessa no cercado então desmentira expressivamente que cancelara o cadastro no cercado'
+~~~
+
+Novo modo experimental explicitamente selecionado, checkpoint factor_scope_proposer. Não necessita modelos anteriores durante a execução; o experimento usa E-026 congelado como baseline. A gramática é vinculada por hash e valida contrato. A prioridade de aliases declarados permanece. O classificador de cinco cabeças observa somente o interior do span, com features invariantes a relocação lexical. O evento não declarado precisa que passagem pelo escore de papel (.55) e de quadro (.85) e suporte positivo aprendido da chave (prefixo exterior, prefixo interno, artigo, objeto literal, relação) sejam simultâneos. O quadro assume cauda artigo/objeto/relação/local de uma palavra e, para composto, último que separa núcleo interno. O vocabulário de pares é finito e adquirido no gen_train. Operadores não passam pelo gate de quadro; não confundir com gramática portuguesa geral.
+
+Chart e fecho de grupos conservam os limites históricos e recusa atômica; revisor listwise .9/.05 e guarda binária .9 calibrados em partições exclusivas. Saída JSON scope experimental_factor_scope_proposal_only, signatures/candidates, source, tokens, lexical_groups, envelope_trees, review_confidence, upstream_status, guard_score, lexical_role_count e frame_supported_spans. Campos do caminho aprendido nulos na rota declarada; códigos 0 proposta unitária, 4 ambiguidade/recusa, 2 erro de entrada. Sem possibilidade de injetar gold, label, árvore ou estado. O exemplo retorna uma proposta no domínio artificial; não autoriza ação.
+
+Teste: 181/265 exatos, 0/181 risco, 0/108 OOD, 0/96 falsa unicidade, mas 12/36 topologias inéditas, aquém de 50%. O guarda recusou 12 nested_right que o revisor acertava. O novo gerador perdeu 72 golds, todos de moldes com intenção; a evidência de intenção com adverbial inédito e mudança de comprimento falhou. A política foi preservada, sem ajuste após o teste. O modelo não é promovido a substituto de E-026. Os comandos E-026 e anteriores permanecem acessíveis. Não use linguagem livre, estado ou ação; a recusa pode refletir limitação de dados, não invalidade da frase.
+
+Reproduzir (PYTHONPATH=src):
+~~~bash
+python data/factor_scope_pt_v1/build_corpus.py
+python experiments/train_factor_scope.py
+python -m unittest discover -s tests
+~~~
+Sem flag, o treinador verifica checkpoint e dois relatórios. --write-report regenera somente E-027.
