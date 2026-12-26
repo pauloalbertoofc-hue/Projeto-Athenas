@@ -46,8 +46,11 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.2.5"
+from .recovery import RoleExample, RoleNet, RecoveryProposer, train_roles, role_gradient
+
+__version__ = "0.2.6"
 __all__ = [
+    "RoleExample", "RoleNet", "RecoveryProposer", "train_roles", "role_gradient",
     "SetExample", "SetNet", "SetPolicy", "StructuredProposer", "lexical_signature", "group_trees", "set_loss_gradient", "train_sets",
     "ContextSample", "ContextNet", "LatticePolicy", "ContextProposer", "context_features", "context_loss_gradient", "train_context",
     "FlatNode", "SpanSample", "SpanNet", "SpanPolicy", "ImplicitProposer", "flat_tokens", "chart", "span_loss_gradient", "train_spans",

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.15 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.16 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -5916,6 +5916,130 @@ Comparar com review-scope-set e texto idêntico. O revisor retorna um candidato,
 7. **Auditoria crítica:** abra os dois casos test_03_report_scope e test_11_report_scope e explique por que são falhas de representação e de recusa. Uma regra de blacklist baseada nesses dois casos seria uma avaliação retrospectiva, não evidência de generalização. Proponha como testar a hipótese de generalização sem reutilizar o teste para seleção.
 
 **Competência esperada:** derivar e implementar classificação logística estável, distinguir confiança condicional de exatidão, construir negativos competitivos com controles positivos, ponderar amostras dependentes e desenhar experiências que revelem insuficiência de geração — e aceitar uma limitação documentada em vez de a ocultar. Athenas ainda é laboratório de português controlado, não interlocutora generalista.
+
+
+
+## Laboratório 0.2.6 — Diversidade de modelos, classificação multi-rótulo e composição de hipóteses
+
+### I. O limite informacional de um classificador
+
+Athenas v0.2.5 aprendeu a rejeitar várias propostas erradas. Mas rejeitar não é o mesmo que corrigir. Se uma entrada admite o conjunto gold $G$ e o gerador produz um envelope $E$ que não contém $G$, qualquer seletor restrito a $S\subseteq E$ está impossibilitado de devolver $G$. Demonstração: $S=G$ implicaria $G\subseteq E$, contradizendo a premissa. A ausência de uma análise é uma falha de geração, não apenas de classificação.
+
+O que acontece se criarmos outro gerador? Não queremos simplesmente duplicar o mesmo mecanismo com outra semente. Queremos uma fonte de evidência que falhe de modo diferente. E-026 congela o gerador E-023 (softmax contextual, com expansão/fusão E-024), constrói um classificador de spans diferente e o treina em novas famílias. Isto é independência de parâmetros, regras de decisão e conjunto de ajuste, não a hipótese estatística de erros independentes. Os modelos compartilham língua, convenções de tarefa e chart. Dizer que os erros são independentes exigiria medições e uma hipótese própria.
+
+### II. Softmax versus sigmoid: classes exclusivas ou rótulos simultâneos?
+
+Na classificação categórica, se os logits são $z_k$, softmax define $p_k=e^{z_k}/\sum_j e^{z_j}$, logo $\sum p_k=1$. Uma classe ganha massa às custas das demais. O softmax multi-target E-023 usa distribuição-alvo uniforme entre papéis admissíveis; isso não elimina a competição.
+
+Aqui, para cada span $[i,j)$, anotamos um vetor $y\in\{0,1\}^5$ sobre event, negate, report, intend e possible. Uma conjectura pode licenciar report e possible simultaneamente. Um segmento inválido pode ter cinco zeros. Definimos cinco cabeças logísticas próprias:
+
+$$
+z_k=b_k+\sum_{f=1}^d W_{kf}v_f,\qquad q_k=\sigma(z_k).
+$$
+
+Não exigimos $\sum q_k=1$. Se os dois logits de relato e possibilidade são 2, os escores são aproximadamente 0,881 cada; a soma é maior que 1 sem contradição. Eles expressam pertinência a rótulos simultâneos. Não derivamos daí a probabilidade conjunta de todos os rótulos, pois as cabeças compartilham informação, e não há garantia de independência. Nenhum estado semântico é associado a uma classificação.
+
+### III. Perda ponderada, gradiente e desbalanceamento
+
+Para os exemplos de treino, sejam $N$ spans amostrados e $n_k$ ocorrências positivas do papel $k$. O código adota a heurística
+
+$$
+a_k=\min\left(8,\sqrt{\frac{N-n_k}{n_k}}\right),
+\qquad \omega_k(y_k)=\begin{cases}a_k,&y_k=1\\1,&y_k=0.\end{cases}
+$$
+
+Por que ponderar? A maioria dos spans enumerados não representa operador nem evento. Um classificador que sempre responde negativo pode ter pouca perda média e nenhuma utilidade. A ponderação aumenta a influência dos positivos raros, mas não corrige automaticamente generalização. Há uma convenção de amostragem explícita: usar todos os spans positivos, todos os negativos que ocupam um segmento delimitado por conectores/bordas, e amostrar outros negativos com semente fixa até três vezes a quantidade positiva.
+
+Para um exemplo de features $v$ e rótulos $y$, a perda é a média das cinco BCE ponderadas:
+
+$$
+L(v,y)=\frac{1}{5}\sum_{k=1}^5\omega_k(y_k)
+\left[\max(z_k,0)-y_kz_k+\log(1+e^{-|z_k|})\right].
+$$
+
+O termo entre colchetes é a BCE estável do laboratório anterior. Diferenciando cada cabeça:
+
+$$
+\delta_k=\frac{\omega_k(y_k)}{5}(q_k-y_k),\qquad
+\frac{\partial L}{\partial W_{kf}}=\delta_k v_f,\qquad
+\frac{\partial L}{\partial b_k}=\delta_k.
+$$
+
+Os gradientes de uma cabeça não incluem logits das demais. Cada passo SGD atualiza $W_{kf}\leftarrow W_{kf}-\eta\delta_kv_f$ e $b_k\leftarrow b_k-\eta\delta_k$. Se $q_k=0,5$, $y_k=1$, $a_k=8$, $\delta_k=-0,8$; se $y_k=0$, $q_k=0,5$, $\delta_k=0,1$. Esta assimetria é uma escolha de engenharia, não uma lei. Consequentemente, escores não são posterior calibrada de papéis. Limiar deve ser avaliado por métricas de tarefa e não suposto a priori. O módulo [recovery.py](../src/athenas_zero/recovery.py) contém RoleNet, RoleExample, role_gradient e train_roles, com testes de diferenças finitas inclusive para bias.
+
+O vetor de presença de features usa $v_f=1/\sqrt{|K|}$ para características de um conjunto ativo $K$ incluídas no vocabulário; features desconhecidas são descartadas sem alterar denominador. O modelo observa caracteres iniciais, prefixos, sufixos, posições internas, pares lexicais e limites com palavras adjacentes. Só evidência de comprimento/contexto não autoriza proposta; é necessário alguma forma inicial lexical conhecida. É uma aproximação artesanal para nosso corpus estreito, não um analisador universal.
+
+### IV. União de lattices é mais expressiva que união de florestas
+
+Modelemos cada lattice $L$ como conjunto de triplas $(i,j,k)$ indicando um span e papel. Seja $C(L)$ a floresta gerada pela gramática plana. Se $L_1\subseteq L_2$, e ambas as charts terminam dentro dos limites, então $C(L_1)\subseteq C(L_2)$. Prova por indução na extensão da derivação: cada folha/evento de $C(L_1)$ é admitida por $L_2$; cada operador e conector que combina filhos disponíveis na menor extensão também está disponível na maior. Assim a união por papéis satisfaz
+
+$$
+C(L_A)\cup C(L_B)\subseteq C(L_A\cup L_B).
+$$
+
+Pode ser inclusão estrita. Suponha que o texto tenha a forma "marcador evento", que $L_A$ tenha apenas o papel de relato para o marcador, e $L_B$ tenha apenas o papel de evento para seu complemento. Cada gerador isolado não forma a árvore; a união possibilita report(event). Esse cruzamento é benefício da representação, não prova de que a leitura é verdadeira. Também pode combinar dois erros. Em nosso sistema aliases declarados mantêm prioridade, e quando limites de chart/alternativas/grupos são atingidos, a operação recusa em vez de devolver conjunto truncado. Portanto monotonicidade algorítmica só vale se as charts terminarem sem estouro; recusa por limite é explicitamente distinta de ausência de gold.
+
+Na revisão, cada grupo de análise lexical recebe proveniência: both se todos seus papéis são admitidos nos dois lattices, old/independent se apenas um os cobre por completo, cross caso cada papel venha de pelo menos uma fonte, mas nenhuma cubra o grupo inteiro. Estes são descritores de cobertura de papéis, não certificados nem nomes de modelos confiáveis. O revisor reusa o algoritmo listwise, treina novos pesos e recebe features adicionais de proveniência e bins dos escores multi-rótulo. O guarda binário aprende a conservar ou recusar conjunto inteiro. A saída é proposta, não execução.
+
+### V. Separar componentes e introduzir stress cego
+
+Um problema frequente em sistemas em cascata é treinar o revisor com previsões do gerador sobre frases que o gerador acabou de memorizar. E-026 divide o corpus original em oito famílias:
+
+| Função | Ajuste | Validação |
+|---|---:|---:|
+| Gerador independente | 241 | 121 |
+| Revisor | 241 | 121 |
+| Guardião | 241 | 121 |
+| Calibração conjunta | 161 | — |
+| Teste intocado para decisões | 265 | — |
+
+Total 1512. Nenhuma sentença de ajuste ou validação de um componente participa desses processos em outro. As superfícies positivas não declaradas são separadas das etapas anteriores e entre divisões, mas os moldes e raízes se repetem. Uma frase declarada por divisão é controle explícito. Cada estágio escolhe a menor perda de validação (sementes 17,29; épocas limitadas). Gerador ajustado por 20 épocas a taxa .65, vencedor 17 época 20, 12005 parâmetros; limiar .55 escolhido pelo teto oracular da união em gen_validation. O revisor, 1633 parâmetros, semente 29 época 25, taxa .35, escolhe política .6 de confiança e .05 de margem na review_validation. A guarda, 2994 parâmetros, semente 17 época 34, taxa .6, aprende contrastes com peso total 1 por frase, política .7 pela calibração conjunta. Os valores são decisões experimentais, não constantes universais.
+
+A etapa anterior simulava retirar o gold do envelope apresentado mas manter a referência intacta visível ao guarda. Neste laboratório, os grupos são eliminados das duas referências fornecidas ao classificador. Se retirarmos a análise correta só restam opções erradas; o guarda não recebe a lista intacta, o ID da intervenção nem a anotação. O mesmo procedimento retira irrelevantes para obter controles positivos. Ainda restam evidências locais dos papéis dos geradores; não se trata de remover toda informação lexical. Portanto uma falha real de geração em ambos os modelos pode ser mais difícil que este stress. Devemos observar diretamente o teto de recuperação e os casos em que nem a união tem gold.
+
+### VI. Ler o experimento sem confundir oráculo com desempenho
+
+| Gerador, teste de 205 válidos | Gold representável |
+|---|---:|
+| Congelado antigo | 157 |
+| Independente | 175 |
+| União | 190 |
+
+A união recupera 33 conjuntos em relação ao antigo e não perde nenhum na amostra; três só são representáveis por cruzamento. O teto é obtido por um seletor oracular que conhece gold e só escolhe subconjunto de grupos efetivamente representável, não um componente operacional. Não podemos interpretar 190/205 como taxa de acertos da Athenas antes de revisar.
+
+| Pipeline no novo teste de 265 superfícies | Exatos / 205 | Risco | OOD / 60 |
+|---|---:|---:|---:|
+| E-024 congelado | 141 | 65/206 | 48 |
+| E-025 congelado | 128 | 45/173 | 36 |
+| E-026 revisor sem guarda | 187 | 2/189 | 2 |
+| E-026 completo | 187 | 2/189 | 2 |
+
+A cobertura válida subiu de 62,44% (E-025 congelado no corpus novo) para 91,22%. Risco entre emitidos de 26,01% para 1,06%. A comparação de pipelines não isola causalmente o efeito de unir lattices, pois dados, revisor e guarda mudam; a comparação dos tetos isola a possibilidade de recuperação. No teste natural, o guarda não modificou o resultado da nova revisão. Sob stress cego, o revisor aceitou 110/510 negativos, a guarda isolada 14/510; ambos aceitaram 277/289 positivos. Dentre os negativos com gold removido, revisor 108/154, guarda 12/154. O critério <=10% era agregado, não por tipo; na calibração a última categoria ainda teve 12/97 (12,37%) de falsos aceites. A melhoria não significa garantia de completude; as variantes não são sentenças independentes.
+
+Dos 24 válidos de topologias inéditas no teste, apenas 9 estavam representáveis e 6 exatos. Os 15 não representáveis e três recuperáveis cruzados foram recusados. Nos outros 181 válidos, todos exatos; isso mostra o efeito do compartilhamento de moldes no conjunto de teste. Dois OOD “autorizou a visita” foram aceitos: verbo conhecido, objeto fora da convenção operacional. OOD aqui não significa língua errada. É importante não transformar a média de acertos em evidência de generalização composicional. O próximo experimento propõe investigar separação de núcleo verbal, objeto e papel, e contexto posicional de fronteiras, com metas por estratos.
+
+### VII. Laboratório de reprodução e exercícios
+
+Execute na raiz athenas-zero:
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero recover-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --checkpoint models/recovery_pt_v1/recovery_v1.json --text 'declararia categoricamente que autorizou a passagem no balneário depois cancelou o cadastro no balneário'
+python data/recovery_pt_v1/build_corpus.py
+python experiments/train_recovery.py
+python -m unittest discover -s tests
+~~~
+
+O exemplo de relato tem duas árvores recuperadas (status ambiguous); verificar a diferença com guard-scope-set, mantendo texto e gramática. O JSON expõe envelope_sources e contagens de papéis, guard_score e upstream_status, não estado. 922 testes e cinco verificações CLI aprovados; checkpoint e relatórios reproduzidos byte a byte. [Relatório](../experiments/results/recovery_v1.json) e [casos](../experiments/results/recovery_cases_v1.json).
+
+1. **Cálculo:** derive os cinco gradientes ponderados e confirme a diferença entre uma cabeça com positivo raro e uma negativa. O que ocorreria com perda não ponderada e positivos raros?
+2. **Álgebra:** dado $z=(0,0,2,-1,2)$, calcule sigmoid por cabeça e softmax. Quantos papéis o limiar .55 admitiria na primeira? Por que não é correto dizer que as cinco sigmoids formam uma distribuição?
+3. **Computação:** prove a inclusão de florestas por indução na extensão do segmento. Crie uma combinação cruzada mínima e um caso em que a união gera uma análise espúria. Como o limite de árvores pode invalidar a monotonicidade operacional?
+4. **Método:** descreva um desenho em que gerador e revisor sejam ajustados nas mesmas frases. Explique o viés e por que dados de ajuste distintos não garantem erros independentes. Proponha medir concordância e cobertura complementar.
+5. **Auditoria:** calcule os ganhos oraculares (157→190) e ganhos de acertos (128→187), e explique por que são denominadores/objetivos distintos. Calcule taxa de stress blind_gold_removed e compare com a taxa agregada. Que critérios específicos por estrato adotaria?
+6. **Generalização:** encontre em recovery_cases_v1.json os três casos condition_neg cuja união é representável mas nenhum gerador isolado contém gold. Por que rejeitar pode ser melhor que inventar? Proponha novos exemplos com combinações que não reutilizem os textos de teste.
+7. **Projeto:** proponha uma representação fatorada para verbo e objeto que não aceite automaticamente "autorizou a visita" por conhecer "autorizou a passagem". Distinga restrição operacional de gramática natural; defina teste de objeto inédito e outro de topologia inédita.
+
+**Competência esperada:** compreender aprendizagem multi-rótulo e suas derivadas, formular hipóteses sobre diversificação de modelos, provar propriedade de união de lattices sob limites, auditar erros com oráculos, avaliação por estratos e calibração, sem extrapolar um experimento sintético para inteligência generalista.
 
 
 ## Capítulo 15 — Trilha avançada e formação profissional

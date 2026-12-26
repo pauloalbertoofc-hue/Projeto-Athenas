@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.15 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.5, guardião de completude competitivo aprovado em corpus sintético; revisor E-024 congelado; ablação natural desativada; ainda existem conjuntos errados com gold ausente; sem promoção a estado ou língua livre.  
+**Edição:** 2.16 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.6, recuperação por gerador multi-rótulo independente e união de lattices, revisor e guarda treinados em famílias próprias; metas sintéticas atingidas, perda em topologias condicionais inéditas e falsos aceites OOD persistem; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -96,7 +96,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.3 | Lattice lexical contextual e ambiguidade sob incerteza | Contexto, alvos distribuídos e múltiplos papéis; oráculos de fronteiras e tipos | Engenharia concluída: 819 testes; calibração aprendida falhou; diagnóstico contextual multi 154/207, 11/109 falsas unicidades |
 | 0.2.4 | Revisão estruturada e cobertura de hipóteses lexicais | Envelope expandido, grupos de anexação inseparáveis, softmax listwise sobre conjuntos e rejeição | Concluído: 869 testes; aditivo 152/183 válidos, 3/155 risco e 0/85 falsa unicidade; rejeição competitiva ausente no treino |
 | 0.2.5 | Crítica sob envelope incompleto e adversarial | Guarda binária, negativos competitivos e intervenções por grupo | Concluído: 894 testes, 125/146 exatos, 2/127 risco, 0/60 OOD, 2/387 negativos de contraste aceitos |
-| 0.2.6 (proposto) | Recuperação independente de papéis ausentes | Gerador alternativo e exame de desacordo, com novos contrastes onde referência também é incompleta | Pendente |
+| 0.2.6 | Recuperação independente de papéis ausentes | Cabeças sigmoid, união de lattices, revisão e guarda cegos a referência intacta, famílias por componente | Concluído: 922 testes, teto 190/205 em união versus 157/205 antigo, 187/205 exatos, 2/189 risco |
+| 0.2.7 (proposto) | Generalização composicional e léxico fatorado | Aprender fronteiras e objetos sob novas construções condicionais e foils de mesma raiz; métricas por estrato | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -316,13 +317,20 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Medir falsa aceitação com envelope não vazio, falsa unicidade, cobertura válida, risco e custo; avaliar mudanças de distribuição e topologias. Quando não há leitura completa confiável, recusar ou solicitar clarificação, não inventar gold.
 - Não promover propostas a estados. Não alterar E-024 retroativamente; aprovar nova fase somente por critérios pré-definidos.
 
-### Próxima fase proposta: 0.2.6 — Recuperação independente de papéis ausentes
+### Trabalho realizado: 0.2.6 — Recuperação independente de papéis ausentes
 
 - Separar geração de hipóteses de decisão de aceite. Investigar pares de operadores confundidos (report/negate), ampliar geração com um segundo modelo próprio treinado em novas famílias, medir inclusão representável e desacordo.
 - Testar perdas do gerador que afetam tanto envelope de referência quanto apresentado, sem depender da disponibilidade do grupo removido. Incluir negativos lexicais de outras superfícies, outras topologias e desconhecidos difíceis, sem calibrar nos testes históricos.
 - Comparar gerador congelado, alternativo e união, guardião congelado e novo guardião calibrado; medir teto oracular, risco, OOD, falsa unicidade, cobertura e custo. Não tratar um envelope expandido como conjunto de verdades.
 - Considerar recusa explícita ou pedido de esclarecimento se o desacordo não for resolvido. Preservar todos os checkpoints publicados. Não executar ações ou estados derivados de proposta aprendida.
 
+
+### Próxima fase proposta: 0.2.7 — Generalização composicional e léxico fatorado
+
+- Investigar o efeito de posição e contexto em spans dentro de estruturas inéditas: em E-026 todos os 15 golds irrepresentáveis são de topologias condicionais inéditas, e três conjuntos recuperáveis por combinação cruzada foram recusados pelo revisor.
+- Construir corpus de novas famílias estruturais com combinações separadas de raízes, objetos, posição e conectores; balancear condição inicial/final, profundidade, marcador isolado e encadeamento. Teste com topologias combinadas não vistas e foils cuja raiz é conhecida, mas objeto muda. Não usar os casos históricos para escolher pesos ou limiares.
+- Comparar fatoração de evidência de núcleo verbal, objeto e limite de span, invariância a contexto irrelevante, e modelo atual congelado. Medir tanto recuperação lexical e oráculo de conjunto quanto decisão de emissão. Definir metas para estratos difíceis separadas da média; recusa total não conta como resolução.
+- Preservar limites computacionais e todos os checkpoints; testar formas de esclarecimento sem executar estados. Nenhum modelo externo.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -456,7 +464,11 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-096 | 26/12/2026 | Congelar E-023 e E-024; treinar guarda binária de igualdade exata | Isolar efeito da recusa sem alterar seleção ou geração | Implementada em 0.2.5 |
 | D-097 | 26/12/2026 | Intervir sobre grupos completos, comparar treino natural versus competitivo; peso total unitário por sentença | Expor falsos positivos por falta/excesso de hipóteses sem contar derivados como sentenças independentes | Implementada em 0.2.5 |
 | D-098 | 26/12/2026 | Selecionar política por calibração de risco natural e aceites negativos; desativar ablação natural | Evitar falsa segurança por recusa vazia ou confiança condicional | Implementada em 0.2.5 |
-| D-099 | 26/12/2026 | Investigar geração alternativa e referência também incompleta | Dois falsos aceites com gold ausente, report confundido com negate | Proposta 0.2.6 |
+| D-099 | 26/12/2026 | Investigar geração alternativa e referência também incompleta | Dois falsos aceites com gold ausente, report confundido com negate | Implementada em 0.2.6 |
+| D-100 | 26/12/2026 | Segundo gerador com BCE multi-rótulo ponderada e características próprias | Não depender do softmax exclusivo nem dos escores E-023 | Implementada em 0.2.6 |
+| D-101 | 26/12/2026 | Unir lattices antes do chart, revisor e guarda próprios com proveniência | Permitir análises cruzadas; preservar grupos completos e limites | Implementada em 0.2.6 |
+| D-102 | 26/12/2026 | Separar treino/validação de cada componente e stress sem referência intacta | Evitar avaliação do revisor apenas em texto memorizado pelo gerador e eliminar observação direta da árvore removida | Implementada em 0.2.6 |
+| D-103 | 26/12/2026 | Priorizar topologias inéditas e discriminação objeto/raiz; métricas estratificadas | 15 golds irrepresentáveis condicionais, três cruzados recusados e dois OOD de verbo conhecido aceitos | Proposta 0.2.7 |
 
 ### 7.2 Diário de atualizações
 
@@ -488,6 +500,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.3 | Contexto exterior, soft targets e lattice multirótulo; análise de risco | 819 testes, 12/12 CLI; oráculo 207/207; quatro políticas só declarado 3/207; diagnóstico contextual multi 154/207 e 24/24 dual, 29/183 risco e 11/109 falsa unicidade | Revisão estruturada 0.2.4 |
 | 26/12/2026 | 0.2.4 | Envelope expandido, fechamento por grupos lexicais, revisor listwise | 869 testes, 10/10 CLI; aditivo 152/183 (3/155 risco), estruturado 146/183 (12/158), 0/85 falsas unicidades e 0/48 OOD ambos; oráculo limitado 155/183 | Crítica de envelope incompleto 0.2.5 |
 | 26/12/2026 | 0.2.5 | Guarda de exatidão e negativos competitivos por grupo | 894 testes, 10/10 CLI; 125/146 exatos, risco 2/127 versus 48/173 E-024; 0/60 OOD versus 45/60; 186/186 positivos e 2/387 negativos stress aceitos | Recuperação independente 0.2.6 |
+| 26/12/2026 | 0.2.6 | Gerador multi-rótulo independente, união antes do chart e guarda sem referência intacta | 922 testes, 5/5 CLI; 190/205 oráculo união versus 157/205 antigo, 187/205 exatos, 2/189 risco, 2/60 OOD; stress 14/510 negativos aceitos | Generalização composicional e lexical 0.2.7 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1625,6 +1638,54 @@ python -m unittest discover -s tests
 **Decisão:** promover apenas guarda competitiva como modo experimental de proposta; ablação natural fica desativada para caminho aprendido. Não substituir comandos antigos nem promover inferência de estado. Próxima fase 0.2.6: gerador independente e união/desacordo para recuperar papéis ausentes, stress onde ambas as referências perdem gold, novos dados e protocolo congelado. Escolhas de método, corpus e critérios feitas pelo desenvolvimento para aprovação científica, não exigências explícitas do estudante.
 
 
+
+### 7.2.26 Experimento E-026 — Recuperação independente de papéis e união de lattices
+
+**Data/versão:** 26/12/2026, 0.2.6. **Hipótese:** um segundo gerador que classifica papéis independentemente e aprende em outras famílias pode aumentar o teto de recuperação quando o gerador E-023 confundiu tipo de operador ou perdeu uma fronteira. A união antes do chart pode gerar análises que não estavam em nenhuma lista de árvores isoladamente; a revisão deve recusar hipóteses não licenciadas. Independência de arquitetura, pesos e dados de ajuste entre geradores não implica independência estatística de erros.
+
+**Implementação:** [recovery.py](../src/athenas_zero/recovery.py), [train_recovery.py](../experiments/train_recovery.py), [test_recovery.py](../tests/test_recovery.py), modo CLI recover-scope-set. Geração alternativa multi-rótulo sobre spans, cinco cabeças sigmoid, vetor binário esparso de presença normalizado pela raiz da quantidade de features (inclusive desconhecidas), vocabulário <=2400 exclusivamente do treino, primeiros caracteres/prefixos/sufixos, posição, bigramas internos, contexto de fronteira e forma de segmento. Features de comprimento isoladas não bastam para evidência lexical. BCE por cabeça, positivos ponderados por min(8,sqrt((N-n_k)/n_k)), média sobre cabeças, SGD. Cabeças independentes permitem múltiplos papéis simultâneos e todas ausentes, não são probabilidades somando 1. As pontuações ponderadas não são posterior calibrada. E-023 e seu mecanismo CORE/EXPANDED e fusão E-024 permanecem congelados; E-024 e E-025 são baselines com pesos/políticas publicados. Declarações têm prioridade por span; parse declarado completo desvia da rota aprendida. Hashes vinculam checkpoint E-023 e gramática, gramática vincula contrato.
+
+**Dados:** [corpus](../data/recovery_pt_v1/README.md), 1512 sentenças autorais. Oito divisões: gen_train, review_train, guard_train (241 cada); gen_validation, review_validation, guard_validation (121 cada); calibration 161; test 265 (121 únicos,84 ambíguos,60 OOD). Um controle declarado por partição. Superfícies positivas não declaradas disjuntas das quatro etapas anteriores e entre as oito divisões; moldes, raízes, convenção de domínio e componentes do léxico ainda são compartilhados. OOD artificiais com mesmo verbo e mudança de objeto; os quatro objetos de foil no teste (visita, reserva, triagem, entrega) não são os objetos de foil de ajuste. Topologias condition_record e condition_neg exclusivas do teste. Igualdade da anotação autoral com chart de spans oraculares exigida. Os três componentes ajustam pesos em famílias distintas, cada um com validação própria; calibração conjunta e teste também distintos.
+
+**Ajuste:** sementes 17/29, menor perda de validação e épocas incluindo zero; gerador 20 épocas, taxa .65; treino 480 spans positivos (24 multirrótulo), 144 negativos completos, 1440 outros negativos amostrados de 8280; validação 240 positivos,72 negativos completos,4140 outros. Cabeças com 12005 parâmetros, semente 17 época 20, BCE ponderada .0138908062 validação. Limiar de papel avaliado exclusivamente gen_validation .35/.45/.55/.65/.75/.85/.9/.95; maximiza teto representável da união, minimiza estouros, OOD não vazios, quantidade de grupos e prefere limiar maior em empate. Escolhido .55; 91/91 golds representáveis gen_validation (24/30 OOD com envelope não vazio). A união ocorre nos pares intervalo/papel, executando chart novamente; preserva candidatos antigos e independentes enquanto os limites permitirem. Limites produzem recusa integral, não poda. Em grupo, proveniência both, old, independent, cross é determinada pela cobertura de todos os papéis em cada lattice, não certeza de verdade. A revisão set-softmax E-024 reutiliza método, não pesos, acrescentando proveniência e bins de sigmoid. Treina em review_train (180 positivos exatos,48 rejeições competitivas,13 sem opções), review_validation 90/24/7; 1633 parâmetros, semente 29 época 25, taxa .35. Política escolhida na review_validation priorizando exatos, reduzindo erros e falsa unicidade, desempate confiança/margem: .6/.05, 91/91 exatos em validação, 0 OOD. 
+
+**Guarda:** 904 variantes (448 positivas/456 negativas) de 228 sentenças em guard_train, 478 (232/246) de 114 em guard_validation; peso total unitário por sentença. 2994 parâmetros, SGD 35 épocas, taxa .6, semente 17 época 34. Variantes incluem proposta ordinária, completo, omissão/adição/substituição, remoção de grupo necessário ou irrelevante, melhor option não vazia em OOD/irrepresentável. A intervenção remove o grupo da referência e da lista apresentada; a função de características recebe somente a lista reduzida (missing:0), não pode inspecionar uma floresta intacta como em E-025. Evidências locais dos papéis presentes nos lattices não são apagadas e podem sobreviver à intervenção; portanto é stress de perda de hipóteses, não uma simulação total de falha lexical. Dedup por sentença/envelope/candidato, ordinário separado. Guarda só aceita/recusa a proposta aprovada pelo revisor. Threshold da guarda selecionado entre .3/.4/.5/.6/.7/.8/.85/.9/.95/.98/.99 e disabled, metas agregadas risco natural, OOD, falsa unicidade e aceites negativos stress <=10%; maximizar exatos naturais, depois positivos stress, minimizar negativos e preferir limiar maior em empate. Escolhido .7: calibração 121/121 exatos, 0/121 risco, 0/40 OOD, 201/201 positivos e 13/355 negativos stress. No estrato blind_gold_removed da calibração 12/97 (12,37%) aceitos; não havia critério separado por estrato, problema que será tratado na etapa seguinte. Metas adicionais de teste: cobertura válida >=50%, aceites positivos stress >=50%, ganho oracular da união sobre antigo >=1. Teste preparado após as escolhas.
+
+| Envelope teste | Gold representável / 205 | Válidos vazios | OOD não vazios / 60 | Grupos (total) | Operações chart (soma) |
+|---|---:|---:|---:|---:|---:|
+| E-023/E-024 antigo | 157 | 42 | 48 | 361 | 1274 |
+| Independente | 175 | 30 | 14 | 242 | 848 |
+| União de papéis | 190 | 15 | 48 | 412 | 1413 |
+
+Nenhum estouro; máximo 4 grupos e 7 árvores na união. Contagem de operações das charts, não latência end-to-end (rota união calcula o envelope antigo antes de unir). 33 golds recuperados em relação ao antigo, nenhum representável perdido; 3 representáveis somente por cruzamento de papéis, 15 ausentes de ambos e da união. Teto oracular não mede qualidade de decisão.
+
+| Teste natural, mesma amostra (265) | Exatos / 205 | Errados / emitidos | OOD aceitos / 60 | Falsa unicidade / 84 |
+|---|---:|---:|---:|---:|
+| E-024 congelado | 141 | 65/206 | 48 | 2 |
+| E-025 congelado | 128 | 45/173 | 36 | 0 |
+| E-026 união/revisor sem guarda | 187 | 2/189 | 2 | 0 |
+| E-026 união/revisor/guarda | 187 | 2/189 | 2 | 0 |
+
+Aumento de 59 conjuntos exatos versus E-025 e nenhum exato perdido, cobertura 91,22%, risco 1,06%, OOD 3,33%. Não atribuir toda a diferença causalmente à união: mudaram dados, características, revisor e guarda; a medição isolada de teto é a evidência direta de recuperação. A guarda não alterou nenhum resultado natural em relação ao novo revisor nesta amostra. Os dois OOD aceitos são test_03_foil_a e test_07_foil_a, "autorizou a visita" com objeto desconhecido do domínio. Todos os 181 válidos de moldes compartilhados (84 shared +48 operator +24 record +24 dual +1 control) exatos. Topologias novas: 24 válidos, 9 representáveis, 6 exatos; 15 golds ausentes e três conjuntos cruzados recuperáveis recusados na revisão, todos sem saída incorreta. Exemplo de recuperação: test_00_report_scope "declararia categoricamente que autorizou a passagem no balneário depois cancelou o cadastro no balneário", duas árvores report corretas.
+
+| Stress offline, sem referência intacta | Aceites positivos / 289 | Aceites negativos / 510 | Gold removido aceito / 154 |
+|---|---:|---:|---:|
+| Decisão do revisor | 277 | 110 | 108 |
+| Guarda isolada | 277 | 14 | 12 |
+
+Guarda testada inclusive sobre opções forçadas que revisor recusaria; operação só aprova interseção. 14/510 (2,75%) negativos: 12/154 blind_gold_removed, 2/48 OOD; zero aceites indevidos em omissão com envelope completo (108), adição (100), substituição (100). Aceites positivos 186/189 completo e 91/100 remoção irrelevante (95,85% total). Não comparar diretamente porcentagens stress de E-025 e E-026: corpus/protocolo diferentes, em E-025 a referência intacta existia. A perda invisível ainda não é solucionada de forma geral. Não confundir testes com distribuição real; adverbios, raízes e templates deliberadamente recorrentes, no teste há 24 topologias novas mas apenas dois moldes. H-06 não testada.
+
+**Reprodução/testes:** 922/922 (894+28), 5/5 verificações CLI; corpus regenerado com SHA-256 idêntico, checkpoint e dois relatórios verificados byte a byte. Diferenças finitas BCE ponderada multi-head, determinismo, multi-rótulo, aliases, união monotônica sob limites, proveniência, fecho de grupo, recusa atômica, hash e ausência de referência intacta/estado. [Checkpoint](../models/recovery_pt_v1/recovery_v1.json), [relatório](../experiments/results/recovery_v1.json), [casos](../experiments/results/recovery_cases_v1.json).
+~~~bash
+export PYTHONPATH=src
+python data/recovery_pt_v1/build_corpus.py
+python experiments/train_recovery.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** promover E-026 somente como proposta experimental neste domínio artificial; resultados atingiram metas agregadas. Não modificar E-023/24/25 nem promover inferência de estado. Escolhas de modelo, critérios, corpus e protocolo foram feitas pelo desenvolvimento. Próxima etapa 0.2.7: estudar generalização de topologias condicionais e discriminação núcleo-objeto-fronteira, com estratos de avaliação independentes e critérios específicos de recusa.  
+
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1659,7 +1720,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.5, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.6, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1700,6 +1761,7 @@ athenas-zero/
       context_scope.py
       structured_scope.py
       completeness.py
+      recovery.py
     scope_modality.py
     modality.py
     factored_events.py
@@ -1731,6 +1793,7 @@ athenas-zero/
     test_context_scope.py
     test_structured_scope.py
     test_completeness.py
+    test_recovery.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1758,6 +1821,7 @@ athenas-zero/
     train_context_scope.py
     train_structured_scope.py
     train_completeness.py
+    train_recovery.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1782,6 +1846,8 @@ athenas-zero/
       structured_scope_cases_v1.json
       completeness_v1.json
       completeness_cases_v1.json
+      recovery_v1.json
+      recovery_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1806,6 +1872,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    recovery_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     completeness_pt_v1/
       README.md
       build_corpus.py
@@ -1870,6 +1940,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    recovery_pt_v1/
+      recovery_v1.json
     completeness_pt_v1/
       natural_guard_v1.json
       competitive_guard_v1.json

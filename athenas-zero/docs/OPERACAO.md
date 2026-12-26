@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.5 — Manual de operação local
+# Athenas Zero 0.2.6 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -539,3 +539,25 @@ python experiments/train_completeness.py
 python -m unittest discover -s tests
 ~~~
 A execução sem flag verifica dois checkpoints e dois relatórios E-025; --write-report regenera somente E-025. Nenhum componente histórico é retreinado.
+
+
+## 22. Recuperação por gerador independente (0.2.6)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero recover-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --checkpoint models/recovery_pt_v1/recovery_v1.json --text 'declararia categoricamente que autorizou a passagem no balneário depois cancelou o cadastro no balneário'
+~~~
+
+O novo modo utiliza checkpoint independent_recovery_proposer com pesos próprios do gerador multilabel, revisor listwise e guarda binária. O gerador E-023 e sua gramática são vinculados por hash; o contrato é validado pelo hash da gramática, e E-024/E-025 não são alterados. Nenhum modelo externo. A prioridade de análise declarada é mantida. Se não existir análise declarada completa, processa lattice E-024 (CORE + EXPANDED + fusão não recursiva) e lattice independente; une papéis por span e executa chart novamente, sem poda silenciosa. Se estoura limites de gráfico/alternativas/grupos (incluindo falha na geração antiga quando usada na união), recusa integralmente. Cap: 40 palavras, spans até 8, 24 árvores por célula, 60.000 adições e 7 grupos ao máximo (128 opções de união incluindo recusa). Em seguida, revisor pondera subconjuntos fechados e guarda só pode conservar ou recusar o conjunto inteiro.
+
+A saída JSON scope experimental_independent_recovery_proposal_only tem tokens, signatures, candidates, source, lexical_groups, envelope_trees, review_confidence, upstream_status, guard_score, envelope_sources (contagens de grupos que têm todos os papéis no lattice antigo, independente, ambos ou cruzado) e old_role_count/independent_role_count. Em rota declarada os campos de proveniência e guard_score são nulos. Códigos 0 (proposta unitária), 4 (ambiguidade ou recusa) e 2 (entrada inválida). Nenhuma opção CLI de injeção de candidatos, labels, aridade, estado, confirmação. A guarda é classificadora, não um verificador formal de verdade.
+
+O exemplo de relato recupera duas análises corretas no corpus sintético, retornando 4 por ambiguidade. No teste completo, E-026 atinge 187/205 válidos, 2/189 emitidos errados, 2/60 OOD, 0/84 falsa unicidade; 15 válidos fora do envelope da união e três dentro dele recusados pelo revisor. Em casos artificiais com gold retirado das duas referências, o guarda aceitou erroneamente 12/154; o teste não remove toda evidência lexical. Não usar em linguagem livre ou para executar estados. Não alterar limiares após examinar teste. E-025 e anteriores permanecem acessíveis nos comandos respectivos.
+
+Reproduzir (PYTHONPATH=src):
+~~~bash
+python data/recovery_pt_v1/build_corpus.py
+python experiments/train_recovery.py
+python -m unittest discover -s tests
+~~~
+A execução sem flag verifica integralmente o checkpoint e dois relatórios. --write-report regenera exclusivamente E-026. O peso do E-023 é apenas lido.

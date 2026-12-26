@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.5 — guardião de completude com negativos competitivos.** E-025 aprende a aceitar ou rejeitar a proposta inteira de E-024 congelado, sem adicionar árvores. No novo teste sintético, mantém 125/146 conjuntos válidos exatos, reduz risco de 48/173 (27,75%) para 2/127 (1,57%) e aceitação OOD de 45/60 para 0/60. No teste de contraste, aceita 186/186 positivos e 2/387 negativos. A alternativa treinada só com propostas naturais não passa a calibração de contraste e é desativada para rotas aprendidas. Não recupera informação ausente, nem produz estado.
+**Versão 0.2.6 — gerador independente e recuperação por união de lattices.** E-026 treina cinco cabeças logísticas multi-rótulo de papéis desde zero, combina seu lattice ao E-023 congelado e treina revisor e guardião em famílias distintas. Novo teste sintético: teto oracular antigo 157/205, independente 175/205, união 190/205. Pipeline E-026 187/205 exatos, risco 2/189, OOD 2/60, falsa unicidade 0/84; E-025 congelado no mesmo corpus 128/205, risco 45/173, OOD 36/60. Não executa estado; 15 casos novos não têm conjunto representável e dois foils foram aceitos.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Recuperação E-026](src/athenas_zero/recovery.py) · [corpus](data/recovery_pt_v1/README.md) · [checkpoint](models/recovery_pt_v1/recovery_v1.json) · [relatório](experiments/results/recovery_v1.json)
 - [Guardião E-025](src/athenas_zero/completeness.py) · [corpus](data/completeness_pt_v1/README.md) · [pesos competitivos](models/completeness_pt_v1/competitive_guard_v1.json) · [relatório](experiments/results/completeness_v1.json)
 - [Revisão estruturada E-024](src/athenas_zero/structured_scope.py) · [corpus](data/structured_scope_pt_v1/README.md) · [pesos aditivos](models/structured_scope_pt_v1/additive_review_v1.json) · [relatório](experiments/results/structured_scope_v1.json)
 - [Lattice contextual E-023](src/athenas_zero/context_scope.py) · [corpus](data/context_scope_pt_v1/README.md) · [checkpoint contextual multi](models/context_scope_pt_v1/context_multi_v1.json) · [relatório](experiments/results/context_scope_v1.json)
@@ -61,6 +62,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.4:** 869 testes, 10/10 CLI, 716 sentenças. Teste 231 (183 válidos, 85 ambíguos, 48 OOD). E-023 diagnóstico congelado 126/183, 12/85 falsas unicidades; envelope bruto 86/183 e inclui 155/183 golds, oráculo de seleção 155/183. Revisor aditivo 152/183, 3/155 risco, 0/85 falsa unicidade, 0/48 OOD; estruturado 146/183, 12/158 risco, 0/85 falsa unicidade. Conjuntos ausentes da lista não podem ser recuperados pelo revisor, e rejeição competitiva não foi observada no treino.
 
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
+
+**Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
 
 **Experimento 0.2.3:** 819 testes, 12/12 CLI, 768 sentenças. Teste 255 casos: 207 válidos (98 únicos, 109 ambíguos), 48 OOD; 36 topologias reservadas ao teste. Oráculo 207/207, E-022 congelado 11/207, quatro políticas calibradas somente declarado 3/207. Não confundir zero falsas unicidades por recusa com capacidade aprendida. Diagnóstico de maior cobertura é separado e não publicado como política.
 
@@ -359,3 +362,16 @@ python -m unittest discover -s tests
 ```
 
 O modo E-025 mantém aliases declarados prioritários e recusas anteriores. O modelo logístico avalia somente uma proposta não vazia aprovada por E-024. Sua política calibrada pode conservar o conjunto inteiro ou recusá-lo; não há correção parcial, execução, aridade ou estado. Os hashes vinculam gramática, gerador e revisor. `guard_score` não é certeza de verdade. Os contrastes de treinamento incluem remoção/adição/substituição de grupos e OOD com envelope competitivo. Intervenções são somente offline; no uso normal referência e envelope apresentado são idênticos. O modelo natural permanece desativado para hipóteses aprendidas. A execução do treinador sem flag verifica os artefatos byte a byte; `--write-report` regenera apenas E-025.
+
+
+## Gerador independente e união de hipóteses (0.2.6)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero recover-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --checkpoint models/recovery_pt_v1/recovery_v1.json --text 'declararia categoricamente que autorizou a passagem no balneário depois cancelou o cadastro no balneário'
+python data/recovery_pt_v1/build_corpus.py
+python experiments/train_recovery.py
+python -m unittest discover -s tests
+```
+
+E-026 treina cinco cabeças sigmoid por span; não é probabilisticamente exclusivo como softmax. A união ocorre sobre pares (intervalo, papel) antes de executar chart, não apenas sobre conjuntos de árvores. Pode produzir análises cruzadas; preserva aliases declarados e recusa integral por limites. Revisor listwise com características de proveniência both/old/independent/cross; guarda competitiva não recebe referência intacta ou gold. O checkpoint combina pesos e políticas novos, vincula hash do gerador congelado e da gramática. Não retreina E-023, E-024 ou E-025. O teste usa distribuição artificial, não texto livre. A execução normal verifica checkpoint e relatórios; --write-report regenera apenas E-026.
