@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.0 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.1 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos de código deste volume são exercícios ilustrativos e ainda não constituem a implementação versionada da Athenas. Os resultados numéricos são deduzidos ou previstos; não se alega que os experimentos foram executados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. O Laboratório 0.0.1 apresenta a implementação efetiva do núcleo numérico e os respectivos resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -20,6 +20,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 2 — A linguagem da matemática](#capítulo-2--a-linguagem-da-matemática)
 - [Capítulo 3 — A álgebra linear e a representação](#capítulo-3--a-álgebra-linear-e-a-representação)
 - [Capítulo 4 — Computação, algoritmos e engenharia](#capítulo-4--computação-algoritmos-e-engenharia)
+- [Laboratório 0.0.1 — A fundação numérica da Athenas](#laboratório-001--a-fundação-numérica-da-athenas)
 - [Capítulo 5 — Cálculo e otimização](#capítulo-5--cálculo-e-otimização)
 - [Capítulo 6 — Probabilidade, estatística e informação](#capítulo-6--probabilidade-estatística-e-informação)
 - [Capítulo 7 — O neurônio artificial](#capítulo-7--o-neurônio-artificial)
@@ -219,6 +220,141 @@ Organize cada biblioteca em funções pequenas e testáveis, mas sem fragmentaç
 Git registra versões do conteúdo. Um commit descreve uma mudança coerente; uma ramificação isola trabalho; uma revisão identifica consequências. Dados volumosos não devem ser copiados indiscriminadamente ao Git; mantenha manifestos de origem, versão e hash. Sementes controlam fontes de aleatoriedade, mas não garantem reprodutibilidade bit a bit entre plataformas.
 
 **Exercícios:** (4A) por que procurar todos os pares de 100 elementos não é equivalente a visitar cada elemento uma vez? (4B) liste testes normais, extremos e inválidos para dot; (4C) explique a diferença entre uma exceção e um resultado numérico incorreto.
+
+---
+
+## Laboratório 0.0.1 — A fundação numérica da Athenas
+
+**Situação:** implementado e testado em 25/12/2026.  
+**Leitura anterior:** capítulos 2, 3 e 4.  
+**Código real:** [numerics.py](../src/athenas_zero/numerics.py) · [testes](../tests/test_numerics.py) · [benchmark](../experiments/benchmark_numerics.py).  
+**Registro experimental:** [E-001](EVOLUCAO.md#721-experimento-e-001--validação-do-núcleo-numérico).
+
+### L1. O que construímos e por quê
+
+Uma inteligência neural necessita representar entradas, parâmetros e estados intermediários numericamente. Antes de treinar, precisamos garantir que uma operação tão elementar quanto multiplicar uma matriz por um vetor tenha o significado matemático esperado.
+
+A versão 0.0.1 implementa as entidades Vector e Matrix usando a biblioteca padrão de Python. Não se trata ainda de um modelo de aprendizagem. É a camada computacional sobre a qual serão construídos neurônios, redes e modelos de linguagem.
+
+| Operação | Expressão | Método |
+|---|---|---|
+| Soma vetorial | $x+y$ | Vector.add |
+| Subtração vetorial | $x-y$ | Vector.subtract |
+| Multiplicação por escalar | $cx$ | Vector.scale |
+| Produto interno | $x^\top y$ | Vector.dot |
+| Norma euclidiana | $\sqrt{\sum x_i^2}$ | Vector.norm |
+| Transposição | $A^\top$ | Matrix.transpose |
+| Produto matriz-vetor | $Ax$ | Matrix.matvec |
+| Produto matriz-matriz | $AB$ | Matrix.matmul |
+
+Matrizes também possuem soma, subtração, escala, criação de matriz zero e identidade. Os objetos são imutáveis: realizar uma operação gera outro objeto, de modo que a entrada original permanece intacta.
+
+### L2. Da matemática à representação computacional
+
+Para $x=(2,1)^\top$ e $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, devemos obter
+
+$Ax=\begin{pmatrix}1\cdot2+2\cdot1\\3\cdot2+4\cdot1\end{pmatrix}=\begin{pmatrix}4\\10\end{pmatrix}.$
+
+O vetor contém duas coordenadas. A matriz contém duas linhas e duas colunas. Cada componente do vetor de saída é o produto interno de uma linha com o vetor original.
+
+~~~python
+from athenas_zero import Matrix, Vector
+x = Vector([2, 1])
+A = Matrix([[1, 2], [3, 4]])
+y = A.matvec(x)
+assert y.values == (4.0, 10.0)
+~~~
+
+Esta igualdade é verificada pelo teste real test_matvec. No núcleo, um vetor é uma tupla de floats e uma matriz é uma tupla de tuplas. Tuplas são imutáveis. A construção copia os valores fornecidos, impedindo que a edição posterior de uma lista altere silenciosamente a representação.
+
+Uma decisão deliberada foi aceitar apenas estruturas não vazias, retangulares e valores reais finitos. Vetores de dimensão zero existem matematicamente, mas não fazem parte do contrato deste laboratório. Números complexos também não são suportados nesta versão. O código converte entradas reais, inclusive inteiros e frações, em ponto flutuante; isso pode perder precisão. Booleanos são rejeitados, ainda que Python os trate como subtipo de int.
+
+### L3. Anatomia da implementação: dimensões e produto interno
+
+Trecho efetivo do núcleo:
+
+~~~python
+def _dot(a: tuple[float, ...], b: tuple[float, ...]) -> float:
+    return _result(fsum(_result(x * y) for x, y in zip(a, b)))
+~~~
+
+O método público Vector.dot valida primeiro as dimensões e o tipo do outro vetor, antes de chamar _dot. O gerador percorre os pares correspondentes, multiplica e entrega os produtos ao somatório. _result rejeita resultados não finitos.
+
+Por que validar a dimensão? Porque zip([1, 2], [3]) produz apenas um par em Python. Sem verificação, teríamos um resultado que parece numérico, mas representa uma operação diferente daquela especificada. Na matemática escolhida, o produto interno padrão exige vetores no mesmo espaço $\mathbb R^n$. O programa deve falhar explicitamente onde a operação não está definida.
+
+### L4. Por que usamos math.fsum?
+
+Considere três parcelas: $10^{16}+1-10^{16}=1$ em aritmética real. Com ponto flutuante, o valor intermediário $10^{16}+1$ pode arredondar para $10^{16}$, perdendo a unidade. Um somatório sequencial ingênuo por acumulador pode produzir 0. Observe:
+
+~~~python
+from math import fsum
+values = [1e16, 1.0, -1e16]
+naive = 0.0
+for v in values:
+    naive += v
+print(naive)         # esperado: 0.0 em float binário de 64 bits
+print(fsum(values))  # esperado: 1.0
+~~~
+
+O teste test_dot_cancellation valida que o núcleo devolve 1 nesse caso. fsum acompanha somas parciais para reduzir o erro de arredondamento de acumulação. Não recupera informações perdidas durante a própria multiplicação dos operandos. O método usa matemática computacional da biblioteca padrão e não um modelo de IA.
+
+Para a norma, empregamos math.hypot: calcular diretamente $x^2+y^2$ pode exceder a faixa de representabilidade antes que a raiz seja tomada. Com $x=y=10^{308}$, a norma real é aproximadamente $1{,}4142\times 10^{308}$ e cabe em float de 64 bits, embora os quadrados separados não caibam. O teste test_norm_large_finite verifica essa situação. Se o resultado final não couber, o núcleo rejeita explicitamente o overflow.
+
+### L5. Multiplicação matricial e custo
+
+Suponha
+
+$A=\begin{pmatrix}1&2&3\\4&5&6\end{pmatrix},\quad B=\begin{pmatrix}7&8\\9&10\\11&12\end{pmatrix}.$
+
+A primeira célula de $AB$ é $1\cdot7+2\cdot9+3\cdot11=58$. A célula superior direita é $1\cdot8+2\cdot10+3\cdot12=64$. Analogamente, as demais células são 139 e 154.
+
+O método matmul valida a compatibilidade das dimensões internas, constrói uma coleção das colunas da segunda matriz com zip(*other.rows) e aplica o produto interno para cada par de linha e coluna. Para formas $(m,n)$ e $(n,p)$, há $mp$ células de resultado. Cada célula necessita de $n$ produtos e somas, portanto o trabalho do algoritmo convencional cresce como $O(mnp)$. Para matrizes quadradas de tamanho $n$, o custo é $O(n^3)$; o produto interno entre dois vetores é $O(n)$. Não há processamento paralelo nesta versão.
+
+### L6. O teste como demonstração experimental
+
+O teste com valores calculados à mão verifica a implementação em um caso particular. Isso não prova que todos os casos são corretos. Testes de propriedades examinam relações matemáticas além de exemplos isolados:
+
+- Produto interno simétrico: $a^\top b=b^\top a$.
+- Distributividade: $a^\top(b+c)=a^\top b+a^\top c$.
+- Identidade: $I_mA=A=AI_n$.
+- Transposição de produto: $(AB)^\top=B^\top A^\top$.
+- Associatividade: $(AB)C=A(BC)$ quando as formas são compatíveis.
+
+Para casos aleatórios, escolhemos inteiros pequenos e semente 2026. Os valores intermediários ficam dentro de uma faixa em que a aritmética usada nos exemplos é exata, possibilitando comparar por igualdade. Para operações gerais em floats, usamos math.isclose com tolerâncias apropriadas: igualdade real e igualdade bit a bit não são a mesma coisa.
+
+**Resultados observados da execução: 44 testes aprovados, nenhum erro e nenhuma falha.** Dos testes de propriedades, 100 casos avaliam simetria e distributividade e 50 avaliam associatividade e transposição. Essas amostras são verificações empíricas, não substituem demonstrações matemáticas.
+
+### L7. Medição do desempenho
+
+Rodamos um microbenchmark com Python 3.12.16 em Linux x86_64, sem GPU, com semente 2026 e aquecimento antes de cada série. Cada número abaixo é a mediana de 15 repetições de produto interno ou sete de produto matricial:
+
+| Operação | Tamanho | Mediana observada |
+|---|---:|---:|
+| Produto interno | 100 | 0,006 ms |
+| Produto interno | 1.000 | 0,055 ms |
+| Produto interno | 10.000 | 0,638 ms |
+| Multiplicação | 8 × 8 | 0,065 ms |
+| Multiplicação | 16 × 16 | 0,390 ms |
+| Multiplicação | 32 × 32 | 2,674 ms |
+| Multiplicação | 64 × 64 | 18,428 ms |
+
+Dobrar a dimensão de uma matriz quadrada multiplica por oito o número de produtos escalares individuais na multiplicação convencional ($n^3$). Entre 32 e 64, o tempo mediano observado cresceu cerca de 6,9 vezes, não exatamente oito. Isso é plausível porque tempo real inclui alocação, validação, interpretador, cache e ruído. O tempo medido não demonstra sozinho a complexidade, e os resultados não devem ser extrapolados para matrizes gigantes.
+
+O benchmark não compara com NumPy nem mede memória; a comparação futura deverá fixar dados, ambiente, repetições e contabilizar custos de conversão. Uma biblioteca otimizada pode usar armazenamento contíguo, instruções vetoriais e paralelismo. Aprenderemos essas técnicas após compreender o algoritmo elementar.
+
+### L8. Atividade de estudo (sem copiar o código)
+
+1. Calcule à mão o produto interno de $u=(2,1,-2)$ e $v=(3,0,4)$.
+2. Explique por que uma matriz $2\times3$ não pode multiplicar um vetor de dimensão 2 na convenção adotada.
+3. Calcule $AB$ para $A=\begin{pmatrix}1&0\\2&1\end{pmatrix}$ e $B=\begin{pmatrix}3&4\\5&6\end{pmatrix}$; depois calcule $BA$. O que a diferença demonstra?
+4. Dê um exemplo em que o módulo deveria rejeitar uma entrada válida como lista Python, mas inválida sob o contrato matemático.
+5. Explique o que o teste de cancelamento demonstra e o que ele não demonstra.
+6. Preveja o retorno de Matrix.identity(2).matvec(Vector([7, -3])) e justifique.
+7. Relacione a implementação à equação do neurônio $z=w^\top x+b$. Quais operações já existem? O que falta?
+
+**Respostas para conferência:** (1) $6+0-8=-2$. (2) são necessários três elementos para cada produto interno. (3) $AB=\begin{pmatrix}3&4\\11&14\end{pmatrix}$, $BA=\begin{pmatrix}11&4\\17&6\end{pmatrix}$; o produto não comuta em geral. (4) exemplo: matriz com uma linha de dois elementos e outra de um. (5) melhora a acumulação em um caso específico, não comprova aritmética exata universal. (6) vetor original $(7,-3)^\top$. (7) produto interno e adição escalar já são possíveis; falta formalizar os parâmetros, calcular a ativação e depois desenvolver o aprendizado.
+
+**Ponte para 0.0.2:** construiremos um neurônio real sobre essa API, não uma simulação de conversa. A saída será uma função da entrada e dos pesos inicialmente fixos. Só no marco seguinte desenvolveremos ajuste de parâmetros por gradiente.
 
 ---
 
@@ -771,7 +907,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O assistente deverá criar o núcleo numérico e seus testes, explicar cada componente, executar os testes e registrar evidências reais. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. Após isso, avançaremos para a função de ativação e seu cálculo.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. Após isso, avançaremos para a função de ativação e seu cálculo.
 
 ---
 

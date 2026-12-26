@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.0 · **Data de abertura:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** fundação documental  
+**Edição:** 1.1 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** núcleo numérico 0.0.1 validado  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -64,14 +64,14 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo não está implementado nesta edição. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O núcleo cognitivo do diagrama ainda não está implementado; apenas a fundação numérica existe em 0.0.1. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
 | Marco | Entrega | Aceitação mínima | Situação |
 |---|---|---|---|
-| 0.0.0 | Carta científica e material didático | Documentos no Git; escopo, objetivos e critérios explícitos | Fundação documental |
-| 0.0.1 | Núcleo numérico e testes | Vetores, matrizes, operações dimensionais, casos inválidos, tolerância de ponto flutuante; testes executados | Planejado |
+| 0.0.0 | Carta científica e material didático | Documentos no Git; escopo, objetivos e critérios explícitos | Concluído (documental) |
+| 0.0.1 | Núcleo numérico e testes | Vetores, matrizes, operações dimensionais, casos inválidos, tolerância de ponto flutuante; testes executados | Concluído: 44 testes aprovados |
 | 0.0.2 | Neurônio artificial e ativações | Soma ponderada, derivadas, sigmoid estável, ReLU, testes em extremos e exemplos calculados à mão | Planejado |
 | 0.0.3 | Aprendizado por gradiente | Regressão, perda definida, gradiente analítico verificado por diferenças finitas, curvas de erro | Planejado |
 | 0.0.4 | Rede multicamadas própria | Retropropagação, XOR, avaliação em exemplos distintos; pesos iniciados do zero | Planejado |
@@ -84,15 +84,23 @@ O núcleo não está implementado nesta edição. O diagrama representa fronteir
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
-### Próximo trabalho: 0.0.1
+### Trabalho realizado: 0.0.1
 
-- [ ] Criar o núcleo novo em diretório próprio, sem modificar o ZIP legado.
-- [ ] Registrar ambiente Python, versões e instruções de reprodução.
-- [ ] Implementar operações de vetores e matrizes primeiro sem framework de ML.
-- [ ] Testar dimensões, operandos vazios, casos normais e precisão aproximada.
-- [ ] Medir desempenho e comparar posteriormente com NumPy.
-- [ ] Explicar a implementação com referência às seções da apostila.
-- [ ] Registrar comandos reais, resultados e limitações.
+- [x] Criar o núcleo novo em diretório próprio, sem modificar o ZIP legado.
+- [x] Registrar ambiente Python, versões e instruções de reprodução.
+- [x] Implementar operações de vetores e matrizes primeiro sem framework de ML.
+- [x] Testar dimensões, operandos vazios, casos normais e precisão aproximada.
+- [x] Medir desempenho em CPU; a comparação com NumPy fica como extensão posterior.
+- [x] Explicar a implementação na apostila (Laboratório 0.0.1).
+- [x] Registrar comandos reais, resultados e limitações.
+
+### Próximo trabalho: 0.0.2 — Neurônio e funções de ativação
+
+- [ ] Construir um neurônio que use as operações de vetor já implementadas.
+- [ ] Implementar identidade, sigmoid estável, tanh e ReLU com derivadas explícitas e documentar a convenção em zero.
+- [ ] Distinguir parâmetros fixos, entrada e saída; não chamar de treinamento uma simples avaliação direta.
+- [ ] Validar cálculos manuais, valores extremos, precisão aproximada e derivadas por diferenças finitas nos pontos diferenciáveis.
+- [ ] Registrar resultados e aprofundar a seção de cálculo e neurônios da apostila.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -130,14 +138,50 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-004 | 25/12/2026 | Adotar ciclos teórico-práticos com implementação assistida e explicações | Formação profissional e rigor científico | Estabelecida |
 | D-005 | 25/12/2026 | Usar Python no laboratório inicial; introduzir bibliotecas de cálculo depois dos mecanismos fundamentais | Didática, testabilidade e eficiência progressiva | Proposta técnica inicial |
 | D-006 | 25/12/2026 | Preservar arquivos existentes; criar documentação separada em `athenas-zero/docs/` | Evitar interferência na versão anterior | Adotada na organização inicial |
+| D-007 | 25/12/2026 | Vetores e matrizes imutáveis, densos, não vazios, com valores reais finitos convertidos em float | Tornar contratos explícitos e impedir alterações acidentais | Implementada em 0.0.1 |
+| D-008 | 25/12/2026 | Somatório com math.fsum e norma com math.hypot | Reduzir alguns erros por cancelamento e evitar quadrados intermediários extremos; ainda sujeitos à precisão finita | Implementada em 0.0.1 |
 
 ### 7.2 Diário de atualizações
 
 | Data | Versão/etapa | Alteração | Evidência | Próximo passo |
 |---|---|---|---|---|
 | 25/12/2026 | 0.0.0 documental | Definição da visão, princípios, hipóteses, marcos, critérios e apostila inicial | Estes documentos no repositório | Iniciar experimento de operações vetoriais e testes |
+| 25/12/2026 | 0.0.1 | Núcleo numérico em Python puro, testes, microbenchmark, README e atualização da apostila | 44 testes aprovados; benchmark executado (ver ficha E-001) | Neurônio artificial e ativações |
 
-**O que não foi realizado nesta entrada:** não houve auditoria do conteúdo integral do ZIP, implementação neural, treinamento, benchmark nem testes executados do sistema. O marco 0.0.0 é documental.
+**Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
+
+### 7.2.1 Experimento E-001 — validação do núcleo numérico
+
+- **Data e versão:** 25/12/2026, 0.0.1.
+- **Pergunta:** conseguimos representar e operar sobre vetores e matrizes com contratos dimensionais, precisão finita e testes reproduzíveis sem um framework numérico?
+- **Escopo:** [numerics.py](../src/athenas_zero/numerics.py), [test_numerics.py](../tests/test_numerics.py), [benchmark_numerics.py](../experiments/benchmark_numerics.py). A API é documentada no [README](../README.md).
+- **Ambiente observado:** Python 3.12.16, Linux x86_64, 9 CPUs lógicas visíveis; execução local de referência, sem GPU nem dependências externas. Semente dos casos aleatórios e benchmark: 2026.
+- **Baseline de correção:** resultados calculados à mão, identidades algébricas e casos determinísticos com inteiros pequenos; não é uma comparação de eficiência com NumPy.
+- **Comandos executados**, a partir de `athenas-zero/`:
+
+  ```bash
+  PYTHONPATH=src python -m unittest discover -s tests -v
+  PYTHONPATH=src python experiments/benchmark_numerics.py
+  ```
+
+- **Resultado observado:** 44 métodos de teste executados, 44 aprovados, 0 falhas e 0 erros (0,010 s na execução observada). Entre eles, 100 casos semeados de simetria/distributividade e 50 de composição matricial e transposição; esses casos integram os métodos de teste, não aumentam a contagem de 44.
+- **Microbenchmark observado:** uma chamada de aquecimento antes de cada série; tempo de parede por operação com `time.perf_counter`, em milissegundos. Inclui criação e validação do objeto de saída quando aplicável.
+
+| Operação | Repetições | Mediana (ms) | Mínimo (ms) | Máximo (ms) |
+|---|---:|---:|---:|---:|
+| Produto interno, n=100 | 15 | 0,006 | 0,006 | 0,073 |
+| Produto interno, n=1.000 | 15 | 0,055 | 0,054 | 0,142 |
+| Produto interno, n=10.000 | 15 | 0,638 | 0,562 | 0,841 |
+| Produto matricial 8×8 | 7 | 0,065 | 0,063 | 0,068 |
+| Produto matricial 16×16 | 7 | 0,390 | 0,371 | 0,572 |
+| Produto matricial 32×32 | 7 | 2,674 | 2,438 | 3,203 |
+| Produto matricial 64×64 | 7 | 18,428 | 17,801 | 18,854 |
+
+**Interpretação:** o crescimento é coerente com o custo linear do produto interno e cúbico da multiplicação densa quadrada convencional, mas o microbenchmark não é prova da complexidade assintótica. Os tempos são deste ambiente, sujeitos a ruído de escalonamento. Não medimos memória nem comparamos com NumPy; não se conclui superioridade de desempenho. A validação de resultados finitos impede propagar alguns erros silenciosamente; não elimina arredondamento, subfluxo ou limitações de representação. O contrato rejeita matrizes vazias e operações com produtos intermediários não finitos, mesmo quando uma expressão em aritmética exata talvez tivesse um resultado finito.
+
+**Decisão:** aceitar o marco de fundação 0.0.1; prosseguir para o neurônio. Nenhuma hipótese de capacidade de aprendizado ou linguagem foi validada nesta etapa. Os experimentos H-01 a H-06 permanecem pendentes.
+
+**Matéria estudada:** [Capítulos 2–4 e Laboratório 0.0.1](APOSTILA.md#laboratório-001--a-fundação-numérica-da-athenas).
 
 ### 7.3 Ficha para novas atualizações
 
@@ -173,17 +217,24 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Os dois documentos estão efetivamente nesta pasta; os demais caminhos abaixo são **propostas**, ainda não criados nesta etapa.
+Estrutura existente da versão 0.0.1; o manifesto de dados permanece planejado.
 
 ```text
 athenas-zero/
+  .gitignore
+  README.md
   docs/
     EVOLUCAO.md
     APOSTILA.md
-  src/                 # núcleo próprio (futuro)
-  tests/               # unitários e integração (futuro)
-  experiments/         # protocolos e relatórios (futuro)
-  data/manifests/       # origem, licenças e splits (futuro)
+  src/
+    athenas_zero/
+      __init__.py
+      numerics.py
+  tests/
+    test_numerics.py
+  experiments/
+    benchmark_numerics.py
+  data/manifests/        # planejado, ainda não criado
 ```
 
 **Governança:** o estudante/direção define princípios e valida o aprendizado; o assistente de desenvolvimento implementa, testa, explica e propõe alternativas, explicitando decisões não especificadas. Todas as alterações relevantes devem ser registradas neste documento. Este registro não é uma memória automática nem se atualizará sozinho: deverá ser revisitado em cada sessão de trabalho.
