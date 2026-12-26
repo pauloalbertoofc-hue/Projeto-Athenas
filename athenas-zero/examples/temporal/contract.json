@@ -1,0 +1,360 @@
+{
+  "schema": 1,
+  "kind": "controlled_temporal_contract",
+  "labels": [
+    {
+      "predicate": "access",
+      "arity": 2
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2
+    },
+    {
+      "predicate": "ready",
+      "arity": 1
+    },
+    {
+      "predicate": "trained",
+      "arity": 1
+    }
+  ],
+  "aliases": [
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "liberou o acesso",
+      "effect": "active"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "liberar o acesso",
+      "effect": "active"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "restabeleceu o acesso",
+      "effect": "active"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "restabelecer o acesso",
+      "effect": "active"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "concedeu entrada",
+      "effect": "active"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "conceder entrada",
+      "effect": "active"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "bloqueou o acesso",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "bloquear o acesso",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "revogou a entrada",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "revogar a entrada",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "cassou a autorização",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "cassar a autorização",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "perdeu a informação de acesso",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "access",
+      "arity": 2,
+      "phrase": "perder a informação de acesso",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "confirmou a reserva",
+      "effect": "active"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "confirmar a reserva",
+      "effect": "active"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "reativou a reserva",
+      "effect": "active"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "reativar a reserva",
+      "effect": "active"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "registrou a reserva",
+      "effect": "active"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "registrar a reserva",
+      "effect": "active"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "cancelou a reserva",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "cancelar a reserva",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "desfez a reserva",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "desfazer a reserva",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "revogou a reserva",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "revogar a reserva",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "perdeu o registro da reserva",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "reserve",
+      "arity": 2,
+      "phrase": "perder o registro da reserva",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "concluiu o preparo",
+      "effect": "active"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "concluir o preparo",
+      "effect": "active"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "ficou pronta",
+      "effect": "active"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "ficar pronta",
+      "effect": "active"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "finalizou os preparativos",
+      "effect": "active"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "finalizar os preparativos",
+      "effect": "active"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "perdeu a prontidão",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "perder a prontidão",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "interrompeu o preparo",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "interromper o preparo",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "desfez os preparativos",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "desfazer os preparativos",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "perdeu o registro de prontidão",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "ready",
+      "arity": 1,
+      "phrase": "perder o registro de prontidão",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "concluiu o treinamento",
+      "effect": "active"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "concluir o treinamento",
+      "effect": "active"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "obteve a capacitação",
+      "effect": "active"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "obter a capacitação",
+      "effect": "active"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "renovou a certificação",
+      "effect": "active"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "renovar a certificação",
+      "effect": "active"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "perdeu a certificação",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "perder a certificação",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "teve a capacitação revogada",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "ter a capacitação revogada",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "invalidou a formação",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "invalidar a formação",
+      "effect": "inactive"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "perdeu o registro da formação",
+      "effect": "unknown"
+    },
+    {
+      "predicate": "trained",
+      "arity": 1,
+      "phrase": "perder o registro da formação",
+      "effect": "unknown"
+    }
+  ]
+}

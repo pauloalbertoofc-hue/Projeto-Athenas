@@ -1,0 +1,3514 @@
+{
+  "schema": 1,
+  "origin": "Cenários sintéticos originais E-016. Gabaritos de estados e índices cronológicos definidos antes da execução, sem consultar o parser.",
+  "rows": [
+    {
+      "id": "development_access_reverse_01",
+      "split": "development",
+      "group": "development_access_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "liberou o acesso em seguida bloqueou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_reverse_02",
+      "split": "development",
+      "group": "development_access_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "bloqueou o acesso em seguida liberou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_retro_01",
+      "split": "development",
+      "group": "development_access_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "liberou o acesso antes de bloquear o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_retro_02",
+      "split": "development",
+      "group": "development_access_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "liberou o acesso depois de bloquear o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_triple_01",
+      "split": "development",
+      "group": "development_access_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "liberou o acesso então bloqueou o acesso então restabeleceu o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_triple_02",
+      "split": "development",
+      "group": "development_access_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "liberou o acesso então restabeleceu o acesso então bloqueou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_neg_01",
+      "split": "development",
+      "group": "development_access_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "liberou o acesso em seguida não bloqueou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_neg_02",
+      "split": "development",
+      "group": "development_access_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "não liberou o acesso em seguida bloqueou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_unknown_01",
+      "split": "development",
+      "group": "development_access_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "liberou o acesso em seguida perdeu a informação de acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_unknown_02",
+      "split": "development",
+      "group": "development_access_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "perdeu a informação de acesso em seguida liberou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_initial_01",
+      "split": "development",
+      "group": "development_access_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não bloqueou o acesso",
+      "initial": {
+        "access": "active"
+      },
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_initial_02",
+      "split": "development",
+      "group": "development_access_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não bloqueou o acesso",
+      "initial": {
+        "access": "inactive"
+      },
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_multi_01",
+      "split": "development",
+      "group": "development_access_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "liberou o acesso em seguida confirmou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_access_multi_02",
+      "split": "development",
+      "group": "development_access_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "liberou o acesso em seguida cancelou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "development_access_unsupported_01",
+      "split": "development",
+      "group": "development_access_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "liberou o acesso em seguida talvez bloqueou o acesso",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_access_unsupported_02",
+      "split": "development",
+      "group": "development_access_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "liberou o acesso depois de bloquear o acesso em seguida restabeleceu o acesso",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_reverse_01",
+      "split": "development",
+      "group": "development_reserve_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "confirmou a reserva em seguida cancelou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_reverse_02",
+      "split": "development",
+      "group": "development_reserve_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "cancelou a reserva em seguida confirmou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_retro_01",
+      "split": "development",
+      "group": "development_reserve_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "confirmou a reserva antes de cancelar a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_retro_02",
+      "split": "development",
+      "group": "development_reserve_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "confirmou a reserva depois de cancelar a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_triple_01",
+      "split": "development",
+      "group": "development_reserve_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "confirmou a reserva então cancelou a reserva então reativou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_triple_02",
+      "split": "development",
+      "group": "development_reserve_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "confirmou a reserva então reativou a reserva então cancelou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_neg_01",
+      "split": "development",
+      "group": "development_reserve_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "confirmou a reserva em seguida não cancelou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_neg_02",
+      "split": "development",
+      "group": "development_reserve_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "não confirmou a reserva em seguida cancelou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_unknown_01",
+      "split": "development",
+      "group": "development_reserve_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "confirmou a reserva em seguida perdeu o registro da reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_unknown_02",
+      "split": "development",
+      "group": "development_reserve_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "perdeu o registro da reserva em seguida confirmou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_initial_01",
+      "split": "development",
+      "group": "development_reserve_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não cancelou a reserva",
+      "initial": {
+        "reserve": "active"
+      },
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_initial_02",
+      "split": "development",
+      "group": "development_reserve_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não cancelou a reserva",
+      "initial": {
+        "reserve": "inactive"
+      },
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_multi_01",
+      "split": "development",
+      "group": "development_reserve_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "confirmou a reserva em seguida liberou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_multi_02",
+      "split": "development",
+      "group": "development_reserve_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "confirmou a reserva em seguida bloqueou o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "development_reserve_unsupported_01",
+      "split": "development",
+      "group": "development_reserve_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "confirmou a reserva em seguida talvez cancelou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_reserve_unsupported_02",
+      "split": "development",
+      "group": "development_reserve_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "confirmou a reserva depois de cancelar a reserva em seguida reativou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_reverse_01",
+      "split": "development",
+      "group": "development_ready_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "concluiu o preparo em seguida perdeu a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_reverse_02",
+      "split": "development",
+      "group": "development_ready_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "perdeu a prontidão em seguida concluiu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_retro_01",
+      "split": "development",
+      "group": "development_ready_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "concluiu o preparo antes de perder a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_retro_02",
+      "split": "development",
+      "group": "development_ready_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "concluiu o preparo depois de perder a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_triple_01",
+      "split": "development",
+      "group": "development_ready_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "concluiu o preparo então perdeu a prontidão então ficou pronta",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_triple_02",
+      "split": "development",
+      "group": "development_ready_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "concluiu o preparo então ficou pronta então perdeu a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_neg_01",
+      "split": "development",
+      "group": "development_ready_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "concluiu o preparo em seguida não perdeu a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_neg_02",
+      "split": "development",
+      "group": "development_ready_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "não concluiu o preparo em seguida perdeu a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_unknown_01",
+      "split": "development",
+      "group": "development_ready_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "concluiu o preparo em seguida perdeu o registro de prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_unknown_02",
+      "split": "development",
+      "group": "development_ready_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "perdeu o registro de prontidão em seguida concluiu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_initial_01",
+      "split": "development",
+      "group": "development_ready_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não perdeu a prontidão",
+      "initial": {
+        "ready": "active"
+      },
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_initial_02",
+      "split": "development",
+      "group": "development_ready_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não perdeu a prontidão",
+      "initial": {
+        "ready": "inactive"
+      },
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_multi_01",
+      "split": "development",
+      "group": "development_ready_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "concluiu o preparo em seguida concluiu o treinamento",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "development_ready_multi_02",
+      "split": "development",
+      "group": "development_ready_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "concluiu o preparo em seguida perdeu a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "development_ready_unsupported_01",
+      "split": "development",
+      "group": "development_ready_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "concluiu o preparo em seguida talvez perdeu a prontidão",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_ready_unsupported_02",
+      "split": "development",
+      "group": "development_ready_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "concluiu o preparo depois de perder a prontidão em seguida ficou pronta",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_reverse_01",
+      "split": "development",
+      "group": "development_trained_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "concluiu o treinamento em seguida perdeu a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_reverse_02",
+      "split": "development",
+      "group": "development_trained_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "perdeu a certificação em seguida concluiu o treinamento",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_retro_01",
+      "split": "development",
+      "group": "development_trained_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "concluiu o treinamento antes de perder a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_retro_02",
+      "split": "development",
+      "group": "development_trained_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "concluiu o treinamento depois de perder a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_triple_01",
+      "split": "development",
+      "group": "development_trained_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "concluiu o treinamento então perdeu a certificação então obteve a capacitação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_triple_02",
+      "split": "development",
+      "group": "development_trained_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "concluiu o treinamento então obteve a capacitação então perdeu a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_neg_01",
+      "split": "development",
+      "group": "development_trained_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "concluiu o treinamento em seguida não perdeu a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_neg_02",
+      "split": "development",
+      "group": "development_trained_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "não concluiu o treinamento em seguida perdeu a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_unknown_01",
+      "split": "development",
+      "group": "development_trained_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "concluiu o treinamento em seguida perdeu o registro da formação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_unknown_02",
+      "split": "development",
+      "group": "development_trained_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "perdeu o registro da formação em seguida concluiu o treinamento",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_initial_01",
+      "split": "development",
+      "group": "development_trained_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não perdeu a certificação",
+      "initial": {
+        "trained": "active"
+      },
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_initial_02",
+      "split": "development",
+      "group": "development_trained_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não perdeu a certificação",
+      "initial": {
+        "trained": "inactive"
+      },
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_multi_01",
+      "split": "development",
+      "group": "development_trained_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "concluiu o treinamento em seguida concluiu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_multi_02",
+      "split": "development",
+      "group": "development_trained_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "concluiu o treinamento em seguida perdeu a prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "development_trained_unsupported_01",
+      "split": "development",
+      "group": "development_trained_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "concluiu o treinamento em seguida talvez perdeu a certificação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "development_trained_unsupported_02",
+      "split": "development",
+      "group": "development_trained_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "concluiu o treinamento depois de perder a certificação em seguida obteve a capacitação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_reverse_01",
+      "split": "test",
+      "group": "test_access_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "concedeu entrada e depois cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_reverse_02",
+      "split": "test",
+      "group": "test_access_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "cassou a autorização e depois concedeu entrada",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_retro_01",
+      "split": "test",
+      "group": "test_access_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "concedeu entrada antes de cassar a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_retro_02",
+      "split": "test",
+      "group": "test_access_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "concedeu entrada depois de cassar a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_triple_01",
+      "split": "test",
+      "group": "test_access_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "concedeu entrada e então cassou a autorização e então restabeleceu o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_triple_02",
+      "split": "test",
+      "group": "test_access_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "concedeu entrada e então restabeleceu o acesso e então cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_neg_01",
+      "split": "test",
+      "group": "test_access_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "concedeu entrada e depois não cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_neg_02",
+      "split": "test",
+      "group": "test_access_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "não concedeu entrada e depois cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_unknown_01",
+      "split": "test",
+      "group": "test_access_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "concedeu entrada e depois perdeu a informação de acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_unknown_02",
+      "split": "test",
+      "group": "test_access_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "perdeu a informação de acesso e depois concedeu entrada",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_initial_01",
+      "split": "test",
+      "group": "test_access_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não cassou a autorização",
+      "initial": {
+        "access": "active"
+      },
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_initial_02",
+      "split": "test",
+      "group": "test_access_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não cassou a autorização",
+      "initial": {
+        "access": "inactive"
+      },
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_multi_01",
+      "split": "test",
+      "group": "test_access_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "concedeu entrada e depois registrou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_access_multi_02",
+      "split": "test",
+      "group": "test_access_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "concedeu entrada e depois desfez a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_unsupported_01",
+      "split": "test",
+      "group": "test_access_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "concedeu entrada e depois talvez cassou a autorização",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_unsupported_02",
+      "split": "test",
+      "group": "test_access_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "concedeu entrada depois de cassar a autorização e depois restabeleceu o acesso",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_reverse_01",
+      "split": "test",
+      "group": "test_reserve_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "registrou a reserva e depois revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_reverse_02",
+      "split": "test",
+      "group": "test_reserve_reverse",
+      "family": "reversal",
+      "arity": 2,
+      "text": "revogou a reserva e depois registrou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_retro_01",
+      "split": "test",
+      "group": "test_reserve_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "registrou a reserva antes de revogar a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_retro_02",
+      "split": "test",
+      "group": "test_reserve_retro",
+      "family": "retrospection",
+      "arity": 2,
+      "text": "registrou a reserva depois de revogar a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_triple_01",
+      "split": "test",
+      "group": "test_reserve_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "registrou a reserva e então revogou a reserva e então reativou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_triple_02",
+      "split": "test",
+      "group": "test_reserve_triple",
+      "family": "three_events",
+      "arity": 2,
+      "text": "registrou a reserva e então reativou a reserva e então revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_neg_01",
+      "split": "test",
+      "group": "test_reserve_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "registrou a reserva e depois não revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_neg_02",
+      "split": "test",
+      "group": "test_reserve_neg",
+      "family": "negation",
+      "arity": 2,
+      "text": "não registrou a reserva e depois revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_unknown_01",
+      "split": "test",
+      "group": "test_reserve_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "registrou a reserva e depois perdeu o registro da reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_unknown_02",
+      "split": "test",
+      "group": "test_reserve_unknown",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "perdeu o registro da reserva e depois registrou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_initial_01",
+      "split": "test",
+      "group": "test_reserve_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não revogou a reserva",
+      "initial": {
+        "reserve": "active"
+      },
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_initial_02",
+      "split": "test",
+      "group": "test_reserve_initial",
+      "family": "initial_state",
+      "arity": 2,
+      "text": "não revogou a reserva",
+      "initial": {
+        "reserve": "inactive"
+      },
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_multi_01",
+      "split": "test",
+      "group": "test_reserve_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "registrou a reserva e depois restabeleceu o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_multi_02",
+      "split": "test",
+      "group": "test_reserve_multi",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "registrou a reserva e depois revogou a entrada",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_unsupported_01",
+      "split": "test",
+      "group": "test_reserve_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "registrou a reserva e depois talvez revogou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_unsupported_02",
+      "split": "test",
+      "group": "test_reserve_unsupported",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "registrou a reserva depois de revogar a reserva e depois reativou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_reverse_01",
+      "split": "test",
+      "group": "test_ready_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "finalizou os preparativos e depois interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_reverse_02",
+      "split": "test",
+      "group": "test_ready_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "interrompeu o preparo e depois finalizou os preparativos",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_retro_01",
+      "split": "test",
+      "group": "test_ready_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "finalizou os preparativos antes de interromper o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_retro_02",
+      "split": "test",
+      "group": "test_ready_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "finalizou os preparativos depois de interromper o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_triple_01",
+      "split": "test",
+      "group": "test_ready_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "finalizou os preparativos e então interrompeu o preparo e então ficou pronta",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_triple_02",
+      "split": "test",
+      "group": "test_ready_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "finalizou os preparativos e então ficou pronta e então interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_neg_01",
+      "split": "test",
+      "group": "test_ready_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "finalizou os preparativos e depois não interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_neg_02",
+      "split": "test",
+      "group": "test_ready_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "não finalizou os preparativos e depois interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_unknown_01",
+      "split": "test",
+      "group": "test_ready_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "finalizou os preparativos e depois perdeu o registro de prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_unknown_02",
+      "split": "test",
+      "group": "test_ready_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "perdeu o registro de prontidão e depois finalizou os preparativos",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_initial_01",
+      "split": "test",
+      "group": "test_ready_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não interrompeu o preparo",
+      "initial": {
+        "ready": "active"
+      },
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_initial_02",
+      "split": "test",
+      "group": "test_ready_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não interrompeu o preparo",
+      "initial": {
+        "ready": "inactive"
+      },
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_multi_01",
+      "split": "test",
+      "group": "test_ready_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "finalizou os preparativos e depois renovou a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "test_ready_multi_02",
+      "split": "test",
+      "group": "test_ready_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "finalizou os preparativos e depois invalidou a formação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_unsupported_01",
+      "split": "test",
+      "group": "test_ready_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "finalizou os preparativos e depois talvez interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_unsupported_02",
+      "split": "test",
+      "group": "test_ready_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "finalizou os preparativos depois de interromper o preparo e depois ficou pronta",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_reverse_01",
+      "split": "test",
+      "group": "test_trained_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "renovou a certificação e depois teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_reverse_02",
+      "split": "test",
+      "group": "test_trained_reverse",
+      "family": "reversal",
+      "arity": 1,
+      "text": "teve a capacitação revogada e depois renovou a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_retro_01",
+      "split": "test",
+      "group": "test_trained_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "renovou a certificação antes de ter a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_retro_02",
+      "split": "test",
+      "group": "test_trained_retro",
+      "family": "retrospection",
+      "arity": 1,
+      "text": "renovou a certificação depois de ter a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        1,
+        0
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_triple_01",
+      "split": "test",
+      "group": "test_trained_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "renovou a certificação e então teve a capacitação revogada e então obteve a capacitação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_triple_02",
+      "split": "test",
+      "group": "test_trained_triple",
+      "family": "three_events",
+      "arity": 1,
+      "text": "renovou a certificação e então obteve a capacitação e então teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_neg_01",
+      "split": "test",
+      "group": "test_trained_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "renovou a certificação e depois não teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_neg_02",
+      "split": "test",
+      "group": "test_trained_neg",
+      "family": "negation",
+      "arity": 1,
+      "text": "não renovou a certificação e depois teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_unknown_01",
+      "split": "test",
+      "group": "test_trained_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "renovou a certificação e depois perdeu o registro da formação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_unknown_02",
+      "split": "test",
+      "group": "test_trained_unknown",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "perdeu o registro da formação e depois renovou a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_initial_01",
+      "split": "test",
+      "group": "test_trained_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não teve a capacitação revogada",
+      "initial": {
+        "trained": "active"
+      },
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_initial_02",
+      "split": "test",
+      "group": "test_trained_initial",
+      "family": "initial_state",
+      "arity": 1,
+      "text": "não teve a capacitação revogada",
+      "initial": {
+        "trained": "inactive"
+      },
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_multi_01",
+      "split": "test",
+      "group": "test_trained_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "renovou a certificação e depois ficou pronta",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_multi_02",
+      "split": "test",
+      "group": "test_trained_multi",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "renovou a certificação e depois desfez os preparativos",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_unsupported_01",
+      "split": "test",
+      "group": "test_trained_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "renovou a certificação e depois talvez teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_unsupported_02",
+      "split": "test",
+      "group": "test_trained_unsupported",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "renovou a certificação depois de ter a capacitação revogada e depois obteve a capacitação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_reverse_extra_01",
+      "split": "test",
+      "group": "test_access_reverse_extra",
+      "family": "reversal",
+      "arity": 2,
+      "text": "restabeleceu o acesso em seguida cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_reverse_extra_02",
+      "split": "test",
+      "group": "test_access_reverse_extra",
+      "family": "reversal",
+      "arity": 2,
+      "text": "cassou a autorização em seguida restabeleceu o acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_neg_init_01",
+      "split": "test",
+      "group": "test_access_neg_init",
+      "family": "negation",
+      "arity": 2,
+      "text": "não concedeu entrada",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_neg_init_02",
+      "split": "test",
+      "group": "test_access_neg_init",
+      "family": "negation",
+      "arity": 2,
+      "text": "não concedeu entrada",
+      "initial": {
+        "access": "active"
+      },
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_reset_01",
+      "split": "test",
+      "group": "test_access_reset",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "cassou a autorização então perdeu a informação de acesso",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_reset_02",
+      "split": "test",
+      "group": "test_access_reset",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "perdeu a informação de acesso então cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_multi_three_01",
+      "split": "test",
+      "group": "test_access_multi_three",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "concedeu entrada em seguida registrou a reserva em seguida cassou a autorização",
+      "initial": {},
+      "expected_terminal": {
+        "access": "inactive",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_access_multi_three_02",
+      "split": "test",
+      "group": "test_access_multi_three",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "cassou a autorização em seguida registrou a reserva em seguida concedeu entrada",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_access_malformed_01",
+      "split": "test",
+      "group": "test_access_malformed",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "concedeu entrada depois ",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_malformed_02",
+      "split": "test",
+      "group": "test_access_malformed",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "concedeu entrada e cassou a autorização",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_modal_01",
+      "split": "test",
+      "group": "test_access_modal",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "pretende concedeu entrada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_modal_02",
+      "split": "test",
+      "group": "test_access_modal",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "concedeu entrada depois não não cassou a autorização",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_reverse_extra_01",
+      "split": "test",
+      "group": "test_reserve_reverse_extra",
+      "family": "reversal",
+      "arity": 2,
+      "text": "reativou a reserva em seguida revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_reverse_extra_02",
+      "split": "test",
+      "group": "test_reserve_reverse_extra",
+      "family": "reversal",
+      "arity": 2,
+      "text": "revogou a reserva em seguida reativou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_neg_init_01",
+      "split": "test",
+      "group": "test_reserve_neg_init",
+      "family": "negation",
+      "arity": 2,
+      "text": "não registrou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_neg_init_02",
+      "split": "test",
+      "group": "test_reserve_neg_init",
+      "family": "negation",
+      "arity": 2,
+      "text": "não registrou a reserva",
+      "initial": {
+        "reserve": "active"
+      },
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_reset_01",
+      "split": "test",
+      "group": "test_reserve_reset",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "revogou a reserva então perdeu o registro da reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_reset_02",
+      "split": "test",
+      "group": "test_reserve_reset",
+      "family": "unknown_terminal",
+      "arity": 2,
+      "text": "perdeu o registro da reserva então revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "unknown",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_multi_three_01",
+      "split": "test",
+      "group": "test_reserve_multi_three",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "registrou a reserva em seguida restabeleceu o acesso em seguida revogou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "inactive"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_reserve_multi_three_02",
+      "split": "test",
+      "group": "test_reserve_multi_three",
+      "family": "multi_relation",
+      "arity": 2,
+      "text": "revogou a reserva em seguida restabeleceu o acesso em seguida registrou a reserva",
+      "initial": {},
+      "expected_terminal": {
+        "access": "active",
+        "reserve": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_malformed_01",
+      "split": "test",
+      "group": "test_reserve_malformed",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "registrou a reserva depois ",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_malformed_02",
+      "split": "test",
+      "group": "test_reserve_malformed",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "registrou a reserva e revogou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_modal_01",
+      "split": "test",
+      "group": "test_reserve_modal",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "pretende registrou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_reserve_modal_02",
+      "split": "test",
+      "group": "test_reserve_modal",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "registrou a reserva depois não não revogou a reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_reverse_extra_01",
+      "split": "test",
+      "group": "test_ready_reverse_extra",
+      "family": "reversal",
+      "arity": 1,
+      "text": "ficou pronta em seguida interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_reverse_extra_02",
+      "split": "test",
+      "group": "test_ready_reverse_extra",
+      "family": "reversal",
+      "arity": 1,
+      "text": "interrompeu o preparo em seguida ficou pronta",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_neg_init_01",
+      "split": "test",
+      "group": "test_ready_neg_init",
+      "family": "negation",
+      "arity": 1,
+      "text": "não finalizou os preparativos",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_neg_init_02",
+      "split": "test",
+      "group": "test_ready_neg_init",
+      "family": "negation",
+      "arity": 1,
+      "text": "não finalizou os preparativos",
+      "initial": {
+        "ready": "active"
+      },
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_reset_01",
+      "split": "test",
+      "group": "test_ready_reset",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "interrompeu o preparo então perdeu o registro de prontidão",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_reset_02",
+      "split": "test",
+      "group": "test_ready_reset",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "perdeu o registro de prontidão então interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_multi_three_01",
+      "split": "test",
+      "group": "test_ready_multi_three",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "finalizou os preparativos em seguida renovou a certificação em seguida interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "inactive",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_ready_multi_three_02",
+      "split": "test",
+      "group": "test_ready_multi_three",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "interrompeu o preparo em seguida renovou a certificação em seguida finalizou os preparativos",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "test_ready_malformed_01",
+      "split": "test",
+      "group": "test_ready_malformed",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "finalizou os preparativos depois ",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_malformed_02",
+      "split": "test",
+      "group": "test_ready_malformed",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "finalizou os preparativos e interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_modal_01",
+      "split": "test",
+      "group": "test_ready_modal",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "pretende finalizou os preparativos",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_ready_modal_02",
+      "split": "test",
+      "group": "test_ready_modal",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "finalizou os preparativos depois não não interrompeu o preparo",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_reverse_extra_01",
+      "split": "test",
+      "group": "test_trained_reverse_extra",
+      "family": "reversal",
+      "arity": 1,
+      "text": "obteve a capacitação em seguida teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_reverse_extra_02",
+      "split": "test",
+      "group": "test_trained_reverse_extra",
+      "family": "reversal",
+      "arity": 1,
+      "text": "teve a capacitação revogada em seguida obteve a capacitação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_neg_init_01",
+      "split": "test",
+      "group": "test_trained_neg_init",
+      "family": "negation",
+      "arity": 1,
+      "text": "não renovou a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_neg_init_02",
+      "split": "test",
+      "group": "test_trained_neg_init",
+      "family": "negation",
+      "arity": 1,
+      "text": "não renovou a certificação",
+      "initial": {
+        "trained": "active"
+      },
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "active"
+      },
+      "expected_order": [
+        0
+      ],
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_reset_01",
+      "split": "test",
+      "group": "test_trained_reset",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "teve a capacitação revogada então perdeu o registro da formação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "unknown"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_reset_02",
+      "split": "test",
+      "group": "test_trained_reset",
+      "family": "unknown_terminal",
+      "arity": 1,
+      "text": "perdeu o registro da formação então teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "unknown",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1
+      ],
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_multi_three_01",
+      "split": "test",
+      "group": "test_trained_multi_three",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "renovou a certificação em seguida ficou pronta em seguida teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "inactive"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_trained_multi_three_02",
+      "split": "test",
+      "group": "test_trained_multi_three",
+      "family": "multi_relation",
+      "arity": 1,
+      "text": "teve a capacitação revogada em seguida ficou pronta em seguida renovou a certificação",
+      "initial": {},
+      "expected_terminal": {
+        "ready": "active",
+        "trained": "active"
+      },
+      "expected_order": [
+        0,
+        1,
+        2
+      ],
+      "semantic_labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_malformed_01",
+      "split": "test",
+      "group": "test_trained_malformed",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "renovou a certificação depois ",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_malformed_02",
+      "split": "test",
+      "group": "test_trained_malformed",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "renovou a certificação e teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_modal_01",
+      "split": "test",
+      "group": "test_trained_modal",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "pretende renovou a certificação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_trained_modal_02",
+      "split": "test",
+      "group": "test_trained_modal",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "renovou a certificação depois não não teve a capacitação revogada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_access_paraphrase_0_01",
+      "split": "test",
+      "group": "test_access_paraphrase_0",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "recebeu permissão vigente para ingressar",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_paraphrase_1_01",
+      "split": "test",
+      "group": "test_access_paraphrase_1",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "voltou a poder entrar",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_paraphrase_2_01",
+      "split": "test",
+      "group": "test_access_paraphrase_2",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "recuperou a liberdade de entrada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_access_paraphrase_3_01",
+      "split": "test",
+      "group": "test_access_paraphrase_3",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "logrou autorização de ingresso",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "test_reserve_paraphrase_0_01",
+      "split": "test",
+      "group": "test_reserve_paraphrase_0",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "garantiu novamente o agendamento",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_paraphrase_1_01",
+      "split": "test",
+      "group": "test_reserve_paraphrase_1",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "ficou com a reserva em vigor",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_paraphrase_2_01",
+      "split": "test",
+      "group": "test_reserve_paraphrase_2",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "restaurou a marcação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_reserve_paraphrase_3_01",
+      "split": "test",
+      "group": "test_reserve_paraphrase_3",
+      "family": "lexical_gap",
+      "arity": 2,
+      "text": "assegurou a vaga reservada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_ready_paraphrase_0_01",
+      "split": "test",
+      "group": "test_ready_paraphrase_0",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "encontra-se em condições de iniciar",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_paraphrase_1_01",
+      "split": "test",
+      "group": "test_ready_paraphrase_1",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "terminou de se preparar",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_paraphrase_2_01",
+      "split": "test",
+      "group": "test_ready_paraphrase_2",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "atingiu a condição de prontidão",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_ready_paraphrase_3_01",
+      "split": "test",
+      "group": "test_ready_paraphrase_3",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "está em plenas condições de começar",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "test_trained_paraphrase_0_01",
+      "split": "test",
+      "group": "test_trained_paraphrase_0",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "passou a dispor da habilitação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_paraphrase_1_01",
+      "split": "test",
+      "group": "test_trained_paraphrase_1",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "obteve qualificação profissional",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_paraphrase_2_01",
+      "split": "test",
+      "group": "test_trained_paraphrase_2",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "voltou a estar habilitada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_trained_paraphrase_3_01",
+      "split": "test",
+      "group": "test_trained_paraphrase_3",
+      "family": "lexical_gap",
+      "arity": 1,
+      "text": "passou pelo percurso completo de formação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "test_free_ood_0_01",
+      "split": "test",
+      "group": "test_free_ood_0",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "se receber autorização poderá entrar",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_1_01",
+      "split": "test",
+      "group": "test_free_ood_1",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "a reserva talvez seja confirmada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_2_01",
+      "split": "test",
+      "group": "test_free_ood_2",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "alguém disse que havia uma reserva",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_3_01",
+      "split": "test",
+      "group": "test_free_ood_3",
+      "family": "unsupported_scope",
+      "arity": 2,
+      "text": "quis entrar mas não confirmou a situação",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_4_01",
+      "split": "test",
+      "group": "test_free_ood_4",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "se terminar o curso pode ser qualificada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_5_01",
+      "split": "test",
+      "group": "test_free_ood_5",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "talvez fique pronta amanhã",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_6_01",
+      "split": "test",
+      "group": "test_free_ood_6",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "a pessoa sonhou que estava preparada",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    },
+    {
+      "id": "test_free_ood_7_01",
+      "split": "test",
+      "group": "test_free_ood_7",
+      "family": "unsupported_scope",
+      "arity": 1,
+      "text": "quer iniciar a formação no próximo ano",
+      "initial": {},
+      "expected_terminal": null,
+      "expected_order": null,
+      "semantic_labels": []
+    }
+  ]
+}

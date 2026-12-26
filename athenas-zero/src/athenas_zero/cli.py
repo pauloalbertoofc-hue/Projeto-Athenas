@@ -12,6 +12,7 @@ from .composition import PortugueseComposition, ReferenceContext, batch_to_objec
 from .semantic import SemanticMLP, propose
 from .robust_semantic import SelectiveSemanticModel
 from .semantic_critic import SemanticReview
+from .temporal import TemporalContract
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -103,6 +104,11 @@ def parser():
     review.add_argument("--critic",required=True)
     review.add_argument("--subject",required=True);review.add_argument("--phrase",required=True)
     review.add_argument("--object",dest="object_");review.add_argument("--negative",action="store_true")
+    temporal=subs.add_parser("interpret-state",help="Interpretar eventos e estado terminal hipotético; sem consultar base")
+    temporal.add_argument("--contract",required=True)
+    temporal.add_argument("--text",required=True)
+    temporal.add_argument("--arity",required=True,type=int,choices=(1,2))
+    temporal.add_argument("--initial",help="Arquivo JSON de estados hipotéticos iniciais (opcional)")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -199,6 +205,14 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="interpret-state":
+            contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
+            initial=parse_json(read_bounded(args.initial)) if args.initial is not None else None
+            if args.initial is not None and not isinstance(initial,dict):
+                raise ValueError("Expected initial state object")
+            result=contract.interpret(args.text,args.arity,initial)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="interpreted" else 4
         if args.command=="review-proposal":
             lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
             proposer=SelectiveSemanticModel.from_object(parse_json(read_bounded(args.proposer)))

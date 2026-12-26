@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.5 — crítico recorrente experimental.** Implementa uma RNN própria treinada por BPTT, revisão de conjunto integral vinculada ao proponente v2 congelado, e E-015 com treino, validação, calibração e teste separados. O crítico reduziu falsos aceites fora do contrato, porém perdeu todas as propostas corretas no teste; falhou a transferência de risco e não é promovido a intérprete. Preserva gramática controlada, composição, confirmação, inferência e verificação.
+**Versão 0.1.6 — composição de eventos e estados.** Interpretador temporal controlado, contrato explícito de efeitos, ordem cronológica, estados ativo/inativo/desconhecido, negação de ocorrência e trajetória auditável. E-016 compara a ordem cronológica com a ordem superficial e redes próprias congeladas; acerta os estados dentro do contrato, porém ainda não interpreta paráfrases inéditas. Não consulta base nem executa eventos; sem treino neural novo nesta versão.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Composição temporal E-016](src/athenas_zero/temporal.py) · [contrato](examples/temporal/contract.json) · [corpus e metodologia](data/temporal_pt_v1/README.md) · [relatório](experiments/results/temporal_v1.json)
 - [Crítico recorrente E-015](src/athenas_zero/semantic_critic.py) · [corpus v3](data/semantic_pt_v3/README.md) · [checkpoint](models/semantic_pt_v3/recurrent_critic_v3.json) · [relatório](experiments/results/semantic_critic_v3.json)
 - [Política seletiva E-014](src/athenas_zero/robust_semantic.py) · [corpus contrastivo](data/semantic_pt_v2/README.md) · [checkpoint experimental](models/semantic_pt_v2/selective_relation_v2.json) · [relatório](experiments/results/robust_semantic_v2.json)
 - [Proponente semântico](src/athenas_zero/semantic.py) · [corpus E-013](data/semantic_pt_v1/README.md) · [checkpoint](models/semantic_pt_v1/relation_mlp_v1.json) · [relatório](experiments/results/semantic_v1.json)
@@ -48,7 +49,9 @@ A prévia de `ask` não executa inferência (código 4). Repita o comando com `-
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
 
-**Experimento 0.1.5:** 516 testes e 9/9 cenários CLI; reprodução integral de E-015. Treino com 232 frases, seis redes de 10.654 parâmetros cada. Teste de 76 expressões: proponente v2 22/38 suportadas exatas, 15/38 falsos aceites fora do contrato, 19/41 risco; revisão 0/38 suportadas exatas, 0/38 falsos aceites, 1/1 risco. Rejeitou 18/19 propostas erradas e 22/22 corretas; zero novos rótulos. **Hipótese de transferência falhou.** Não ativar revisão como filtro obrigatório.
+**Experimento 0.1.6:** 560 testes, 12/12 cenários CLI, reprodução exata de E-016. Teste de 136 descrições: 88/88 estados terminais e ordens cronológicas dentro do contrato, 48/48 recusas gramaticais; semântica positiva 48/64 (75%), incluindo 16 paráfrases válidas não reconhecidas; 0/48 risco e 0/32 falso aceite fora do contrato sem alvo positivo. A revisão de v2 por composição preservou 13/23 propostas corretas e rejeitou 30/30 erradas; permanece só diagnóstico. Critérios empíricos atingidos pelo interpretador controlado, não pela revisão neural nem pela generalização irrestrita.
+
+**Experimento histórico 0.1.5:** 516 testes e 9/9 cenários CLI; reprodução integral de E-015. Treino com 232 frases, seis redes de 10.654 parâmetros cada. Teste de 76 expressões: proponente v2 22/38 suportadas exatas, 15/38 falsos aceites fora do contrato, 19/41 risco; revisão 0/38 suportadas exatas, 0/38 falsos aceites, 1/1 risco. Rejeitou 18/19 propostas erradas e 22/22 corretas; zero novos rótulos. **Hipótese de transferência falhou.** Não ativar revisão como filtro obrigatório.
 
 **Experimento histórico 0.1.4:** 494 testes e 8/8 cenários CLI. Novo teste sintético de 64 frases: checkpoint v1 33/64 conjuntos corretos, 21/32 falsos aceites OOD, 22/32 suportados exatos; v2 escolhido pela validação 37/64, 13/32 falsos aceites, 18/32 suportados exatos. O risco entre aceitos foi 16/34 (47,06%), contra 1/19 (5,26%) na validação. **Falhou a transferência das metas de 10%.** Não trocar pelo modelo com melhor teste retrospectivamente; nenhum checkpoint é ativado automaticamente.
 
@@ -78,6 +81,7 @@ PYTHONPATH=src python experiments/evaluate_composition.py
 PYTHONPATH=src python experiments/train_semantic.py
 PYTHONPATH=src python experiments/train_robust_semantic.py
 PYTHONPATH=src python experiments/train_semantic_critic.py
+PYTHONPATH=src python experiments/evaluate_temporal.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -225,3 +229,12 @@ python -m athenas_zero review-proposal --lexicon examples/semantic/lexicon.json 
 ~~~
 
 A saída conserva o escopo de sugestões não verificadas, acrescentando scores, política, impressão SHA-256 do proponente e motivo da recusa. Não aceita base, não autoriza inferência, nem produz ID de confirmação. O comando retorna 0 quando há acordo integral e grounding, 4 na abstenção e 2 na entrada inválida. O acordo não é prova. Checkpoints anteriores continuam operacionais; a revisão é explicitamente optativa, experimental. O script de reprodução sem argumento compara pesos e relatório existentes; `--write-report` regenera apenas os artefatos v3.
+
+## Composição temporal (0.1.6)
+
+~~~bash
+python -m athenas_zero interpret-state --contract examples/temporal/contract.json --arity 2 --text 'liberou o acesso depois de bloquear o acesso'
+python -m athenas_zero interpret-state --contract examples/temporal/contract.json --arity 2 --initial examples/temporal/initial.json --text 'não bloqueou o acesso'
+~~~
+
+O primeiro exemplo ordena o bloqueio antes da liberação; o estado terminal hipotético de access é active. O segundo conserva o estado inicial explicitamente fornecido. O contrato possui quatro relações e 56 aliases de eventos; as saídas distinguem unknown de inactive, lista somente predicados ativos e inclui índices de superfície e cronológicos, efeitos declarados e estados anterior/posterior. Não se trata de execução, certificado, fatos reais ou interpretação de linguagem irrestrita. Sem `--initial`, todos os estados começam unknown. Código 0 significa interpretação completa (mesmo com zero ativos), 4 significa recusa integral, 2 entrada inválida. A entrada supõe os mesmos slots em todos os eventos. A regra de ordem e a semântica são declaradas, não aprendidas. Veja [manual](docs/OPERACAO.md) e [apostila](docs/APOSTILA.md).

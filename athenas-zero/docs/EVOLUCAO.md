@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.5 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.5, crítico recorrente optativo com falha de transferência e utilidade; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.6 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.6, composição temporal controlada com estados e trilha auditável; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -220,12 +220,23 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] 516 testes, 9/9 CLI, reprodução de pesos e relatório. Metas de transferência **refutadas no teste**: 18/19 propostas erradas rejeitadas, mas também 22/22 corretas; a única aceitação é errada. Não promover o checkpoint a filtro obrigatório.
 - [ ] H-05 semântica não recebe suporte de benefício líquido; H-06 (crítica de produção criativa) ainda não testada. A ordem neural disponível não equivale a compreensão de sequência temporal.
 
-### Próxima fase proposta: 0.1.6 — Composição explícita de eventos e estados
+### Trabalho realizado: 0.1.6 — Composição explícita de eventos e estados
 
-- [ ] Definir contratos semânticos de evento, transição, estado terminal e escopo temporal; investigar baseline composicional determinístico com gramática limitada e saídas de justificativa.
-- [ ] Medir novos pares inéditos com reversão de ordem, revogação, reativação e estado desconhecido; selecionar por validação e calibrar apenas quando aplicável. E-015 torna-se histórico, nunca reutilizado como teste cego.
-- [ ] Fixar critérios que exijam cobertura suportada mínima além de risco e OOD (proposta inicial: >= 50% suportadas exatas, <= 10% de risco e falsos aceites em teste novo); recusa total não equivale a êxito.
-- [ ] Investigar como uma representação composicional pode auxiliar uma rede aprendida sem substituir o objetivo de IA própria por uma lista de frases; preservar o contrato não executável até comprovação.
+- [x] Contrato versionado de quatro relações e 56 aliases de eventos, três estados (active, inactive, unknown), transições locais, negação de ocorrência como identidade, trajetória de estados e ordem cronológica.
+- [x] Gramática delimitada de cadeias e pares temporais (antes de/depois de), escopo binário exclusivo, limite de palavras e eventos, recusa atômica em caso de sintaxe desconhecida; mesmos slots em todas as cláusulas.
+- [x] Corpus sintético E-016 de 200 descrições; desenvolvimento 64 e teste 136, separados por grupos sem duplicação de entrada completa. Gabaritos independentes do parser, definidos na autoria dos cenários; 16 paráfrases positivas não reconhecidas, contabilizadas como erros de cobertura semântica.
+- [x] Ablação de ordem superficial e redes semânticas congeladas; medição também no subconjunto compatível com as interfaces anteriores, sem truncar expressões ou inferir estados iniciais.
+- [x] Teste: 88/88 estados e ordens, 48/48 recusas gramaticais, 48/64 suportados semânticos exatos, risco observado 0/48, 0/32 falsos aceites OOD sem alvo positivo. 560 testes, 12/12 CLI, reprodução do corpus e relatório.
+- [x] Revisão composicional de proposta neural v2 rejeitou 30/30 erradas e preservou 13/23 corretas; ainda baixa cobertura suportada (13/64), não promovida a filtro obrigatório.
+- [ ] Não demonstrado entendimento temporal geral: a gramática e as transições são hand-coded; não houve treino novo. Nenhuma leitura de base, grounding de entidades ou execução de eventos neste modo. H-06 permanece pendente.
+
+### Próxima fase proposta: 0.1.7 — Aprender a reconhecer o evento, preservar a composição
+
+- [ ] Criar corpus original de expressões de eventos por famílias lexicais inéditas: classificar tipo de evento, predicado e efeito (inclusive evidência perdida), não estado terminal da frase inteira.
+- [ ] Implementar um proponente de eventos treinado do zero, comparando alias exato e similaridade/MLP com um modelo próprio; medir conjunto completo de transições, risco, cobertura e generalização a paráfrases nunca vistas. Reservar treino, validação, calibração e teste por famílias.
+- [ ] Estudar composição de eventos aprendidos com a álgebra de estados existente, mantendo escopo e ordem explícitos; rejeitar toda sequência com evento, ordem ou efeito incertos. Comparar baseline de contrato fixo, proponente isolado, sistema híbrido e erro propagado pela cadeia.
+- [ ] Preservar limiares de utilidade (>= 50% suporte exato e <= 10% risco e OOD como critérios empíricos iniciais) e exigir medição de cobertura nas paráfrases; não confundir expansão manual de aliases com aprendizado. E-016 passa a histórico e não é teste cego.
+- [ ] Manter H-06 (crítica de produção criativa) como investigação futura, e não habilitar inferência/execução automática por concordância de modelos.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -319,6 +330,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-056 | 26/12/2026 | Seis redes com mesma contagem de parâmetros, ordem original vs. lexical; quatro partições, bootstrap por grupos | Medir ordem sem confundir dimensão e separar seleção de calibração | Implementada em 0.1.5 |
 | D-057 | 26/12/2026 | Acordo integral condicionado a fingerprint e grounding completo, sem propostas novas ou inferência | Criticar sem inventar nem transformar concordância em prova | Implementada em 0.1.5 |
 | D-058 | 26/12/2026 | Preservar checkpoint de pesquisa mesmo com resultado negativo, não ativá-lo por padrão | Risco 1/1 e perda de todas as propostas corretas inviabilizam promoção | Implementada em 0.1.5 |
+| D-059 | 26/12/2026 | Estado trivalente por predicado (ativo/inativo/desconhecido), efeitos declarados, não ocorrência como identidade | Separar conhecimento do estado de afirmação de negação; testar composição antes de aprendizado livre | Implementada em 0.1.6 |
+| D-060 | 26/12/2026 | Gramática finita de ordem cronológica/retrospectiva, escopo binário exclusivo, trilha e recusa atômica | Não adivinhar escopo temporal nem aproveitar prefixo incompleto | Implementada em 0.1.6 |
+| D-061 | 26/12/2026 | Gabaritos de estado e de suporte semântico separados, incluindo lacunas de aliases; ablação de ordem superficial e subconjunto compatível com redes anteriores | Evitar declarar acerto por recusar paráfrase positiva; medir utilidade e efeito da ordem | Implementada em 0.1.6 |
+| D-062 | 26/12/2026 | Exigir cobertura suportada >= 50%, risco, OOD e falso aceite sem alvo <= 10%; revisão composicional de v2 somente diagnóstica | Boa rejeição isolada não basta e contrato conhecido não é aprendizagem | Implementada em 0.1.6 |
 
 ### 7.2 Diário de atualizações
 
@@ -340,6 +355,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.3 | MLP semântica do zero, corpus original por grupos, proposta isolada, comparação e regressão | 461 testes, E-013: 43/54 vs. 33/54 Jaccard, 9/22 falsos aceites, 8/8 CLI | Robustez semântica/recusa 0.1.4 |
 | 26/12/2026 | 0.1.4 | Seis treinos, corpus contrastivo v2, política seletiva e comparação com v1 congelado | 494 testes, E-014: 37/64 conjuntos exatos, 13/32 falsos aceites, risco 16/34; metas não transferiram | Verificador semântico e sequência 0.1.5 |
 | 26/12/2026 | 0.1.5 | Crítico neural recorrente, sequência vs. ordem lexical, validação/calibração/teste separados, abstenção integral | 516 testes, 9/9 CLI; E-015: 18/19 erradas rejeitadas, 22/22 corretas rejeitadas, risco 1/1; falha de generalização | Composição de eventos e estados 0.1.6 |
+| 26/12/2026 | 0.1.6 | Contrato de eventos, estado terminal, escopo, recusa atômica e E-016 com lacunas lexicais explícitas | 560 testes, 12/12 CLI; 88/88 estados, 48/64 positivos, 0/48 risco, 0/32 OOD; revisão de v2 13/23 corretas e 30/30 erros rejeitados | Proponente de eventos aprendido 0.1.7 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -981,6 +997,43 @@ Artefatos: [treino](../experiments/train_semantic_critic.py), [rede](../src/athe
 
 **Decisão:** concluir a entrega de pesquisa 0.1.5, não aprovar a hipótese de transferência (`transfer_limits_passed=false`). O modelo não é independente estatisticamente: compartilha parte dos mesmos dados e rótulos da rede anterior; a arquitetura e pesos próprios não tornam a conclusão um veredito de verdade. Nenhum acoplamento automático ao caminho de confirmação e prova. A alta recusa não deve ser confundida com boa crítica. Próximo passo: representar eventos e estados explicitamente, avaliar pares novos e acrescentar critério mínimo de utilidade. H-06 continua pendente.
 
+### 7.2.16 Experimento E-016 — Composição explícita de estados, eventos e ordem temporal
+
+**Questão:** um mecanismo composicional determinístico, alimentado por eventos declarados, pode distinguir estado final e escopo temporal, superar a recusa indiscriminada de E-015 e fornecer crítica fundamentada sem confundir concordância com verdade? Hipótese exploratória de H-03/H-05, restrita a um contrato conhecido. Critérios: suporte semântico exato >= 50%, risco condicional <= 10% com aceites não vazios, falsos aceites fora do contrato sem alvo positivo <= 10% e, adicionalmente, falsos aceites entre todos os alvos positivos vazios <= 10%. Não há critério de treinamento; não foi ajustado um novo modelo neural.
+
+**Arquitetura e material:** [temporal.py](../src/athenas_zero/temporal.py), [contrato de quatro relações, 56 aliases](../examples/temporal/contract.json). Para cada predicado e aridade, estado inicial unknown salvo hipótese explícita no arquivo inicial; um evento reconhecido atualiza uma única coordenada (active, inactive, unknown), e a negação de evento preserva o estado. O escopo é uma cadeia de até 12 eventos ou um único par binário antes de/depois de. A ordem retrospectiva inverte os índices de superfície. Cláusula fora do contrato, escopo misturado, sintaxe inválida ou excesso de eventos provocam recusa completa, sem trilha parcial. Estados são hipotéticos, vinculados aos mesmos slots; nenhum grounding, fato real, certificado, ID de confirmação ou execução.
+
+**Protocolo:** contrato fixo definido antes de gerar combinações. Corpus original de 200 cenários sintéticos: 64 desenvolvimento (32 grupos, 56 dentro do contrato, 8 fora); 136 teste retido (80 grupos, 88 dentro e 48 fora). O gerador [build_corpus.py](../data/temporal_pt_v1/build_corpus.py) especifica estados esperados e índices cronológicos sem importar parser nem consultar o contrato. Grupos/textos normalizados separados por partição e não reutilização de frases históricas na mesma aridade; a mesma frase com outro estado inicial é entrada distinta. Teste inclui 56 pares, 24 contrastivos com mesmas palavras e multiplicidades, estado inicial igual e alvos positivos distintos. Há 16 paráfrases com alvo positivo anotado, mas fora da gramática, e 32 casos realmente sem alvo positivo fora do contrato. Gabarito gramatical e conjunto positivo esperado são distintos. O teste é interno, sintético, construído para a gramática; não comprova entendimento de linguagem livre. Não houve seleção por teste, treino ou calibração. Redes v2 e v3 congeladas; a versão anterior não recebe o estado inicial, nem negação na expressão, nem textos além dos limites. Em 29 casos (17 contrato de frase, 12 hipótese inicial), contamos abstenção de interface e registramos separadamente os 107 casos comparáveis.
+
+**Resultado de estado e escopo.** Desenvolvimento: 56/56 estados terminais e ordens corretos, 8/8 recusas; ordem superficial 52/56 estados. Teste: 88/88 estados terminais, 88/88 ordens cronológicas, 48/48 casos fora da gramática recusados, 136/136 estados ou recusas contratuais exatos. No controle que aplica as mesmas transições e aliases em ordem superficial, 84/88 estados corretos e 48/48 recusas; erros nos quatro pares retrospectivos do teste. A composição restaura a ordem nestes casos. Os 16 alvos positivos de paráfrases sem alias permanecem erros semânticos, embora a recusa contratual esteja correta.
+
+| Método no teste (136) | Conjuntos exatos | Suporte exato de 64 | Risco entre aceites | Falso aceite OOD de 32 | Falso aceite sem alvo de 72 | Pares ambos exatos de 56 | Pares de mesmas palavras ambos exatos de 24 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Composição cronológica | 120 | 48 | 0/48 | 0 | 0 | 56 | 24 |
+| Ordem superficial (mesmo reconhecimento) | 116 | 44 | 0/44 | 0 | 0 | 52 | 24 |
+| Proponente v2 congelado | 69 | 23 | 30/53 | 18 | 26 | 12 | 2 |
+| Revisão recorrente v3 congelada | 69 | 0 | 3/3 | 3 | 3 | 13 | 0 |
+| V2 com diagnóstico de acordo temporal integral | 85 | 13 | 0/13 | 0 | 0 | 29 | 10 |
+
+Subconjunto comum (107, 52 suportados, 27 OOD sem alvo): composição cronológica 91/107 conjuntos, 36/52 suportados; superfície 87/107, 32/52; v2 52/107, 23/52; v3 revisão 52/107, 0/52; v2+temporal 68/107, 13/52. No subconjunto, 18/27 OOD aceitos por v2; 3/27 pela revisão recorrente; zero pelos métodos composicionais. Não comparar redes e contrato como se tivessem mesma capacidade/input; a ablação de ordem usa as mesmas transições reconhecidas, somente muda a aplicação.
+
+**Crítica de propostas:** a revisão composicional nunca cria etiquetas; v2 aceitou 53 propostas, 23 corretas e 30 erradas. O acordo temporal preservou 13 corretas e rejeitou 30 erradas e 10 corretas (43,48% falso alarme). Risco observado 0/13, suporte exato de 13/64 (20,31%), cobertura insuficiente para promoção. Os motivos de recusa no teste incluem 28 abstenções da gramática, 9 estados declarados inativos, 3 desacordos de conjunto e 83 abstenções do proponente; 13 acordos. Mesmo que a crítica preserve mais acertos que a revisão recorrente neste protocolo, não se substitui a revisão global sem novo teste. Resultados empíricos sem garantia estatística; grupos sintéticos dependentes, conjunto de aliases dado e tamanho finito. 0 erros observados não equivale a risco real zero.
+
+**Engenharia e reprodução:** 560 testes (516 históricos + 44 novos), 12/12 cenários CLI, gramática, inversão, escopo, negação, estados desconhecidos, composição multi-predicado, limites, validação de schema, ausência de execução, integridade de hashes e regeneração determinística do corpus e relatório. Executado:
+
+```bash
+export PYTHONPATH=src
+python data/temporal_pt_v1/build_corpus.py
+python -m unittest discover -s tests
+python experiments/evaluate_temporal.py
+# Regenera apenas o relatório E-016:
+python experiments/evaluate_temporal.py --write-report
+```
+
+Arquivos: [corpus e protocolo](../data/temporal_pt_v1/README.md), [experimento](../experiments/evaluate_temporal.py), [relatório por caso e família](../experiments/results/temporal_v1.json), [contrato](../examples/temporal/contract.json), [testes](../tests/test_temporal.py).
+
+**Decisão:** concluir 0.1.6. Os critérios empíricos foram atingidos pelo interpretador determinístico nesta amostra (`test_empirical_targets_passed=true`), não pela revisão neural nem pelo português irrestrito. A lacuna lexical dos 16 positivos é a fronteira explícita. O mecanismo não aprende por si; hand-coded é uma baseline para a futura IA aprendida, não substituto da meta. H-05 recebe diagnóstico favorável de redução de erros no recorte com custo alto de cobertura; H-03 temporal aprendida e H-06 continuam abertas. Próxima etapa: proponente de eventos aprendido e composição de transições, sem acesso automático à base.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1015,7 +1068,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.5, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.1.6, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1049,6 +1102,7 @@ athenas-zero/
       semantic.py
       robust_semantic.py
       semantic_critic.py
+      temporal.py
       demo.py
       cli.py
       __main__.py
@@ -1070,6 +1124,7 @@ athenas-zero/
     test_semantic.py
     test_robust_semantic.py
     test_semantic_critic.py
+    test_temporal.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -1087,6 +1142,7 @@ athenas-zero/
     train_semantic.py
     train_robust_semantic.py
     train_semantic_critic.py
+    evaluate_temporal.py
     results/
       integration_v1.json
       prototype_v1.json
@@ -1095,7 +1151,11 @@ athenas-zero/
       semantic_v1.json
       robust_semantic_v2.json
       semantic_critic_v3.json
+      temporal_v1.json
   examples/
+    temporal/
+      contract.json
+      initial.json
     diamond/
       base.json
       request.json
@@ -1106,6 +1166,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    temporal_pt_v1/
+      README.md
+      corpus.json
+      build_corpus.py
     semantic_pt_v3/
       corpus.json
       README.md

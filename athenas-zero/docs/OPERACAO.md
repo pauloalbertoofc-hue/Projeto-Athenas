@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.5 — Manual de operação local
+# Athenas Zero 0.1.6 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.5"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.6"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -166,6 +166,7 @@ python experiments/evaluate_composition.py
 python experiments/train_semantic.py
 python experiments/train_robust_semantic.py
 python experiments/train_semantic_critic.py
+python experiments/evaluate_temporal.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
@@ -177,6 +178,7 @@ python experiments/train_semantic.py --write-report
 # Regenerar exclusivamente checkpoint e relatório v2
 python experiments/train_robust_semantic.py --write-report
 python experiments/train_semantic_critic.py --write-report
+python experiments/evaluate_temporal.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -325,3 +327,21 @@ python -m athenas_zero review-proposal --lexicon examples/semantic/lexicon.json 
 O envelope JSON contém `review.proposer_sha256`, `review.proposed_predicates`, `review.critic_order`, `review.critic_scores`, `review.critic_policy`, `review.status` e `review.reason`. Acordo e grounding retornam 0; abstenção retorna 4 com lista de candidatos vazia; incompatibilidade de checkpoint ou entrada inválida retorna 2. O escopo permanece `unverified_neural_suggestions_only`. Nem o acordo, nem a recusa representam uma decisão sobre a verdade da proposição. Não há ID de confirmação.
 
 **Limitação experimental importante:** E-015 não conseguiu transferir as metas de risco de 10% ao teste. O filtro preservou 0/22 propostas corretas e rejeitou 18/19 erradas; a única proposta preservada estava errada. Não habilite automaticamente, nem substitua `propose`, `ask` ou `query`. Para reprodução, use `python experiments/train_semantic_critic.py` com PYTHONPATH=src; `--write-report` sobrescreve exclusivamente os artefatos v3.
+
+## 12. Interpretar estado terminal de eventos (0.1.6)
+
+Modo isolado para descrições hipotéticas, com os mesmos slots em todas as cláusulas (aridade 1 ou 2). Não há grounding de nomes, execução de eventos, consulta a uma base, prova ou confirmação. Não confundir com `ask`.
+
+~~~bash
+python -m athenas_zero interpret-state --contract examples/temporal/contract.json --arity 2 --text 'liberou o acesso depois de bloquear o acesso'
+python -m athenas_zero interpret-state --contract examples/temporal/contract.json --arity 2 --initial examples/temporal/initial.json --text 'não bloqueou o acesso'
+python -m athenas_zero interpret-state --contract examples/temporal/contract.json --arity 1 --text 'concluiu o preparo em seguida concluiu o treinamento'
+~~~
+
+**Gramática controlada:** uma expressão de evento declarada no contrato, opcionalmente precedida por `não`; uma cadeia separada por `depois`, `e depois`, `em seguida`, `então` ou `e então`; ou um par binário `X antes de Y` / `X depois de Y`. O binário é exclusivo (não admitem-se encaixes ou mistura de operadores). No binário retrospectivo, a ordem cronológica é Y→X. Toda descrição representa a hipótese de que a sequência indicada foi considerada até o final, e não uma afirmação sobre futuro ou passado reais. `não X` nega apenas a ocorrência do evento, preservando o estado. Não confundir com negação de uma proposição de estado. Pontuação e palavras modais não declaradas provocam abstenção; não normalizamos retirando acentos nem adivinhamos apelidos. A entrada usa até 512 caracteres, 64 palavras e 12 eventos.
+
+Contrato JSON (schema 1, kind controlled_temporal_contract): `labels` contém objetos predicate/arity; `aliases` contém predicate/arity/phrase/effect. Efeitos válidos: active, inactive, unknown. Aliases são únicos por aridade; todos os rótulos têm ao menos um alias. Conectores temporais reservados e a palavra de negação não podem ocorrer dentro de alias. O estado inicial, se fornecido, é objeto predicate→estado, limitado aos predicados da aridade; omissões começam unknown. Nenhum estado é persistido ou alterado externamente.
+
+Saída: `scope=hypothetical_temporal_description_only`; `status` interpreted ou abstained; `reason`, `arity`, `initial`, `terminal` (mapa completo ou null na recusa), `active_predicates` e `trace`. Cada passo da trilha contém chronological_index/surface_index (base zero), predicate, event, declared_effect, negated_event, before, after. Mesmo quando todos os estados estão inativos/desconhecidos, pode haver interpretação válida (exit 0). Recusa integral (exit 4) nunca emite trilha parcial. Entrada inválida (exit 2) não emite saída JSON. `--base`, `--confirm` e checkpoints neurais não fazem parte do modo.
+
+No experimento, `temporal_agreement` apenas compara o conjunto de um proponente com o estado interpretado: rejeita ausência de suporte, estado inativo, estado desconhecido e conjuntos parciais, sem produzir novos rótulos. Essa revisão não integra o CLI de inferência nem substitui automaticamente outros módulos. E-016 passou os critérios empíricos do interpretador dentro de uma amostra sintética com contrato conhecido, não certifica português livre. 16 paráfrases positivas ficaram sem interpretação.

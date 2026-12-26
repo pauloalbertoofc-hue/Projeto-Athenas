@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.5 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.6 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -4140,6 +4140,157 @@ python -m athenas_zero review-proposal \
 4. **Trade-off.** Um proponente acerta 20 e erra 10 aceites. O crítico rejeita nove erros e dois acertos. Qual o risco? Resposta: \(1/(18+1)=5,26\%\), detecção 90%, falso alarme 10%. Se rejeitar os 20 acertos, além dos mesmos nove erros, risco 100%. A mesma detecção de erros pode produzir resultados radicalmente diferentes.
 5. **Ablação.** Por que ordenar palavras antes de treinar é controle útil? Resposta: iguala orçamento e dimensionalidade, preservando conteúdo lexical mas retirando a ordem. Não prova que qualquer ganho decorra exclusivamente de semântica temporal: o modelo ainda pode aprender correlação lexical espúria.
 6. **Projeto.** Como modelar “revogou e depois restabeleceu”? Proponha um estado com valores ativo, inativo e desconhecido, e transições cuja aplicação em sequência respeite efeitos dos eventos. Não converta passado automaticamente em presente; trate incerteza, escopo e estado inicial. Compare com a RNN em pares inéditos e justifique cada estado. A versão 0.1.6 deve investigar esta representação, não assumir que ela seja solução universal.
+
+## Laboratório 0.1.6 — Álgebra de eventos, estado terminal e composição neuro-simbólica
+
+### 1. Por que precisamos de uma representação intermediária?
+
+Em E-015, o crítico recorrente podia computar uma função sensível à ordem, mas não aprendeu a preservar propostas válidas. Em matemática, uma propriedade que se deseja ver emerger por aprendizado pode primeiro ser descrita explicitamente, para construir um baseline e definir exatamente o que seria necessário aprender. Aqui fazemos isso sem abandonar o objetivo da Athenas de construir modelos próprios: aprendemos o mecanismo de composição e descobrimos qual subproblema deverá ser aprendido na etapa seguinte.
+
+Uma expressão como "liberou o acesso depois de bloquear o acesso" descreve dois eventos. Se estivermos avaliando a situação hipotética ao final dessa sequência, a resposta depende de quais efeitos ocorreram e em qual ordem. A palavra "depois" isoladamente não resolve o problema: "liberou o acesso depois bloqueou o acesso" apresenta os eventos cronologicamente; "liberou o acesso depois de bloquear o acesso" os apresenta em ordem inversa. Não se deve confundir a sequência de tokens com a sequência dos eventos.
+
+### 2. Estado trivalente, ausência de conhecimento e mundo aberto
+
+Para cada relação admissível \(p\), definimos o estado \(s_p\in\mathcal S=\{A,I,U\}\): ativo, inativo, desconhecido. O vetor de estado de \(K\) relações é \(s\in\mathcal S^K\). Dois predicados de aridade 2 são access e reserve; dois de aridade 1, ready e trained. Em cada análise, a aridade escolhe o conjunto de predicados; os mesmos slots são pressupostos ao longo da descrição. Não há identidade de entidade no vetor, nem consulta ao cadastro de fatos.
+
+As letras A, I e U são estados de uma descrição hipotética sob um contrato, não valores de verdade certificados. Em particular, \(U\ne I\). Não conhecer a condição de acesso não implica que o acesso esteja bloqueado. A perda de um registro pode apagar evidência sem alterar a realidade física; por isso nossa abstração permite uma transição para U. A escolha de representar estado conhecido e ausência de conhecimento no mesmo domínio é útil para o protótipo, mas uma teoria mais fiel distinguiria estado do mundo e estado informacional.
+
+O conjunto inicial é completamente desconhecido quando nenhum estado é fornecido. Uma hipótese inicial pode preencher coordenadas explicitamente. Nenhuma transição altera os dados iniciais de entrada por efeito colateral.
+
+### 3. Eventos como funções; composição não comutativa
+
+Se um evento reconhecido \(e=(p,v)\) determina um efeito \(v\in\mathcal S\), definimos uma transformação sobre o vetor:
+
+\[
+(F_{p,v}(s))_q=\begin{cases}v,&q=p,\\s_q,&q\ne p.\end{cases}
+\]
+
+Um evento que afeta access não altera reserve. O evento negado \(\neg e\) é uma afirmação de não ocorrência **no contrato controlado**, portanto sua transformação é identidade \(F_{\neg e}(s)=s\). Isso não é negação lógica de uma proposição do estado. Em particular, "não bloqueou o acesso" e "liberou o acesso" não têm o mesmo significado.
+
+Para uma sequência cronológica \((e_1,\ldots,e_T)\), o estado final é:
+
+\[
+s_T=F_{e_T}\circ\cdots\circ F_{e_2}\circ F_{e_1}(s_0),\qquad
+s_t=F_{e_t}(s_{t-1}).
+\]
+
+A composição de funções é associativa, mas não necessariamente comutativa. Se \(F_A\) e \(F_I\) escrevem A ou I na mesma coordenada, temos \(F_I\circ F_A=F_I\) e \(F_A\circ F_I=F_A\). A última transição cronológica determina o estado dessa coordenada. São operações idempotentes: \(F_A\circ F_A=F_A\). Transições em coordenadas diferentes comutam (desde que independentes, como no nosso contrato). Essas propriedades são verificáveis por testes e exprimem a hipótese de efeitos locais e última atribuição prevalente.
+
+**Exemplo manual.** Considere \(s_0=(U,U)\) em (access, reserve). O texto "confirmou a reserva em seguida bloqueou o acesso em seguida restabeleceu o acesso" corresponde a:
+
+\[
+(U,U)\xrightarrow{F_{\mathrm{reserve},A}}(U,A)
+\xrightarrow{F_{\mathrm{access},I}}(I,A)
+\xrightarrow{F_{\mathrm{access},A}}(A,A).
+\]
+
+Se trocarmos os dois últimos eventos, chegamos a \((I,A)\). Se negarmos o último evento, aplicamos identidade e também chegamos a \((I,A)\). Uma interpretação parcial que omitisse o evento final poderia afirmar um estado errado, mesmo que identificasse corretamente todas as palavras de cada prefácio.
+
+### 4. Ordem superficial, ordem cronológica e gramática delimitada
+
+Uma permutação \(\pi\) dos índices indica a ordem cronológica dos elementos da superfície. Para "X depois de Y", a gramática binária assume ambos os eventos como membros de uma descrição hipotética completada e aplica \(\pi=(1,0)\), com índices iniciados em zero. Para "X antes de Y", aplica \((0,1)\). Para uma cadeia conectada por "depois", "e depois", "em seguida", "então" ou "e então", usa os índices originais.
+
+Esta é uma gramática de domínio controlado, não uma descrição de todos os usos do português. Na fala natural, "antes de" pode referir-se a um evento futuro, que não chegou a ocorrer; nosso contrato exige que os eventos indicados sejam examinados no cenário hipotético completo. Negação, modalização, aspecto, tempo verbal, mudança de sujeito, condição, simultaneidade, contrafactualidade e discurso citado podem exigir semânticas muito mais complexas. Não tentamos adivinhar estas estruturas: recusamos escopo misturado ou desconhecido.
+
+Gramática informal (notação de produção, não uma expressão regular):
+
+~~~text
+evento     ::= [não] alias
+conector   ::= depois | e depois | em seguida | então | e então
+cadeia     ::= evento (conector evento)*
+binário    ::= evento (antes de | depois de) evento
+descrição  ::= cadeia | binário
+~~~
+
+Os conectores são reconhecidos por maior comprimento primeiro; o binário é permitido apenas se for o único operador. Aliases declarados não podem conter palavras temporais reservadas ou o marcador de negação. O parser deve reconhecer cada segmento integralmente. No caso de texto como "liberou o acesso depois talvez bloqueou o acesso", um segmento não pertence ao contrato: o resultado inteiro é abstenção, sem estado terminal ou trilha parcial. Isso preserva o compromisso semântico de que não sabemos o estado final se não compreendemos toda a descrição.
+
+### 5. Engenharia: separando reconhecimento, ordenação e execução hipotética
+
+O arquivo [temporal.py](../src/athenas_zero/temporal.py) implementa as estruturas `State`, `EventAlias`, `Event`, `TemporalContract`; o contrato JSON declara aridade, predicado, expressão e efeito. O método `initial_state` valida o mapa de estados iniciais. `_parse` separa conectores, resolve cada alias por chave (aridade, tokens), e cria eventos com seu índice na superfície e flag de negação. `interpret` ordena os eventos e aplica as transições, retendo para cada passo:
+
+- predicado e efeito declarado;
+- índice cronológico e índice de superfície;
+- se a ocorrência foi negada;
+- estado anterior e posterior.
+
+Essa trilha é uma justificativa computacional relativa ao contrato. Ela não certifica que o evento ocorreu. Um contrato alterado pode declarar efeitos diferentes; o algoritmo, nesse caso, continuará aplicando o que está escrito. Isso é uma distinção fundamental entre **correção do programa** (implementação conforme especificação) e **validade do modelo do mundo** (a especificação descreve corretamente a realidade).
+
+A busca pelos conectores compara, a cada token, uma lista pequena e fixa de candidatos de comprimento limitado. Se \(N\) é a quantidade de tokens, \(A\) o número de aliases e \(T\) a quantidade de eventos, a construção do índice custa aproximadamente \(O(A)\) para aliases limitados; a varredura aproximadamente \(O(N)\) para conectores fixos; o estado e a trilha custam \(O(K+T)\) em memória além dos tokens/índice. Em nosso caso os limites também são explícitos: até 512 caracteres, 64 palavras, 12 eventos, 128 aliases no contrato. Nenhuma consulta externa é feita.
+
+### 6. Crítica fundamentada versus recusa indiscriminada
+
+O proponente neural anterior \(P\) pode fornecer um conjunto de predicados. A interpretação temporal produz \(s_T\), de onde extraímos \(C=\{p:s_{T,p}=A\}\). O operador de acordo antigo segue válido:
+
+\[
+G(P,C)=\begin{cases}P,&P=C\ne\varnothing,\\\varnothing,&\mathrm{caso\ contrário}.\end{cases}
+\]
+
+Mas agora a objeção pode apontar para uma transição incompatível. Se o proponente sugeriu access, e o contrato terminou com \(I\), há desacordo explícito sobre estado. Se terminou \(U\), falta suporte: não há contradição provada. Se um predicado ativo de \(C\) não foi proposto, o conjunto é parcial e o acordo também falha. Se a gramática recusou, a crítica não deve fingir que conhece o estado final. O módulo `temporal_agreement` distingue os motivos e não acrescenta rótulos, não resgata proposta vazia e não executa consultas.
+
+O diagnóstico é optativo no experimento. O caminho operacional de inferência, confirmação e provas continua separado. Mesmo com acordo, nenhuma afirmação sobre o mundo ganha autorização ou executabilidade.
+
+### 7. Duas verdades de referência: contrato versus semântica
+
+A implementação possui expressões declaradas, mas isso não equivale a entender todas as maneiras de comunicar um efeito. Imagine a frase "recuperou a liberdade de entrada". O autor do corpus de E-016 atribuiu uma intenção positiva a access; nossa gramática não possui aquele alias. O resultado correto **segundo o contrato** é recusar, mas o resultado **segundo a intenção semântica anotada** é uma oportunidade perdida. A avaliação usa ambos os referenciais.
+
+O corpus original consiste em 200 cenários descritos sem importar ou executar o interpretador na autoria de gabaritos. 64 de desenvolvimento e 136 de teste, separados por grupos. O teste inclui 88 descrições dentro da gramática e 48 fora. Entre as 48, 16 são paráfrases positivas fora do léxico e 32 não sustentam predicados positivos. Assim há 64 casos com conjunto positivo esperado (48 dentro e 16 fora), 72 sem alvo positivo. O gabarito de estado completo inclui também os casos de estado inativo ou desconhecido, evitando que a lista vazia seja interpretada como uma prova de negação.
+
+Os modelos v2 e v3 são congelados. Eles não possuem estado inicial como entrada, e seu contrato lexical restringe tamanho e negação. Em 29 casos do teste não há interface comparável (17 violações do contrato da frase, 12 exigem hipótese inicial). Não fazemos truncamento, remoção de negação ou conversão indevida de estado inicial. Contamos abstenção para as redes e publicamos também as métricas dos 107 casos que suas interfaces aceitam. Uma comparação justa não pode ignorar as diferenças de informação disponível.
+
+A ablação da ordem usa exatamente os mesmos eventos interpretados e efeitos, mas percorre os passos por índice de superfície, ignorando a permutação cronológica. Assim, isolamos o efeito de ordenar as transições sem atribuir a melhora ao vocabulário ou à capacidade neural.
+
+### 8. Resultados E-016 e limites da evidência
+
+| Indicador no teste | Composição cronológica | Ordem superficial |
+|---|---:|---:|
+| Estado terminal exato nos 88 casos gramaticais | 88 | 84 |
+| Recusa contratual correta nos 48 casos | 48 | 48 |
+| Conjuntos positivos exatos nos 64 casos alvo | 48 | 44 |
+| Aceites errados entre propostas aceitas | 0/48 | 0/44 |
+| Pares contrastivos ambos exatos | 56/56 | 52/56 |
+
+A ordem cronológica corrigiu quatro erros na ablação retrospectiva; ambos os métodos reconhecem a ordem diretamente indicada nas 24 colisões de palavras com alvos distintos. O proponente antigo acertou ambos os membros em 2/24 colisões, o crítico recorrente em 0/24 e o acordo temporal em 10/24. Não comparar estes números como se a gramática e o modelo tivessem acesso ao mesmo conhecimento: a primeira possui efeitos declarados por nós.
+
+| Comparação semântica no teste | Proponente v2 | Crítico v3 (acordo v2) | Acordo v2 + temporal | Composição |
+|---|---:|---:|---:|---:|
+| Exato em todos os 136 alvos | 69 | 69 | 85 | 120 |
+| Suporte exato de 64 | 23 | 0 | 13 | 48 |
+| Aceites | 53 | 3 | 13 | 48 |
+| Risco observado | 30/53 | 3/3 | 0/13 | 0/48 |
+| Falsos aceites OOD sem alvo de 32 | 18 | 3 | 0 | 0 |
+
+A composição atende aos critérios inicialmente estabelecidos nesta amostra: suporte exato \(48/64=75\%\), acima de 50%; risco observado \(0/48=0\%\); falsos aceites OOD \(0/32=0\%\); falsos aceites entre todos os 72 alvos vazios \(0/72\). A revisão de v2 tem risco observado baixo mas cobertura suportada \(13/64\approx20,31\%\); não atende ao mínimo exigido. Rejeita 30/30 erros, preserva 13/23 acertos, perde 10/23 acertos (43,48%). Um bom sistema precisa de risco e utilidade, e não apenas de capacidade de levantar objeções.
+
+Não confunda "nenhum erro observado" com "risco zero". Em condições hipotéticas de amostras IID Bernoulli, observar zero falhas em \(n\) ensaios dá limite superior unilateral de 95% \(1-0{,}05^{1/n}\), cerca de 6,05% para \(n=48\). Esse cálculo não é uma garantia aplicável à nossa amostra: os cenários são compostos sintéticos, agrupados, e o contrato foi elaborado para o próprio domínio. As 16 paráfrases positivas fora do léxico demonstram a lacuna concreta que precisamos enfrentar. A etapa seguinte deverá treinar um reconhecedor de eventos em novas famílias lexicais, antes de compor seus efeitos. E-016 não será reapresentado como novo teste cego.
+
+### 9. Laboratório prático: reprodução e leitura da trajetória
+
+~~~bash
+export PYTHONPATH=src
+python -m unittest discover -s tests
+python experiments/evaluate_temporal.py
+python -m athenas_zero interpret-state \
+  --contract examples/temporal/contract.json --arity 2 \
+  --text 'liberou o acesso depois de bloquear o acesso'
+python -m athenas_zero interpret-state \
+  --contract examples/temporal/contract.json --arity 2 \
+  --initial examples/temporal/initial.json \
+  --text 'não bloqueou o acesso'
+~~~
+
+Na primeira entrada, procure os índices surface_index 1 e 0 na trilha; confirme que o estado access passa de unknown para inactive e então active. Na segunda, o estado inicial ativo é conservado, pois negamos a ocorrência do bloqueio; sem arquivo inicial a mesma descrição deixa access unknown. Experimente "liberou o acesso depois talvez bloqueou o acesso": a interpretação integral deve falhar, sem estado parcial.
+
+O comando retorna 0 quando a descrição inteira é interpretável (mesmo sem predicados ativos), 4 quando recusa e 2 em entrada inválida. O envelope não inclui execução ou identificação de confirmação. Consulte [contrato](../examples/temporal/contract.json), [corpus e metodologia](../data/temporal_pt_v1/README.md) e [relatório](../experiments/results/temporal_v1.json). A regeneração do corpus pelo gerador independente produziu o mesmo hash; a reexecução do experimento produziu exatamente o mesmo relatório. 560 testes e 12/12 cenários CLI aprovados. Isso conclui a engenharia da interface e dos contratos testados, não a investigação de linguagem geral.
+
+### 10. Exercícios argumentativos resolvidos
+
+1. **Não comutatividade.** Prove que \(F_{p,A}\circ F_{p,I}\ne F_{p,I}\circ F_{p,A}\) tomando \(s_p=U\). Resposta: o primeiro resultado é A; o segundo I; logo as funções diferem em pelo menos um ponto (e neste modelo, em todos).
+2. **Comutação.** Por que atualizar access não altera o efeito de atualizar reserve? Resposta: escrevem em coordenadas distintas e nenhuma transição lê a outra coordenada. Essa independência seria falsa se uma regra dissesse que cancelar reserva revoga acesso.
+3. **Estado e evidência.** Se \(s_p=U\), qual o efeito de "não revogou a entrada"? Resposta: identidade, \(U\), não A. Não ocorrência da revogação não produz evidência de obtenção de permissão.
+4. **Raciocínio retrospectivo.** "Cancelou a reserva depois de confirmar a reserva". Qual o estado terminal? Resposta: primeiro confirmação (A), depois cancelamento (I); a superfície é permutada de (0,1) para (1,0).
+5. **Limites do contrato.** "Liberou o acesso depois talvez bloqueou o acesso". Seria correto aproveitar o prefixo? Resposta: não, pois a segunda cláusula pode mudar o estado terminal. A saída precisa ser abstenção integral.
+6. **Risco e cobertura.** Se a crítica preserva 13 de 23 propostas corretas e rejeita 30 de 30 erradas, que medida torna a sua adoção problemática? Resposta: 10/23 falso alarme e cobertura de suporte 13/64; 0/13 risco observado é insuficiente para declarar benefício geral.
+7. **Projeto de aprendizado.** Formule um classificador de evento com saída (predicado, efeito), sem aprender o estado terminal diretamente. Como testar? Resposta sugerida: dados por famílias de paráfrases e eventos, treino próprio, um baseline por aliases e outro por similaridade, validação para arquitetura/pesos, calibração separada de rejeição; depois combinar eventos em cadeias inéditas. Medir erro individual e erro de composição: um erro em qualquer evento pode alterar o estado final. Não sobrescreva automaticamente estados com hipóteses incertas. Esse é o programa de pesquisa da próxima versão.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 
