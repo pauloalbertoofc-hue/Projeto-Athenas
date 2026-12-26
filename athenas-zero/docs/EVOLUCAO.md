@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.11 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.1, árvore explícita de operadores, interpretação declarada e proposta aprendida de rótulos de marcador sem estado; subword passa metas sintéticas de proposta; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.12 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.2, floresta sintática plana e proposta aprendida de fronteiras, alternativas não selecionadas, subword passa metas sintéticas mas produz falsa unicidade; interpretação declarada E-021 preservada; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -92,7 +92,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.1.9 | Revisão independente de modalidade | Comparar gates, congelar backbone e testar famílias novas | Concluído: 660 testes, metas prefixais cumpridas, stress sufixal falhou |
 | 0.2.0 | Escopo global e revisão composicional de modalidade | Teste novo de prefixos, sufixos, modalidade interna e escopo; ablação de posição e calibração independente | Concluído como investigação: 688 testes; global e relativo passam metas por estrato; atenção/prefixo não |
 | 0.2.1 | Escopo lógico e vínculo entre operadores e eventos | Contrastes de anexação, negação, relato, múltiplos eventos; árvore explícita versus baselines aprendidos | Concluído: 733 testes; proposta subword aprovada no domínio delimitado; interpretação permanece declarada |
-| 0.2.2 (proposto) | Proposta de fronteiras e anexação sem delimitadores completos | Aprender spans e candidatos de árvores, oráculo de fronteira e recusa de ambiguidade intrínseca | Pendente |
+| 0.2.2 | Proposta de fronteiras e anexação sem delimitadores completos | Aprender spans e conjuntos de árvores; comparar oráculo e baseline | Concluído: 777 testes; subword 128/210 conjuntos; falsa unicidade 1/84; contexto exterior e novas topologias ainda não testados |
+| 0.2.3 (proposto) | Lattice lexical contextual e ambiguidade sob incerteza | Manter múltiplos rótulos por span, contextualizar limites, calibrar cobertura/risco de conjunto e clarificação | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -282,12 +283,20 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Subword 18/20 marcadores válidos, 0/5 OOD; 200/240 árvores propostas exatamente, 0/80 OOD. Word fallback de marcador, apenas 40/240 controles declarados. Diagnóstico offline árvore subword + folhas congeladas 173/220 semânticas, sem autorização para estados aprendidos via CLI. 733 testes e 28/28 CLI, reprodução byte a byte.
 - [ ] Não se aprendeu a anexação em texto sem delimitadores: os delimitadores dão a topologia. Preservar essa limitação para a próxima investigação.
 
-### Próxima fase proposta: 0.2.2 — Proposta de fronteiras e anexação sem delimitadores completos
+### Trabalho realizado: 0.2.2 — Fronteiras lexicais e floresta de escopo plana
 
-- [ ] Criar corpus novo de descrições de dois ou mais eventos com pistas lexicais/sintáticas explícitas e sem parênteses completos. Anotar spans de marcadores e eventos e conjunto de árvores aceitáveis; quando a mesma superfície admite leituras estruturalmente distintas, marcar ambiguidade intrínseca e exigir recusa ou alternativas, não inventar um gabarito único.
-- [ ] Implementar um proponente treinado do zero de fronteiras/spans (rotulagem sequencial ou chart limitado) com contexto e busca de candidatos completos; comparar baselines lexicais e oráculo de spans. Separar tipo de marcador, fronteira, anexação, reconhecimento de folha e composição.
-- [ ] Calibrar decisão de árvore ou conjunto de alternativas com novas famílias/topologias, medir pares, spans, árvores exatas, ambiguidade, cobertura e risco; congelar E-021 e seus testes como diagnósticos históricos.
-- [ ] Manter gramática declarada autoritativa para estados; proposta aprendida sem execução nem verdade factual. Não fingir interpretação livre.
+- [x] Construir corpus com spans e conjuntos de árvores, incluindo alternância de anexação e ambiguidades de associação.
+- [x] Implementar classificador de spans sem contexto exterior, chart exaustivo limitado e oráculo de fronteiras/rótulos.
+- [x] Calibrar conjuntos e medir risco, OOD, falsa unicidade, recuperação de spans e cobertura; preservar E-021.
+- [x] Propostas sem efeito ou seleção arbitrária de leitura; manter interpretação declarada autoritativa.
+- [ ] Contextualização de fronteiras e extrapolação para topologias inéditas: não concluídas neste marco, transferidas à pesquisa seguinte.
+
+### Próxima fase proposta: 0.2.3 — Lattice de fronteiras contextual e ambiguidade sob incerteza
+
+- Criar corpus contrastivo novo com marcadores/folhas cujas palavras possam ser internamente confundidas, sequências e condições em topologias não vistas; separar famílias e gabaritos por grupo antes do treino.
+- Comparar span independente E-022 congelado a modelo contextual próprio e lattice de múltiplos papéis por span. Distinguir ausência de alternativa conhecida de prova de unicidade; evitar falsa unicidade por poda lexical.
+- Testar oráculos de fronteira e rótulo separadamente, cobertura de conjuntos, falsos únicos, tamanho da floresta, OOD, erros por classe e custo. Calibrar sem acesso ao teste; quando limite ou incerteza impedir identificação, recusar integralmente ou pedir clarificação operacional.
+- Manter alternativas como proposta, sem estado e sem autorização automática de interpretação. Não promover por uma única métrica.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -405,6 +414,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-080 | 26/12/2026 | Vínculo integral das folhas; retenção conservadora em negação/modalidade/condição, trilha por ancestral | Distinguir ramo conhecido não afirmado de erro; sem verdade, efeito real, dupla negação simplificada | Implementada em 0.2.1 |
 | D-081 | 26/12/2026 | Classificar tipo do marcador delimitado por palavras/subwords; calibrar marcador e árvore em splits próprios | Medir generalização lexical e composição sem confundir com aprendizagem de parênteses | Implementada em 0.2.1 |
 | D-082 | 26/12/2026 | CLI de proposta sem estado; diagnósticos de oráculos e folhas congeladas exclusivamente offline | Evitar promoção de árvore proposta para interpretação/execução, registrar cobertura e ambiguidade | Implementada em 0.2.1 |
+| D-083 | 26/12/2026 | Chart por intervalos com gramática plana ambígua e alternativas completas | Não impor precedência arbitrária; oráculo permite separar representação e aprendizado | Implementada em 0.2.2 |
+| D-084 | 26/12/2026 | Classificador esparso de seis papéis lexicais por span; word/subword; prioridade declarada | Isolar aprendizado de fronteira antes da contextualização; medir falsas unicidades | Implementada em 0.2.2 |
+| D-085 | 26/12/2026 | Calibrar conjunto exato, risco, OOD e falsa unicidade; recusar integralmente ao exceder limites | Não emitir conjunto truncado nem tratar saída única como prova | Implementada em 0.2.2 |
+| D-086 | 26/12/2026 | Lattice contextual multi-rótulo como etapa futura, não promover propostas a estados | Falsa unicidade observada por absorção de marcador numa folha | Proposta 0.2.3 |
 
 ### 7.2 Diário de atualizações
 
@@ -432,6 +445,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.9 | Revisão modal independente, palavras/subwords e backbone congelado; contraste prefixal e stress sufixal | 660 testes, 10/10 CLI; ambos gates 69/72 eventos, 0/108 OOD; 98/132 sequências, 0/60 OOD; stress 34/72 falso aceite | Escopo global de modalidade 0.2.0 |
 | 26/12/2026 | 0.2.0 | Escopo do segmento, quatro arquiteturas, retenção de raiz e calibração estratificada | 688 testes, 33/33 CLI; global 64/72 e relativo 65/72, 0/252 OOD, 107/132 trilhas, 0/84 OOD; atenção 7/61 risco e fallback | Anexação de operadores e escopo lógico 0.2.1 |
 | 26/12/2026 | 0.2.1 | AST delimitada, avaliação hipotética conservadora e classificador de marcador independente, dois comandos separados | 733 testes, 28/28 CLI; subword 18/20 marcadores, 200/240 árvores, 0/80 OOD; oráculos 240/240 estruturas e 220/220 semânticas; diagnóstico combinado 173/220 | Proposta de fronteiras/anexação 0.2.2 |
+| 26/12/2026 | 0.2.2 | Chart plano, classificador de spans e conjunto exato de alternativas | 777 testes, 10/10 CLI; oráculo 210/210; subword 128/210, 50/84 ambíguas, 0/80 OOD, risco 10/138, falsa unicidade 1/84; word falha risco | Lattice contextual 0.2.3 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1434,6 +1448,34 @@ python -m unittest discover -s tests
 
 **Decisão:** aprovar a engenharia e evidência limitada de proposta de rótulo delimitado subword; preservar controle word sem promoção. A AST representa anexação, mas não descobrimos anexação implícita. Dados dependentes, poucos marcadores genuinamente independentes, árvores renderizadas e não língua livre; não confundir retenção com solução da lógica booleana de negação ou condições. H-03/H-05 delimitadas; H-06 não testada. Próximo trabalho 0.2.2: propor fronteiras e anexação com marcas menos explícitas e recusar ambiguidade, avaliar oráculo de spans e árvores, sem permitir estado por proposta.
 
+### 7.2.22 Experimento E-022 — Aprendizado de fronteiras e floresta sintática plana
+
+**Data/versão:** 26/12/2026, 0.2.2. **Questão:** em superfícies sem parênteses e colchetes, podemos reconhecer spans lexicais e devolver conjuntos de interpretações estruturais sem escolher uma anexação arbitrária? Em E-021 os delimitadores determinavam a árvore, aqui os limites dos átomos/marcadores e as anexações são propostas. O alvo não é compreensão de português livre.
+
+**Arquitetura:** [implicit_scope.py](../src/athenas_zero/implicit_scope.py). Gramática E := evento | marcador E | E depois E | se E então E; palavras reservadas fixas. Nova FlatNode com intervalo [i,j), filho pode compartilhar extremidade com pai (diferente da AST delimitada). Para cada span sem conector, até oito palavras, reconhecedor escolhe um entre seis papéis: evento, negate, report, intend, possible, reject. Marcadores até seis palavras, eventos seguem validação anterior. Aliases exatos do contrato/gramática prioritários; hash liga os artefatos. Modelo não prediz aridade, predicado, efeito, verdade ou contexto semântico. Não há modelo externo, pesos reutilizados ou execução. Modelo sem contexto exterior, por decisão de isolar linha de base: a alternativa futura é segmentação contextual e múltiplos rótulos pela distribuição. Vetor esparso normalizado por raiz do número de características ativas; comprimento, primeira/última palavra, unigramas e bigramas; subword inclui n-gramas de caracteres 2/3/4 e posição primeiro/último/interior. Softmax estável, entropia cruzada e SGD manual. Chart preenche intervalos crescentes, combina todas as árvores menores e deduplica pela assinatura. Não há regras epsilon ou unárias sem consumo. A cada span lexical aceito, argmax único com confiança e margem; aliases podem ter múltiplos papéis. Chart exato em relação aos papéis aceitos, não em relação à língua. Até 40 palavras, 512 caracteres, spans até 8, 24 alternativas por célula e 60.000 adições; qualquer estouro descarta todo o resultado. 0 = uma proposta; 4 = ambiguidade/recusa; 2 = entrada inválida. Nenhum estado; propostas não podem ser reinjetadas automaticamente.
+
+**Dados e partições:** [corpus](../data/implicit_pt_v1/README.md), 992 superfícies (346 treino, 178 validação, 178 calibração, 290 teste), renderizadas de especificações independentes. E-018 eventos finitos das partições treino/validação/sequence_calibration/test e marcadores E-021 treino/validação/tree_calibration/test; não declarados disjuntos para treino E-022, porém dados históricos e famílias correlacionadas, topologias repetidas. Controles declarados (10/partição). Anotações incluem spans e conjuntos de assinaturas, não uma escolha única arbitrária; OOD usa marcador não suportado, folha artificial, separador ausente ou conector terminal. Corpus sintético, frases pouco naturais; não é evidência de generalização para texto real. As formas positivas são mantidas positivas se ocorrerem como candidato negativo em outro contexto na mesma partição (uma colisão de forma no treino e na validação). 2.774 formas únicas de treino: 75 evento, 10 negar, 10 relatar, 5 intenção, 5 possibilidade, 2.669 rejeitar. Reamostragem determinística dos positivos: 5.334 exemplos, todos negativos uma vez; validação 1.537 formas sem reamostragem.
+
+**Treino:** dois modos x sementes 17 e 29, 14 épocas, taxa 0,2, inicialização zero; mínimo CE de validação escolhe seed/época sem teste. Word 762 features/4.578 parâmetros seed 29 época 13 CE 0,087956; subword 6.268/37.614 seed 29 época 13 CE 0,035021. Calibração em 25 políticas (8 confianças x 3 margens + somente declarado), busca máximo conjunto exato válido sujeito a risco de conjunto, aceitação OOD e falsa unicidade <=10%; meta de teste cobertura >=50%. Ambas selecionam confiança 0,5, margem 0 (empate recusado). Calibração: word 63/130 válidos, 6/69 risco, 2/48 OOD, 0/52 falsa unicidade; subword 40/130, 1/41, 0/48, 0/52. A cobertura subword na calibração foi apenas 30,77%; não ocultar a diferença entre partições. Não reajustar limiares após teste.
+
+| Método | Conjunto único exato /126 | Conjunto ambíguo exato /84 | Válidos exatos /210 | Risco de conjunto | OOD /80 | Falsa unicidade /84 |
+|---|---:|---:|---:|---:|---:|---:|
+| Oráculo de spans/tipos | 126 | 84 | 210 | 0/210 | 0 | 0 |
+| Declarado | 6 | 4 | 10 | 0/10 | 0 | 0 |
+| Word | 66 | 43 | 109 | 17/126 (13,49%) | 0 | 1 |
+| Subword | 78 | 50 | 128 | 10/138 (7,25%) | 0 | 1 |
+
+Risco = qualquer conjunto não vazio diferente do gold / entradas que devolvem conjunto não vazio. Falsa unicidade = gold com >1 e retorno com 1, mesmo se a árvore escolhida pertencer ao gold. Recusa em ambíguos: word 35, subword 30. Único incorreto em gold único: word 4, subword 0. Limites de busca não foram atingidos nesse corpus; testes de unidade provocam estouro e verificam recusa atômica. Diagnóstico lexical testado após calibração: word recuperou 452/500 spans de evento, subword 466/500; na intenção 0/45 e 9/45, na possibilidade 9/45 e 18/45; relatório também mede precisão e demais classes. Spans anotados exatos em toda a linha: 143/290 word, 163/290 subword. Métrica estrutural pode aceitar árvores corretas na presença de spans extras inutilizados. Erro compartilhado de falsa unicidade: test_14_wide_or_narrow, “ambicionou cancelou a reserva do arquivo depois restaurou a marcação do almoxarifado”; ambos absorveram ambicionou no span inicial como evento e omitiram duas leituras de intenção. Não existe garantia de unicidade construída pela ausência de outra árvore no chart. Nenhum reranqueamento ou compensação retrospectiva.
+
+**Testes/reprodução:** 777/777 (733+44), 10/10 CLI nos modelos; 24 derivadas por diferenças finitas, estabilidade, determinismo, esquema/hash, no-state, ambiguidade, Catalan, limites, rejeição de pontuação, oráculo em todas as partições. Corpus reproduzido byte a byte, quatro treinos/calibrações reproduziram dois checkpoints e dois relatórios. Artefatos: [relatório](../experiments/results/implicit_scope_v1.json), [casos](../experiments/results/implicit_scope_cases_v1.json), [word](../models/implicit_pt_v1/word_spans_v1.json), [subword](../models/implicit_pt_v1/subword_spans_v1.json). Reproduzir na raiz athenas-zero com PYTHONPATH=src:
+~~~sh
+python data/implicit_pt_v1/build_corpus.py
+python experiments/train_implicit_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** aprovar a estrutura determinística e o resultado subword apenas no domínio sintético da proposta; word não passou risco máximo. Uma falsa unicidade impede qualquer promoção a interpretação de estado. E-021 explícito preservado. Aprendizagem da fronteira demonstrada em teste limitado, não há contextualização exterior, teste de topologias novas, inferência de conectores, pontuação, aridades ou predicados; H-03/H-05 limitadas e H-06 não avaliada. Próxima pesquisa 0.2.3: lattice contextual multi-rótulo, critérios de recusa diante de incerteza lexical e avaliação de topologias inéditas, sem usar teste para ajustar.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1468,7 +1510,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.1, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.2, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1505,6 +1547,7 @@ athenas-zero/
       temporal.py
       event_learning.py
       operator_scope.py
+      implicit_scope.py
     scope_modality.py
     modality.py
     factored_events.py
@@ -1532,6 +1575,7 @@ athenas-zero/
     test_temporal.py
     test_event_learning.py
     test_operator_scope.py
+    test_implicit_scope.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1555,6 +1599,7 @@ athenas-zero/
     evaluate_temporal.py
     train_event_learning.py
     train_operator_scope.py
+    train_implicit_scope.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1571,6 +1616,8 @@ athenas-zero/
       factored_events_v1.json
       operator_scope_v1.json
       operator_scope_cases_v1.json
+      implicit_scope_v1.json
+      implicit_scope_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1595,6 +1642,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    implicit_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     operator_pt_v1/
       README.md
       build_corpus.py
@@ -1643,6 +1694,9 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    implicit_pt_v1/
+      word_spans_v1.json
+      subword_spans_v1.json
     operator_pt_v1/
       word_operators_v1.json
       subword_operators_v1.json

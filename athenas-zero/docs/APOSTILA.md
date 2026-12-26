@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.11 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.12 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -5372,6 +5372,175 @@ O comando de proposta poderá apresentar a árvore de tipo report se a política
 **6. Trilha profissional.** Proponha a arquitetura da próxima etapa: um modelo próprio de rotulagem de fronteiras (por exemplo BIO para marcador/evento/conector e tags auxiliares de escopo, ou chart de spans). Derive a diferença entre perda local de tag e erro de árvore inteira. Implemente um oráculo que fornece fronteiras corretas, mantendo classificador de tipo e composição congelados, e outro que fornece anexação. Compare erro conjunto, calibrando cobertura e risco com partições independentes. Aprendizagem de fronteira é um problema distinto de reconhecer o marcador depois que já sabemos onde começa e termina.
 
 **Desafio de síntese:** faça uma revisão crítica do E-021 em um parecer técnico. Defenda a evidência de aprendizado subword e a correção da semântica declarada dentro da especificação; depois explique por que 200/240 árvores explícitas não equivale a descobrir operadores de português livre. Identifique os 60 pares cuja sequência sem delimitadores é igual e descreva como um sistema de múltiplas hipóteses poderia tratá-los. Não prometa autonomia, verdade factual ou interpretação de discurso real.
+
+## Laboratório 0.2.2 — Fronteiras aprendidas, programação dinâmica e ambiguidade sintática
+
+### 1. Um problema de identificabilidade
+
+No laboratório anterior, cada parêntese era uma instrução explícita de anexação. Retire os delimitadores:
+
+~~~text
+relatou que liberou o acesso depois bloqueou o acesso
+~~~
+
+Há pelo menos duas leituras na nossa gramática artificial. Defina A como liberou o acesso, B como bloqueou o acesso, R como relato e S como sequência. Então:
+
+- T₁ = R(S(A,B)): o relato governa ambos os eventos.
+- T₂ = S(R(A),B): o segundo evento é irmão do relato, não seu descendente.
+
+As árvores são diferentes. Na tarefa explícita anterior, poderiam produzir trilhas hipotéticas diferentes; **nesta tarefa não calculamos trilhas**. As palavras na ordem em que chegaram são idênticas. Uma função determinística f(x) com contradomínio de uma única árvore não pode satisfazer simultaneamente f(x)=T₁ e f(x)=T₂ quando T₁≠T₂. Isso é uma demonstração simples de não identificabilidade nas observações fornecidas. Não há quantidade de treinamento capaz de tornar a informação ausente presente, embora contexto adicional possa resolver casos reais.
+
+Mude, portanto, a tarefa. Seja X o conjunto de textos e 𝒯 o conjunto de árvores admissíveis. O alvo passa a ser G: X → 𝒫(𝒯), o conjunto de todas as árvores admissíveis dentro da especificação. Se G(x)=∅, não há parse autorizado. Se |G(x)|=1, há uma árvore no gabarito. Se |G(x)|>1, há ambiguidade estrutural. Em uma máquina aprendida Ĝ(x), essas cardinalidades são **propostas**: |Ĝ(x)|=1 não demonstra |G(x)|=1.
+
+### 2. Gramáticas e reconhecimento lexical
+
+A gramática do laboratório não é uma descrição completa do português. Em metanotação:
+
+~~~text
+E → evento
+E → marcador E
+E → E depois E
+E → se E então E
+marcador ∈ {negação, relato, intenção, possibilidade}
+~~~
+
+O lado esquerdo E é um não terminal: categoria que admite expansão. Os conectores são palavras reservadas, terminais. Um evento ou marcador pode possuir diversas palavras e é uma unidade lexical proposta. Não adotamos precedência arbitrária entre prefixo e sequência. A gramática é propositalmente ambígua: um texto pode ter mais de uma derivação. Não se estuda aqui anáfora, flexão verbal completa, classes abertas, pontuação, elipse ou ordem livre.
+
+Se x=(x₀,...,xₙ₋₁) é a sequência normalizada, span [i,j) significa xᵢ,...,xⱼ₋₁. O comprimento é j−i. O fim exclusivo permite concatenar [i,k) e [k,j) sem duplicar o token na fronteira. Delimitadores foram removidos; agora um nó unário pai e seu filho podem ter a mesma extremidade direita. Em E-021 isso não ocorria porque o fechamento delimitava o pai. Por isso o tipo FlatNode é separado da AST explícita; não forçamos invariantes incompatíveis só para reutilizar código.
+
+Reconhecemos spans com até oito palavras, sem atravessar conector. Marcadores têm limite seis. A cada span atribuímos uma hipótese entre evento, negar, relatar, intencionar, possibilidade e rejeitar. Aliases declarados ganham prioridade; a classificação aprendida dos demais não resolve o predicado, efeito ou aridade.
+
+### 3. O classificador é uma regressão multinomial esparsa
+
+Seja F o vocabulário de características construído apenas no treino. Para um span u, considere o conjunto A(u) de índices ativos: comprimento, primeira e última palavra, palavras e bigramas. A versão subword acrescenta n-gramas de caracteres de ordem 2, 3 e 4 com bordas e informação de posição dentro do span. Isso é diferente de tokenização BPE e não utiliza um modelo externo. A codificação não aprende a partir do contexto exterior da frase.
+
+Defina o vetor v(u) de dimensão |F|:
+
+\[
+v_j(u)=\begin{cases}|A(u)|^{-1/2},&j\in A(u),\cr 0,&\text{caso contrário.}\end{cases}
+\]
+
+Se A é vazio, v=0. Se A não é vazio, a norma euclidiana é 1, pois a soma dos quadrados é |A|/|A|. Reconhecer somente a característica de comprimento não basta como evidência lexical; o código exige uma característica adicional ativa. Para seis classes, W∈ℝ^(6×|F|), b∈ℝ⁶:
+
+\[
+z=Wv+b,\qquad p_c=\frac{e^{z_c-m}}{\sum_r e^{z_r-m}},\quad m=\max_r z_r.
+\]
+
+Subtrair m evita estouro de exponenciais e não altera o quociente, pois multiplica numerador e denominador por exp(−m). A perda de uma amostra com classe y é
+
+\[
+L=-\log p_y=\log\sum_r e^{z_r}-z_y.
+\]
+
+Para derivar, observe que ∂log(S)/∂z_c = (1/S) e^{z_c}=p_c. Logo
+
+\[
+\frac{\partial L}{\partial z_c}=p_c-\mathbf 1_{c=y},\qquad
+\frac{\partial L}{\partial W_{cj}}=(p_c-\mathbf 1_{c=y})v_j,\qquad
+\frac{\partial L}{\partial b_c}=p_c-\mathbf 1_{c=y}.
+\]
+
+A atualização de descida estocástica é θ←θ−η∇L. Como v é esparso, somente pesos de características ativas mudam, além dos vieses. No arquivo implicit_scope.py, span_loss_gradient permite conferir derivadas analíticas; train_spans faz as atualizações sem calcular a matriz densa de gradientes. Testamos diferenças finitas centradas em 24 parâmetros de uma rede pequena. Declare uma classe ausente no treino e o treinamento deve recusá-la; sem exemplos de um rótulo não poderíamos medir honestamente seu aprendizado.
+
+#### Por que o conjunto de negativos é importante?
+
+Para um texto de n palavras, há n(n+1)/2 spans sem limite. Com limite l, há no máximo n·l spans antes da exclusão dos que atravessam conectores. A maioria não corresponde a constituintes. Se todos fossem usados com peso igual, a perda poderia ser dominada por rejeição. Nesta experiência preservamos os negativos únicos e reamostramos positivos de baixa frequência deterministicamente. Isso modifica a distribuição de treino; softmax não é probabilidade calibrada de correção no mundo. A validação permanece sem reamostragem. Uma forma positiva pode ser candidata não anotada em outro contexto; o classificador sem contexto não tem como distinguir esses usos. A regra de anotação lexical a considera positiva na partição em que foi reconhecida. É uma limitação intencional, não garantia de segmentação perfeita.
+
+### 4. Do vetor de probabilidades à lattice lexical
+
+O conjunto de rótulos de um span é uma relação ℒ(i,j). No modo declarado, ℒ recebe papéis exatos conhecidos. Caso contrário, p tem argmax c*, segundo maior escore p₂, margem p_{c*}−p₂; se houver evidência lexical, se c* não for rejeição e confiança/margem passarem os limiares, ℒ={c*}. Empates são recusados. Se não, ℒ=∅. Alguns spans se sobrepõem: não adotamos segmentação gulosa pelo maior prefixo. A mesma entrada pode dar distintas sequências de spans. A lattice é uma representação de possíveis constituintes, e não uma lista de tokens definitivamente classificados.
+
+Aqui está uma sutileza: o modelo usa somente o melhor rótulo por span não declarado; portanto a lattice não inclui todos os rótulos plausíveis de acordo com sua distribuição. A floresta que vem a seguir é completa **condicionalmente à lattice construída**, não à verdadeira língua. Na próxima fase, compararemos com múltiplos rótulos viáveis e informação contextual. Não confunda esta hipótese de engenharia com uma solução já implementada.
+
+### 5. Programação dinâmica para uma floresta de árvores
+
+Suponha n palavras e uma tabela triangular C[i,j] de conjuntos de árvores que cobrem exatamente [i,j). Para construir a célula em ordem de comprimento crescente, unimos quatro conjuntos:
+
+1. Se event∈ℒ(i,j), acrescente a folha event(i,j).
+2. Para cada k com i<k<j e m∈ℒ(i,k) que seja operador, acrescente m(i,j,t) para cada t∈C[k,j].
+3. Para cada k interno com xₖ=depois, combine todo a∈C[i,k] e b∈C[k+1,j], formando then(i,j,a,b).
+4. Se xᵢ=se e xₖ=então, combine a∈C[i+1,k] com b∈C[k+1,j], formando condition(i,j,a,b).
+
+Não existe produção que gere intervalo vazio; todo filho de produção tem intervalo estritamente menor que o pai. Obtém-se C[0,n] após preencher a tabela. A palavra chart é usada em análise sintática para a tabela de constituintes por intervalos. Aqui guardamos árvores explícitas deduplicadas por assinaturas, não uma floresta compartilhada compacta.
+
+**Correção (solidez e completude relativa):** indução sobre o comprimento L. Para L=1, só pode haver uma folha autorizada, pois regras com operadores/conectores precisam de filhos não vazios. Assuma que todas as células menores são exatamente as árvores deriváveis segundo ℒ. Uma árvore inserida na célula de comprimento L resulta de uma produção válida e filhos válidos por hipótese de indução, portanto é derivável. No sentido inverso, toda árvore derivável de comprimento L tem uma produção na raiz entre as quatro acima; seus filhos têm comprimento menor e estão nas células correspondentes pela hipótese de indução. A recorrência visita esse corte e combina esses filhos; a assinatura evita duplicação sem remover estruturas distintas. Concluímos C correto **quando a busca termina sem exceder os limites**. Se um limite for excedido, o sistema não entrega subconjunto como se fosse floresta completa.
+
+### 6. Cálculo manual: ambiguidade a partir de uma única superfície
+
+Considere tokens normalizados:
+
+| Índice | Palavra |
+|---:|---|
+| 0 | relatou |
+| 1 | que |
+| 2 | liberou |
+| 3 | o |
+| 4 | acesso |
+| 5 | depois |
+| 6 | bloqueou |
+| 7 | o |
+| 8 | acesso |
+
+Aliases fornecem ℒ(0,2)={report}, ℒ(2,5)={event}, ℒ(6,9)={event}. C[2,5] e C[6,9] têm uma folha cada. C[0,5] tem R(A); C[2,9] tem S(A,B). Na célula C[0,9] aparecem R(S(A,B)) via regra 2 e S(R(A),B) via regra 3. Ambos cobrem o texto todo. O comando novo devolve ambiguous e as duas árvores; não escolhe qual é “mais provável”. O marcador está entre 0 e 2 tanto em R(A) como em R(S(A,B)); é a anexação que muda.
+
+Você pode reproduzir:
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero propose-implicit-tree --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/implicit_pt_v1/subword_spans_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+
+Compare com a árvore explícita 0.2.1: os dois textos delimitados são distinguidos, e não há inferência de fatos. Agora execute sem delimitadores “não relatou que liberou o acesso” e “relatou que não liberou o acesso”: ordem do prefixo altera a raiz. No modo plano, a gramática só retorna propostas; nem sequer aceita aridade ou estado inicial.
+
+### 7. Complexidade, números de Catalan e limites
+
+Uma sequência de k folhas idênticas separadas por “depois”, sem convenção de associatividade, pode ser parentetizada de C_{k−1} modos, onde C₀=1 e
+
+\[
+C_m=\sum_{r=0}^{m-1}C_r C_{m-1-r}=\frac{1}{m+1}{2m\choose m}.
+\]
+
+Três folhas admitem duas associações; quatro, cinco; cinco, quatorze; seis, quarenta e duas. A relação surge do corte na raiz: cada filho tem um número independente de associações, daí o produto; soma-se sobre todos os cortes. Essa contagem não é um defeito do parser: é uma propriedade combinatória da gramática. Com n palavras e até K árvores em cada célula, a busca de combinações binárias tem teto de ordem O(n³K²), além da classificação de spans e custos de armazenar/serializar árvores. A memória tem O(n²K) referências de raízes, sem contar seus descendentes e assinaturas. Não é um algoritmo linear, nem garantia realista de custo para texto arbitrário; por isso 40 palavras, 24 alternativas por célula e 60.000 adições de nós. Se a ambiguidade explodir, não mostramos apenas as 24 primeiras. Recusamos atomicamente. O número de operações reportado conta adições tentadas, não tempo de CPU nem todas as instruções. Testes geram sequências de quatro e cinco folhas e verificam o estouro em seis.
+
+Uma alternativa para fase futura é floresta compartilhada (packed parse forest): representar o mesmo constituinte uma vez e suas derivações como arestas alternativas. Pode reduzir duplicação, mas não elimina o problema de enumerar todas as árvores completas. Também poderíamos ordenar hipóteses com uma distribuição estrutural treinada; isso não autorizaria descartar as demais silenciosamente.
+
+### 8. Avaliar conjuntos e não apenas acurácia de classe
+
+Se G e Ĝ são gold e predição, a igualdade exata exige G=Ĝ. Produzir uma árvore correta de três admissíveis não é sucesso do conjunto, como produzir uma espúria a mais também não. Se G≠∅ e Ĝ=∅, há recusa e perda de cobertura. Se G=∅ e Ĝ≠∅, há falsa aceitação OOD. Se |G|>1 e |Ĝ|=1, há falsa unicidade, mesmo que o único elemento esteja correto.
+
+Defina:
+- Cobertura exata válida = número de conjuntos válidos recuperados exatamente / número de casos válidos.
+- Risco de conjunto = número de conjuntos não vazios incorretos / número de conjuntos não vazios emitidos. Denominador zero implica risco indefinido, não zero.
+- Falsa unicidade = gold ambíguo e retorno unitário / todos os golds ambíguos.
+- OOD = fora do domínio com algum candidato / todos fora do domínio.
+
+Uma política que recusa tudo reduz aceitação OOD, mas não resolve nenhuma entrada válida. Portanto avalie risco, cobertura e falsa unicidade conjuntamente. O oráculo que recebe spans e papéis corretos é necessário para distinguir defeito do chart de falha do modelo lexical. Não faz parte da CLI pública e não deve ser comparado como modelo autônomo.
+
+### 9. Experimento E-022 e leitura crítica
+
+992 sentenças sintéticas: treino 346, validação 178, calibração 178, teste 290. Casos agrupados reutilizam formas de eventos E-018 e marcadores E-021 em partições históricas disjuntas para treino novo, além dos controles declarados. Não são 992 observações independentes; os exemplos têm padrões repetidos conhecidos. Cada gold de alternativas é render de estruturas de referência, não gerado pelo parser. A validação escolhe pesos por entropia cruzada; calibração separada ajusta confiança e margem (25 políticas); teste somente após seleção. O treino tem 5.334 instâncias de spans após balanceamento determinístico, e 2.774 formas únicas. Word 4.578 parâmetros e subword 37.614; ambos seed 29, época 13, escolhidos entre dois seeds com 14 épocas. Política calibrada confiança 0,5 e margem 0 com empate recusado.
+
+| Método | Únicos exatos (126) | Ambíguos exatos (84) | Cobertura válida | Risco | OOD | Falsa unicidade |
+|---|---:|---:|---:|---:|---:|---:|
+| Oráculo | 126 | 84 | 210/210 | 0/210 | 0/80 | 0/84 |
+| Declarado | 6 | 4 | 10/210 | 0/10 | 0/80 | 0/84 |
+| Word | 66 | 43 | 109/210 | 17/126 | 0/80 | 1/84 |
+| Subword | 78 | 50 | 128/210 | 10/138 | 0/80 | 1/84 |
+
+Subword passa as metas sintéticas (cobertura exata 60,95%, risco 7,25%, OOD 0%, falsa unicidade 1,19%); word falha risco 13,49% >10%. Subword na calibração tinha somente 40/130 cobertura e risco 1/41. A variação é evidência de dependência do conjunto e não autoriza garantia. O teste de fronteiras anotadas recupera 466/500 eventos no subword, mas só 9/45 marcadores de intenção e 18/45 de possibilidade. Repare que a arquitetura sintática não corrige por si só reconhecimento lexical insuficiente.
+
+No caso test_14_wide_or_narrow (“ambicionou cancelou a reserva do arquivo depois restaurou a marcação do almoxarifado”), as duas estruturas intencionais deveriam estar presentes. O reconhecedor absorveu ambicionou como parte da folha de evento na primeira metade e retornou somente uma sequência de eventos. A política anunciou uma proposta única, errada. Este é um problema especialmente perigoso quando se pretende associar linguagem a efeitos; por isso o comando não produz estado. Falsa unicidade observada é uma razão técnica para pesquisar contexto e lattices multi-rótulo, não para reexecutar o treino até esse exemplo ficar certo. O teste congelado agora faz parte do histórico; não é novo conjunto de validação.
+
+### 10. Exercícios e prova de domínio
+
+1. **Matemática discreta:** derive C₀ até C₅ pela recorrência, justificando o produto e a soma. Use uma sequência de quatro eventos conhecidos para comparar à saída do parser. Por que uma árvore binária ordenada com quatro folhas tem cinco associações?
+2. **Representação:** escreva os spans de “se liberou o acesso então bloqueou o acesso depois revogou a entrada”. Mostre as duas possíveis raízes. Construa manualmente a célula final a partir das menores. Repita com “se liberou o acesso depois bloqueou o acesso então revogou a entrada”.
+3. **Cálculo:** para p=(0,4;0,2;0,1;0,1;0,1;0,1), alvo segunda classe e dois atributos ativos, calcule gradientes das duas entradas de cada linha de W e dos seis vieses. Calcule a atualização com η=0,2. Explique o sinal do gradiente, não apenas a fórmula.
+4. **Computação:** implemente um chart didático em papel ou Python, apenas para A depois B depois C, sem chamar o núcleo. Prove por indução que todo filho ocupa intervalo menor. Demonstre por que armazenar apenas a primeira árvore por célula oculta ambiguidades.
+5. **Engenharia experimental:** leia os dois casos de falsa unicidade no relatório (um por modelo, mesma entrada). Calcule taxa de recuperação de intenção e de evento. Discuta como um classificador contextual poderia diferenciar marcador de primeira palavra de evento sem usar gold de teste no treino. Proponha treino/validação/calibração/teste por famílias sem vazamento.
+6. **Rigor:** se um sistema retorna 80 conjuntos exatos entre 100 válidos, 10 conjuntos incorretos não vazios, 10 recusas, e 5 candidatos OOD entre 50 inválidos, calcule cobertura, risco de conjunto e OOD. A falsa unicidade pode ser obtida desses totais? Justifique por que faltam distribuições por cardinalidade.
+7. **Desafio de projeto:** projete lattice que mantenha mais de uma classe para span incerto, com limite de cardinalidade e política de recusa. Apresente um caso em que isso recupera a árvore perdida e outro em que aumenta conjuntos espúrios. Defina uma avaliação que não confunda maior cobertura com melhor risco.
+
+**Competência esperada:** conseguir derivar gradientes, provar a recorrência, interpretar uma floresta de árvores, distinguir ambiguidade de incerteza lexical e justificar a separação da proposta de qualquer execução. O objetivo é compreender por que a Athenas pode errar mesmo quando todos os testes unitários do chart passam.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.1 — árvore explícita de operadores e proposta aprendida de marcador.** E-021 representa escopo de negação, relato, intenção, possibilidade, condição e sequência com delimitadores declarados; vincula folhas antes de compor estados hipotéticos. Dois classificadores próprios propõem tipos de marcadores novos. O subword passa metas de proposta no teste sintético, mas a modalidade aprendida não é autorizada a produzir estado; anexação determinada pelos delimitadores, não inferida de língua livre.
+**Versão 0.2.2 — proposta de fronteiras lexicais e floresta sintática plana.** E-022 treina um classificador próprio de spans e enumera todas as árvores completas da gramática limitada sem parênteses/colchetes. Alternativas são devolvidas sem seleção; o comando não emite estado. Subword passou metas do teste sintético (128/210 conjuntos exatos, 0/80 OOD), word não passou risco. Uma falsa unicidade ocorreu mesmo no subword; “proposed” não prova ausência de interpretações alternativas. E-021 explícito permanece intacto.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Escopo plano E-022](src/athenas_zero/implicit_scope.py) · [corpus](data/implicit_pt_v1/README.md) · [pesos subword](models/implicit_pt_v1/subword_spans_v1.json) · [relatório](experiments/results/implicit_scope_v1.json)
 - [Árvore de operadores E-021](src/athenas_zero/operator_scope.py) · [gramática](examples/operators/grammar.json) · [corpus](data/operator_pt_v1/README.md) · [pesos subword](models/operator_pt_v1/subword_operators_v1.json) · [relatório](experiments/results/operator_scope_v1.json)
 - [Escopo E-020](src/athenas_zero/scope_modality.py) · [corpus](data/event_pt_v4/README.md) · [pesos relativos](models/event_pt_v4/relative_scope_v1.json) · [relatório](experiments/results/scope_v1.json)
 - [Modalidade E-019](src/athenas_zero/modality.py) · [corpus](data/event_pt_v3/README.md) · [pesos subword](models/event_pt_v3/subword_modality_v1.json) · [pesos word](models/event_pt_v3/word_modality_v1.json) · [relatório](experiments/results/modality_v1.json)
@@ -53,6 +54,8 @@ No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma
 A prévia de `ask` não executa inferência (código 4). Repita o comando com `--confirm` e o identificador completo de uma opção exibida.
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
+
+**Experimento 0.2.2:** 777 testes, 10/10 CLI, 992 sentenças agrupadas em quatro partições. Teste: 290 linhas (126 únicas, 84 ambíguas, 80 OOD); oráculo 210/210 conjuntos válidos, declarado 10/210, word 109/210 (17/126 risco), subword 128/210 (10/138 risco, 1/84 falsa unicidade, 0/80 OOD). Subword recuperou 50/84 conjuntos ambíguos completos. Métricas são sintéticas e dependentes por grupo.
 
 **Experimento 0.2.1:** 733 testes, 28/28 CLI, 135 marcadores em cinco partições, 576 árvores. Teste de 25 marcadores: subword 18/20 válidos, 0/5 OOD; word recusa aprendizado. Teste de 320 árvores: subword 200/240 válidas exatas e 0/80 OOD, 80/100 pares completos; baseline declarado 40/240. Oráculos: estrutura 240/240 e 80/80 recusas; semântica 220/220 e 100/100 recusas. Diagnóstico estruturado subword + folhas congeladas 173/220, não modo publicado de estados. 100 pares com mesmo saco de palavras, 60 com mesma ordem sem delimitadores, 40 com terminal distinto. Não alegar aprendizagem da anexação implícita.
 
@@ -300,3 +303,15 @@ python -m athenas_zero propose-operator-tree --grammar examples/operators/gramma
 ~~~
 
 A primeira árvore retém ambos os eventos por relato; a segunda retém somente o primeiro e produz access inactive hipotético pelo irmão fora do escopo. Não avalia verdade de condição nem simplifica dupla negação. A interpretação exige aliases de marcador/evento declarados e vincula todas as folhas antes de compor; falha em qualquer folha retorna tree=null, terminal=null, trace vazio. A terceira chamada retorna apenas proposta de árvore e diagnóstico de marcadores aprendidos, sem estado. Aprendizado classifica marcadores delimitados, não infere os parênteses. Códigos 0/4/2 preservados. Reproduza com `python experiments/train_operator_scope.py`; `--write-report` regenera dois checkpoints e dois relatórios E-021; [casos](experiments/results/operator_scope_cases_v1.json). Não usa LLM ou modelo externo.
+
+
+## Proposta de escopo plano (0.2.2)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero propose-implicit-tree --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/implicit_pt_v1/subword_spans_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+
+Retorna `ambiguous`, duas árvores completas e exit 4. A gramática plana usa átomo lexical, prefixo unário, sequência `depois` e condicional `se ... então ...`. O chart calcula todos os parses das fronteiras aceitas, sem priorizar associações. Um único parse tem status `proposed` (exit 0), não interpretação confirmada. Zero ou limite excedido dá `abstained` (exit 4); erro de entrada dá 2. A proposta nunca inclui estado, trilha, efeitos ou execução. Para interpretação hipotética mantenha E-021 com delimitadores e aliases explícitos.
+
+Reproduzir: `python data/implicit_pt_v1/build_corpus.py`, `python experiments/train_implicit_scope.py`, `python -m unittest discover -s tests` com PYTHONPATH=src. O treinador compara exatamente os pesos e relatórios E-022 com os publicados; `--write-report` os regenera. Consulte o capítulo de laboratório 0.2.2 da apostila e o registro E-022 para entender a calibração e a falsa unicidade.

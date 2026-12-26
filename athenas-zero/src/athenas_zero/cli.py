@@ -17,6 +17,7 @@ from .event_learning import LearnedEvents
 from .factored_events import ConditionalEvents
 from .modality import ModalEvents
 from .scope_modality import ScopeEvents
+from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
@@ -138,6 +139,8 @@ def parser():
     op.add_argument("--initial",help="Arquivo JSON de hipóteses iniciais")
     prop=subs.add_parser("propose-operator-tree",help="Propor árvore com operadores aprendidos; não emite estado")
     prop.add_argument("--grammar",required=True);prop.add_argument("--checkpoint",required=True);prop.add_argument("--text",required=True)
+    flat=subs.add_parser("propose-implicit-tree",help="Propor todas as árvores da gramática plana limitada; nunca emite estado")
+    flat.add_argument("--grammar",required=True);flat.add_argument("--contract",required=True);flat.add_argument("--checkpoint",required=True);flat.add_argument("--text",required=True)
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -234,6 +237,13 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="propose-implicit-tree":
+            grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
+            contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
+            model=ImplicitProposer.from_object(parse_json(read_bounded(args.checkpoint)))
+            result=model.propose(grammar,contract,args.text)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="proposed" else 4
         if args.command=="interpret-operator-state":
             grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))

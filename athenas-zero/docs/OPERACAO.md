@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.1 — Manual de operação local
+# Athenas Zero 0.2.2 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.2.1"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.2.2"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -449,3 +449,28 @@ python experiments/train_operator_scope.py
 python -m unittest discover -s tests
 ~~~
 O treinador reexecuta os seis treinos, calibra marcador e árvore em partições distintas e verifica dois checkpoints e dois relatórios E-021. --write-report regenera só E-021, sem alterar E-018/E-020. Os diagnósticos de semântica com árvores propostas e folhas oraculares ou congeladas são offline e não ampliam o modo publicado.
+
+
+## 18. Floresta de escopo sem delimitadores (0.2.2)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero propose-implicit-tree --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/implicit_pt_v1/subword_spans_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+
+Somente palavras, sem pontuação, parênteses ou colchetes. A gramática plana artificial é E := EVENTO | MARCADOR E | E depois E | se E então E. O marcador antecede o seu filho e pode ter escopo sobre uma sequência completa ou sobre somente a primeira parte. A saída JSON inclui tokens normalizados, candidates (árvores com spans de fim exclusivo, marker ou phrase), signatures topológicas, operations (adições de árvores ao chart), scope e reason. Sempre lista todas as árvores sobreviventes dentro dos limites; não apresenta ranking, score de verdade ou árvore escolhida entre múltiplas. Markers e eventos exatos do contrato/gramática são prioritários; o fallback classifica spans em evento, quatro operadores ou rejeição. Hash da gramática e do contrato vinculado são exigidos; não aceita --arity, --initial, --base ou --confirm.
+
+- **0 / proposed:** um único parse entre os spans aceitos; isto NÃO certifica interpretação única no texto.
+- **4 / ambiguous:** dois ou mais parses; `reason: multiple_complete_parses`. Nenhuma escolha, nenhuma execução.
+- **4 / abstained:** zero parse ou entrada fora dos limites; nenhuma árvore parcial. `chart_alternative_limit` se qualquer célula superar 24 árvores, `chart_operation_limit` se mais de 60.000 adições; ambos descartam a floresta toda.
+- **2:** contrato, checkpoint, esquema ou argumentos inválidos. Nenhum JSON parcial. Limite textual 512 caracteres/40 palavras, span até oito palavras, marcador até seis.
+
+O exemplo retorna duas árvores: relato da sequência inteira e sequência de relato da liberação seguido do bloqueio. Com `não relatou que liberou o acesso`, a estrutura conhecida é aninhada. Não use o resultado aprendido para o modo `interpret-operator-state`: ele exige a notação delimitada e aliases declarados. Nenhum resultado externo, efeito hipotético ou terminal é calculado. O checkpoint `word_spans_v1.json` é controle experimental com risco de conjunto acima da meta no teste; `subword_spans_v1.json` passou metas sintéticas, mas omitiu ou confundiu spans em casos novos e produziu uma falsa unicidade.
+
+Reprodução independente (PYTHONPATH=src):
+~~~bash
+python data/implicit_pt_v1/build_corpus.py
+python experiments/train_implicit_scope.py
+python -m unittest discover -s tests
+~~~
+Não se treina durante a CLI. O treinador valida igualdade exata de dois checkpoints e dois relatórios; --write-report regenera exclusivamente E-022. Pesos anteriores são preservados.
