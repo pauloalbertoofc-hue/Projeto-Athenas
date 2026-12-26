@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.7 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.8 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.7 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem treinado do zero, com resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.8 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem e primeiro Transformer treinados do zero, incluindo resultados negativos e controles experimentais.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -35,6 +35,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Laboratório 0.0.6 — Representação linguística](#laboratório-006--representação-linguística)
 - [Laboratório 0.0.7 — O primeiro modelo neural de linguagem](#laboratório-007--o-primeiro-modelo-neural-de-linguagem)
 - [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
+- [Laboratório 0.0.8 — Atenção causal e o primeiro Transformer](#laboratório-008--atenção-causal-e-o-primeiro-transformer)
 - [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
@@ -2101,6 +2102,352 @@ O primeiro Transformer próprio deverá ser pequeno, com configuração explíci
 
 ---
 
+## Laboratório 0.0.8 — Atenção causal e o primeiro Transformer
+
+**Implementação efetiva:** [attention.py](../src/athenas_zero/attention.py), [transformer.py](../src/athenas_zero/transformer.py), [train_transformer.py](../experiments/train_transformer.py), [test_transformer.py](../tests/test_transformer.py).
+
+**Registro científico:** [E-008](EVOLUCAO.md#728-experimento-e-008--primeiro-transformer-e-ablação-de-atenção). Neste laboratório, não devemos apenas aprender a utilizar uma arquitetura. Devemos derivar seus operadores, verificar sua implementação e formular uma conclusão compatível com a evidência mesmo quando o resultado contraria nossa expectativa.
+
+### 1. O problema da interação entre posições
+
+O MLP construído em 0.0.7 recebe os embeddings de quatro tokens concatenados. Essa representação registra a ordem, porém uma combinação densa de pesos age sobre posições fixas. A atenção constrói uma combinação **variável**, em função do próprio contexto. Em vez de escolher por antecipação que a segunda posição terá sempre a mesma importância, calculamos pesos de agregação diferentes para cada entrada.
+
+Considere uma matriz \(X\in\mathbb R^{L\times d}\), com \(L\) posições e dimensão residual \(d\). Há três projeções lineares:
+
+$
+Q=XW_Q^\top,\qquad K=XW_K^\top,\qquad V=XW_V^\top.
+$
+
+Na convenção da implementação, as matrizes armazenam uma linha por componente de saída. Logo, \(W_Q,W_K,W_V\in\mathbb R^{d\times d}\) e \(Q,K,V\) têm forma \(L\times d\). Cada linha \(q_i\) é a consulta da posição i, \(k_j\) é o vetor de chave da posição j e \(v_j\) transporta os valores que serão combinados. Esses termos são nomenclatura matemática; não representam uma consulta a um banco de dados nem uma memória factual simbólica.
+
+O produto \(q_i\cdot k_j\) é um escore de compatibilidade, não uma probabilidade. O parâmetro \(1/\sqrt d\) controla sua escala. Se as componentes de q e k fossem independentes, centradas e de variância unitária, cada produto teria variância 1; a soma de d produtos teria variância d. Dividir por \(\sqrt d\) traz a variância para aproximadamente 1 sob essas hipóteses. As hipóteses não precisam valer exatamente após o treinamento, razão pela qual a escala não elimina a possibilidade de saturação.
+
+### 2. Máscara causal e softmax por linha
+
+Definimos os escores e a máscara:
+
+$
+s_{ij}=\frac{q_i\cdot k_j}{\sqrt d},\qquad
+a_{ij}=
+\begin{cases}
+\dfrac{\exp(s_{ij})}{\sum_{\ell=1}^i\exp(s_{i\ell})},&j\leq i,\\
+0,&j>i .
+\end{cases}
+$
+
+Equivalentemente, pode-se adicionar uma matriz triangular de zeros e infinito negativo antes do softmax. O código **não aproxima** o infinito negativo com um número arbitrário: simplesmente não visita \(j>i\) e representa essas entradas por zero literal. Cada linha é normalizada isoladamente, subtraindo seu maior escore permitido antes da exponencial. A saída da atenção é:
+
+$
+u_i=\sum_{j=1}^i a_{ij}v_j,\qquad U=AV.
+$
+
+Para o contexto de quatro posições, a matriz de pesos tem a estrutura
+
+$
+A=\begin{pmatrix}
+1&0&0&0\\
+a_{21}&a_{22}&0&0\\
+a_{31}&a_{32}&a_{33}&0\\
+a_{41}&a_{42}&a_{43}&a_{44}
+\end{pmatrix},\qquad \sum_{j\le i}a_{ij}=1.
+$
+
+Os pesos são não negativos e a saída \(u_i\) é uma combinação convexa dos vetores permitidos. Uma posição não indica por si só que o modelo esteja raciocinando sobre um conceito; os pesos de atenção tampouco constituem automaticamente explicação causal.
+
+**Cálculo manual.** Se \(q_1=(1,0), q_2=(0,1)\), \(k_1=(1,0), k_2=(0,1)\), \(v_1=(1,2),v_2=(3,4)\), a primeira linha só pode atender a si mesma. Na segunda linha, os escores são \(0\) e \(1/\sqrt2\); os pesos aproximados são \(0,330238\) e \(0,669762\). Assim, \(u_2\approx(2,339523;3,339523)\). Alterar \(k_2\) ou \(v_2\) jamais afeta \(u_1\). Esse cálculo está coberto pelos testes.
+
+**Causalidade como propriedade do modelo:** suponha que as entradas em posições até i permaneçam fixas e os tokens posteriores sejam substituídos. Para uma camada causal, as consultas, chaves e valores permitidos na posição i permanecem iguais. A saída da posição i permanece igual; operações posteriores que atuam apenas nessa posição (normalização por linha, rede feed-forward e resíduos) não podem introduzir informação futura. Nos testes, comparamos distribuições de saída produzidas por um contexto inteiro e por seu prefixo isolado, com posições mantidas. A igualdade exata, nesta implementação determinística, constitui uma verificação forte do mecanismo.
+
+### 3. Derivação do gradiente de atenção
+
+Seja \(\bar u_i=\partial\mathcal L/\partial u_i\) o gradiente recebido da camada seguinte. Da definição da combinação linear, obtemos:
+
+$
+\bar v_j=\sum_{i\ge j} a_{ij}\bar u_i,\qquad
+\bar a_{ij}=\bar u_i\cdot v_j,\quad j\le i.
+$
+
+Precisamos transportar o gradiente através do softmax. Para uma linha fixada, escreva \(a_j=e^{s_j}/\sum_\ell e^{s_\ell}\). Sua derivada é
+
+$
+\frac{\partial a_j}{\partial s_k}=a_j(\mathbf 1_{j=k}-a_k).
+$
+
+Aplicando a regra da cadeia à função escalar de perda:
+
+$
+\bar s_{ij}=a_{ij}\left(\bar a_{ij}-\sum_{\ell\le i}a_{i\ell}\bar a_{i\ell}\right).
+$
+
+Observe que não construímos a matriz jacobiana inteira; usamos um produto vetor–jacobiano. A soma das derivadas em uma linha é zero, consequência da invariância do softmax à adição de uma constante.
+
+Por fim, como \(s_{ij}=q_i\cdot k_j/\sqrt d\),
+
+$
+\bar q_i=\frac{1}{\sqrt d}\sum_{j\le i}\bar s_{ij}k_j,\qquad
+\bar k_j=\frac{1}{\sqrt d}\sum_{i\ge j}\bar s_{ij}q_i.
+$
+
+Os termos dos índices proibidos não existem nessas somas; os gradientes correspondentes também são zero. A derivada de um valor antigo pode receber contribuição de várias consultas posteriores. Esse é um caso de acumulação de contribuições, análogo ao *scatter-add* de embeddings do laboratório anterior.
+
+No código, a função de atenção opera com matrizes retangulares Q/K/V, e a largura de V pode diferir da largura de Q/K. A função de retropropagação pública recebe um gradiente a montante, reconstrói os pesos do forward e devolve os gradientes de Q, K e V. Foram verificadas numericamente todas as 21 coordenadas das três matrizes de um exemplo pequeno, em cada variante.
+
+### 4. O controle uniforme: ciência, não competição de nomes
+
+Podemos remover a aprendizagem dos pesos de atenção preservando a agregação causal:
+
+$
+a^{\rm unif}_{ij}=\begin{cases}1/i,&j\leq i,\\0,&j>i.\end{cases}
+$
+
+Em cada linha, a combinação é a média dos valores permitidos; ainda há embeddings, posições, projeção de valores, projeção de saída, resíduos, normalizações e feed-forward treináveis. Q e K são calculados pelo código por simetria da arquitetura, mas não influenciam os resultados e recebem gradiente zero.
+
+Este é nosso experimento de **ablação**: retiramos a dependência da distribuição de atenção dos escores aprendidos, treinamos a nova rede **do zero** e comparamos sob as mesmas condições. Ablação não é simplesmente desligar uma parte de um modelo já treinado e concluir que o componente não presta. Desligá-lo depois de treino poderia produzir uma mudança de distribuição que a rede nunca teve oportunidade de compensar.
+
+No caso uniforme, a retropropagação de valores continua válida; as derivadas de Q e K são identicamente zero. O controle usa 9.345 coordenadas armazenadas, como o modelo aprendido, das quais 288 são estruturalmente inativas (duas matrizes 12 × 12, sem vieses). Assim, iguais **arquitetura nominal, inicialização dos blocos e orçamento**, mas não exatamente iguais graus de liberdade efetivos. O modelo aprendido também contém embeddings nunca observados no treino.
+
+### 5. Normalização por camada
+
+Sem um mecanismo de controle de escala, sucessivas projeções e somas residuais podem gerar ativações difíceis de otimizar. Em LayerNorm, normalizamos cada **vetor de uma posição**, não o lote inteiro. Para \(x\in\mathbb R^d\):
+
+$
+\mu=\frac1d\sum_r x_r,\qquad
+\sigma^2=\frac1d\sum_r(x_r-\mu)^2,\qquad
+\widehat x_r=\frac{x_r-\mu}{\sqrt{\sigma^2+\varepsilon}}.
+$
+
+A saída é aprendida:
+
+$
+y_r=\gamma_r\widehat x_r+\beta_r.
+$
+
+Usamos \(\varepsilon=10^{-5}\), \(\gamma=1,\beta=0\) na inicialização. Mesmo para um vetor constante, o denominador é positivo (a norma centrada será zero). LayerNorm aplicada isoladamente em cada linha não mistura posições futuras nem documentos.
+
+Não é a mesma coisa que normalização de lote. A última pode usar estatísticas de múltiplos exemplos, enquanto neste caso os dados necessários estão na própria posição. No Transformer causal, essa distinção importa para evitar incorporação indevida de informação.
+
+**Derivação.** Defina \(c=(\sigma^2+\varepsilon)^{-1/2}\) e \(g=\bar y\odot\gamma\). Pelas derivadas do centramento e da variância, o gradiente em x pode ser escrito compactamente:
+
+$
+\bar x_r=c\left(g_r-\operatorname{mean}(g)-\widehat x_r\operatorname{mean}(g\odot\widehat x)\right).
+$
+
+As outras derivadas são \(\bar\gamma_r=\bar y_r\widehat x_r\) e \(\bar\beta_r=\bar y_r\), somadas sobre posições em que os parâmetros são compartilhados.
+
+Para justificar a expressão, note que a derivada do centramento é \(I-\mathbf1\mathbf1^\top/d\). A derivada de \(c\) com respeito a um componente centrado é proporcional a \(-c^3(x_r-\mu)/d\). A regra da cadeia gera a terceira parcela, além da subtração da média. Os testes usam diferenças finitas em todas as 12 coordenadas de um exemplo de largura 4, incluindo x, gamma e beta.
+
+### 6. Arquitetura efetivamente construída
+
+O Transformer 0.0.8 é um primeiro **decoder-only** de um bloco e uma cabeça. Ele não é uma implementação completa de um modelo industrial, não possui encoder, atenção cruzada, múltiplas cabeças, dropout, cache KV ou contexto variável de milhares de tokens. Usa posições treináveis e janela de quatro tokens para uma comparação controlada com o MLP.
+
+Na entrada, para cada posição \(i\) e token \(c_i\):
+
+$
+x_i=E_{c_i,:}+P_{i,:}.
+$
+
+A tabela de embeddings \(E\in\mathbb R^{322\times12}\) e a tabela de posições \(P\in\mathbb R^{4\times12}\) são treinadas. A posição permite distinguir diferentes ordens, embora o operador de atenção por si só use relações entre os vetores projetados. A máscara também introduz direção temporal. O preenchimento BOS e o deslocamento da janela são iguais aos da versão 0.0.7.
+
+As equações por posição são:
+
+$
+n_i=\mathrm{LN}_1(x_i),\quad q_i=W_Q n_i,\quad k_i=W_K n_i,\quad v_i=W_V n_i,
+$
+
+$
+r_i=x_i+W_Ou_i,
+$
+
+$
+f_i=\tanh(W_1\mathrm{LN}_2(r_i)+b_1),\quad
+r'_i=r_i+W_2 f_i+b_2,
+$
+
+$
+h_i=\mathrm{LN}_3(r'_i),\qquad z_i=W_Hh_i+b_H.
+$
+
+O softmax do vocabulário é aplicado a \(z_i\), excluindo BOS, exatamente como no MLP. A ativação tanh na rede feed-forward foi escolhida para preservar a continuidade didática das derivações anteriores; arquiteturas modernas frequentemente empregam GELU ou funções gated, mas não há exigência de copiar essas decisões.
+
+O elemento **residual** \(r_i=x_i+\ldots\) possibilita uma passagem de informação que não depende integralmente do novo operador. O gradiente de uma soma residual se distribui para os dois ramos. Não significa que o gradiente jamais se degrade; significa que a derivada do caminho identidade existe explicitamente.
+
+| Bloco | Forma | Parâmetros |
+|---|---|---:|
+| Embeddings de tokens | 322 × 12 | 3.864 |
+| Embeddings posicionais | 4 × 12 | 48 |
+| Q, K, V, O (sem vieses) | 4 × (12 × 12) | 576 |
+| Três LayerNorm (gamma e beta) | 6 × 12 | 72 |
+| Feed-forward 1 + viés | 24 × 12 + 24 | 312 |
+| Feed-forward 2 + viés | 12 × 24 + 12 | 300 |
+| Cabeça de vocabulário + viés | 321 × 12 + 321 | 4.173 |
+| **Total** | | **9.345** |
+
+De fato, a soma \(3864+48+576+72+312+300+4173=9345\). São 18 blocos nomeados de parâmetros. A dimensão do espaço residual é menor que a concatenação de 32 componentes do MLP; por isso não basta comparar os totais de parâmetros para prever desempenho.
+
+### 7. Retropropagação ponta a ponta
+
+Durante o treinamento agrupado, somente a última posição da janela contribui para a previsão do próximo token. A implementação calcula a atenção para todas as posições; a cabeça de vocabulário e o feed-forward são calculados apenas na última posição quando se avalia a perda. Isso é equivalente neste bloco único porque os sub-blocos posteriores à atenção são independentes por posição e não se realimentam em outra camada de atenção. Para um modelo empilhado, não poderíamos dispensar as saídas anteriores sem reconsiderar as dependências.
+
+A perda de um grupo de N transições segue E-007; o gradiente dos logits é \(\delta_z=Np-n_{\rm alvos}\). Usamos os produtos externos e a regra da cadeia:
+
+1. Gradiente da cabeça de saída: \(\bar W_H=\delta_z h^\top,\ \bar b_H=\delta_z\).
+2. Retropropagar por LN3 até \(r'\). A soma \(r'=r+W_2 f+b_2\) envia contribuição direta a r e outra à matriz W2 e f.
+3. Retropropagar por tanh, W1 e LN2. Somar essa contribuição à derivada de r pelo caminho identidade.
+4. Da soma \(r=x+W_Ou\), retropropagar para \(x\) e \(u\), calculando \(\bar W_O=\bar r\,u^\top\).
+5. Pelo adjunto de atenção, obter \(\bar Q,\bar K,\bar V\), que podem possuir gradientes nas posições anteriores ainda que a perda use só a última posição.
+6. Para cada posição, somar os gradientes das três projeções antes de retropropagar LN1. Somar o caminho residual direto de x. Acumular na linha de E correspondente ao ID e na linha de P correspondente à posição.
+
+A operação de camada linear no código usa pesos armazenados em forma achatada, com deslocamentos de início e dimensões por nome. Isso permite persistir e verificar todos os parâmetros com o mesmo mapeamento; não é necessário criar uma classe de tensor com autodiferenciação nesta etapa.
+
+As diferenças finitas verificaram 125 coordenadas de todos os blocos de um modelo reduzido, incluindo linhas de embeddings compartilhadas e não visitadas, posições, Q/K/V/O, normalizações, feed-forward e cabeça de saída. Essa verificação foi repetida na ablação, totalizando 250 comparações. Com 42 verificações de Q/K/V isoladas e 12 de LayerNorm, são 304 verificações analítico-numéricas neste laboratório, além das 41 realizadas no MLP da versão anterior. A comparação central usa epsilon \(10^{-5}\) e tolerâncias absolutas específicas, não garante correção de todos os parâmetros imagináveis.
+
+### 8. Complexidade e orçamento
+
+A projeção Q/K/V/O requer aproximadamente \(O(Ld^2)\). A matriz de escores de atenção usa \(O(L^2d)\) operações; o armazenamento dos pesos é \(O(L^2)\), embora o algoritmo visite apenas o triângulo inferior. O feed-forward em todas as posições é \(O(Ldf)\), e a cabeça de vocabulário em uma posição é \(O(Kd)\). No treinamento deste bloco único, os dois últimos operadores são calculados somente na última posição, portanto a parcela efetiva não contém fator L para eles.
+
+O custo quadrático explica por que ampliar o contexto nem sempre é barato. Se a sequência crescer 10 vezes mantendo d, o custo de atenção quadrática cresce aproximadamente 100 vezes, sem dizer necessariamente que o tempo total cresce 100 vezes: camadas lineares, cabeça, otimizador e overhead podem dominar.
+
+O Transformer possui uma vantagem estrutural em relação à janela concatenada: suas matrizes de atenção não crescem com L, embora posições e custo cresçam; isso facilita investigar contexto maior. A versão atual, contudo, continua limitada a quatro tokens. O próximo passo pode ser medir janelas maiores e não apenas presumir sua vantagem.
+
+### 9. Protocolo experimental, resultados e análise crítica
+
+Foram treinados parte aprendida e controle uniforme, com inicialização nominal idêntica, semente 20261225, 22 épocas com 675 grupos de treino em lotes de até 32 e Adam (taxa 0,01; beta1=0,9; beta2=0,999; epsilon 1e-8). Seleção pela mínima CE de validação entre épocas 0 e 22. Os pesos do MLP anterior foram carregados e reavaliados, não retreinados para a comparação.
+
+| Época | CE validação aprendida | CE validação uniforme |
+|---:|---:|---:|
+| 0 | 5,810547 | 5,804429 |
+| 5 | 3,567252 | 3,599712 |
+| 10 | 2,535212 | 2,229055 |
+| 15 | 2,014720 | 1,406549 |
+| 20 | 1,700928 | 1,090009 |
+| 21 | 1,639416 | 1,024824 |
+| 22 | 1,588916 | 1,053985 |
+
+A seleção difere: época 22 na aprendida e 21 na uniforme. Isso demonstra por que comparar simplesmente o último conjunto de pesos nem sempre corresponde ao protocolo escolhido.
+
+| Modelo | CE teste | Perplexidade teste | Bits/byte teste |
+|---|---:|---:|---:|
+| Unigrama | 4,307768 | 74,274505 | 3,460198 |
+| Bigrama | 1,704568 | 5,499012 | 1,369188 |
+| MLP causal | 1,028011 | 2,795500 | 0,825746 |
+| Transformer (aprendida) | 1,558418 | 4,751297 | 1,251793 |
+| Transformer (uniforme) | 1,003771 | 2,728552 | 0,806275 |
+
+Atenção aprendida: CE de teste 51,6% maior que a do MLP. Uniforme: CE 2,36% menor que a do MLP. O resultado central é que **não se observou vantagem da atenção aprendida sob as condições estabelecidas**, apesar de a arquitetura possuir mais parâmetros do que o MLP. A variante uniforme obteve um ganho pequeno, cuja robustez não foi demonstrada. Uma rede mais sofisticada em sua estrutura não é automaticamente uma rede superior.
+
+A conclusão é condicionada: o corpus sintético tem moldes compartilhados; a janela é muito curta; apenas uma semente foi utilizada; o orçamento foi fixo e relativamente pequeno; a escolha de hiperparâmetros favorável ao MLP não é necessariamente favorável ao Transformer; o teste foi reutilizado das versões anteriores. Não há base para afirmar que o Transformer, como família de arquiteturas, seja pior que o MLP. A conclusão científica honesta é a falta de suporte para uma vantagem neste caso e a necessidade de novos controles.
+
+### 10. Diagnóstico de concentração de atenção
+
+Para estudar uma distribuição \(a_i\), podemos calcular sua entropia:
+
+$
+H(a_i)=-\sum_{j\le i}a_{ij}\ln a_{ij},\quad0\ln 0=0.
+$
+
+O máximo para uma distribuição sobre i posições é \(\ln i\), atingido pela distribuição uniforme. Para verificar, use não negatividade da divergência de Kullback-Leibler com a distribuição uniforme:
+
+$
+D_{\rm KL}(a\Vert U)=\sum_j a_j\ln(a_j i)=\ln i-H(a)\ge0.
+$
+
+Entropia baixa indica concentração, não necessariamente erro. Uma rede pode concentrar a atenção porque apenas uma posição importa. Pode também saturar a distribuição cedo, restringindo o fluxo de gradiente pelas derivadas do softmax. Essa possibilidade é uma hipótese para investigar, não um fato demonstrado pela perda.
+
+Na validação, ponderamos pela contagem de ocorrências de cada contexto (3.267 alvos) e examinamos a última linha:
+
+| Diagnóstico | Aprendida | Uniforme |
+|---|---:|---:|
+| Entropia média (nats) | 0,485661 | 1,386294 |
+| Peso máximo médio | 0,814514 | 0,250000 |
+| Fração com máximo > 0,9 | 43,65% | 0% |
+| Massa média na última posição | 69,44% | 25% |
+
+Para um contexto exemplo associado ao prompt “A equipe ”, a última linha aprendida foi aproximadamente (0,12694; 0,04214; 0,00313; 0,82779). A uniforme, por definição, foi (0,25;0,25;0,25;0,25). O mecanismo aprendeu uma distribuição não uniforme, mas aprender uma distribuição não implica que ela seja melhor para previsão.
+
+Um teste adicional poderia reduzir escalas iniciais das projeções Q/K, variar a taxa em protocolo pré-fixado, replicar várias sementes, aumentar a janela e comparar efeitos na entropia e na validação. Usar apenas o teste para escolher a variante produziria sobreajuste metodológico. O teste inédito deve ser aberto depois de fixar as escolhas. Não executamos esses estudos adicionais nesta versão.
+
+### 11. Geração e reprodução
+
+O mecanismo de geração é o mesmo princípio autorregressivo do MLP: inserir o último token gerado, deslocar a janela, interromper por EOS ou limite de tokens, com geração gulosa ou amostragem por temperatura. Não há máscara de validade UTF-8 na seleção; os casos inválidos são retornados com indicador explícito e os IDs originais preservados.
+
+Amostras reais sem prompt, com argmax:
+
+- Aprendida: “Na sala sala duispoduadudos, a mentpróximo ge uma comparação cuida.”
+- Uniforme: “Na sala de estumentdção. O próximo passo exige uma comparação cuidadosa.”
+
+Das quatro amostras fixas de cada variante, a aprendida terminou por EOS em quatro, com três sequências UTF-8 válidas. A uniforme terminou por EOS em três, com duas UTF-8 válidas. Palavras deformadas persistem. Tampouco se deveria comparar taxas de validade com quatro exemplos como se fossem estimativas robustas de qualidade geral.
+
+No ambiente Python 3.12.16 Linux x86_64, duas execuções do experimento completo levaram 46,61 e 46,99 segundos. Foram reproduzidos **os hashes idênticos de ambos os checkpoints**, assim como as métricas, curvas e amostras. A segunda execução também registrou os diagnósticos de concentração. A suíte final aprovou 274 testes, com 26 novos nesta versão.
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/train_transformer.py
+# Regenerar os artefatos E-008, sem alterar o MLP:
+PYTHONPATH=src python experiments/train_transformer.py --write-artifacts
+~~~
+
+Para inspecionar uma distribuição e gerar texto pelo modelo já treinado:
+
+~~~python
+from pathlib import Path
+from athenas_zero import CausalTransformer, BOS
+
+model = CausalTransformer.from_json(
+    Path("models/synthetic_pt_v1/transformer_attention_v1.json")
+    .read_text(encoding="utf-8")
+)
+prompt = "A equipe "
+context = ((BOS,) * model.window + model.tokenizer.encode(prompt))[-model.window:]
+print(model.attention_weights(context))
+print(model.complete(prompt, max_tokens=80, temperature=0.0))
+~~~
+
+**Artefatos:** [pesos aprendidos](../models/synthetic_pt_v1/transformer_attention_v1.json), [pesos uniformes](../models/synthetic_pt_v1/transformer_uniform_v1.json), [relatório E-008](../models/synthetic_pt_v1/transformer_evaluation_v1.json). Os checkpoints guardam pesos e arquitetura com vocabulário vinculado, não o estado de Adam para reinício exato.
+
+### 12. Exercícios com demonstração e respostas
+
+**1 — Forma e máscara.** Seja \(L=5,d=16\). Determine a forma de Q, K, V e A. Quantos pesos de atenção podem ser diferentes de zero?
+
+*Resposta:* Q/K/V: 5 × 16; A: 5 × 5. O triângulo permitido possui \(1+2+3+4+5=15\) entradas. Dez entradas futuras são necessariamente zero.
+
+**2 — Escala.** Se Q e K têm componentes independentes de média zero e variância 4, qual a variância aproximada do produto interno de largura d? O fator \(1/\sqrt d\) produz variância unitária?
+
+*Resposta:* cada produto tem variância \(4\cdot4=16\). A soma tem variância \(16d\) e a escala resulta em aproximadamente 16, não 1. A derivação padrão supõe variâncias unitárias. Isso reforça a distinção entre uma motivação matemática e garantia universal.
+
+**3 — Atenção manual.** Na segunda posição, escores permitidos \((\ln 2,0)\) e valores escalares \((3,9)\). Determine saída aprendida e uniforme.
+
+*Resposta:* pesos \((2/3,1/3)\); saída aprendida \(2+3=5\). Uniforme: \((3+9)/2=6\). Ambas respeitam causalidade; qual é melhor depende do objetivo.
+
+**4 — Gradiente.** Para a mesma posição do exercício anterior, suponha gradiente de saída 1. Calcule \(\bar a\) e \(\bar s\).
+
+*Resposta:* \(\bar a=(3,9)\); média ponderada 5, então \(\bar s=(2/3(3-5),1/3(9-5))=(-4/3,4/3)\). A soma é zero. No controle uniforme, os escores não influenciam a saída, portanto seu gradiente é zero.
+
+**5 — Resíduo.** Se \(r=x+f(x)\), demonstre a derivada para x.
+
+*Resposta:* \(J_r=I+J_f\); para gradiente a montante \(\bar r\), obtém-se \(\bar x=\bar r+J_f^\top\bar r\). Em uma implementação, deixar de somar \(\bar r\) diretamente eliminaria o caminho de identidade.
+
+**6 — Normalização.** Calcule LayerNorm para \(x=(5,5,5)\), gamma unitário e beta nulo.
+
+*Resposta:* média 5, variância zero, vetor centrado nulo, saída nula; a constante epsilon mantém o denominador positivo. Se beta não for nulo, a saída é beta.
+
+**7 — Entropia.** Compare a entropia de (1,0,0,0) e (0,25;0,25;0,25;0,25).
+
+*Resposta:* respectivamente 0 e \(\ln4\approx1,386294\). A entropia não indica, sozinha, qual distribuição produzirá menor erro: a relação com a saída depende dos valores e do alvo.
+
+**8 — Contagem de parâmetros.** Em um Transformer desta família, com \(V=322,L=8,d=12,f=24,K=321\), quais parcelas mudam em relação a 0.0.8?
+
+*Resposta:* somente a tabela de posições cresce em \((8-4)12=48\) parâmetros, total 9.393. Entretanto, a parcela quadrática do trabalho de atenção cresce aproximadamente 4 vezes. Isso é diferente de dobrar a concatenação da entrada do MLP.
+
+**9 — Protocolo.** Explique por que não devemos afirmar “atenção aprendida não funciona” a partir de E-008.
+
+*Resposta:* um resultado comparativo negativo em corpus sintético, contexto curto, uma semente e orçamento fixo não é generalizável a toda classe de arquiteturas. A concentração de pesos é apenas observação. Uma investigação adicional deve escolher previamente sementes, taxas, contexto, orçamento computacional e métrica de validação; reservar novos dados para a conclusão.
+
+**10 — Prática.** Execute o modelo, registre a matriz de atenção de cinco prompts, identifique os zeros causais e compare com a matriz uniforme. Depois faça um controle adicional de inicialização Q/K ou taxa de aprendizado em múltiplas sementes, sem escolher a melhor configuração olhando para o teste. Não substitua a evidência de perda por interpretação subjetiva do desenho da atenção. Esse é um experimento proposto, não um resultado já medido.
+
+**Ponte para 0.0.9:** sabemos construir um operador de atenção causal com gradientes verificáveis e treinar um Transformer próprio. A arquitetura ainda não fornece raciocínio factual confiável. A fase seguinte deverá investigar integração de módulos e crítica por tarefas delimitadas com evidência explícita, enquanto a comparação de arquiteturas de linguagem permanece questão de pesquisa. Uma hipótese refutada é conhecimento; ocultá-la seria regressão metodológica.
+
+---
+
 ## Capítulo 13 — Arquitetura cognitiva e crítica
 
 ### 13.1 A independência do núcleo
@@ -2216,7 +2563,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). O próximo ciclo será atenção causal e um Transformer pequeno.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). Atenção causal e um Transformer pequeno foram implementados e avaliados em 0.0.8 (Laboratório 0.0.8); a atenção aprendida não superou os controles neste experimento. O próximo ciclo será integração experimental e crítica.
 
 ---
 

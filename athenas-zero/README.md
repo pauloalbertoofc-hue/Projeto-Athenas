@@ -2,7 +2,7 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.0.7 — primeiro modelo neural de linguagem.** Athenas possui um MLP causal de 8.561 parâmetros, treinado do zero no próprio corpus sintético BPE64. Inclui embeddings, retropropagação manual, Adam, geração limitada e checkpoint JSON. A rede, a memória simbólica e o modelo de linguagem ainda são independentes; não há conversação ou compreensão geral demonstrada.
+**Versão 0.0.8 — primeiro Transformer causal.** Um bloco decoder-only próprio, de 9.345 parâmetros, com posições aprendidas, uma cabeça de atenção causal, LayerNorm, conexões residuais, rede feed-forward e gradientes analíticos. Treinamos também uma ablação com atenção uniforme. O MLP e a memória simbólica anteriores permanecem preservados e independentes. Ainda não há conversação ou compreensão geral demonstrada.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
@@ -12,6 +12,8 @@ Laboratório independente de inteligência artificial própria, sem modelos pré
 - [Corpus e manifesto](data/synthetic_pt_v1/manifest.json)
 - [Baselines de linguagem](src/athenas_zero/ngram.py)
 - [Modelo neural de linguagem](src/athenas_zero/language_model.py)
+- [Atenção causal](src/athenas_zero/attention.py) e [Transformer](src/athenas_zero/transformer.py)
+- [Relatório E-008](models/synthetic_pt_v1/transformer_evaluation_v1.json) · [pesos da atenção aprendida](models/synthetic_pt_v1/transformer_attention_v1.json) · [pesos da ablação uniforme](models/synthetic_pt_v1/transformer_uniform_v1.json)
 - [Checkpoint treinado](models/synthetic_pt_v1/causal_mlp_v1.json) e [relatório E-007](models/synthetic_pt_v1/evaluation_v1.json)
 - [Testes](tests/)
 - [Experimentos](experiments/)
@@ -26,6 +28,7 @@ Linux/macOS (terminal na pasta `athenas-zero/`):
 PYTHONPATH=src python -m unittest discover -s tests -v
 PYTHONPATH=src python experiments/evaluate_language.py
 PYTHONPATH=src python experiments/train_language.py
+PYTHONPATH=src python experiments/train_transformer.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -85,6 +88,29 @@ print(result.text, result.stopped_by_eos, result.valid_utf8)
 
 Para regenerar pesos e relatório: `PYTHONPATH=src python experiments/train_language.py --write-artifacts`. O checkpoint contém os pesos e vocabulário, não o estado do otimizador.
 
+## Primeiro Transformer (0.0.8)
+
+Janela de quatro tokens, largura 12 e feed-forward de largura 24, uma cabeça causal e LayerNorm pré-normalizada e final. Comparamos duas redes treinadas do zero com a mesma arquitetura, inicialização e orçamento de 22 épocas; a variante uniforme fixa a atenção em 1/(i+1) sobre as posições permitidas.
+
+| Modelo | CE teste (nats/token) | PPL teste |
+|---|---:|---:|
+| Bigrama | 1,704568 | 5,499012 |
+| MLP (0.0.7) | 1,028011 | 2,795500 |
+| Transformer — aprendida | 1,558418 | 4,751297 |
+| Transformer — uniforme | 1,003771 | 2,728552 |
+
+O resultado central **não demonstra benefício da atenção aprendida** neste orçamento e corpus: ela ficou atrás do MLP e da ablação uniforme. A variante uniforme apresentou redução pequena de CE frente ao MLP; ambos os resultados são exploratórios e não demonstram generalização. As amostras ainda têm palavras deformadas e casos de UTF-8 inválido. Preservamos todos os checkpoints, sem substituir o MLP por uma arquitetura supostamente superior.
+
+```python
+from pathlib import Path
+from athenas_zero import CausalTransformer
+model = CausalTransformer.from_json(
+    Path("models/synthetic_pt_v1/transformer_attention_v1.json").read_text(encoding="utf-8"))
+print(model.complete("A equipe ", max_tokens=80))
+```
+
+Para regenerar ambos os checkpoints e o relatório E-008: `PYTHONPATH=src python experiments/train_transformer.py --write-artifacts`. Não sobrescreve o MLP.
+
 ## Memória e rede
 
-Exemplos e resultados dos experimentos anteriores estão preservados na [apostila](docs/APOSTILA.md) e no [registro de evolução](docs/EVOLUCAO.md). A rede e a memória simbólica continuam operando independentemente. O próximo passo será atenção causal e um Transformer pequeno próprio (0.0.8).
+Exemplos e resultados dos experimentos anteriores estão preservados na [apostila](docs/APOSTILA.md) e no [registro de evolução](docs/EVOLUCAO.md). A rede e a memória simbólica continuam operando independentemente. A próxima etapa planejada é integração experimental das interfaces neural, simbólica e de revisão, mantendo o MLP como baseline estável e investigando a atenção em experimentos controlados adicionais.

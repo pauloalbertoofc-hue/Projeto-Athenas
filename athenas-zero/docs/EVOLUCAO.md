@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.7 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** modelo neural de linguagem 0.0.7 treinado do zero; comparação com baselines, pesos persistidos e geração experimental  
+**Edição:** 1.8 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** Transformer causal 0.0.8 treinado do zero, com ablação uniforme; evidência desfavorável à atenção aprendida neste orçamento  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.0.7):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. H-04 obteve suporte no módulo simbólico isolado (E-005), mas sua integração neural permanece em aberto. H-05 e H-06 não foram testadas. Nenhuma conclusão generalista decorre desses experimentos.
+**Estado das hipóteses (0.0.8):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005), mas sua integração neural permanece em aberto. H-05 e H-06 não foram testadas. Nenhuma conclusão generalista decorre desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo cognitivo integrado do diagrama ainda não está implementado; existem a fundação numérica, redes densas próprias com retropropagação, memória simbólica independente tokenização própria, baselines probabilísticos de linguagem e, em 0.0.7, um MLP causal treinado do zero com embeddings e geração limitada. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O núcleo cognitivo integrado do diagrama ainda não está implementado; existem a fundação numérica, redes densas próprias com retropropagação, memória simbólica independente tokenização própria, baselines probabilísticos de linguagem um MLP causal treinado do zero com embeddings e geração limitada e, em 0.0.8, um Transformer causal de um bloco com controle uniforme e treinamento próprio. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -78,7 +78,7 @@ O núcleo cognitivo integrado do diagrama ainda não está implementado; existem
 | 0.0.5 | Memória e inferência | Fatos com origem, regras, dedução, contradições, recuperação e abstenção quando faltar fundamento | Concluído: 180 testes, 756/756 consultas sintéticas, persistência JSON |
 | 0.0.6 | Representação linguística | Corpus próprio/licenciado, separação de dados, tokenizador próprio, baselines probabilísticos | Concluído: 320 documentos sintéticos próprios, 215 testes, 646 reconstruções, bigramas avaliados |
 | 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Concluído: 8.561 parâmetros, 248 testes, CE de teste 1,028011, checkpoint e relatório |
-| 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Planejado |
+| 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Concluído: dois modelos próprios de 9.345 parâmetros, 274 testes, resultado negativo da atenção aprendida frente aos controles |
 | 0.0.9 | Integração experimental | Tarefas delimitadas, interfaces entre módulos, comparação por ablação e revisão de riscos | Planejado |
 | 0.1.0 | Protótipo de pesquisa | Conjunto de capacidades demonstradas, relatório reproduzível e limites explícitos; não equivale a uma IA generalista | Meta condicional |
 
@@ -148,14 +148,22 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Implementar geração autorregressiva limitada, tratar possíveis sequências UTF-8 inválidas explicitamente, registrar exemplos, falhas e limites.
 - [x] Atualizar os dois documentos com teoria e resultados reais.
 
-### Próximo trabalho: 0.0.8 — Atenção e primeiro Transformer
+### Trabalho realizado: 0.0.8 — Atenção e primeiro Transformer
 
-- [ ] Derivar atenção escalada, projeções Q/K/V, máscara causal, softmax por linha e gradientes.
-- [ ] Implementar atenção causal própria e testes de invariância a sufixos (um token futuro não pode alterar a saída anterior).
-- [ ] Construir bloco Transformer mínimo com posições e conexão residual, contratos de formas e teste de gradientes.
-- [ ] Treinar do zero com orçamento explícito; comparar com MLP 0.0.7, n-gramas e controle de contexto quando viável.
-- [ ] Avaliar geração, métricas e falhas; preservar o checkpoint anterior e documentar a complexidade.
-- [ ] Atualizar os dois documentos.
+- [x] Derivar atenção escalada, projeções Q/K/V, máscara causal, softmax por linha e gradientes.
+- [x] Implementar atenção causal própria e testes de invariância a sufixos (um token futuro não pode alterar a saída anterior).
+- [x] Construir bloco Transformer mínimo com posições e conexão residual, contratos de formas e teste de gradientes.
+- [x] Treinar do zero com orçamento explícito; comparar com MLP 0.0.7, n-gramas e controle de contexto quando viável.
+- [x] Avaliar geração, métricas e falhas; preservar o checkpoint anterior e documentar a complexidade.
+- [x] Atualizar os dois documentos.
+
+### Próximo trabalho: 0.0.9 — Integração experimental e crítica
+
+- [ ] Definir contratos de entrada/saída de módulos, origem da evidência e política explícita de abstenção.
+- [ ] Integrar memória simbólica, recuperação de fatos e verificação de requisitos sem fingir compreensão livre pelo modelo neural.
+- [ ] Elaborar tarefas delimitadas inéditas, respostas de referência e ablação pareada de memória/inferência/revisão, incluindo falsos alertas e custo.
+- [ ] Manter MLP e Transformer como modelos de pesquisa independentes; não promover a atenção aprendida com o resultado negativo de E-008. Investigar em ciclo adicional, com múltiplas sementes, taxas, janela e novo teste independente.
+- [ ] Documentar resultados e atualizar a apostila, sem transformar a integração em promessa de IA generalista.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -216,6 +224,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-026 | 25/12/2026 | Agrupar contextos idênticos e ponderar pelo número de transições; minibatches de 32 grupos, Adam próprio, 22 épocas, seleção pela validação | Reduzir custo computacional sem alterar a perda do lote agrupado; não tocar no teste durante seleção | Implementada em 0.0.7 |
 | D-027 | 25/12/2026 | Checkpoint JSON com vocabulário embutido, relatório com hashes, decodificação limitada gulosa ou por temperatura, indicação explícita de UTF-8 inválido | Persistência exata, reprodução e diagnóstico de falhas de geração | Implementada em 0.0.7 |
 
+| D-028 | 25/12/2026 | Transformer decoder-only de um bloco, uma cabeça, posições treináveis, três LayerNorm, feed-forward tanh e conexões residuais | Implementação inicial auditável e diferenciável inteiramente própria | Implementada em 0.0.8 |
+| D-029 | 25/12/2026 | Controle uniforme causal retreinado com pesos iniciais idênticos, janela 4, Adam e mesmo orçamento do MLP; pesos Q/K inativos no controle | Isolar a aprendizagem de pesos de atenção nesta arquitetura, deixando registrada a diferença de parâmetros efetivamente ativos | Implementada em 0.0.8 |
+| D-030 | 25/12/2026 | Preservar checkpoints MLP, Transformer aprendido e uniforme; registrar resultado negativo e concentração de pesos em validação | Não confundir sofisticação arquitetônica com melhoria empiricamente demonstrada | Implementada em 0.0.8 |
+
 ### 7.2 Diário de atualizações
 
 | Data | Versão/etapa | Alteração | Evidência | Próximo passo |
@@ -228,6 +240,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.5 | Memória simbólica, fatos e regras assinados, prova, conflito, abstenção, persistência e limites | 180 testes aprovados; 756/756 consultas sintéticas; baseline 411/756; H-04 apoiada no módulo isolado (E-005) | Representação linguística |
 | 25/12/2026 | 0.0.6 | Corpus próprio, tokenização bytes/BPE, unigramas e bigramas, avaliação de texto reservado | 215 testes aprovados; 646/646 reconstruções; menor CE do bigrama em ambas as tokenizações (E-006) | Modelo neural de linguagem |
 | 25/12/2026 | 0.0.7 | MLP causal, embeddings, retropropagação, Adam, geração limitada, checkpoint próprio | 248 testes aprovados; 41 coordenadas verificadas; CE de teste 1,028011 vs. 1,704568 do bigrama; amostras imperfeitas (E-007) | Atenção causal e Transformer |
+| 25/12/2026 | 0.0.8 | Transformer causal próprio, atenção uniforme retreinada, gradientes analíticos, normalização e diagnósticos | 274 testes; 304 verificações de gradiente; 240 comparações de prefixo do checkpoint; atenção aprendida CE teste 1,558418 vs. uniforme 1,003771 e MLP 1,028011 | Integração experimental, crítica e pesquisa complementar de atenção |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -513,6 +526,59 @@ Redução relativa da CE de teste do MLP sobre o bigrama: 39,69%; da perplexidad
 
 ---
 
+### 7.2.8 Experimento E-008 — Primeiro Transformer e ablação de atenção
+
+- **Data e versão:** 25/12/2026, 0.0.8.
+- **Pergunta:** um primeiro Transformer causal implementado do zero, com janela idêntica à do MLP, melhora a perda de predição; e a atenção aprendida acrescenta valor frente à agregação uniforme causal na mesma arquitetura?
+- **Critérios:** (i) engenharia: atenção escalada e máscara causal exata, gradientes verificados, treinamento do zero, checkpoint e geração; (ii) hipótese exploratória: CE de teste menor que a do MLP e da ablação uniforme. Não condicionamos a entrega técnica a um resultado positivo de hipótese.
+- **Protocolo:** Python 3.12.16 Linux x86_64, exclusivamente biblioteca padrão, mesmos documentos sintéticos 200/60/60, tokenizer BPE64 e janela 4. 10.954 alvos de treino agrupados em 675 contextos; validação 3.267 e teste 3.266 alvos. O teste já foi usado em E-006 e E-007, os moldes são compartilhados; portanto não é um teste cego independente.
+- **Arquitetura:** um bloco decoder-only pre-norm, dimensão residual e uma cabeça de atenção com largura 12, dimensão feed-forward 24, ativação tanh, dois resíduos, LayerNorm por posição antes dos sub-blocos e depois do bloco, epsilon 1e-5. Embeddings de token e de posição treinados; saída completa de 321 classes, BOS excluído. Sem dropout, múltiplas cabeças, cache KV, empilhamento ou dependência externa. 9.345 parâmetros armazenados em 18 blocos (matrizes/vieses/gamma/beta).
+- **Controle:** atenção uniforme de pesos 1/(i+1) para as posições j<=i, zero nas posteriores. Mesma inicialização (semente 20261225), lote, largura e orçamento; Q e K não influenciam a previsão no controle, e suas 288 coordenadas têm gradiente zero. Assim há 9.345 coordenadas armazenadas, mas 9.057 estruturalmente ativas no controle; o modelo aprendido também mantém linhas de embeddings não observadas. É um controle arquitetônico explícito, não igualdade perfeita de graus de liberdade.
+- **Treinamento e avaliação:** Adam próprio, taxa 0,01, beta1=0,9, beta2=0,999, epsilon=1e-8; até 32 grupos por lote, 22 épocas (484 passos por modelo), melhor perda de validação escolhida inclusive época zero. Só após selecionar as duas variantes calculamos perdas no conjunto de teste. MLP de 0.0.7 carregado do checkpoint verificado e reavaliado; não retreinado nem substituído. Quatro prompts de geração iguais aos de E-007. Diagnósticos de distribuição de atenção ponderados por ocorrências da validação, não por grupos uniformemente.
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/train_transformer.py
+# Regenerar apenas pesos do Transformer e relatório E-008:
+PYTHONPATH=src python experiments/train_transformer.py --write-artifacts
+```
+
+**Testes:** 274 aprovados (26 novos), incluindo diferenças finitas centrais em todas as 21 coordenadas de Q/K/V para cada variante (42), 12 coordenadas de uma LayerNorm e 125 coordenadas de parâmetros do modelo em cada variante (250), total de 304 comparações analítico-numéricas. Tolerâncias absolutas respectivas 2e-9, 2e-8 e 3e-7; epsilon de diferenças finitas 1e-5. Verificamos ainda causalidade ponta a ponta por igualdade exata de prefixos: 40 contextos da validação por checkpoint × 3 comprimentos de prefixo × 2 variantes = 240 comparações adicionais, além dos testes unitários. A atenção uniforme apresenta gradiente Q/K nulo; a soma de cada linha de pesos é 1 e todos os pesos futuros são zero.
+
+**Reprodução:** duas execuções completas de 46,61 s e 46,99 s (treino das duas variantes, avaliação e serialização). Os dois hashes dos checkpoints coincidiram exatamente nas duas execuções; curvas de perdas, métricas, seleção e amostras também coincidiram. O relatório final acrescentou apenas diagnóstico da distribuição da atenção na validação. Os tempos dependem da máquina.
+
+| Época | Aprendida CE treino | Aprendida CE validação | Uniforme CE treino | Uniforme CE validação |
+|---:|---:|---:|---:|---:|
+| 0 | 5,812248 | 5,810547 | 5,810794 | 5,804429 |
+| 5 | 3,582142 | 3,567252 | 3,601319 | 3,599712 |
+| 10 | 2,521534 | 2,535212 | 2,204666 | 2,229055 |
+| 15 | 1,998895 | 2,014720 | 1,365398 | 1,406549 |
+| 20 | 1,679959 | 1,700928 | 1,038727 | 1,090009 |
+| 21 | 1,607892 | 1,639416 | 0,971418 | 1,024824 (selecionada) |
+| 22 | 1,551916 | 1,588916 (selecionada) | 0,994377 | 1,053985 |
+
+| Modelo BPE64 | CE validação | PPL validação | CE teste | PPL teste | Bits/byte teste |
+|---|---:|---:|---:|---:|---:|
+| Unigrama | 4,299092 | 73,632892 | 4,307768 | 74,274505 | 3,460198 |
+| Bigrama | 1,718982 | 5,578847 | 1,704568 | 5,499012 | 1,369188 |
+| MLP 0.0.7 | 1,066269 | 2,904523 | 1,028011 | 2,795500 | 0,825746 |
+| Transformer aprendido | 1,588916 | 4,898438 | 1,558418 | 4,751297 | 1,251793 |
+| Transformer uniforme | 1,024824 | 2,786604 | 1,003771 | 2,728552 | 0,806275 |
+
+**Resultado:** a atenção aprendida obteve CE de teste cerca de 51,6% maior que o MLP, embora supere o bigrama; a uniforme reduziu a CE do MLP em cerca de 2,36%. Comparação restrita a uma semente, orçamento de passos e corpus. O resultado negativo frente ao controle não é evidência de que atenção aprendida é universalmente inferior; mostra que essa implementação/configuração/treinamento não demonstrou benefício neste teste. O MLP anterior continua como baseline de produção experimental, sem promoção automática do Transformer.
+
+**Diagnóstico (validação):** última linha de atenção, ponderada pelos 3.267 alvos: entropia média 0,485661 nats, peso máximo médio 0,814514 e máximo acima de 0,9 em 43,65% das ocorrências para a variante aprendida. A uniforme possui entropia ln(4)=1,386294, máximo 0,25 e nenhuma ocorrência acima de 0,9. A aprendida atribuiu em média 69,44% da massa à última posição (a mais recente). A concentração é observável; sua responsabilidade causal pela pior perda não foi demonstrada. Investigar inicialização, taxa, dimensão, número de cabeças, repetição de sementes, orçamento e contexto maior com validação pré-definida, além de teste novo.
+
+**Geração:** quatro prompts por variante. Aprendida: quatro EOS, três UTF-8 válidos; uniforme: três EOS, duas UTF-8 válidas. Greedy sem prompt na aprendida: “Na sala sala duispoduadudos, a mentpróximo ge uma comparação cuida.” Na uniforme: “Na sala de estumentdção. O próximo passo exige uma comparação cuidadosa.” Ambos apresentam deformações, mesmo quando os bytes são válidos. Os resultados não foram remendados por outro modelo.
+
+**Artefatos:** [pesos da variante aprendida](../models/synthetic_pt_v1/transformer_attention_v1.json) (SHA-256 `e3039c014ac8efca9565f6c51217146b3ab34a47f080edfb7e17232f3be79c38`), [pesos da uniforme](../models/synthetic_pt_v1/transformer_uniform_v1.json) (SHA-256 `a0488479530a9438b06712f62fb18173ac9185c90a06026826d1a47c17ae6f24`), [relatório E-008](../models/synthetic_pt_v1/transformer_evaluation_v1.json). Inferência reproduzível; momentos do otimizador não persistidos.
+
+**Decisão:** concluir a entrega técnica de 0.0.8, registrar a hipótese incremental não apoiada e preservar as três variantes. Avançar para 0.0.9, integração delimitada com evidência explícita e crítica, mantendo pesquisa comparativa de linguagem em ciclos adicionais. Não chamar o modelo de assistente generalista.
+
+**Matéria estudada:** [Laboratório 0.0.8 — Atenção causal e o primeiro Transformer](APOSTILA.md#laboratório-008--atenção-causal-e-o-primeiro-transformer).
+
+---
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -547,7 +613,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.7, incluindo o corpus, os pesos próprios e o relatório de avaliação.
+Estrutura existente da versão 0.0.8, incluindo corpus, pesos próprios e relatórios de avaliação.
 
 ```text
 athenas-zero/
@@ -570,6 +636,8 @@ athenas-zero/
       corpus.py
       ngram.py
       language_model.py
+      attention.py
+      transformer.py
   tests/
     test_numerics.py
     test_activations.py
@@ -580,6 +648,7 @@ athenas-zero/
     test_knowledge.py
     test_language.py
     test_neural_language.py
+    test_transformer.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -589,6 +658,7 @@ athenas-zero/
     build_synthetic_corpus.py
     evaluate_language.py
     train_language.py
+    train_transformer.py
   data/
     synthetic_pt_v1/
       manifest.json
@@ -600,6 +670,9 @@ athenas-zero/
     synthetic_pt_v1/
       causal_mlp_v1.json
       evaluation_v1.json
+      transformer_attention_v1.json
+      transformer_uniform_v1.json
+      transformer_evaluation_v1.json
 ```
 
 **Governança:** o estudante/direção define princípios e valida o aprendizado; o assistente de desenvolvimento implementa, testa, explica e propõe alternativas, explicitando decisões não especificadas. Todas as alterações relevantes devem ser registradas neste documento. Este registro não é uma memória automática nem se atualizará sozinho: deverá ser revisitado em cada sessão de trabalho.

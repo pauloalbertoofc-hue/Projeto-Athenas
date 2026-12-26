@@ -1,0 +1,821 @@
+{
+  "schema": 1,
+  "experiment": "E-008",
+  "seed": 20261225,
+  "config": {
+    "window": 4,
+    "width": 12,
+    "ff_width": 24,
+    "epochs": 22,
+    "batch_groups": 32,
+    "learning_rate": 0.01,
+    "optimizer": "Adam",
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "epsilon": 1e-08,
+    "layer_norm_epsilon": 1e-05,
+    "heads": 1,
+    "blocks": 1
+  },
+  "environment": {
+    "python": "3.12.16",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "corpus_manifest_sha256": "ae28ba33e57b9e321a87a48037c69f2e3a6ff5af6b2a6fdba5d839fa0cf9534a",
+  "tokenizer_sha256": "431fcbfb65e801044a8866f8d9fcd4b3cdf38712b30efbf1973ed1f0fb5114f3",
+  "train_tokens": 10954,
+  "train_contexts": 675,
+  "models": {
+    "attention": {
+      "attention_diagnostics": {
+        "split": "validation",
+        "predicted_tokens": 3267,
+        "last_row_mean_entropy_nats": 0.4856608004565065,
+        "last_row_mean_max_weight": 0.8145137777067557,
+        "fraction_max_above_0_9": 0.4364860728497092,
+        "mean_position_mass": [
+          0.1567095214618033,
+          0.11777978006150822,
+          0.031134244795308186,
+          0.6943764536813809
+        ]
+      },
+      "checkpoint": "transformer_attention_v1.json",
+      "sha256": "e3039c014ac8efca9565f6c51217146b3ab34a47f080edfb7e17232f3be79c38",
+      "parameter_count": 9345,
+      "selected_epoch": 22,
+      "history": [
+        {
+          "epoch": 0,
+          "training_ce": 5.812247610666552,
+          "validation_ce": 5.810547216724138
+        },
+        {
+          "epoch": 1,
+          "training_ce": 4.501777347204561,
+          "validation_ce": 4.502132448292934
+        },
+        {
+          "epoch": 2,
+          "training_ce": 4.305303758333954,
+          "validation_ce": 4.30182712853173
+        },
+        {
+          "epoch": 3,
+          "training_ce": 4.096390748041364,
+          "validation_ce": 4.0925433249709275
+        },
+        {
+          "epoch": 4,
+          "training_ce": 3.816582855365412,
+          "validation_ce": 3.8111126129881256
+        },
+        {
+          "epoch": 5,
+          "training_ce": 3.5821418398090694,
+          "validation_ce": 3.5672523143250094
+        },
+        {
+          "epoch": 6,
+          "training_ce": 3.2996834163139876,
+          "validation_ce": 3.297690504693894
+        },
+        {
+          "epoch": 7,
+          "training_ce": 3.068431963804117,
+          "validation_ce": 3.0768790681925933
+        },
+        {
+          "epoch": 8,
+          "training_ce": 2.8578537591455255,
+          "validation_ce": 2.8676309944829126
+        },
+        {
+          "epoch": 9,
+          "training_ce": 2.6711447721186454,
+          "validation_ce": 2.6717092398928366
+        },
+        {
+          "epoch": 10,
+          "training_ce": 2.5215339173984597,
+          "validation_ce": 2.5352124756303662
+        },
+        {
+          "epoch": 11,
+          "training_ce": 2.4031768554838076,
+          "validation_ce": 2.4281126893941214
+        },
+        {
+          "epoch": 12,
+          "training_ce": 2.2614104353658355,
+          "validation_ce": 2.274444838134361
+        },
+        {
+          "epoch": 13,
+          "training_ce": 2.1966633907742636,
+          "validation_ce": 2.2008854032275207
+        },
+        {
+          "epoch": 14,
+          "training_ce": 2.079298055553422,
+          "validation_ce": 2.100157782341819
+        },
+        {
+          "epoch": 15,
+          "training_ce": 1.9988953117204344,
+          "validation_ce": 2.0147198081065754
+        },
+        {
+          "epoch": 16,
+          "training_ce": 1.9670810836955601,
+          "validation_ce": 1.9850763215246003
+        },
+        {
+          "epoch": 17,
+          "training_ce": 1.8452828575453417,
+          "validation_ce": 1.8813672393127294
+        },
+        {
+          "epoch": 18,
+          "training_ce": 1.8073312263387782,
+          "validation_ce": 1.8322636057715702
+        },
+        {
+          "epoch": 19,
+          "training_ce": 1.714331029012212,
+          "validation_ce": 1.75147629092684
+        },
+        {
+          "epoch": 20,
+          "training_ce": 1.6799590258008943,
+          "validation_ce": 1.7009275395801688
+        },
+        {
+          "epoch": 21,
+          "training_ce": 1.607892053245342,
+          "validation_ce": 1.6394163869730554
+        },
+        {
+          "epoch": 22,
+          "training_ce": 1.5519156525425877,
+          "validation_ce": 1.5889163614842048
+        }
+      ],
+      "samples": [
+        {
+          "prompt": "",
+          "temperature": 0.0,
+          "seed": 0,
+          "text": "Na sala sala duispoduadudos, a mentpróximo ge uma comparação cuida.",
+          "generated_ids": [
+            301,
+            115,
+            320,
+            258,
+            115,
+            320,
+            258,
+            100,
+            117,
+            262,
+            285,
+            100,
+            117,
+            97,
+            100,
+            117,
+            291,
+            277,
+            258,
+            109,
+            279,
+            306,
+            286,
+            282,
+            109,
+            259,
+            103,
+            296,
+            310,
+            266,
+            278,
+            304,
+            294,
+            280,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": true
+        },
+        {
+          "prompt": "A equipe ",
+          "temperature": 0.0,
+          "seed": 0,
+          "text": "regisd�próão. A conclusala mentpróximo ge uma comparação cuida.",
+          "generated_ids": [
+            309,
+            288,
+            306,
+            286,
+            299,
+            268,
+            300,
+            271,
+            287,
+            108,
+            117,
+            115,
+            320,
+            258,
+            109,
+            279,
+            306,
+            286,
+            282,
+            109,
+            259,
+            103,
+            296,
+            310,
+            266,
+            278,
+            304,
+            294,
+            280,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": false
+        },
+        {
+          "prompt": "O grupo ",
+          "temperature": 0.75,
+          "seed": 42,
+          "text": "labl racuida.",
+          "generated_ids": [
+            307,
+            98,
+            108,
+            32,
+            278,
+            294,
+            280,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": true
+        },
+        {
+          "prompt": "Um dragão ",
+          "temperature": 0.75,
+          "seed": 43,
+          "text": "tentaexina so dumanecdos, udosniimpode , o laredd. O registro labesraponova tecant, udosniamente , uma va, uma depende da ege uma compara ração cuecinida.",
+          "generated_ids": [
+            116,
+            289,
+            101,
+            120,
+            312,
+            258,
+            115,
+            259,
+            100,
+            117,
+            109,
+            317,
+            302,
+            291,
+            277,
+            117,
+            291,
+            292,
+            105,
+            109,
+            285,
+            100,
+            261,
+            277,
+            259,
+            307,
+            260,
+            100,
+            100,
+            283,
+            309,
+            305,
+            259,
+            307,
+            98,
+            269,
+            278,
+            285,
+            110,
+            111,
+            290,
+            116,
+            302,
+            97,
+            272,
+            277,
+            117,
+            291,
+            292,
+            97,
+            109,
+            279,
+            261,
+            277,
+            274,
+            118,
+            97,
+            277,
+            274,
+            314,
+            112,
+            101,
+            316,
+            284,
+            258,
+            101,
+            103,
+            296,
+            310,
+            293,
+            278,
+            304,
+            294,
+            101,
+            99,
+            312,
+            280,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": true
+        }
+      ],
+      "attention_weights_example": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.8260307703945667,
+          0.17396922960543318,
+          0.0,
+          0.0
+        ],
+        [
+          0.00010568095095660246,
+          0.0015418272613778993,
+          0.9983524917876655,
+          0.0
+        ],
+        [
+          0.12694135833980277,
+          0.042138976637849955,
+          0.0031263192839691206,
+          0.827793345738378
+        ]
+      ]
+    },
+    "uniform": {
+      "attention_diagnostics": {
+        "split": "validation",
+        "predicted_tokens": 3267,
+        "last_row_mean_entropy_nats": 1.3862943611198846,
+        "last_row_mean_max_weight": 0.25,
+        "fraction_max_above_0_9": 0.0,
+        "mean_position_mass": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      },
+      "checkpoint": "transformer_uniform_v1.json",
+      "sha256": "a0488479530a9438b06712f62fb18173ac9185c90a06026826d1a47c17ae6f24",
+      "parameter_count": 9345,
+      "selected_epoch": 21,
+      "history": [
+        {
+          "epoch": 0,
+          "training_ce": 5.810793688769568,
+          "validation_ce": 5.80442872620934
+        },
+        {
+          "epoch": 1,
+          "training_ce": 4.499929868740057,
+          "validation_ce": 4.499895157819252
+        },
+        {
+          "epoch": 2,
+          "training_ce": 4.3194438647388695,
+          "validation_ce": 4.317465263833878
+        },
+        {
+          "epoch": 3,
+          "training_ce": 4.136778906635943,
+          "validation_ce": 4.136303683493478
+        },
+        {
+          "epoch": 4,
+          "training_ce": 3.8942299679272745,
+          "validation_ce": 3.896791419395646
+        },
+        {
+          "epoch": 5,
+          "training_ce": 3.60131852816034,
+          "validation_ce": 3.59971225283172
+        },
+        {
+          "epoch": 6,
+          "training_ce": 3.204734183206115,
+          "validation_ce": 3.2073014362858485
+        },
+        {
+          "epoch": 7,
+          "training_ce": 3.002072625626353,
+          "validation_ce": 3.0165091687419214
+        },
+        {
+          "epoch": 8,
+          "training_ce": 2.6963435715995954,
+          "validation_ce": 2.713390563097844
+        },
+        {
+          "epoch": 9,
+          "training_ce": 2.3627871034812324,
+          "validation_ce": 2.387737373385846
+        },
+        {
+          "epoch": 10,
+          "training_ce": 2.2046657799146714,
+          "validation_ce": 2.2290545789216223
+        },
+        {
+          "epoch": 11,
+          "training_ce": 1.9603815489740417,
+          "validation_ce": 1.9878834005113977
+        },
+        {
+          "epoch": 12,
+          "training_ce": 1.8003568576117457,
+          "validation_ce": 1.8350479457143158
+        },
+        {
+          "epoch": 13,
+          "training_ce": 1.7506855282211475,
+          "validation_ce": 1.794450420813251
+        },
+        {
+          "epoch": 14,
+          "training_ce": 1.523656691498671,
+          "validation_ce": 1.5666412271234287
+        },
+        {
+          "epoch": 15,
+          "training_ce": 1.365397574108284,
+          "validation_ce": 1.4065493927998136
+        },
+        {
+          "epoch": 16,
+          "training_ce": 1.4068238401263364,
+          "validation_ce": 1.4558709660892981
+        },
+        {
+          "epoch": 17,
+          "training_ce": 1.4013236493833314,
+          "validation_ce": 1.4422165187074651
+        },
+        {
+          "epoch": 18,
+          "training_ce": 1.3228940512106266,
+          "validation_ce": 1.3538735602678578
+        },
+        {
+          "epoch": 19,
+          "training_ce": 1.096385145646522,
+          "validation_ce": 1.1488566264741655
+        },
+        {
+          "epoch": 20,
+          "training_ce": 1.0387267346025424,
+          "validation_ce": 1.0900088660269776
+        },
+        {
+          "epoch": 21,
+          "training_ce": 0.9714175686211863,
+          "validation_ce": 1.024823596809221
+        },
+        {
+          "epoch": 22,
+          "training_ce": 0.9943773610860038,
+          "validation_ce": 1.0539852676368426
+        }
+      ],
+      "samples": [
+        {
+          "prompt": "",
+          "temperature": 0.0,
+          "seed": 0,
+          "text": "Na sala de estumentdção. O próximo passo exige uma comparação cuidadosa.",
+          "generated_ids": [
+            301,
+            115,
+            320,
+            258,
+            100,
+            261,
+            269,
+            116,
+            117,
+            109,
+            279,
+            100,
+            281,
+            299,
+            283,
+            306,
+            286,
+            282,
+            109,
+            259,
+            266,
+            115,
+            115,
+            259,
+            101,
+            282,
+            103,
+            296,
+            310,
+            266,
+            278,
+            304,
+            294,
+            280,
+            291,
+            97,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": true
+        },
+        {
+          "prompt": "A equipe ",
+          "temperature": 0.0,
+          "seed": 0,
+          "text": "registra uma ordna evida.",
+          "generated_ids": [
+            309,
+            116,
+            273,
+            274,
+            111,
+            114,
+            100,
+            110,
+            258,
+            101,
+            118,
+            280,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": true
+        },
+        {
+          "prompt": "O grupo ",
+          "temperature": 0.75,
+          "seed": 42,
+          "text": "garo exige uma comparação nororgo discutação na ereidêncl ncxige uma compapereiona ratóene estunti, troração cutiexcind�trusão depend",
+          "generated_ids": [
+            103,
+            97,
+            114,
+            259,
+            101,
+            282,
+            103,
+            296,
+            310,
+            266,
+            278,
+            304,
+            110,
+            111,
+            114,
+            111,
+            114,
+            103,
+            259,
+            100,
+            262,
+            294,
+            116,
+            97,
+            304,
+            110,
+            258,
+            101,
+            260,
+            105,
+            288,
+            170,
+            287,
+            108,
+            32,
+            287,
+            282,
+            103,
+            296,
+            310,
+            266,
+            112,
+            101,
+            260,
+            105,
+            111,
+            110,
+            258,
+            278,
+            116,
+            286,
+            101,
+            110,
+            261,
+            269,
+            116,
+            117,
+            272,
+            105,
+            277,
+            305,
+            111,
+            278,
+            304,
+            294,
+            116,
+            105,
+            101,
+            120,
+            99,
+            312,
+            288,
+            305,
+            117,
+            115,
+            276,
+            314,
+            112,
+            101,
+            316
+          ],
+          "stopped_by_eos": false,
+          "valid_utf8": false
+        },
+        {
+          "prompt": "Um dragão ",
+          "temperature": 0.75,
+          "seed": 43,
+          "text": "eose�revisão.",
+          "generated_ids": [
+            101,
+            267,
+            101,
+            170,
+            311,
+            299,
+            46
+          ],
+          "stopped_by_eos": true,
+          "valid_utf8": false
+        }
+      ],
+      "attention_weights_example": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.5,
+          0.0,
+          0.0
+        ],
+        [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.0
+        ],
+        [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      ]
+    }
+  },
+  "mlp_checkpoint_sha256": "2a0d37e3a68f806886fd2804f30844c56c4b7d95f9b973701e253a64bd8ad135",
+  "mlp_parameters": 8561,
+  "metrics": {
+    "ngram1": {
+      "validation": {
+        "documents": 60,
+        "predicted_tokens": 3267,
+        "utf8_bytes": 5827,
+        "cross_entropy_nats": 4.299091826704165,
+        "perplexity": 73.632891898862,
+        "bits_per_byte": 3.4774058219689934
+      },
+      "test": {
+        "documents": 60,
+        "predicted_tokens": 3266,
+        "utf8_bytes": 5866,
+        "cross_entropy_nats": 4.307767753588199,
+        "perplexity": 74.27450475374202,
+        "bits_per_byte": 3.4601979275258223
+      }
+    },
+    "ngram2": {
+      "validation": {
+        "documents": 60,
+        "predicted_tokens": 3267,
+        "utf8_bytes": 5827,
+        "cross_entropy_nats": 1.7189821656636621,
+        "perplexity": 5.57884723122037,
+        "bits_per_byte": 1.3904328708703868
+      },
+      "test": {
+        "documents": 60,
+        "predicted_tokens": 3266,
+        "utf8_bytes": 5866,
+        "cross_entropy_nats": 1.7045683917246925,
+        "perplexity": 5.499011735972906,
+        "bits_per_byte": 1.3691880235323473
+      }
+    },
+    "mlp": {
+      "validation": {
+        "documents": 60,
+        "predicted_tokens": 3267,
+        "utf8_bytes": 5827,
+        "cross_entropy_nats": 1.0662690596689788,
+        "perplexity": 2.904522658727599,
+        "bits_per_byte": 0.8624729094751342
+      },
+      "test": {
+        "documents": 60,
+        "predicted_tokens": 3266,
+        "utf8_bytes": 5866,
+        "cross_entropy_nats": 1.0280108809502533,
+        "perplexity": 2.7954997189563513,
+        "bits_per_byte": 0.8257457976408131
+      }
+    },
+    "attention": {
+      "validation": {
+        "documents": 60,
+        "predicted_tokens": 3267,
+        "utf8_bytes": 5827,
+        "cross_entropy_nats": 1.5889163614842048,
+        "perplexity": 4.898437915244979,
+        "bits_per_byte": 1.2852265615091218
+      },
+      "test": {
+        "documents": 60,
+        "predicted_tokens": 3266,
+        "utf8_bytes": 5866,
+        "cross_entropy_nats": 1.558417657898926,
+        "perplexity": 4.751297116372959,
+        "bits_per_byte": 1.251793007083501
+      }
+    },
+    "uniform": {
+      "validation": {
+        "documents": 60,
+        "predicted_tokens": 3267,
+        "utf8_bytes": 5827,
+        "cross_entropy_nats": 1.024823596809221,
+        "perplexity": 2.786603851395589,
+        "bits_per_byte": 0.8289489235608323
+      },
+      "test": {
+        "documents": 60,
+        "predicted_tokens": 3266,
+        "utf8_bytes": 5866,
+        "cross_entropy_nats": 1.0037710087931178,
+        "perplexity": 2.728551845127517,
+        "bits_per_byte": 0.8062752132919363
+      }
+    }
+  }
+}
