@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.4 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** rede neural multicamadas 0.0.4 validada no XOR e na verificação de retropropagação  
+**Edição:** 1.5 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** memória simbólica e inferência baseada em regras 0.0.5 validadas em grafos sintéticos  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.0.4):** H-01 obteve suporte nos cenários de regressão sintética (E-003). H-02 obteve suporte exploratório: uma rede multicamadas não linear classificou os quatro casos do XOR nas cinco inicializações estudadas; o neurônio único não o fez, sob protocolo equivalente (E-004). As sondagens adicionais mostram limitações perto da fronteira de uma extensão contínua definida por limiar. H-03 a H-06 permanecem não testadas. Nenhuma conclusão sobre capacidade generalista pode ser inferida desses experimentos.
+**Estado das hipóteses (0.0.5):** H-01 obteve suporte em regressão sintética (E-003); H-02, no ajuste exploratório da tabela XOR (E-004), com falhas próximas à fronteira da extensão contínua; H-04 obteve suporte no componente simbólico isolado: a inferência baseada em regras superou a recuperação de fatos sem regras em grafos sintéticos (E-005). A hipótese de benefício da sua integração com um modelo neural permanece em aberto, assim como H-03, H-05 e H-06. Nenhuma conclusão sobre capacidade generalista pode ser inferida desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo cognitivo do diagrama ainda não está implementado; existem a fundação numérica, neurônios individuais, rede densa multicamadas e aprendizado supervisionado com retropropagação explícita em lote completo (0.0.4). O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O núcleo cognitivo integrado do diagrama ainda não está implementado; existem a fundação numérica, redes densas próprias com retropropagação e, em 0.0.5, uma memória de fatos e regras com inferência local, independente do módulo neural. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -75,7 +75,7 @@ O núcleo cognitivo do diagrama ainda não está implementado; existem a fundaç
 | 0.0.2 | Neurônio artificial e ativações | Soma ponderada, derivadas, sigmoid estável, ReLU, testes em extremos e exemplos calculados à mão | Concluído: 81 testes e 67 verificações de derivada aprovados |
 | 0.0.3 | Aprendizado por gradiente | Regressão, perda definida, gradiente analítico verificado por diferenças finitas, curvas de erro | Concluído: 116 testes, 24 verificações de gradiente da perda e H-01 apoiada no experimento delimitado |
 | 0.0.4 | Rede multicamadas própria | Retropropagação, XOR, avaliação em exemplos distintos; pesos iniciados do zero | Concluído: 143 testes; 64 verificações de gradiente; XOR 4/4 em cinco sementes |
-| 0.0.5 | Memória e inferência | Fatos com origem, regras, dedução, contradições, recuperação e abstenção quando faltar fundamento | Planejado |
+| 0.0.5 | Memória e inferência | Fatos com origem, regras, dedução, contradições, recuperação e abstenção quando faltar fundamento | Concluído: 180 testes, 756/756 consultas sintéticas, persistência JSON |
 | 0.0.6 | Representação linguística | Corpus licenciado, divisão de dados, tokenizador próprio, baselines probabilísticos | Planejado |
 | 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Planejado |
 | 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Planejado |
@@ -120,14 +120,23 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Comparar um neurônio e uma pequena rede não linear no XOR (H-02); medir as cinco inicializações e sondar a extensão contínua explicitamente definida.
 - [x] Documentar testes, limitações e critérios de aceitação.
 
-### Próximo trabalho: 0.0.5 — Memória e inferência
+### Trabalho realizado: 0.0.5 — Memória e inferência
 
-- [ ] Definir representação de fatos, relações, procedência, regras e estado desconhecido explícito.
-- [ ] Construir memória persistível e mecanismo de busca/recuperação simples, sem embeddings pré-treinados.
-- [ ] Implementar inferência simbólica por encadeamento progressivo, explicação das deduções e tratamento explícito de contradições.
-- [ ] Validar deduções novas, cadeias finitas, ciclos, conflito, ausência de evidência e isolamento de dados.
-- [ ] Comparar recuperação e dedução com um baseline sem regras, sem pretender ter validado compreensão de linguagem.
-- [ ] Atualizar apostila e registro de evolução.
+- [x] Definir fatos, relações, procedência, regras e estado desconhecido.
+- [x] Construir persistência JSON local e busca por padrões simbólicos, sem embeddings.
+- [x] Implementar inferência por encadeamento progressivo, explicação das deduções e contradições explícitas.
+- [x] Validar deduções, cadeias finitas, ciclos, conflitos, ausência de evidência, imutabilidade e limites.
+- [x] Comparar recuperação isolada e dedução com referência de busca em grafo independente.
+- [x] Atualizar apostila e registro de evolução.
+
+### Próximo trabalho: 0.0.6 — Representação linguística
+
+- [ ] Formalizar corpus próprio ou licenciado, com manifesto (origem, licença, versão e divisões).
+- [ ] Estudar Unicode, segmentação, vocabulário, IDs, marcadores especiais e reversibilidade.
+- [ ] Desenvolver tokenizador próprio, inicialmente por caracteres ou bytes, e investigar uma pequena alternativa de subpalavras aprendida exclusivamente no treino.
+- [ ] Construir baselines probabilísticos de unigramas e bigramas, incluindo tratamento de tokens não vistos.
+- [ ] Medir entropia cruzada/perplexidade em textos mantidos fora do treino e registrar limitações de comparação.
+- [ ] Testar contratos, prevenção de vazamento de dados e persistência do vocabulário; atualizar documentos.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -177,6 +186,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-016 | 25/12/2026 | Inicialização própria Glorot uniforme, He uniforme para ReLU; sementes explícitas | Quebrar simetria e controlar escala inicial | Implementada em 0.0.4 |
 | D-017 | 25/12/2026 | Média de perdas sobre exemplos e coordenadas da saída; atualização simultânea | Definir sem ambiguidade a escala do gradiente multicamadas | Implementada em 0.0.4 |
 | D-018 | 25/12/2026 | Protocolo exploratório XOR 2-4-1 contra 2-1, com extensão contínua explícita e resultados de fronteira | Distinguir ajuste da tabela booleana e generalização de uma regra adicional | Implementada em 0.0.4 |
+| D-019 | 25/12/2026 | Literais assinados, constantes e variáveis explícitas, regras seguras sem símbolos funcionais | Garantir instâncias finitas e evitar inferência por ausência de evidência | Implementada em 0.0.5 |
+| D-020 | 25/12/2026 | Encadeamento progressivo por rodadas síncronas, quatro estados de evidência e uma prova acíclica por consequência | Explicar deduções e preservar conflitos sem inferir conclusões arbitrárias | Implementada em 0.0.5 |
+| D-021 | 25/12/2026 | Snapshots JSON versionados de fatos e regras; recomputar fecho; limites explícitos de rodadas, fatos e tentativas de casamento | Persistência auditável, privacidade por responsabilidade do chamador e abstenção diante de saturação incompleta | Implementada em 0.0.5 |
 
 ### 7.2 Diário de atualizações
 
@@ -187,6 +199,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.2 | Neurônio, identidade/sigmoid/tanh/ReLU, derivadas da saída, testes e laboratório didático | 81 testes aprovados; 67/67 verificações analítico-numéricas (E-002) | Aprendizado por gradiente e regressão |
 | 25/12/2026 | 0.0.3 | Perdas, gradiente médio, treinamento de neurônio, regressão exata e ruidosa | 116 testes aprovados, 24/24 verificações de gradiente da perda, critérios H-01 atingidos (E-003) | Rede multicamadas e retropropagação |
 | 25/12/2026 | 0.0.4 | Camadas densas, inicialização própria, retropropagação e experimento repetido XOR | 143 testes aprovados; 64/64 verificações de gradiente; H-02 apoiada nos cinco casos exploratórios (E-004) | Memória e inferência |
+| 25/12/2026 | 0.0.5 | Memória simbólica, fatos e regras assinados, prova, conflito, abstenção, persistência e limites | 180 testes aprovados; 756/756 consultas sintéticas; baseline 411/756; H-04 apoiada no módulo isolado (E-005) | Representação linguística |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -347,6 +360,45 @@ Critério principal: **5/5** sementes. Mediana da perda multicamadas: 0,00080637
 
 **Matéria estudada:** [Laboratório 0.0.4 — A primeira rede multicamadas](APOSTILA.md#laboratório-004--a-primeira-rede-multicamadas).
 
+### 7.2.5 Experimento E-005 — memória simbólica e inferência
+
+- **Data e versão:** 25/12/2026, 0.0.5.
+- **Pergunta:** um mecanismo de regras explícitas acrescenta respostas corretas à mera recuperação de fatos, mantendo procedência, conflito e desconhecimento? É um teste isolado de H-04, não avaliação de integração neuro-simbólica.
+- **Escopo:** [knowledge.py](../src/athenas_zero/knowledge.py), [test_knowledge.py](../tests/test_knowledge.py), [infer_knowledge.py](../experiments/infer_knowledge.py).
+- **Ambiente:** Python 3.12.16, Linux x86_64, CPU, biblioteca padrão. Dados sintéticos locais, sem pessoas ou fontes externas.
+- **Procedimento:** grafo dirigido fixo, seis nós e cinco arestas, com ciclo b→c→d→b. Uma aresta possui duas fontes de origem sintéticas. Duas afirmações explícitas de não alcance: a→d e e→a. Regras: alcance direto por aresta e extensão de alcance por outra aresta. O alcance aqui requer ao menos uma aresta (não incluímos reflexividade irrestrita). Baseline sem regras, com as mesmas afirmações iniciais. Referência independente de busca em largura calcula alcance e combina-o com as negações explícitas, classificando os 36 pares ordenados.
+- **Ampliação diagnóstica:** 20 grafos gerados com semente 2026; seis nós, 36 pares possíveis incluindo autoarestas; inclusão aleatória das arestas com probabilidade 0,25 e das afirmações negativas de alcance com probabilidade 0,10. A referência independente avalia cada par; 720 consultas.
+- **Critérios programados:** 36/36 no grafo fixo, superior ao baseline; conflito detectado e consulta independente desconhecida; persistência local preserva fatos, regras e fecho; 720/720 nos grafos gerados, superior ao baseline. Não há ajuste aprendido, e os grafos gerados não são uma validação de linguagem ou dados reais.
+- **Comandos executados em `athenas-zero/`:**
+
+  ```bash
+  PYTHONPATH=src python -m unittest discover -s tests -v
+  PYTHONPATH=src python experiments/infer_knowledge.py
+  ```
+
+**Resultado observado:** 180 métodos de teste aprovados (143 anteriores, 37 novos), nenhuma falha, nenhum erro; duração da suíte 0,329 s. O grafo fixo contém 8 afirmações de origem, 7 literais distintos iniciais e 2 regras. O fecho completo possui 20 literais assinados, alcançado em 3 rodadas produtivas, com 182 tentativas de casamento de padrões (inclui a checagem final sem novidades).
+
+| Consultas | Baseline sem regras | Motor de inferência |
+|---|---:|---:|
+| Grafo fixo, 36 pares | 23/36 | 36/36 |
+| 20 grafos gerados, 720 pares | 388/720 | 720/720 |
+| Total descritivo | 411/756 | 756/756 |
+
+| Estado esperado | Grafo fixo | Grafos gerados |
+|---|---:|---:|
+| Sustentado | 12 | 308 |
+| Refutado | 1 | 42 |
+| Contraditório | 1 | 24 |
+| Desconhecido | 22 | 346 |
+
+As contagens são da referência independente e coincidiram com as respostas da inferência em todos os casos. Consultar reach(a,d) retornou conflito: prova positiva com 6 passos (arestas, regra direta e extensões; duas fontes preservadas para edge(a,b)) e refutação com 1 passo de afirmação direta. Consulta independente unrelated(a) retornou desconhecido. A gravação e leitura do JSON temporário preservaram fatos, regras e consequências. Os testes isolados verificaram limites de rodada, quantidade de fatos, tentativas de casamento, consistência de aridade, variáveis repetidas, ciclos, integridade do esquema e imutabilidade do snapshot.
+
+**Interpretação:** a melhoria deriva de regras fornecidas explicitamente e corretas para o protocolo de alcance; não demonstra que o sistema descobriu regras ou verificou fontes no mundo. Conflitos são conservados sem permitir inferência arbitrária; regras explícitas ainda podem usar conjuntamente suporte e refutação (por exemplo, para gerar pedido de revisão). Uma resposta desconhecida é relativa ao fecho completo da base e não prova falsidade. Ao atingir um limite o motor lança InferenceLimitError, sem entregar uma falsa abstenção como se tivesse completado a inferência. O motor mantém uma prova acíclica por literal (primeira derivação determinística, com prioridade de afirmação direta), não todas as justificativas alternativas. O algoritmo de junção é elementar, pode ter custo combinatório e não é adequado a bases enormes sem otimização. O JSON versionado é snapshot local, não memória concorrente, banco de produção, histórico de edições ou validação de confiabilidade; não tem integração neural.
+
+**Decisão:** aceitar 0.0.5; há suporte empírico de H-04 para inferência simbólica isolada e recuperação de fatos nos grafos estudados. O benefício de um sistema integrado permanece não testado. H-03, H-05 e H-06 continuam pendentes. Prosseguir para tokenização, representação linguística e baselines probabilísticos.
+
+**Matéria estudada:** [Laboratório 0.0.5 — Memória e inferência fundamentada](APOSTILA.md#laboratório-005--memória-e-inferência-fundamentada).
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -381,7 +433,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.4; o manifesto de dados permanece planejado.
+Estrutura existente da versão 0.0.5; o manifesto de dados permanece planejado.
 
 ```text
 athenas-zero/
@@ -399,6 +451,7 @@ athenas-zero/
       losses.py
       training.py
       network.py
+      knowledge.py
   tests/
     test_numerics.py
     test_activations.py
@@ -406,11 +459,13 @@ athenas-zero/
     test_losses.py
     test_training.py
     test_network.py
+    test_knowledge.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
     train_regression.py
     train_xor.py
+    infer_knowledge.py
   data/manifests/        # planejado, ainda não criado
 ```
 

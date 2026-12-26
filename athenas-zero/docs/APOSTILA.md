@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.4 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.5 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.4 apresentam a implementação efetiva do núcleo numérico, do primeiro neurônio, do aprendizado supervisionado e da primeira rede multicamadas com retropropagação, com resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.5 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio e memória simbólica com inferência, com resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -30,6 +30,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 9 — Redes profundas e retropropagação](#capítulo-9--redes-profundas-e-retropropagação)
 - [Laboratório 0.0.4 — A primeira rede multicamadas](#laboratório-004--a-primeira-rede-multicamadas)
 - [Capítulo 10 — Lógica, memória e inferência](#capítulo-10--lógica-memória-e-inferência)
+- [Laboratório 0.0.5 — Memória e inferência fundamentada](#laboratório-005--memória-e-inferência-fundamentada)
 - [Capítulo 11 — Linguagem natural e modelos de linguagem](#capítulo-11--linguagem-natural-e-modelos-de-linguagem)
 - [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
 - [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
@@ -1237,6 +1238,207 @@ Athenas deverá distinguir afirmações observadas, inferidas, contestadas e des
 
 ---
 
+## Laboratório 0.0.5 — Memória e inferência fundamentada
+
+**Situação:** implementado e testado em 25/12/2026.  
+**Pré-requisitos:** capítulos 1, 2, 4 e 10; conjuntos, relações, lógica proposicional e predicados.  
+**Código real:** [knowledge.py](../src/athenas_zero/knowledge.py), [test_knowledge.py](../tests/test_knowledge.py), [infer_knowledge.py](../experiments/infer_knowledge.py).  
+**Registro:** [Experimento E-005](EVOLUCAO.md#725-experimento-e-005--memória-simbólica-e-inferência).
+
+### M1. Da memória paramétrica à representação explícita
+
+Nos laboratórios anteriores, uma rede aprendeu parâmetros numéricos ajustando uma função de perda. Esses pesos correspondem a regularidades dos dados, mas não constituem um catálogo de proposições com fontes. Uma saída neural convincente, por si só, não informa quais registros sustentam sua afirmação.
+
+Nesta fase, investigamos um paradigma diferente. A memória simbólica conserva afirmações explícitas, relações e regras. Pode recuperar o que foi armazenado, deduzir consequências segundo um procedimento definido e indicar a ausência ou incompatibilidade de evidências. O mecanismo não treina redes, não infere espontaneamente regras da experiência e não garante a verdade do conhecimento no mundo. A vantagem experimental é tornar rastreável o vínculo entre premissas fornecidas e conclusões.
+
+### M2. Predicados, termos e literais
+
+Em lógica, um predicado pode representar uma propriedade ou relação. Por exemplo, $edge(a,b)$ indica uma aresta dirigida de $a$ a $b$ em um grafo. Sua aridade é 2. A ordem é relevante: $edge(a,b)$ não implica $edge(b,a)$.
+
+Uma constante designa um objeto particular, como a ou b. Uma variável representa um termo que poderá ser substituído por uma constante, como $x$. Um **átomo fundamentado** ou ground atom não contém variáveis. Um literal é um átomo ou sua negação. Nossa implementação usa dois sinais explícitos e não confunde uma cadeia de texto com uma variável. A string "?x" é constante no contrato; Variable("x") é variável.
+
+| Tipo | Representação | Responsabilidade |
+|---|---|---|
+| Variable | nome explícito | Marcador de substituição em regras e consultas por padrão |
+| Literal | predicado, tupla de termos, sinal | Relação positiva ou negativa |
+| Fact | literal fundamentado e fonte | Afirmação diretamente armazenada |
+| Rule | nome, premissas e conclusão | Procedimento de dedução |
+| KnowledgeBase | fatos e regras imutáveis | Memória explícita e snapshots locais |
+| ProofStep | literal, fonte/regra, premissas, rodada | Justificativa rastreável de uma afirmação |
+| InferenceResult | mapeamento imutável de provas | Fecho da base sob as regras fornecidas |
+| Answer | consulta, estado e duas provas | Evidência favorável e contrária |
+
+Não armazenamos expressões executáveis. Os predicados são identificadores e as constantes são textos opacos; não interpretamos seus conteúdos como comandos. Uma afirmação precisa indicar fonte e não pode conter variável. A aridade de cada predicado é fixa na base. Regras devem possuir ao menos uma premissa, e toda variável da conclusão deve ocorrer em alguma premissa. Esta última restrição é chamada segurança ou restrição de alcance da variável.
+
+### M3. Quatro estados de evidência
+
+Em algumas abordagens clássicas, de uma contradição $P$ e $\neg P$ é possível deduzir qualquer proposição pela forma conhecida como princípio de explosão. Para uma base de informações provenientes de várias fontes, isso seria um comportamento operacional inadequado: uma divergência entre duas fontes não deve justificar uma conclusão sobre um assunto completamente alheio.
+
+O motor usa literais assinados como registros independentes. Para consulta concreta $P$, pergunta se existe uma prova de $P$ e se existe uma prova de $\neg P$.
+
+| Prova de P | Prova de ¬P | Estado |
+|---|---|---|
+| Sim | Não | Sustentado (SUPPORTED) |
+| Não | Sim | Refutado (REFUTED) |
+| Sim | Sim | Contraditório (CONFLICT) |
+| Não | Não | Desconhecido (UNKNOWN) |
+
+Essa distinção é relativa à base. "Sustentado" não significa verdade objetiva, "refutado" não significa prova de falsidade universal. Quando nenhuma prova existe, não deduzimos automaticamente a negação. Este é um contrato de mundo aberto no sentido de não adotar negação por ausência de evidência.
+
+O mecanismo possui comportamento não explosivo: só aplica as regras fornecidas. Isso não equivale à implementação de todo um sistema formal de lógica paraconsistente, nem impede um pesquisador de escrever regras inadequadas. Se uma regra explícita utilizar conjuntamente $P$ e $\neg P$ para gerar uma solicitação de revisão, essa dedução é permitida. O código não inventa conclusões arbitrárias.
+
+### M4. Substituição e casamento de padrões
+
+Considere a regra
+
+$\forall x,y\ [edge(x,y)\to reach(x,y)].$
+
+A memória contém $edge(a,b)$, portanto a substituição $\theta=\{x\mapsto a,y\mapsto b\}$ torna a premissa correspondente ao fato. Podemos instanciar a conclusão para obter $reach(a,b)$.
+
+Uma segunda regra é
+
+$\forall x,y,z\ [(reach(x,y)\land edge(y,z))\to reach(x,z)].$
+
+A variável $y$ aparece em duas premissas; sua substituição precisa ser a mesma em ambas. Se sabemos reach(a,b) e edge(c,d), a regra não autoriza reach(a,d), pois b não coincide com c. Se sabemos edge(b,c), então reach(a,c) é dedutível.
+
+O método _unify realiza uma forma restrita de casamento entre um literal-padrão e um literal fundamentado. Ele verifica assinatura (predicado, aridade e sinal), copia as substituições existentes e compara cada termo. Se uma variável já estiver associada a uma constante diferente, rejeita a combinação. O seguinte trecho corresponde ao código real:
+
+~~~python
+if isinstance(t, Variable):
+    if t in result and result[t] != value:
+        return None
+    result[t] = value
+elif t != value:
+    return None
+~~~
+
+Não se trata de um unificador de primeira ordem geral entre termos arbitrariamente aninhados. O motor não possui símbolos funcionais, unificação entre dois padrões livres ou quantificação existencial na cabeça da regra. Essa restrição é deliberada: queremos estudar um núcleo finito, auditável e reproduzível antes de ampliar a linguagem lógica.
+
+Variáveis repetidas são um caso importante: $edge(x,x)$ só casa com uma aresta de um nó para ele mesmo. A suíte verifica essa propriedade, assim como regras com constantes e premissas negativas explícitas.
+
+### M5. Encadeamento progressivo e ponto fixo
+
+Seja $S_0$ o conjunto de literais fundamentados afirmados na memória. Seja $R$ um conjunto finito de regras. Denote por $T_R(S)$ todas as conclusões obtidas instanciando as regras cujas premissas se encontram em $S$. A estratégia síncrona de saturação produz:
+
+$S_{t+1}=S_t\cup T_R(S_t).$
+
+Como $S_t\subseteq S_{t+1}$, o conjunto só cresce. Quando $S_{t+1}=S_t$, chegamos a um ponto fixo: nenhuma regra gera informação nova. O algoritmo termina nesse estado.
+
+Por que essa arquitetura tem um universo finito? Não há funções que criem termos arbitrariamente novos, e todas as variáveis da conclusão estão ligadas às premissas. Os termos disponíveis são constantes que aparecem na base ou nas regras. Se existirem $C$ constantes e predicados de aridades $a_1,\ldots,a_p$, o número de literais fundamentados assinados é no máximo
+
+$2\sum_{i=1}^p C^{a_i},$
+
+com o caso de aridade zero representando uma combinação sem argumentos. É um limite combinatório; pode ser enorme. Regras seguras e finitude não garantem um programa rápido.
+
+A implementação indexa os literais por predicado, aridade e sinal. Em cada rodada, busca combinações consistentes para as premissas, reúne suas conclusões novas e acrescenta-as após terminar a rodada. Consequências recém-inseridas só podem servir de premissa na rodada seguinte. O número de rodadas produtivas está registrado na saída. Há limites de fatos, rodadas e tentativas de casamento, caso o custo se torne elevado.
+
+Se um limite for alcançado, o motor lança InferenceLimitError. Retornar UNKNOWN para consulta de uma saturação interrompida seria confundir ausência de evidência com ausência de tempo suficiente para procurar evidência. Portanto um resultado de inferência disponível representa um fecho concluído dentro dos limites.
+
+### M6. Por que ciclos não devem gerar deduções infinitas?
+
+Suponha as regras $p(x)\to q(x)$ e $q(x)\to p(x)$. Sem fatos iniciais sobre p ou q, nenhuma regra possui premissa sustentada e o ponto fixo é vazio. Se houver p(a), a primeira regra deriva q(a); a segunda retorna p(a), que já pertence ao conjunto. Como só adicionamos literais inéditos, o ciclo termina.
+
+Não confundimos “aplicar uma regra novamente” com “obter um fato novo”. O mecanismo deduplica consequências. Uma prova é a primeira derivação registrada ou a afirmação direta disponível desde a rodada zero. Cada consequência derivada refere-se a premissas de rodadas estritamente anteriores, de modo que o grafo escolhido de justificativas é acíclico, mesmo quando o grafo original de relações possui ciclos.
+
+As afirmações duplicadas com fontes distintas não são descartadas como uma única fonte: agrupamos todas as fontes diretas para o mesmo literal. Deduções alternativas, por outro lado, não são enumeradas. Escolhemos uma prova determinística, suficiente para rastrear uma conclusão, com custo menor. A seleção depende da ordem de regras e fatos; não equivale a escolher a melhor fonte.
+
+### M7. Explicar uma conclusão: demonstração no console
+
+A seguir, definimos dois fatos e duas regras:
+
+~~~python
+from athenas_zero import Fact, KnowledgeBase, Literal, Rule, Variable
+
+x,y,z = Variable("x"),Variable("y"),Variable("z")
+facts = [
+    Fact(Literal("edge", ("a","b")), "mapa-1"),
+    Fact(Literal("edge", ("b","c")), "mapa-2"),
+]
+rules = [
+    Rule("direct", (Literal("edge",(x,y)),), Literal("reach",(x,y))),
+    Rule("extend", (Literal("reach",(x,y)),Literal("edge",(y,z))), Literal("reach",(x,z))),
+]
+kb = KnowledgeBase(facts,rules)
+answer = kb.infer().query(Literal("reach",("a","c")))
+print(answer.status.value)
+for step in answer.support:
+    print(step.literal, step.sources, step.rule)
+~~~
+
+A memória recorda diretamente as duas arestas. Na primeira rodada, infere reach(a,b) e reach(b,c). Na segunda, infere reach(a,c). O resultado apresenta a prova em ordem de dependência, isto é, primeiro as premissas, depois as conclusões. Se acrescentarmos a negação explícita de reach(a,c) proveniente de uma fonte divergente, a consulta exibirá CONFLICT com uma prova para cada lado.
+
+A busca recall retorna os fatos armazenados e suas fontes mesmo antes de aplicar regras. A busca match sobre o fecho retorna literais sustentados que casam com um padrão. A consulta query exige literal concreto, sem variáveis, para distinguir corretamente suporte e refutação. Um predicado ausente não obtém uma resposta inventada.
+
+### M8. Persistência auditável
+
+A memória necessita sobreviver ao encerramento de um programa. O método to_json serializa fatos e regras em um esquema versionado. O campo schema indica a versão; uma variável possui representação distinta da constante textual. Fatias do resultado derivado não são persistidas como fatos diretos: o motor recomputa o fecho ao carregar a base. Essa separação impede que conclusões derivadas sejam confundidas com testemunhos originalmente armazenados.
+
+~~~python
+kb.save("snapshot.json")
+loaded = KnowledgeBase.load("snapshot.json")
+assert loaded == kb
+~~~
+
+O save escreve um arquivo temporário no diretório de destino, descarrega (flush) o buffer, sincroniza o arquivo e efetua substituição com os.replace. Isso reduz o risco de deixar um arquivo parcialmente escrito em uma edição normal. Não garante a durabilidade de todas as operações em todos os sistemas de arquivos após uma falha elétrica, nem resolve atualizações concorrentes, controle de acesso, criptografia ou histórico de alterações. Essas capacidades exigiriam uma camada de armazenamento adicional.
+
+from_json rejeita chaves duplicadas, versão incompatível, tipos de estrutura inválidos, variáveis em fatos e regras inválidas; to_json não serializa código executável. A existência de uma fonte em texto não prova a confiabilidade dessa fonte. Em um projeto real seriam necessários controles de autorização, verificação de origem, revisão e proteção de informações privadas. Nunca publique snapshots privados no repositório público.
+
+### M9. Experimento com referência independente
+
+Construímos um grafo dirigido sintético com seis nós e cinco arestas:
+
+- a→b, b→c, c→d, d→b e e→f;
+- dois registros de procedência para edge(a,b);
+- negação explícita de reach(a,d) e reach(e,a).
+
+A regra de alcance considera caminhos com pelo menos uma aresta. O ciclo b→c→d→b torna possível retornar aos nós do ciclo por um caminho não vazio. Portanto reach(b,b) é dedutível, embora reach(a,a) não o seja neste grafo. A referência de avaliação foi implementada separadamente via busca em largura, sem reutilizar o motor de regras. A referência calcula alcance positivo e combina esse resultado com o conjunto de objeções explícitas.
+
+O conjunto inicial possuía 8 afirmações com origem e 7 literais distintos. O fecho produziu 20 literais distintos em três rodadas produtivas, realizando 182 tentativas de casamento. O baseline retém os mesmos fatos, mas nenhuma regra.
+
+| Consulta | Baseline | Inferência |
+|---|---:|---:|
+| 36 pares do grafo fixo | 23/36 | 36/36 |
+| 720 pares em 20 grafos gerados | 388/720 | 720/720 |
+| Total descritivo | 411/756 | 756/756 |
+
+Os 20 grafos adicionais vieram de um gerador determinístico com semente 2026: cada par foi incluído como aresta com probabilidade 0,25 e recebeu objeção negativa de alcance com probabilidade 0,10, independentemente. Em todos eles, com seis nós por grafo, a implementação respondeu às 36 consultas em concordância com a referência.
+
+| Estado esperado e obtido | Grafo fixo | Grafos gerados |
+|---|---:|---:|
+| Sustentado | 12 | 308 |
+| Refutado | 1 | 42 |
+| Contraditório | 1 | 24 |
+| Desconhecido | 22 | 346 |
+
+No caso específico reach(a,d), a prova positiva registrada pelo motor teve seis passos: três fatos de aresta e três aplicações de regras; a prova negativa teve um passo, a fonte divergente. O estado foi CONFLICT, e a consulta unrelated(a) permaneceu UNKNOWN. O snapshot JSON temporário foi gravado, lido e comparado com a base original: fatos, regras e provas recomputadas coincidiram.
+
+A suíte completa teve **180 métodos de teste aprovados, 37 deles novos**. O experimento de 756 consultas é separado desses métodos. Entre os testes novos há conflitos, ausência de fatos, ciclos, segurança das regras, variáveis repetidas, persistência, consistência de aridade e recusa de inferência incompleta por limite.
+
+### M10. A diferença entre dedução e generalização estatística
+
+O resultado de 756/756 não significa que Athenas compreende texto ou descobre regras do mundo. Fornecemos todas as regras de alcance e grafos artificiais. O algoritmo delas deriva consequências verificáveis. O sucesso mostra que, nesse domínio, o motor de inferência formal coincide com a busca independente e supera a mera recuperação de registros.
+
+O baseline não contém as regras necessárias, exatamente por isso perde muitas inferências; não se mede superioridade geral sobre um classificador neural, um banco de grafos otimizado ou uma implementação madura de Datalog. Medimos a contribuição da inferência sobre a recuperação direta. Em bases grandes, as junções podem consumir muito tempo e memória; o algoritmo elementar deverá evoluir mediante índices mais específicos, avaliação seminaive e outras otimizações. Ainda não ligamos a memória ao modelo neural de linguagem, nem permitimos que uma rede gere ou confirme fatos automaticamente.
+
+### M11. Exercícios de compreensão
+
+1. Explique a diferença entre $edge(a,b)$, $edge(x,b)$ e $¬edge(a,b)$. Qual deles é aceito como fato diretamente armazenado?
+2. Dados edge(a,b), edge(b,c) e edge(c,d), mostre as três rodadas necessárias para reach(a,d), usando as regras direct e extend.
+3. Uma base possui p(a) e ¬p(a), mas não contém regras para q. Qual é o estado de q(a)? Justifique.
+4. Se a base possui ¬p(a) e a regra ¬p(x)→q(x), qual a resposta para q(a)? E se não existir nenhuma evidência sobre p(a)?
+5. A regra p(x)→q(y) não é aceita. Por quê? Que alteração a torna segura?
+6. Se o universo possui três constantes e dois predicados, um de aridade 1 e outro de aridade 2, calcule o limite superior de literais assinados.
+7. Em um grafo com um ciclo a→b→a, derive os quatro alcances sustentados. Por que isso não produz um número infinito de literais?
+8. Explique por que uma falha por orçamento não deve ser transformada em UNKNOWN.
+9. Qual informação seria perdida se persistíssemos as conclusões sem suas premissas ou sem distinguir fatos originais?
+10. Proponha uma avaliação com uma regra fornecida incorretamente. De que forma os testes de corretude do mecanismo poderiam passar enquanto as conclusões fossem factualmente erradas?
+
+**Gabarito comentado:** (1) a primeira é uma relação positiva concreta, a segunda um padrão com variável, a terceira um literal negativo concreto. Primeiro e terceiro podem ser fatos com fonte. (2) rodada 1: alcances diretos; rodada 2: reach(a,c); rodada 3: reach(a,d). (3) desconhecido, porque nenhuma conclusão sobre q decorre das regras. (4) sustentado no primeiro caso; desconhecido no segundo. (5) y não ocorre nas premissas; p(x)→q(x), por exemplo, é segura. (6) $2(3+3^2)=24$. (7) reach(a,b), reach(b,a), reach(a,a) e reach(b,b); os resultados repetidos não são adicionados. (8) a busca incompleta não estabelece ausência de prova. (9) a origem da conclusão e sua cadeia justificativa, além da possibilidade de reavaliar regras. (10) aberta: uma inferência pode ser formalmente correta relativamente a premissas ou regras equivocadas; valide também a adequação do conhecimento ao domínio.
+
+**Ponte para 0.0.6:** fatos, regras e consultas são representados por estruturas formais. O próximo desafio é representar texto natural por unidades computacionais próprias (tokens) e estudar regularidades probabilísticas. Não suporemos que transformar texto em tokens resolve semântica ou que um modelo de linguagem já sabe alimentar corretamente esta base simbólica.
+
+---
+
 ## Capítulo 11 — Linguagem natural e modelos de linguagem
 
 ### 11.1 Linguagem, significado e representação
@@ -1469,7 +1671,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. O próximo ciclo será memória e inferência simbólica.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); o próximo ciclo será a representação linguística com tokenizador próprio e baselines probabilísticos.
 
 ---
 
