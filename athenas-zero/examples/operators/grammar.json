@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "kind": "explicit_operator_grammar",
+  "contract_sha256": "17103c0415ece87ad48a4be932cd8fbc6ada6808e3a8d2a55fa739abb4b60e25",
+  "aliases": [
+    {
+      "phrase": "não",
+      "operator": "negate"
+    },
+    {
+      "phrase": "é falso que",
+      "operator": "negate"
+    },
+    {
+      "phrase": "relatou que",
+      "operator": "report"
+    },
+    {
+      "phrase": "disse que",
+      "operator": "report"
+    },
+    {
+      "phrase": "planejou",
+      "operator": "intend"
+    },
+    {
+      "phrase": "pretendeu",
+      "operator": "intend"
+    },
+    {
+      "phrase": "talvez",
+      "operator": "possible"
+    },
+    {
+      "phrase": "é possível que",
+      "operator": "possible"
+    }
+  ]
+}

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.0 — revisão de modalidade sobre o segmento inteiro.** E-020 compara prefixo, indicadores globais, posição relativa e atenção aprendida de pooling, com backbone E-018 congelado. Modelos global e relativo passam nas metas sintéticas estratificadas por posição/raiz e de sequência; atenção e prefixo não passam todos os critérios. Não confundir classificação textual com verdade ou interpretação de escopo geral. Nenhuma inferência ou execução externa.
+**Versão 0.2.1 — árvore explícita de operadores e proposta aprendida de marcador.** E-021 representa escopo de negação, relato, intenção, possibilidade, condição e sequência com delimitadores declarados; vincula folhas antes de compor estados hipotéticos. Dois classificadores próprios propõem tipos de marcadores novos. O subword passa metas de proposta no teste sintético, mas a modalidade aprendida não é autorizada a produzir estado; anexação determinada pelos delimitadores, não inferida de língua livre.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Árvore de operadores E-021](src/athenas_zero/operator_scope.py) · [gramática](examples/operators/grammar.json) · [corpus](data/operator_pt_v1/README.md) · [pesos subword](models/operator_pt_v1/subword_operators_v1.json) · [relatório](experiments/results/operator_scope_v1.json)
 - [Escopo E-020](src/athenas_zero/scope_modality.py) · [corpus](data/event_pt_v4/README.md) · [pesos relativos](models/event_pt_v4/relative_scope_v1.json) · [relatório](experiments/results/scope_v1.json)
 - [Modalidade E-019](src/athenas_zero/modality.py) · [corpus](data/event_pt_v3/README.md) · [pesos subword](models/event_pt_v3/subword_modality_v1.json) · [pesos word](models/event_pt_v3/word_modality_v1.json) · [relatório](experiments/results/modality_v1.json)
 - [Fatoração E-018](src/athenas_zero/factored_events.py) · [corpus](data/event_pt_v2/README.md) · [pesos](models/event_pt_v2/factored_events_v1.json) · [relatório](experiments/results/factored_events_v1.json)
@@ -52,6 +53,8 @@ No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma
 A prévia de `ask` não executa inferência (código 4). Repita o comando com `--confirm` e o identificador completo de uma opção exibida.
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
+
+**Experimento 0.2.1:** 733 testes, 28/28 CLI, 135 marcadores em cinco partições, 576 árvores. Teste de 25 marcadores: subword 18/20 válidos, 0/5 OOD; word recusa aprendizado. Teste de 320 árvores: subword 200/240 válidas exatas e 0/80 OOD, 80/100 pares completos; baseline declarado 40/240. Oráculos: estrutura 240/240 e 80/80 recusas; semântica 220/220 e 100/100 recusas. Diagnóstico estruturado subword + folhas congeladas 173/220, não modo publicado de estados. 100 pares com mesmo saco de palavras, 60 com mesma ordem sem delimitadores, 40 com terminal distinto. Não alegar aprendizagem da anexação implícita.
 
 **Experimento 0.2.0:** 688 testes, 33/33 cenários CLI, quatro modelos × três sementes; 1.296 eventos, 504 sequências e 24 casos empilhados. Teste novo: E-019 72/72 válidos mas 89/252 OOD (70/72 sufixos), prefixo retreinado 36/72 e 0/252 OOD, global 64/72 e 0/252, relativo 65/72 e 0/252, atenção 54/72 com risco 7/61 (11,48%). Global e relativo: 107/132 trilhas exatas, 0/107 risco, 0/84 OOD, 0/24 empilhados. Atenção/prefixo recaíram em recusa de sequência aprendida. Nenhum risco zero amostral é garantia nem prova de escopo discursivo.
 
@@ -287,3 +290,13 @@ python -m athenas_zero interpret-scope-state --contract examples/temporal/contra
 ~~~
 
 Modo experimental distinto. Os checkpoints prefix_scope_v1.json, global_scope_v1.json, relative_scope_v1.json e attention_scope_v1.json compartilham o backbone congelado e dados, mas possuem próprias representações, contagens de parâmetros e políticas calibradas. Global e relativo foram úteis no teste novo; atenção pooling (não self-attention) e prefixo têm fallback de sequência sem aceites aprendidos. Nenhum deles habilita consulta à base, confirmação automática ou execução. Os comandos anteriores permanecem compatíveis. O risco é verificado também por posição e família de raiz vista/inédita; os 24 casos empilhados são diagnóstico separado, não teste de aninhamento arbitrário. Reproduza com `python experiments/train_scope.py`; `--write-report` regenera quatro checkpoints e três relatórios E-020. Veja [casos](experiments/results/scope_cases_v1.json) e [sequências](experiments/results/scope_sequences_cases_v1.json).
+
+## Árvores explícitas de operadores (0.2.1)
+
+~~~bash
+python -m athenas_zero interpret-operator-state --contract examples/temporal/contract.json --grammar examples/operators/grammar.json --arity 2 --text 'relatou que ( ( [ liberou o acesso ] ) depois ( [ bloqueou o acesso ] ) )'
+python -m athenas_zero interpret-operator-state --contract examples/temporal/contract.json --grammar examples/operators/grammar.json --arity 2 --text '( relatou que ( [ liberou o acesso ] ) ) depois ( [ bloqueou o acesso ] )'
+python -m athenas_zero propose-operator-tree --grammar examples/operators/grammar.json --checkpoint models/operator_pt_v1/subword_operators_v1.json --text 'informavam que ( [ liberou o acesso ] )'
+~~~
+
+A primeira árvore retém ambos os eventos por relato; a segunda retém somente o primeiro e produz access inactive hipotético pelo irmão fora do escopo. Não avalia verdade de condição nem simplifica dupla negação. A interpretação exige aliases de marcador/evento declarados e vincula todas as folhas antes de compor; falha em qualquer folha retorna tree=null, terminal=null, trace vazio. A terceira chamada retorna apenas proposta de árvore e diagnóstico de marcadores aprendidos, sem estado. Aprendizado classifica marcadores delimitados, não infere os parênteses. Códigos 0/4/2 preservados. Reproduza com `python experiments/train_operator_scope.py`; `--write-report` regenera dois checkpoints e dois relatórios E-021; [casos](experiments/results/operator_scope_cases_v1.json). Não usa LLM ou modelo externo.

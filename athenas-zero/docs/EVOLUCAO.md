@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.10 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.0, revisão de modalidade de segmento inteiro sobre backbone congelado; controles lineares global/relativo passam metas estratificadas sintéticas, atenção falha risco e recusa sequência; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.11 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.1, árvore explícita de operadores, interpretação declarada e proposta aprendida de rótulos de marcador sem estado; subword passa metas sintéticas de proposta; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -91,7 +91,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.1.8 | Fatoração condicional | Comparação plana e fatorada, calibração separada de sequência | Concluído como investigação; limitação OOD/sequência |
 | 0.1.9 | Revisão independente de modalidade | Comparar gates, congelar backbone e testar famílias novas | Concluído: 660 testes, metas prefixais cumpridas, stress sufixal falhou |
 | 0.2.0 | Escopo global e revisão composicional de modalidade | Teste novo de prefixos, sufixos, modalidade interna e escopo; ablação de posição e calibração independente | Concluído como investigação: 688 testes; global e relativo passam metas por estrato; atenção/prefixo não |
-| 0.2.1 (proposto) | Escopo lógico e vínculo entre operadores e eventos | Contrastes de anexação, citação, negação, múltiplos eventos; árvore explícita versus baselines aprendidos | Pendente |
+| 0.2.1 | Escopo lógico e vínculo entre operadores e eventos | Contrastes de anexação, negação, relato, múltiplos eventos; árvore explícita versus baselines aprendidos | Concluído: 733 testes; proposta subword aprovada no domínio delimitado; interpretação permanece declarada |
+| 0.2.2 (proposto) | Proposta de fronteiras e anexação sem delimitadores completos | Aprender spans e candidatos de árvores, oráculo de fronteira e recusa de ambiguidade intrínseca | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -272,12 +273,21 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Teste: global 64/72, relativo 65/72 eventos exatos; ambos 0/252 OOD (108 prefixais, 72 internos, 72 sufixais, 84 de raiz inédita). 107/132 trilhas exatas e 0/84 OOD. Prefixo 36/72, sequência fallback; atenção 54/72, risco 7/61 e sequência fallback. Diagnóstico empilhado 0/24 em todos, inclusive controles, logo não prova aninhamento.
 - [x] 688 testes e 33/33 CLI; quatro checkpoints e três relatórios reproduzidos, corpora idênticos. Mantidos os comandos históricos; revisão compartilhada não muda a saída E-019. Atenção é evidência de distribuição de pesos, não explicação causal. Sem promoção à linguagem livre.
 
-### Próxima fase proposta: 0.2.1 — Anexação de operadores, escopo lógico e múltiplos eventos
+### Trabalho realizado: 0.2.1 — Anexação explícita de operadores e proposta aprendida de árvore
 
-- [ ] Distinguir marcador como palavra de conteúdo/objeto de marcador com escopo sobre a proposição. Contrastes com vocabulário idêntico e anexação distinta; retenção de moldes inteiros.
-- [ ] Projetar representação explícita de operadores e subexpressões (árvore ou grafo de escopo), com relação entre modalidade, negação, citação e evento, e sem resolver ambiguidades arbitrariamente.
-- [ ] Oráculo estrutural para separar falhas da análise aprendida, da semântica do evento e da composição; comparar representação global/relativa congelada com um modelo de contexto ou análise de escopo próprios. Ajustar orçamento sem olhar teste.
-- [ ] Medir recusa correta e cobertura estratificadas, consistência de pares mínimos, trilha/árvore exatas e conflito entre múltiplos eventos no mesmo segmento. Não promover estado factual, execução ou língua livre só pelo desempenho em sintéticos.
+- [x] Árvore tipada com evento, negação, relato, intenção, possibilidade, condição e sequência. Gramática de colchetes/parênteses e spans normalizados; separa operador e conteúdo lexical. Recusa entradas sem estrutura suficiente, limites de tamanho/profundidade/nós e hashes do contrato.
+- [x] Interpretador declarativo de estado hipotético, com vínculo integral das folhas antes de compor, bloqueadores ancestrais separados por ramo e trilha auditável. Condição e dupla negação conservadoras, não inferência booleana; ramos válidos retidos são distintos de erros não resolvidos. Não executa nada.
+- [x] Dois classificadores softmax próprios (palavras/subwords), cinco classes incluindo não suportado, propõem tipo de marcador em span explicitamente delimitado. Seleção validação CE, calibração marcador e árvore disjuntas. O modo de proposta nunca retorna estado. E-020 e E-018 congelados, baseline argmax E-020 inadequado documentado.
+- [x] 135 marcadores, 576 árvores; 320 árvores teste, 100 pares de palavras idênticas (60 mesma ordem sem delimitadores, 40 terminal diferente), topologias condicionais novas. Oráculo estrutural 240/240 + 80/80 recusas; oráculo semântico 220/220 + 100/100 recusas.
+- [x] Subword 18/20 marcadores válidos, 0/5 OOD; 200/240 árvores propostas exatamente, 0/80 OOD. Word fallback de marcador, apenas 40/240 controles declarados. Diagnóstico offline árvore subword + folhas congeladas 173/220 semânticas, sem autorização para estados aprendidos via CLI. 733 testes e 28/28 CLI, reprodução byte a byte.
+- [ ] Não se aprendeu a anexação em texto sem delimitadores: os delimitadores dão a topologia. Preservar essa limitação para a próxima investigação.
+
+### Próxima fase proposta: 0.2.2 — Proposta de fronteiras e anexação sem delimitadores completos
+
+- [ ] Criar corpus novo de descrições de dois ou mais eventos com pistas lexicais/sintáticas explícitas e sem parênteses completos. Anotar spans de marcadores e eventos e conjunto de árvores aceitáveis; quando a mesma superfície admite leituras estruturalmente distintas, marcar ambiguidade intrínseca e exigir recusa ou alternativas, não inventar um gabarito único.
+- [ ] Implementar um proponente treinado do zero de fronteiras/spans (rotulagem sequencial ou chart limitado) com contexto e busca de candidatos completos; comparar baselines lexicais e oráculo de spans. Separar tipo de marcador, fronteira, anexação, reconhecimento de folha e composição.
+- [ ] Calibrar decisão de árvore ou conjunto de alternativas com novas famílias/topologias, medir pares, spans, árvores exatas, ambiguidade, cobertura e risco; congelar E-021 e seus testes como diagnósticos históricos.
+- [ ] Manter gramática declarada autoritativa para estados; proposta aprendida sem execução nem verdade factual. Não fingir interpretação livre.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -391,6 +401,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-076 | 26/12/2026 | Retenção de famílias de raiz inteiras e falsos aceites estratificados por posição e novidade; calibração do evento/sequência separadas | Evitar ocultar erros de modalidade numa média | Implementada em 0.2.0 |
 | D-077 | 26/12/2026 | Compartilhar resolução fail-closed com E-019; novo esquema e comando preservam hash, prioridade de alias e política de recusa | Manter compatibilidade histórica e impedir combinação acidental dos pesos | Implementada em 0.2.0 |
 | D-078 | 26/12/2026 | Publicar quatro modelos, inclusive atenção reprovada e prefixo com fallback; manter stress empilhado diagnóstico | Complexidade não é prova de qualidade; avaliar escopo aninhado à parte | Implementada em 0.2.0 |
+| D-079 | 26/12/2026 | Gramática de operadores explícitos com árvore, spans e associação a contrato temporal | Isolar representação de escopo e anexação sem presumir leitura livre | Implementada em 0.2.1 |
+| D-080 | 26/12/2026 | Vínculo integral das folhas; retenção conservadora em negação/modalidade/condição, trilha por ancestral | Distinguir ramo conhecido não afirmado de erro; sem verdade, efeito real, dupla negação simplificada | Implementada em 0.2.1 |
+| D-081 | 26/12/2026 | Classificar tipo do marcador delimitado por palavras/subwords; calibrar marcador e árvore em splits próprios | Medir generalização lexical e composição sem confundir com aprendizagem de parênteses | Implementada em 0.2.1 |
+| D-082 | 26/12/2026 | CLI de proposta sem estado; diagnósticos de oráculos e folhas congeladas exclusivamente offline | Evitar promoção de árvore proposta para interpretação/execução, registrar cobertura e ambiguidade | Implementada em 0.2.1 |
 
 ### 7.2 Diário de atualizações
 
@@ -417,6 +431,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.8 | Fatoração condicional, contraste nominal/modal, comparação plana e calibração de sequência separada | 631 testes, 12/12 CLI; eventos: plana 73/120, OOD 3/60; fatorada 100/120, OOD 7/60; sequências: plana 93/240, fatorada fallback zero; oráculo 240/240 | Elegibilidade de ocorrência e incerteza OOD 0.1.9 |
 | 26/12/2026 | 0.1.9 | Revisão modal independente, palavras/subwords e backbone congelado; contraste prefixal e stress sufixal | 660 testes, 10/10 CLI; ambos gates 69/72 eventos, 0/108 OOD; 98/132 sequências, 0/60 OOD; stress 34/72 falso aceite | Escopo global de modalidade 0.2.0 |
 | 26/12/2026 | 0.2.0 | Escopo do segmento, quatro arquiteturas, retenção de raiz e calibração estratificada | 688 testes, 33/33 CLI; global 64/72 e relativo 65/72, 0/252 OOD, 107/132 trilhas, 0/84 OOD; atenção 7/61 risco e fallback | Anexação de operadores e escopo lógico 0.2.1 |
+| 26/12/2026 | 0.2.1 | AST delimitada, avaliação hipotética conservadora e classificador de marcador independente, dois comandos separados | 733 testes, 28/28 CLI; subword 18/20 marcadores, 200/240 árvores, 0/80 OOD; oráculos 240/240 estruturas e 220/220 semânticas; diagnóstico combinado 173/220 | Proposta de fronteiras/anexação 0.2.2 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1351,6 +1366,74 @@ python -m unittest discover -s tests
 
 **Decisão:** global e relativo aprovados somente nas metas pré-fixadas sintéticas, incluindo estratos de posição e raiz; manter ambos e controles para auditoria. Atenção e prefixo não passam conjuntamente as metas, preservar recusa de sequência. Não há prova de estrutura sintática, anexação de operadores, negação de modalidade ou múltiplos escopos reais. Dados não IID, moldes parcialmente conhecidos, limiares amostrais e custos distintos; não promover operação autônoma/língua livre. H-03/H-05 seguem delimitadas; H-06 não testada. Próxima fase: representar explicitamente escopo e anexação e avaliar interpretações em novo corpus que mantenha vocabulário semelhante e varie estrutura lógica.
 
+### 7.2.21 Experimento E-021 — Árvore de escopo, anexação explícita e proposta de marcadores
+
+**Questão:** E-020 mostrou que observar o segmento inteiro melhora a recusa modal, mas um rótulo de segmento não especifica qual evento está sob o operador. Este experimento separa topologia estrutural, identificação do tipo de operador, vínculo de folhas e composição hipotética. Não aprende parênteses nem adivinha anexação em frases livres.
+
+**Gramática e semântica:** [operator_scope.py](../src/athenas_zero/operator_scope.py), [contrato de operadores](../examples/operators/grammar.json). Tokenizador aceita palavras, colchetes e parênteses; índices de spans são tokens normalizados (base zero, [início,fim), delimitadores incluídos). Limites 512 caracteres, 128 tokens, 8 profundidade, 32 nós, marcador 6 palavras, folha 8 palavras/100 caracteres. Átomo [ frase ], unary marcador ( expressão ), then ( expressão ) depois ( expressão ), condition se ( expressão ) então ( expressão ). Oito marcadores declarados, quatro tipos: negate, report, intend, possible. O contrato temporal é vinculado por hash sem alterar aliases E-016. O parser faz descida recursiva, reconhece o marcador exato antes de abrir grupo, dá prioridade a aliases e recusa entrada incompleta. Nó com kind, span, phrase, marker, children, validado; árvore inteira tem limite também ao avaliar objeto já construído.
+
+A avaliação dos estados **declara semântica conservadora de retenção**, não verdade proposicional: qualquer evento descendente de NEG/REPORT/INTEND/POSSIBLE/CONDITION deixa estado anterior intacto, inclusive dupla negação; não se calcula satisfação de antecedente. Condição registra bloqueadores distintos antecedent/consequent. THEN visita filho esquerdo e direito cronologicamente, sem adicionar bloqueador. Um irmão afirmado fora do escopo pode atualizar estado hipotético, enquanto folha sob modalidade permanece retida. A trilha guarda before, after, applied, blocked_by em ordem de ancestralidade e spans; distingue NEG(REPORT(A)) de REPORT(NEG(A)) mesmo quando terminal igual. Vincula todas as folhas a aliases antes de alterar estado local; qualquer folha desconhecida em qualquer ramo produz recusa completa (tree=null, terminal=null, trace vazio). Não é resultado parcial de falha, distinção essencial.
+
+**Dois caminhos de CLI:** interpret-operator-state é exclusivamente declarado, recebe gramática, contrato, aridade, texto e inicial opcional. propose-operator-tree recebe gramática, checkpoint, texto e retorna árvore hipotética de proposta e diagnóstico dos marcadores; não recebe aridade/estado/base e não retorna terminal ou trilha. O modelo aprende tipo do marcador cuja extensão já está delimitada; anexação é determinada pela gramática. Não fornece confirmação, inferência factual ou execução. O checkpoint vincula SHA-256 canônico da gramática. A interpretação recebe texto, não árvore proposta automaticamente, e não usa o modelo.
+
+**Classificadores:** dois softmax lineares esparsos de cinco classes (quatro operadores + unsupported), word com palavras/pares adjacentes/primeira palavra; subword acrescenta caracteres 2–4 com borda. Treino próprio de zero, escala por raiz de número de chaves ativas, CE estável, gradiente categórico e SGD. Word 137 features 690 parâmetros, subword 776 e 3.885 parâmetros; não igualar complexidade. Três seeds 17,29,43, 60 épocas, taxa .3; melhores validações: word seed17 CE .300599, subword seed29 CE .075327, ambos época 60. Seed determina embaralhamento a partir de pesos zero. Seleção por CE e menor seed no desempate; política de marcador confiança/margem (55 candidatas, inclui fallback) calibrada em split próprio; produto heurístico dos scores aprovados dos marcadores aprendidos (não inclui aliases declarados) e 12 políticas de árvore calibradas em outro split. Metas mantidas cobertura válida exata ≥50%, risco/OOD ≤10%. Sem seleção pelo teste.
+
+**Dados:** [operator_pt_v1](../data/operator_pt_v1/README.md), 135 marcadores normalizados distintos: 50 treino (40 válidos), 20 validação (16), 20 marcador-calibração (16), 20 árvore-calibração (16), 25 teste (20). Oito aliases do treino são declarados. Formas exatas segregadas; raízes e construções reaparecem e não afirmamos retenção morfológica completa. Baseline congelado E-020 relative em argmax mapeia intention/attributed/uncertain a tipos; não tem negate nem foi treinado em marcadores isolados, comparação diagnóstica. Não ajustar antigo modelo.
+
+| Árvores | Grupos | Total | Estruturalmente válidas | Semanticamente válidas com oráculo |
+|---|---:|---:|---:|---:|
+| Calibração | 16 | 256 | 192 | 176 |
+| Teste | 20 | 320 | 240 | 220 |
+
+Gerador independente renderiza especificações de árvore, spans e gabarito de trilha sem consultar parser/modelo; 20 no teste com átomo não resolvido sob bloqueador (árvore válida, semântica recusada), 80 árvores malformadas/OOD. Algumas folhas são aliases fixos, outras expressões novas com construções verbais E-018 e sintagmas novos, sem repetir expressões normalizadas anteriores. 88 descrições semanticamente válidas com folhas inéditas no teste, famílias segregadas e topologias de condição/seq novas. 100 pares de teste têm mesmo multiconjunto de palavras, 60 mesma ordem sem delimitadores, 100 árvores distintas e 40 terminais distintos. Assim, uma projeção que descarta delimitadores não pode representar todas as árvores corretas; não confundir descoberta de escopo com leitura explícita de marcação. Corpus sintético por grupos, dependente e de tamanho limitado.
+
+| Calibração | Marcadores válidos exatos | Risco | OOD | Política marcador | Árvores válidas exatas | Risco | OOD | Política árvore |
+|---|---:|---:|---:|---|---:|---:|---:|---|
+| Word | 0/16 | indef. | 0/4 | recusa aprendida | 48/192 | 0/48 | 0/64 | .95, apenas aliases devido à política local |
+| Subword | 15/16 | 0/15 | 0/4 | .40, margem 0 (vencedor estrito) | 192/192 | 0/192 | 0/64 | .60 |
+
+| Teste marcador | Válidos exatos | Erros/aceitos | OOD aceitos |
+|---|---:|---:|---:|
+| Declarado | 0/20 | indef. | 0/5 |
+| E-020 argmax (diagnóstico) | 8/20 | 5/13 | 3/5 |
+| Word | 0/20 | indef. | 0/5 |
+| Subword | 18/20 | 0/18 | 0/5 |
+
+Argmax isolado word 20/25, subword 24/25. A recusa calibrada word não significa que nada foi aprendido, significa que a configuração sob os critérios localmente não tinha utilidade certificada pela amostra de calibração. O modelo subword generaliza as formas observadas neste conjunto limitado.
+
+| Teste de árvore | Válidas exatas | Erros/aceitos | OOD aceitos | Pares ambos exatos |
+|---|---:|---:|---:|---:|
+| Oráculo de tipo de marcador | 240/240 | 0/240 | 0/80 | 100/100 |
+| Declaração exata | 40/240 | 0/40 | 0/80 | 0/100 |
+| E-020 argmax | 104/240 | 36/140 | 12/80 | 32/100 |
+| Word | 40/240 | 0/40 | 0/80 | 0/100 |
+| Subword | 200/240 | 0/200 | 0/80 | 80/100 |
+| Subword só gate local (diagnóstico) | 216/240 | 0/216 | 0/80 | 88/100 |
+
+A política .60 de árvore custa cobertura após seleção na calibração, não retunamos pelo teste. A avaliação de árvore compara AST completo (inclui spans, não somente estado); árvore que contém folha desconhecida pode ser excelente proposta de sintaxe, mas não interpretação válida de estado.
+
+| Diagnóstico semântico offline (validade 220, OOD 100) | Válidas exatas (árvore+trilha+terminal) | OOD aceitos | Folhas novas exatas (88) |
+|---|---:|---:|---:|
+| Oráculo árvore + oráculo folhas | 220/220 | 0/100 | 88/88 |
+| Oráculo árvore + folhas E-018/E-020 congeladas | 209/220 | 0/100 | 77/88 |
+| Modo declarado | 12/220 | 0/100 | 0/88 |
+| Word árvore + oráculo folhas | 20/220 | 0/100 | 8/88 |
+| Subword árvore + oráculo folhas | 180/220 | 0/100 | 72/88 |
+| Word árvore + folhas congeladas (diagnóstico adicional) | 19/220 | 0/100 | 7/88 |
+| Subword árvore + folhas congeladas (diagnóstico adicional) | 173/220 | 0/100 | 65/88 |
+
+A avaliação semântica com folhas congeladas utiliza política local E-020 e backbone E-018, sem sua política de sequência, por ser diagnóstico offline e não modo publicado. Nenhum dos aceitos nesses diagnósticos estava errado nesta amostra; não é garantia de risco. O modo declarado tem baixa cobertura porque a maioria dos casos são deliberadamente novel, mas aceita controles conhecidos. O oráculo separa a capacidade da representação determinística da detecção aprendida. O terminal por si só é insuficiente: 100 pares têm AST distinto, só 40 têm terminal distinto.
+
+**Artefatos:** [relatório](../experiments/results/operator_scope_v1.json), [casos e scores](../experiments/results/operator_scope_cases_v1.json), [word](../models/operator_pt_v1/word_operators_v1.json), [subword](../models/operator_pt_v1/subword_operators_v1.json). 733/733 testes (688+45), 28/28 CLI. Gradientes de pesos/vieses por diferenças finitas, chaves inativas, normalização, determinismo, vocabulário treino, roundtrip/hashes, limites, tokenização, topologia, negação conservadora, condição, vínculo integral, spans, não emissão de estado via proposta. Gerador reproduziu três corpora exatamente; reexecução dos seis treinos e calibrações verificou dois checkpoints e dois relatórios. E-018 e E-020 não foram modificados. Na raiz athenas-zero com PYTHONPATH=src:
+
+~~~sh
+python data/operator_pt_v1/build_corpus.py
+python experiments/train_operator_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** aprovar a engenharia e evidência limitada de proposta de rótulo delimitado subword; preservar controle word sem promoção. A AST representa anexação, mas não descobrimos anexação implícita. Dados dependentes, poucos marcadores genuinamente independentes, árvores renderizadas e não língua livre; não confundir retenção com solução da lógica booleana de negação ou condições. H-03/H-05 delimitadas; H-06 não testada. Próximo trabalho 0.2.2: propor fronteiras e anexação com marcas menos explícitas e recusar ambiguidade, avaliar oráculo de spans e árvores, sem permitir estado por proposta.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1385,7 +1468,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.0, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.1, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1421,7 +1504,8 @@ athenas-zero/
       semantic_critic.py
       temporal.py
       event_learning.py
-      scope_modality.py
+      operator_scope.py
+    scope_modality.py
     modality.py
     factored_events.py
       demo.py
@@ -1447,6 +1531,7 @@ athenas-zero/
     test_semantic_critic.py
     test_temporal.py
     test_event_learning.py
+    test_operator_scope.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1469,6 +1554,7 @@ athenas-zero/
     train_semantic_critic.py
     evaluate_temporal.py
     train_event_learning.py
+    train_operator_scope.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1483,6 +1569,8 @@ athenas-zero/
       temporal_v1.json
       event_learning_v1.json
       factored_events_v1.json
+      operator_scope_v1.json
+      operator_scope_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1492,6 +1580,8 @@ athenas-zero/
       factored_events_cases_v1.json
       factored_sequences_cases_v1.json
   examples/
+    operators/
+      grammar.json
     temporal/
       contract.json
       initial.json
@@ -1505,6 +1595,12 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    operator_pt_v1/
+      README.md
+      build_corpus.py
+      markers.json
+      tree_calibration_trees.json
+      test_trees.json
     event_pt_v4/
       README.md
       build_corpus.py
@@ -1547,6 +1643,9 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    operator_pt_v1/
+      word_operators_v1.json
+      subword_operators_v1.json
     event_pt_v4/
       prefix_scope_v1.json
       global_scope_v1.json

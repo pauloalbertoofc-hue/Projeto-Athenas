@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.10 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.11 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -5114,6 +5114,264 @@ O exemplo é alias declarado. Para aprender, examine a família de “concedeu a
 **5. Projeto de pesquisa para a próxima fase.** Defina operadores ASSERT, REPORT, INTEND, POSSIBLE e NEG como estrutura hipotética, cada qual com escopo explícito sobre evento, subexpressão ou outro operador. Use gramática fechada e gabaritos independentes para aninhamento e anexação. Compare um oráculo estrutural com uma representação aprendida que proponha árvore ou spans. Crie pares com palavras de conteúdo próximas a marcadores (“relatório”, “planejamento”) e colocações em que detector ingênuo de palavras falha. Reserve famílias de construções inteiras para teste e separe calibração. Especifique quando a ambiguidade deve resultar em recusa; não declare um estado se a modalidade só se aplica a parte incerta de um enunciado composto.
 
 **Desafio profissional:** escreva um memorando breve defendendo o modelo global como baseline de eficiência, o relativo como melhora numérica limitada e a atenção como hipótese experimental ainda não aprovada. Inclua o que faltaria provar para afirmar compreensão de escopo, e por que a evolução não se mede apenas pelo ganho de acurácia. A capacidade de rejeitar a arquitetura mais sofisticada quando os números não a sustentam é uma habilidade central de engenharia científica.
+
+## Laboratório 0.2.1 — Árvores sintáticas, anexação de operadores e semântica composicional conservadora
+
+### 1. O que está sendo negado?
+
+Considere as descrições explicitamente delimitadas:
+
+- não (relatou que ([liberou o acesso]))
+- relatou que (não ([liberou o acesso]))
+
+Ambas contêm os mesmos constituintes, e nenhuma permite tratar a liberação como acontecimento afirmado dentro deste contrato. Contudo, são estruturas logicamente diferentes. Na primeira negamos a proposição de relato; na segunda relatamos uma proposição negada. Confundir os dois não é um detalhe de vocabulário: é confundir o operador com aquilo que ele opera.
+
+Compare agora:
+
+~~~text
+relatou que (([liberou o acesso]) depois ([bloqueou o acesso]))
+(relatou que ([liberou o acesso])) depois ([bloqueou o acesso])
+~~~
+
+Sem os delimitadores, as palavras e sua ordem são idênticas. O primeiro relato tem escopo sobre a sequência completa; no segundo, o bloqueio é um irmão fora do escopo do relato. No primeiro, o estado hipotético de acesso permanece inicial. No segundo, o bloqueio afirmado pode atualizar o estado hipotético. Um detector global de modalidade que apenas encontra “relatou que” não consegue distinguir essas estruturas.
+
+Essa é a razão para sair do rótulo único do segmento e introduzir uma representação hierárquica. **A limitação deliberada:** nesta fase os delimitadores já informam a anexação. O modelo aprendido identificará tipos de marcadores delimitados, não descobrirá a estrutura implícita de uma conversa. A próxima fase deverá propor fronteiras e anexação, com recusa em casos ambíguos.
+
+### 2. Sintaxe formal e árvore abstrata
+
+Uma gramática formal define um conjunto de sequências permitidas. A notação a seguir é uma gramática de pesquisa, não uma descrição exaustiva de português:
+
+~~~text
+Expr   ::= "[" Atom "]"
+         | Marker "(" Expr ")"
+         | "(" Expr ")" "depois" "(" Expr ")"
+         | "se" "(" Expr ")" "então" "(" Expr ")"
+Marker ::= marcador explicitamente declarado ou proposto
+Atom   ::= 1..8 palavras válidas de uma expressão de evento
+~~~
+
+O analisador sintático descendente lê um token inicial: colchete seleciona folha, parêntese seleciona sequência binária, “se” seleciona condição, outra sequência de palavras antes de parêntese é a extensão do marcador unário. O marcador inteiro é classificado como um tipo e o operando é analisado recursivamente. Essa gramática evita precedência implícita entre “depois”, “se” e modalidades. Se a entrada não fornece delimitadores ou contém marcadores não reconhecidos, o parser recusa em vez de arbitrar.
+
+Uma árvore sintática abstrata (AST) registra a espécie de nó, os descendentes e o intervalo que ocupa no input normalizado. Um nó folha contém frase de evento; um nó unário contém tipo e marcador; um nó binário contém dois filhos. Por exemplo:
+
+~~~text
+THEN
+├── REPORT
+│   └── EVENT: liberou o acesso
+└── EVENT: bloqueou o acesso
+~~~
+
+Para a outra interpretação:
+
+~~~text
+REPORT
+└── THEN
+    ├── EVENT: liberou o acesso
+    └── EVENT: bloqueou o acesso
+~~~
+
+Há quatro operadores unários: NEGATE, REPORT, INTEND, POSSIBLE. A sequência THEN e a condição CONDITION têm dois operandos. A ausência de operador sobre a folha significa evento afirmado para fins do contrato, não afirmação verificada no mundo.
+
+**Spans.** A posição de início é inclusiva, a posição de fim exclusiva, ambas em tokens normalizados, contando colchetes e parênteses. No texto “[liberou o acesso]”, a tokenização resulta em cinco símbolos ( [, liberou, o, acesso, ] ), e o span da folha é [0,5). O nó pai contém o intervalo de cada filho. Esses números não são índices de caracteres no texto original: a normalização e a remoção de espaços podem alterar offsets. Em um produto real de edição de texto seria necessário preservar também um mapeamento para os caracteres originais.
+
+O código impõe 512 caracteres, 128 tokens, 8 níveis de profundidade e 32 nós, além dos limites dos átomos e marcadores (até seis palavras). Isso impede recursão ilimitada em entradas e também na avaliação de árvores construídas externamente. O parser não ignora vírgulas, pontuação inválida ou tokens excedentes: um erro no fim da entrada invalida o todo. Para gramática delimitada, o cursor avança na leitura, e o custo de parsing é linear no número de tokens sob os limites (mais custo dos lookups/resolução), sem busca exponencial de anexações. Essa eficiência decorre de uma restrição explícita da linguagem.
+
+### 3. Semântica de retenção versus lógica proposicional
+
+Na lógica clássica, \(\neg\neg P\equiv P\). Na lógica epistêmica, um operador \(R(P)\) de relato não é igual a \(P\), nem \(\neg R(P)\) é igual a \(R(\neg P)\). O projeto **não implementa a lógica clássica ou epistêmica completa neste laboratório**. Definimos uma semântica operacional menor: os operadores impedem que folhas descendentes sejam aplicadas ao estado hipotético. A negação aqui é retenção do efeito de evento, não atribuição de sua contraditória. Uma condição é representada, mas não verificamos se seu antecedente é verdadeiro. Dupla negação permanece retida conservadoramente. Uma futura semântica formal de verdade ou condições exigirá regras adicionais, independentes do reconhecedor.
+
+Seja \(S\) um mapa finito dos predicados do contrato para os três estados active, inactive, unknown. Para folha \(e=(p,v)\), o efeito de estado hipotético é a função de atualização
+
+\[
+T_e(S)=S[p\mapsto v].
+\]
+
+Defina \(B\) como a sequência ordenada de bloqueadores ancestrais, ou seja, de operadores que envolvem a folha. O avaliador de uma folha é
+
+\[
+F(e,S,B)=
+\begin{cases}
+T_e(S), & B=\varnothing,\\
+S, & B\ne\varnothing.
+\end{cases}
+\]
+
+A trilha registra \(B\), não apenas o booleano de retenção. Com dois subnós e operador THEN,
+
+\[
+F(\operatorname{Then}(u,v),S,B)=F(v,F(u,S,B),B).
+\]
+
+Para um operador unário \(U\in\{\operatorname{Neg},\operatorname{Report},\operatorname{Intend},\operatorname{Possible}\}\),
+
+\[
+F(U(u),S,B)=F(u,S,B\mathbin{\Vert}[U]),
+\]
+
+onde \(\Vert\) significa concatenar, preservando a ordem dos ancestrais. Para condição, ambos os operandos recebem bloqueador Condition, distinguindo os ramos antecedente e consequente, e nenhuma de suas folhas efetiva estado. Não ocorre inferência do consequente a partir do antecedente.
+
+**Propriedade de retenção (demonstração por indução).** Se \(B\ne\varnothing\), toda folha descendente preserva \(S\). Base: segue da definição de F para evento. Passo unário: adicionar um bloqueador não esvazia B, então por hipótese de indução o filho preserva S. Passo binário: no THEN, o primeiro filho preserva S, o segundo recebe o mesmo estado e preserva S; para CONDITION, acrescentamos bloqueadores em ambos os filhos. Logo a árvore inteira preserva S. Essa propriedade não garante que uma árvore seja a interpretação verdadeira de uma frase; garante um comportamento do avaliador sobre uma estrutura aceita.
+
+**Exemplo calculado.** Inicial \(S(access)=active\). Considere
+~~~text
+(relatou que ([bloqueou o acesso])) depois ([liberou o acesso])
+~~~
+No primeiro evento, \(B=[report]\), effect=inactive, before=active, after=active, applied=false. No segundo, \(B=[]\), effect=active, before=active, after=active, applied=true. O terminal coincide com o inicial, embora o segundo evento tenha sido efetivado hipoteticamente. Comparar apenas terminais não detecta a diferença entre uma retenção e a aplicação de um evento cuja atribuição já coincide com o estado.
+
+### 4. Vinculação e atomicidade
+
+Antes de compor estados, o avaliador percorre todas as folhas e busca o alias de evento, validando aridade, predicado, palavras e efeito. Nenhum estado é apresentado até completar essa vinculação. Se uma folha for desconhecida, inclusive uma folha dentro de relato ou condição, recusamos toda a interpretação. A árvore com um átomo desconhecido ainda pode ser proposta sintaticamente; estrutura e vínculo são tarefas diferentes.
+
+Suponha “([liberou o acesso]) depois (não ([zzqzx]))”. O primeiro evento é conhecido. O segundo é desconhecido. Mesmo que bloqueadores tornassem sua eventual atualização identidade, não sabemos que evento ele representa e não apresentamos uma resposta parcial. A saída de interpretação recusada tem tree=null, terminal=null, trace vazio. Por outro lado, “(relatou que ([liberou o acesso])) depois ([bloqueou o acesso])” possui duas folhas conhecidas e escopos válidos; reter a primeira e efetivar a segunda é resultado completo da semântica declarada, não uma resposta parcial por falha.
+
+A estrutura e os aliases de operadores ligam-se a uma impressão digital SHA-256 do contrato temporal. A proposta aprendida vincula o hash da gramática de operadores. O hash previne combinações acidentais de versões, mas não comprova que o desenho da gramática é linguisticamente completo ou que o evento aconteceu.
+
+### 5. A proposta aprendida é uma tarefa separada
+
+Na gramática declarada, oito marcadores de treino são explicitamente conhecidos, distribuídos nos quatro tipos. Um marcador desconhecido que aparece antes de parênteses pode receber uma **proposta de tipo** mediante classificador original. Aprendizado ocorre somente quando o parser já tem a fronteira do marcador e seu operando explicitamente delimitado.
+
+Dois classificadores lineares analisam o marcador inteiro. No modo word, o vetor inclui palavras, bigramas adjacentes e primeira palavra. O modo subword acrescenta n-gramas de 2, 3 e 4 caracteres com bordas. As cinco classes são negate, report, intend, possible, unsupported. Unsupported representa fragmentos não pertencentes à taxonomia operacional, não prova de que a frase é semanticamente inválida em todo português. Não ensinamos uma lista de frases para execução, e a tabela de oito aliases declarados é explicitamente separada dos pesos.
+
+Se \(D\) é a quantidade de indicadores, \(W\in\mathbb R^{5\times D}\), \(b\in\mathbb R^5\), \(\phi\) é o vetor binário escalado por \(\sqrt{|A|}^{-1}\) nas chaves conhecidas, então
+
+\[
+z=W\phi+b,\qquad
+p_k=\frac{\exp(z_k-m)}{\sum_j\exp(z_j-m)},\quad m=\max_j z_j,
+\]
+\[
+L=m+\log\sum_j\exp(z_j-m)-z_t.
+\]
+
+Como derivamos no laboratório de modalidade, \(\nabla_zL=p-e_t\), \(\nabla_W L=(p-e_t)\phi^\top\), \(\nabla_bL=p-e_t\). Cinco classes, com \(D=137\) word e \(D=776\) subword, resultam em 690 e 3.885 parâmetros. O aumento da quantidade de features pode explicar parte da diferença, e não temos um controle de capacidade igual. Inicialização zero funciona porque os alvos de cinco classes produzem gradientes distintos; seed varia a ordem de SGD.
+
+A política local exige: alguma evidência lexical conhecida, classe vencedora única e diferente de unsupported, score mínimo e margem mínima. O zero de margem como hiperparâmetro não permite empate: o vencedor ainda deve ser estrito. O checkpoint contém política de árvore adicional: exige produto dos scores dos marcadores aprendidos aceitos acima de limiar, ou fallback de recusa. Um marcador declarado não precisa desse score; nenhuma árvore declarada é recusada pela política de marcador aprendido se for bem formada.
+
+Se uma estrutura contém marcadores aprendidos de scores 0,8 e 0,9, o produto é 0,72. Com limiar 0,60, a política de árvore permite a proposta. Com scores 0,7 e 0,7, o produto é 0,49 e recusa. Esse produto é heurístico para decisões seletivas, não probabilidade derivada de independência nem confiabilidade factual dos eventos. A decisão correta do marcador não prova que o texto livre tem aquela anexação; os parênteses fornecem o escopo.
+
+### 6. Leitura do código
+
+O código principal está em [operator_scope.py](../src/athenas_zero/operator_scope.py):
+
+- OperatorGrammar: aliases de marcador e vínculo ao contrato temporal.
+- tokenize_scope e _Parser: delimitação e análise descendente; sem resolução ambígua de precedência.
+- ScopeNode: AST imutável com validação local dos tipos de nó, número de filhos, spans e frases; from_object impõe limites globais.
+- evaluate_tree: verifica o contrato, vincula todas as folhas, percorre a árvore com bloqueadores ancestrais. interpret_operator_state recusa atomicamente as falhas delimitadas.
+- MarkerNet, marker_loss_gradient e train_marker: classificador, perda e derivados, treino esparso e snapshot validação.
+- OperatorProposer: valida hash da gramática, resolve primeiro aliases declarados, chama o classificador para os demais, verifica política de árvore e devolve somente proposta estrutural.
+
+A separação de interfaces é real: interpret-operator-state não recebe checkpoint aprendido; propose-operator-tree não recebe aridade, contrato de execução ou estados iniciais. O segundo não devolve terminal/trace. Testar uma árvore proposta com um oráculo de folhas em um script de pesquisa não habilita essa combinação no CLI.
+
+### 7. Desenho experimental sem confundir tarefas
+
+Construímos 135 marcadores distintos por expressão normalizada, em cinco partições. Alguns radicais e palavras aparecem em mais de um split; não afirmamos retenção de raízes inteira. Os marcadores são formulados para a convenção delimitada, e uma sequência de palavras classificada como negate não é universalmente um operador de negação em língua livre.
+
+| Partição de marcador | Total | Válidos |
+|---|---:|---:|
+| Treino | 50 | 40 |
+| Validação | 20 | 16 |
+| Calibração de marcador | 20 | 16 |
+| Calibração de árvore | 20 | 16 |
+| Teste | 25 | 20 |
+
+As árvores são geradas a partir de especificações hierárquicas e seus spans e traços são renderizados independentemente do parser. O gerador usa estruturas verbais conhecidas E-018 para parte das folhas novas, mas nenhum modelo para rotular. As árvores incluem abreviações inválidas, marcadores unsupported, delimitadores faltantes, expressões excedentes, operadores aninhados, anexação de um operador a sequência inteira ou apenas a um irmão e uma folha desconhecida dentro de retenção. A gramática explícita e a semântica hipotética definem o gabarito, não a resposta de uma IA.
+
+| Partição de árvore | Total | Sintaxe válida | Semântica válida com oráculo |
+|---|---:|---:|---:|
+| Calibração | 256 | 192 | 176 |
+| Teste | 320 | 240 | 220 |
+
+Há 100 pares de teste com os mesmos multiconjuntos de palavras e árvores diferentes. Sessenta mantêm inclusive a mesma sequência de palavras quando retiramos os delimitadores; quarenta produzem estados terminais diferentes. Vinte árvores de teste possuem uma folha desconhecida e são aceitas como **sintaxe** pelo oráculo, mas recusadas como semântica. As restantes 80 entradas inválidas são não suportadas pela gramática. Com oráculos, 220 casos são semanticamente interpretáveis e 100 não são.
+
+Suponha duas amostras \(x,y\) com os mesmos indicadores bag (ou a mesma sequência desprovida de delimitadores) e rótulos de árvore \(T_x\ne T_y\). Uma função determinística \(f(\phi(x))\) deve produzir a mesma saída se \(\phi(x)=\phi(y)\); portanto não pode acertar ambas. Essa é uma demonstração de perda de informação: **a falta de delimitadores exige investigação de evidências reais de fronteira ou declaração de ambiguidade**, e não mais treino de um modelo que não enxerga essas pistas. Nós mantivemos os delimitadores no teste E-021. Isso prova a importância do tipo de representação, não que o proponente aprendeu a inserir sinais ausentes.
+
+### 8. Seleção e oráculos independentes
+
+Os classificadores word/subword usam o mesmo treino e 60 épocas, taxa .30, seeds 17/29/43. Melhor CE de validação: word seed17 época60, .300599; subword seed29 época60, .075327. Seus vocabulários são construídos do treino; os outros marcadores não entram. A calibração de marcador usa 55 candidatos, incluindo fallback. A calibração de árvore usa 12 alternativas (11 limiares de produto e fallback), em partição de árvores com marcadores distintos. Escolha maior número de válidos exatos, sujeita a risco seletivo ≤10% e taxa OOD ≤10%, com desempates definidos. No teste, a meta adicional é cobertura válida exata ≥50%. Risco em 0 aceites é indefinido.
+
+Oráculo 1: fornece o tipo correto do marcador (ou recusa não suportado) ao mesmo parser. Se a árvore ainda sair errada, a falha não é da rede de marcador, mas da delimitação/topologia. Oráculo 2: fornece a árvore correta e as folhas anotadas à avaliação determinística. Se o estado/trace sair errado, o erro é da composição/vinculação. Um terceiro diagnóstico fornece árvore correta e folhas reconhecidas pela política local congelada de E-018/E-020. Esse ensaio não usa a política de sequência antiga nem promove reconhecimento aprendido ao modo de estados. A comparação combinada com árvore proposta e folhas congeladas é diagnóstico offline adicional.
+
+O baseline E-020 congelado relativo classifica modalidade de eventos completos, não inclui o tipo negate. Mapeamos raw argmax attributed → report, intention → intend, uncertain → possible, e recusamos asserted; isso é explicitamente um controle diagnóstico de transferência entre tarefas, não um novo modelo calibrado. O baseline de declaração exata usa somente os aliases explicitamente permitidos.
+
+### 9. Resultados medidos
+
+**Calibração local:** word não encontra política útil: 0/16 válidos, 0/4 OOD, risco indefinido; fallback. Subword 15/16 válidos, 0/4 OOD, 0/15 risco, limiares confiança .40 e margem 0 com vencedor estrito. **Calibração de árvore:** word 48/192 árvores declaradas, sem aceites aprendidos por política de marcador; subword 192/192 exatas e 64/64 recusas, produto .60.
+
+**Teste dos marcadores:**
+
+| Modelo | Válidos exatos | Erros/aceitos | OOD aceitos |
+|---|---:|---:|---:|
+| Declarado | 0/20 | indefinido | 0/5 |
+| E-020 transferência argmax | 8/20 | 5/13 | 3/5 |
+| Word calibrado | 0/20 | indefinido | 0/5 |
+| Subword calibrado | 18/20 | 0/18 | 0/5 |
+
+O argmax isolado word acertou 20/25 classes e o subword 24/25, mas a política seletiva word não teve utilidade sob a calibração. Isso ensina que a capacidade de classificar e a capacidade de oferecer aprovação segura não são equivalentes. O teste tem somente cinco marcadores unsupported; zero falso aceite nesse denominador é evidência pequena, não certeza populacional.
+
+**Teste estrutural completo:**
+
+| Método | Árvores válidas exatas | Erros/aceitos | OOD | Pares completos |
+|---|---:|---:|---:|---:|
+| Oráculo | 240/240 | 0/240 | 0/80 | 100/100 |
+| Declaração exata | 40/240 | 0/40 | 0/80 | 0/100 |
+| E-020 argmax | 104/240 | 36/140 | 12/80 | 32/100 |
+| Word | 40/240 | 0/40 | 0/80 | 0/100 |
+| Subword | 200/240 | 0/200 | 0/80 | 80/100 |
+| Subword somente gate local (diagnóstico) | 216/240 | 0/216 | 0/80 | 88/100 |
+
+A versão subword cobre \(200/240=83,33\%\) das árvores válidas exatamente. O limiar de árvore selecionado .60 deixa de aceitar 16 árvores corretas nesse teste. Não retirar o limiar depois de observar o teste: usar o teste para retunar elimina sua função de avaliação. Os resultados preliminares anteriores ao teste e a escolha de calibração ficam registrados.
+
+**Semântica offline — estrutura + folhas + estado e trilha exatos:**
+
+| Combinação | Válidas exatas | OOD aceitos | Com folhas inéditas exatas /88 |
+|---|---:|---:|---:|
+| Oráculo árvore + oráculo folhas | 220/220 | 0/100 | 88 |
+| Oráculo árvore + folhas congeladas | 209/220 | 0/100 | 77 |
+| Modo declarado | 12/220 | 0/100 | 0 |
+| Word árvore + folhas oráculo | 20/220 | 0/100 | 8 |
+| Subword árvore + folhas oráculo | 180/220 | 0/100 | 72 |
+| Word árvore + folhas congeladas | 19/220 | 0/100 | 7 |
+| Subword árvore + folhas congeladas | 173/220 | 0/100 | 65 |
+
+A dupla combinação subword+folhas congeladas é diagnóstico e não a API de estado publicado. A diferença entre 220/220 no oráculo e 173/220 combinados evidencia perdas de reconhecimento de marcador e de folha antes de compostor. O modo declarado interpreta somente 12/220 porque a maioria dos casos usa marcadores novos e parte usa folhas novas; ele não afirma ter aprendido esses casos. A comparação não mede o domínio livre da língua. As árvores são correlacionadas dentro dos grupos e o número de marcadores independentes é pequeno. As 320 árvores não equivalem a 320 novos marcadores.
+
+### 10. Reproduzir e inspecionar
+
+Na raiz athenas-zero, configure PYTHONPATH=src:
+~~~sh
+python data/operator_pt_v1/build_corpus.py
+python experiments/train_operator_scope.py
+python -m unittest discover -s tests
+~~~
+A regeneração reproduziu três corpora. O treinador reexecutou seis treinos, calibrações e testes e verificou dois checkpoints e dois relatórios exatamente; --write-report regenera somente E-021. 733/733 testes (45 novos) e 28/28 casos CLI. Confira [dados](../data/operator_pt_v1/README.md), [relatório](../experiments/results/operator_scope_v1.json) e [casos](../experiments/results/operator_scope_cases_v1.json).
+
+~~~sh
+python -m athenas_zero interpret-operator-state --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --arity 2 --text "relatou que ( ( [ liberou o acesso ] ) depois ( [ bloqueou o acesso ] ) )"
+python -m athenas_zero interpret-operator-state --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --arity 2 --text "( relatou que ( [ liberou o acesso ] ) ) depois ( [ bloqueou o acesso ] )"
+~~~
+
+Observe tree, blocked_by, applied, before e after. Na segunda expressão, o irmão fora do relato efetiva efeito inactive hipotético. Na primeira, nenhum descendente do relato efetiva efeito. Agora troque o primeiro evento por uma expressão não declarada: a árvore deve ser recusada por semântica, mesmo sob relato.
+
+~~~sh
+python -m athenas_zero propose-operator-tree --grammar examples/operators/grammar.json --checkpoint models/operator_pt_v1/subword_operators_v1.json --text "informavam que ( [ liberou o acesso ] )"
+~~~
+
+O comando de proposta poderá apresentar a árvore de tipo report se a política aprovar; não emite terminal, trace ou base de fatos. O marcador “informavam que” não faz parte da gramática declarada. O comando de estados recebe texto, não aceita checkpoint de proposta e não aplica esse marcador por aprendizado.
+
+### 11. Exercícios resolvidos e projeto da etapa seguinte
+
+**1. Derivação sintática.** Encontre a árvore de “se (não ([A])) então (relatou que ([B]))”. Raiz CONDITION, filho esquerdo NEGATE(EVENT A), direito REPORT(EVENT B). A trilha de A tem bloqueadores [condition:antecedent, negate], e a de B [condition:consequent, report]. Ambas são retidas por definição; não há inferência de B.
+
+**2. Invariância do estado versus estrutura.** Para \(S(p)=active\), seja \(e\) efeito active. Compare EVENT(e), NEG(EVENT(e)), REPORT(EVENT(e)). Todas produzem \(S(p)=active\). Em EVENT, applied=true e B vazio; nas outras, applied=false e bloqueadores distintos. Uma avaliação apenas do terminal colocaria as três como equivalentes, mas a trilha resolve a distinção operacional.
+
+**3. Classificação de marcador.** Suponha scores \((.1,.45,.15,.20,.10)\) nas classes negate, report, intend, possible, unsupported. O vencedor é report com margem .25. A política subword (.40/margem 0 estrita) aprovaria se houver feature conhecida. Com dois marcadores aceitos de .45 e .9, produto .405, a árvore é recusada pelo limiar .60. Se houvesse um único marcador declarado, ele não participaria do produto. Essa escolha é ranking seletivo, não inferência probabilística da ocorrência.
+
+**4. Métricas em níveis.** Uma árvore tem quatro marcadores aprendidos, três tipos corretos e um tipo errado. A acurácia por marcador é 75%, mas a árvore não é exata. Mesmo que o estado terminal seja igual por coincidência, a proposta de árvore deve contar como erro. A avaliação de árvores e trilhas completas evita recompensar erro estrutural invisível no estado final.
+
+**5. Ambiguidade irredutível.** Retire os delimitadores dos exemplos de anexação da seção 1. Existe uma leitura com o relato abrangendo os dois eventos e outra com o segundo independente. Se não houver pistas suficientes para uma leitura única, nenhum classificador determinístico pode garantir o rótulo certo em ambos os contextos. Uma política responsável pode retornar alternativas ou recusar. Elabore um corpus com casos realmente ambíguos, casos com conectores que fecham escopo e casos em que palavras semelhantes ocorrem dentro de objetos. Anote o conjunto de árvores aceitáveis, não fabrique um único gabarito para a superfície ambígua.
+
+**6. Trilha profissional.** Proponha a arquitetura da próxima etapa: um modelo próprio de rotulagem de fronteiras (por exemplo BIO para marcador/evento/conector e tags auxiliares de escopo, ou chart de spans). Derive a diferença entre perda local de tag e erro de árvore inteira. Implemente um oráculo que fornece fronteiras corretas, mantendo classificador de tipo e composição congelados, e outro que fornece anexação. Compare erro conjunto, calibrando cobertura e risco com partições independentes. Aprendizagem de fronteira é um problema distinto de reconhecer o marcador depois que já sabemos onde começa e termina.
+
+**Desafio de síntese:** faça uma revisão crítica do E-021 em um parecer técnico. Defenda a evidência de aprendizado subword e a correção da semântica declarada dentro da especificação; depois explique por que 200/240 árvores explícitas não equivale a descobrir operadores de português livre. Identifique os 60 pares cuja sequência sem delimitadores é igual e descreva como um sistema de múltiplas hipóteses poderia tratá-los. Não prometa autonomia, verdade factual ou interpretação de discurso real.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

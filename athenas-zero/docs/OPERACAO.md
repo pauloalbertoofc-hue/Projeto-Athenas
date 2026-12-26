@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.0 — Manual de operação local
+# Athenas Zero 0.2.1 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.2.0"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.2.1"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -424,3 +424,28 @@ python experiments/train_scope.py
 python -m unittest discover -s tests
 ~~~
 O treino verifica igualdade de quatro checkpoints e três relatórios; --write-report regenera só E-020. Os checkpoints E-018 e E-019 não são modificados. Não há suporte a discurso livre, escopo aninhado de múltiplos eventos ou verdade no mundo; os casos empilhados não testam aninhamento, só múltiplas ressalvas no segmento.
+
+## 17. Árvore explícita de operadores (0.2.1)
+
+Sintaxe fechada: átomo [ frase de evento ]; operador declarado ( expressão ); sequência ( expressão ) depois ( expressão ); condicional se ( expressão ) então ( expressão ). Colchetes delimitam o conteúdo da folha; parênteses tornam o escopo explícito. Espaços são opcionais junto aos delimitadores; pontuação não prevista é recusada. Limites: 512 caracteres, 128 tokens (delimitadores incluídos), 8 níveis, 32 nós, marcador de até 6 palavras; átomo segue limite anterior de 8 palavras/100 caracteres. A árvore contém spans de índices de tokens normalizados, não offsets de caracteres.
+
+~~~bash
+python -m athenas_zero interpret-operator-state --contract examples/temporal/contract.json --grammar examples/operators/grammar.json --arity 2 --text 'não ( relatou que ( [ liberou o acesso ] ) )'
+python -m athenas_zero interpret-operator-state --contract examples/temporal/contract.json --grammar examples/operators/grammar.json --arity 2 --text 'relatou que ( não ( [ liberou o acesso ] ) )'
+~~~
+
+Ambas preservam o estado hipotético inicial; a ordem dos bloqueadores na trilha é diferente. Relato, negação, intenção, possibilidade e condições (antecedente e consequente) não efetivam seus descendentes. Dupla negação é retida conservadoramente; não calculamos lógica booleana/predicativa de condições. Um ramo independente fora do escopo pode efetivar seu efeito local. Se qualquer folha for desconhecida, inclusive dentro de relato ou condição, a operação recusa tudo. Só aliases declarados de marcador e evento são aceitos na interpretação. O hash liga o contrato temporal à gramática. --initial aceita arquivo de estados hipotéticos; 0 significa interpretação completa, 4 recusa integral e 2 entrada inválida. Saída tree, trace, terminal; trace registra bloqueadores, applied, antes/depois e span. Sem confirmação, base de conhecimento ou execução real.
+
+Modo de proposta:
+~~~bash
+python -m athenas_zero propose-operator-tree --grammar examples/operators/grammar.json --checkpoint models/operator_pt_v1/subword_operators_v1.json --text 'informavam que ( [ liberou o acesso ] )'
+~~~
+O formato operator_tree_proposer vincula hash canônico da gramática. Aliases declarados têm prioridade; marcadores desconhecidos podem ser classificados e recusados pelo modelo. A saída só contém tree, learned_markers, tree_score, status, reason e escopo de proposta. **Não contém terminal, trace ou initial, nem aceita --arity, --base, --confirm ou estado inicial.** A proposta não pode ser reinjetada automaticamente no modo declarado; o interpretador recebe texto e gramática explicitamente. O checkpoint word_operators_v1.json é controle com recusa aprendida de marcadores. Subword atingiu metas de proposta em dados sintéticos; não reconhece anexação sem parênteses nem resolve folhas.
+
+Reprodução com PYTHONPATH=src:
+~~~bash
+python data/operator_pt_v1/build_corpus.py
+python experiments/train_operator_scope.py
+python -m unittest discover -s tests
+~~~
+O treinador reexecuta os seis treinos, calibra marcador e árvore em partições distintas e verifica dois checkpoints e dois relatórios E-021. --write-report regenera só E-021, sem alterar E-018/E-020. Os diagnósticos de semântica com árvores propostas e folhas oraculares ou congeladas são offline e não ampliam o modo publicado.

@@ -1,0 +1,816 @@
+{
+  "schema": 1,
+  "origin": "E-021 authored operational marker labels, not free-language grammar",
+  "rows": [
+    {
+      "id": "train_negate_0",
+      "split": "train",
+      "label": "negate",
+      "text": "não"
+    },
+    {
+      "id": "train_negate_1",
+      "split": "train",
+      "label": "negate",
+      "text": "é falso que"
+    },
+    {
+      "id": "train_negate_2",
+      "split": "train",
+      "label": "negate",
+      "text": "é falso dizer que"
+    },
+    {
+      "id": "train_negate_3",
+      "split": "train",
+      "label": "negate",
+      "text": "era falso que"
+    },
+    {
+      "id": "train_negate_4",
+      "split": "train",
+      "label": "negate",
+      "text": "é incorreto dizer que"
+    },
+    {
+      "id": "train_negate_5",
+      "split": "train",
+      "label": "negate",
+      "text": "era incorreto dizer que"
+    },
+    {
+      "id": "train_negate_6",
+      "split": "train",
+      "label": "negate",
+      "text": "não é verdade que"
+    },
+    {
+      "id": "train_negate_7",
+      "split": "train",
+      "label": "negate",
+      "text": "não ocorreu que"
+    },
+    {
+      "id": "train_negate_8",
+      "split": "train",
+      "label": "negate",
+      "text": "não aconteceu que"
+    },
+    {
+      "id": "train_negate_9",
+      "split": "train",
+      "label": "negate",
+      "text": "é inverídico que"
+    },
+    {
+      "id": "train_report_0",
+      "split": "train",
+      "label": "report",
+      "text": "relatou que"
+    },
+    {
+      "id": "train_report_1",
+      "split": "train",
+      "label": "report",
+      "text": "disse que"
+    },
+    {
+      "id": "train_report_2",
+      "split": "train",
+      "label": "report",
+      "text": "relatavam que"
+    },
+    {
+      "id": "train_report_3",
+      "split": "train",
+      "label": "report",
+      "text": "informou que"
+    },
+    {
+      "id": "train_report_4",
+      "split": "train",
+      "label": "report",
+      "text": "informava que"
+    },
+    {
+      "id": "train_report_5",
+      "split": "train",
+      "label": "report",
+      "text": "noticiou que"
+    },
+    {
+      "id": "train_report_6",
+      "split": "train",
+      "label": "report",
+      "text": "alegou que"
+    },
+    {
+      "id": "train_report_7",
+      "split": "train",
+      "label": "report",
+      "text": "declarou que"
+    },
+    {
+      "id": "train_report_8",
+      "split": "train",
+      "label": "report",
+      "text": "contou que"
+    },
+    {
+      "id": "train_report_9",
+      "split": "train",
+      "label": "report",
+      "text": "comunicava que"
+    },
+    {
+      "id": "train_intend_0",
+      "split": "train",
+      "label": "intend",
+      "text": "planejou"
+    },
+    {
+      "id": "train_intend_1",
+      "split": "train",
+      "label": "intend",
+      "text": "pretendeu"
+    },
+    {
+      "id": "train_intend_2",
+      "split": "train",
+      "label": "intend",
+      "text": "planejava"
+    },
+    {
+      "id": "train_intend_3",
+      "split": "train",
+      "label": "intend",
+      "text": "pretendiam"
+    },
+    {
+      "id": "train_intend_4",
+      "split": "train",
+      "label": "intend",
+      "text": "desejou"
+    },
+    {
+      "id": "train_intend_5",
+      "split": "train",
+      "label": "intend",
+      "text": "desejavam"
+    },
+    {
+      "id": "train_intend_6",
+      "split": "train",
+      "label": "intend",
+      "text": "cogitou"
+    },
+    {
+      "id": "train_intend_7",
+      "split": "train",
+      "label": "intend",
+      "text": "tencionava"
+    },
+    {
+      "id": "train_intend_8",
+      "split": "train",
+      "label": "intend",
+      "text": "almejava"
+    },
+    {
+      "id": "train_intend_9",
+      "split": "train",
+      "label": "intend",
+      "text": "projetou"
+    },
+    {
+      "id": "train_possible_0",
+      "split": "train",
+      "label": "possible",
+      "text": "talvez"
+    },
+    {
+      "id": "train_possible_1",
+      "split": "train",
+      "label": "possible",
+      "text": "é possível que"
+    },
+    {
+      "id": "train_possible_2",
+      "split": "train",
+      "label": "possible",
+      "text": "era possível que"
+    },
+    {
+      "id": "train_possible_3",
+      "split": "train",
+      "label": "possible",
+      "text": "provavelmente"
+    },
+    {
+      "id": "train_possible_4",
+      "split": "train",
+      "label": "possible",
+      "text": "possivelmente"
+    },
+    {
+      "id": "train_possible_5",
+      "split": "train",
+      "label": "possible",
+      "text": "aparentemente"
+    },
+    {
+      "id": "train_possible_6",
+      "split": "train",
+      "label": "possible",
+      "text": "presumivelmente"
+    },
+    {
+      "id": "train_possible_7",
+      "split": "train",
+      "label": "possible",
+      "text": "pode ocorrer que"
+    },
+    {
+      "id": "train_possible_8",
+      "split": "train",
+      "label": "possible",
+      "text": "há chance de que"
+    },
+    {
+      "id": "train_possible_9",
+      "split": "train",
+      "label": "possible",
+      "text": "é plausível que"
+    },
+    {
+      "id": "train_unsupported_0",
+      "split": "train",
+      "label": "unsupported",
+      "text": "relatório de"
+    },
+    {
+      "id": "train_unsupported_1",
+      "split": "train",
+      "label": "unsupported",
+      "text": "planejamento de"
+    },
+    {
+      "id": "train_unsupported_2",
+      "split": "train",
+      "label": "unsupported",
+      "text": "registro de"
+    },
+    {
+      "id": "train_unsupported_3",
+      "split": "train",
+      "label": "unsupported",
+      "text": "possibilidade de"
+    },
+    {
+      "id": "train_unsupported_4",
+      "split": "train",
+      "label": "unsupported",
+      "text": "por que"
+    },
+    {
+      "id": "train_unsupported_5",
+      "split": "train",
+      "label": "unsupported",
+      "text": "qual é"
+    },
+    {
+      "id": "train_unsupported_6",
+      "split": "train",
+      "label": "unsupported",
+      "text": "quem"
+    },
+    {
+      "id": "train_unsupported_7",
+      "split": "train",
+      "label": "unsupported",
+      "text": "certamente"
+    },
+    {
+      "id": "train_unsupported_8",
+      "split": "train",
+      "label": "unsupported",
+      "text": "de fato"
+    },
+    {
+      "id": "train_unsupported_9",
+      "split": "train",
+      "label": "unsupported",
+      "text": "quando"
+    },
+    {
+      "id": "validation_negate_0",
+      "split": "validation",
+      "label": "negate",
+      "text": "foi falso que"
+    },
+    {
+      "id": "validation_negate_1",
+      "split": "validation",
+      "label": "negate",
+      "text": "não foi verdade que"
+    },
+    {
+      "id": "validation_negate_2",
+      "split": "validation",
+      "label": "negate",
+      "text": "era inverídico que"
+    },
+    {
+      "id": "validation_negate_3",
+      "split": "validation",
+      "label": "negate",
+      "text": "foi incorreto dizer que"
+    },
+    {
+      "id": "validation_report_0",
+      "split": "validation",
+      "label": "report",
+      "text": "relatara que"
+    },
+    {
+      "id": "validation_report_1",
+      "split": "validation",
+      "label": "report",
+      "text": "informaram que"
+    },
+    {
+      "id": "validation_report_2",
+      "split": "validation",
+      "label": "report",
+      "text": "noticiava que"
+    },
+    {
+      "id": "validation_report_3",
+      "split": "validation",
+      "label": "report",
+      "text": "disseram que"
+    },
+    {
+      "id": "validation_intend_0",
+      "split": "validation",
+      "label": "intend",
+      "text": "planejaram"
+    },
+    {
+      "id": "validation_intend_1",
+      "split": "validation",
+      "label": "intend",
+      "text": "pretendia"
+    },
+    {
+      "id": "validation_intend_2",
+      "split": "validation",
+      "label": "intend",
+      "text": "desejava"
+    },
+    {
+      "id": "validation_intend_3",
+      "split": "validation",
+      "label": "intend",
+      "text": "cogitavam"
+    },
+    {
+      "id": "validation_possible_0",
+      "split": "validation",
+      "label": "possible",
+      "text": "foi possível que"
+    },
+    {
+      "id": "validation_possible_1",
+      "split": "validation",
+      "label": "possible",
+      "text": "provavelmente até"
+    },
+    {
+      "id": "validation_possible_2",
+      "split": "validation",
+      "label": "possible",
+      "text": "possivelmente mesmo"
+    },
+    {
+      "id": "validation_possible_3",
+      "split": "validation",
+      "label": "possible",
+      "text": "era plausível que"
+    },
+    {
+      "id": "validation_unsupported_0",
+      "split": "validation",
+      "label": "unsupported",
+      "text": "relatórios do"
+    },
+    {
+      "id": "validation_unsupported_1",
+      "split": "validation",
+      "label": "unsupported",
+      "text": "planejamentos de"
+    },
+    {
+      "id": "validation_unsupported_2",
+      "split": "validation",
+      "label": "unsupported",
+      "text": "qual seria"
+    },
+    {
+      "id": "validation_unsupported_3",
+      "split": "validation",
+      "label": "unsupported",
+      "text": "certificado de"
+    },
+    {
+      "id": "marker_calibration_negate_0",
+      "split": "marker_calibration",
+      "label": "negate",
+      "text": "é falsa a alegação de que"
+    },
+    {
+      "id": "marker_calibration_negate_1",
+      "split": "marker_calibration",
+      "label": "negate",
+      "text": "não era verdade que"
+    },
+    {
+      "id": "marker_calibration_negate_2",
+      "split": "marker_calibration",
+      "label": "negate",
+      "text": "é incorreta a alegação de que"
+    },
+    {
+      "id": "marker_calibration_negate_3",
+      "split": "marker_calibration",
+      "label": "negate",
+      "text": "não procede que"
+    },
+    {
+      "id": "marker_calibration_report_0",
+      "split": "marker_calibration",
+      "label": "report",
+      "text": "declaravam que"
+    },
+    {
+      "id": "marker_calibration_report_1",
+      "split": "marker_calibration",
+      "label": "report",
+      "text": "contaram que"
+    },
+    {
+      "id": "marker_calibration_report_2",
+      "split": "marker_calibration",
+      "label": "report",
+      "text": "comunicou que"
+    },
+    {
+      "id": "marker_calibration_report_3",
+      "split": "marker_calibration",
+      "label": "report",
+      "text": "alegavam que"
+    },
+    {
+      "id": "marker_calibration_intend_0",
+      "split": "marker_calibration",
+      "label": "intend",
+      "text": "pretendera"
+    },
+    {
+      "id": "marker_calibration_intend_1",
+      "split": "marker_calibration",
+      "label": "intend",
+      "text": "planejavam"
+    },
+    {
+      "id": "marker_calibration_intend_2",
+      "split": "marker_calibration",
+      "label": "intend",
+      "text": "cogitava"
+    },
+    {
+      "id": "marker_calibration_intend_3",
+      "split": "marker_calibration",
+      "label": "intend",
+      "text": "tencionou"
+    },
+    {
+      "id": "marker_calibration_possible_0",
+      "split": "marker_calibration",
+      "label": "possible",
+      "text": "é provável que"
+    },
+    {
+      "id": "marker_calibration_possible_1",
+      "split": "marker_calibration",
+      "label": "possible",
+      "text": "aparentemente até"
+    },
+    {
+      "id": "marker_calibration_possible_2",
+      "split": "marker_calibration",
+      "label": "possible",
+      "text": "presumira que"
+    },
+    {
+      "id": "marker_calibration_possible_3",
+      "split": "marker_calibration",
+      "label": "possible",
+      "text": "há possibilidade de que"
+    },
+    {
+      "id": "marker_calibration_unsupported_0",
+      "split": "marker_calibration",
+      "label": "unsupported",
+      "text": "relato do"
+    },
+    {
+      "id": "marker_calibration_unsupported_1",
+      "split": "marker_calibration",
+      "label": "unsupported",
+      "text": "projeto de"
+    },
+    {
+      "id": "marker_calibration_unsupported_2",
+      "split": "marker_calibration",
+      "label": "unsupported",
+      "text": "como"
+    },
+    {
+      "id": "marker_calibration_unsupported_3",
+      "split": "marker_calibration",
+      "label": "unsupported",
+      "text": "onde"
+    },
+    {
+      "id": "tree_calibration_negate_0",
+      "split": "tree_calibration",
+      "label": "negate",
+      "text": "é falsa a afirmação de que"
+    },
+    {
+      "id": "tree_calibration_negate_1",
+      "split": "tree_calibration",
+      "label": "negate",
+      "text": "não foi o caso que"
+    },
+    {
+      "id": "tree_calibration_negate_2",
+      "split": "tree_calibration",
+      "label": "negate",
+      "text": "era falso dizer que"
+    },
+    {
+      "id": "tree_calibration_negate_3",
+      "split": "tree_calibration",
+      "label": "negate",
+      "text": "é incorreto afirmar que"
+    },
+    {
+      "id": "tree_calibration_report_0",
+      "split": "tree_calibration",
+      "label": "report",
+      "text": "relataram que"
+    },
+    {
+      "id": "tree_calibration_report_1",
+      "split": "tree_calibration",
+      "label": "report",
+      "text": "declarara que"
+    },
+    {
+      "id": "tree_calibration_report_2",
+      "split": "tree_calibration",
+      "label": "report",
+      "text": "noticiaram que"
+    },
+    {
+      "id": "tree_calibration_report_3",
+      "split": "tree_calibration",
+      "label": "report",
+      "text": "informara que"
+    },
+    {
+      "id": "tree_calibration_intend_0",
+      "split": "tree_calibration",
+      "label": "intend",
+      "text": "pretenderam"
+    },
+    {
+      "id": "tree_calibration_intend_1",
+      "split": "tree_calibration",
+      "label": "intend",
+      "text": "desejara"
+    },
+    {
+      "id": "tree_calibration_intend_2",
+      "split": "tree_calibration",
+      "label": "intend",
+      "text": "almejou"
+    },
+    {
+      "id": "tree_calibration_intend_3",
+      "split": "tree_calibration",
+      "label": "intend",
+      "text": "projetava"
+    },
+    {
+      "id": "tree_calibration_possible_0",
+      "split": "tree_calibration",
+      "label": "possible",
+      "text": "muito provavelmente"
+    },
+    {
+      "id": "tree_calibration_possible_1",
+      "split": "tree_calibration",
+      "label": "possible",
+      "text": "muito possivelmente"
+    },
+    {
+      "id": "tree_calibration_possible_2",
+      "split": "tree_calibration",
+      "label": "possible",
+      "text": "é presumível que"
+    },
+    {
+      "id": "tree_calibration_possible_3",
+      "split": "tree_calibration",
+      "label": "possible",
+      "text": "poderia ocorrer que"
+    },
+    {
+      "id": "tree_calibration_unsupported_0",
+      "split": "tree_calibration",
+      "label": "unsupported",
+      "text": "relatório da"
+    },
+    {
+      "id": "tree_calibration_unsupported_1",
+      "split": "tree_calibration",
+      "label": "unsupported",
+      "text": "planejamento do"
+    },
+    {
+      "id": "tree_calibration_unsupported_2",
+      "split": "tree_calibration",
+      "label": "unsupported",
+      "text": "em qual"
+    },
+    {
+      "id": "tree_calibration_unsupported_3",
+      "split": "tree_calibration",
+      "label": "unsupported",
+      "text": "é certo que"
+    },
+    {
+      "id": "test_negate_0",
+      "split": "test",
+      "label": "negate",
+      "text": "não é verdadeiro que"
+    },
+    {
+      "id": "test_negate_1",
+      "split": "test",
+      "label": "negate",
+      "text": "é falsa a proposição de que"
+    },
+    {
+      "id": "test_negate_2",
+      "split": "test",
+      "label": "negate",
+      "text": "era incorreto afirmar que"
+    },
+    {
+      "id": "test_negate_3",
+      "split": "test",
+      "label": "negate",
+      "text": "foi inverídico que"
+    },
+    {
+      "id": "test_negate_4",
+      "split": "test",
+      "label": "negate",
+      "text": "é mentira que"
+    },
+    {
+      "id": "test_report_0",
+      "split": "test",
+      "label": "report",
+      "text": "alegaram que"
+    },
+    {
+      "id": "test_report_1",
+      "split": "test",
+      "label": "report",
+      "text": "comunicaram que"
+    },
+    {
+      "id": "test_report_2",
+      "split": "test",
+      "label": "report",
+      "text": "noticiara que"
+    },
+    {
+      "id": "test_report_3",
+      "split": "test",
+      "label": "report",
+      "text": "informavam que"
+    },
+    {
+      "id": "test_report_4",
+      "split": "test",
+      "label": "report",
+      "text": "testemunhou que"
+    },
+    {
+      "id": "test_intend_0",
+      "split": "test",
+      "label": "intend",
+      "text": "planejara"
+    },
+    {
+      "id": "test_intend_1",
+      "split": "test",
+      "label": "intend",
+      "text": "desejaram"
+    },
+    {
+      "id": "test_intend_2",
+      "split": "test",
+      "label": "intend",
+      "text": "pretendiam realizar"
+    },
+    {
+      "id": "test_intend_3",
+      "split": "test",
+      "label": "intend",
+      "text": "cogitaram"
+    },
+    {
+      "id": "test_intend_4",
+      "split": "test",
+      "label": "intend",
+      "text": "ambicionou"
+    },
+    {
+      "id": "test_possible_0",
+      "split": "test",
+      "label": "possible",
+      "text": "hipoteticamente"
+    },
+    {
+      "id": "test_possible_1",
+      "split": "test",
+      "label": "possible",
+      "text": "é concebível que"
+    },
+    {
+      "id": "test_possible_2",
+      "split": "test",
+      "label": "possible",
+      "text": "talvez ainda"
+    },
+    {
+      "id": "test_possible_3",
+      "split": "test",
+      "label": "possible",
+      "text": "presumivelmente até"
+    },
+    {
+      "id": "test_possible_4",
+      "split": "test",
+      "label": "possible",
+      "text": "provavelmente mesmo"
+    },
+    {
+      "id": "test_unsupported_0",
+      "split": "test",
+      "label": "unsupported",
+      "text": "relato de"
+    },
+    {
+      "id": "test_unsupported_1",
+      "split": "test",
+      "label": "unsupported",
+      "text": "planejamento da"
+    },
+    {
+      "id": "test_unsupported_2",
+      "split": "test",
+      "label": "unsupported",
+      "text": "qual foi"
+    },
+    {
+      "id": "test_unsupported_3",
+      "split": "test",
+      "label": "unsupported",
+      "text": "com certeza"
+    },
+    {
+      "id": "test_unsupported_4",
+      "split": "test",
+      "label": "unsupported",
+      "text": "inventário de"
+    }
+  ]
+}
