@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "entities": [
+    {
+      "constant": "A",
+      "types": [
+        "node"
+      ],
+      "aliases": [
+        "a",
+        "nó a"
+      ]
+    },
+    {
+      "constant": "B",
+      "types": [
+        "node"
+      ],
+      "aliases": [
+        "b",
+        "nó b",
+        "nó central"
+      ]
+    },
+    {
+      "constant": "C",
+      "types": [
+        "node"
+      ],
+      "aliases": [
+        "c",
+        "nó c",
+        "nó central"
+      ]
+    },
+    {
+      "constant": "D",
+      "types": [
+        "node"
+      ],
+      "aliases": [
+        "d",
+        "nó d"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "predicate": "edge",
+      "arity": 2,
+      "aliases": [
+        "se conecta a",
+        "tem ligação direta com"
+      ],
+      "subject_type": "node",
+      "object_type": "node"
+    },
+    {
+      "predicate": "reach",
+      "arity": 2,
+      "aliases": [
+        "alcança",
+        "se conecta a",
+        "tem caminho até"
+      ],
+      "subject_type": "node",
+      "object_type": "node"
+    }
+  ]
+}

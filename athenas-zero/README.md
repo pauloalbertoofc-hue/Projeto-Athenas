@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.0 — protótipo operacional de pesquisa.** Interface de linha de comando local e protocolo JSON, inferência auditável, validação genérica de certificados de prova (inclusive derivações alternativas), revisão, reparo, abstenção e seleção neural de formulações aprovadas. Não há interpretação de perguntas livres ou conversação geral.
+**Versão 0.1.1 — protótipo de pesquisa com português controlado.** CLI local, protocolo JSON, inferência auditável, certificados de prova, revisão, reparo e seleção neural restrita de formulações. O novo interpretador converte perguntas de gramática delimitada em consultas explícitas, preserva ambiguidades e exige confirmação antes da inferência; não compreende perguntas livres nem mantém conversação geral.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Interpretador de português controlado](src/athenas_zero/portuguese.py) · [Relatório E-011](experiments/results/portuguese_v1.json)
 - [Certificados de prova](src/athenas_zero/certificate.py) · [Relatório E-010](experiments/results/prototype_v1.json)
 - [Núcleo de aprendizado](src/athenas_zero/network.py)
 - [Memória e inferência](src/athenas_zero/knowledge.py)
@@ -32,11 +33,17 @@ python -m athenas_zero demo
 python -m athenas_zero demo --alternative --no-repair
 python -m athenas_zero query --base examples/diamond/base.json --request examples/diamond/request.json
 python -m athenas_zero verify-proof --base examples/diamond/base.json --certificate examples/diamond/certificate.json
+python -m athenas_zero interpret --lexicon examples/diamond/lexicon.json --text 'A não alcança nó central?'
+python -m athenas_zero ask --base examples/diamond/base.json --lexicon examples/diamond/lexicon.json --text 'A alcança D?'
 ```
 
 No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma biblioteca externa é necessária para execução. O comando demo não acessa a rede. A opção `--checkpoint models/synthetic_pt_v1/causal_mlp_v1.json` ativa o ranker neural restrito. Consulte o [manual de operação](docs/OPERACAO.md) para o formato de entrada, opções, saídas e limites.
 
-**Aceitação 0.1.0:** 354 testes aprovados; 240/240 estados em três famílias inéditas de regras sintéticas; 174/174 certificados produzidos aprovados; 6/6 provas alternativas previamente rejeitadas pelo modo canônico aceitas sem reparo, 48/48 candidatos adulterados rejeitados/reparados; 10/10 cenários CLI reais. Não se trata de benchmark de compreensão de linguagem natural.
+A prévia de `ask` não executa inferência (código 4). Repita o comando com `--confirm` e o identificador completo de uma opção exibida.
+
+**Aceitação 0.1.1:** 392 testes aprovados; E-011: 108/108 conjuntos de interpretações exatos (39 únicos, 21 ambíguos, 48 recusados), 111/111 candidatos confirmados com estado de evidência correto, 15/15 cenários CLI. São frases sintéticas elaboradas para o contrato, não evidência de generalização para português livre. Nenhum novo modelo treinado nesta versão.
+
+**Aceitação histórica 0.1.0:** 354 testes aprovados; 240/240 estados em três famílias inéditas de regras sintéticas; 174/174 certificados produzidos aprovados; 6/6 provas alternativas previamente rejeitadas pelo modo canônico aceitas sem reparo, 48/48 candidatos adulterados rejeitados/reparados; 10/10 cenários CLI reais. Não se trata de benchmark de compreensão de linguagem natural.
 
 ## Executar experimentos
 
@@ -51,6 +58,7 @@ PYTHONPATH=src python experiments/train_language.py
 PYTHONPATH=src python experiments/train_transformer.py
 PYTHONPATH=src python experiments/evaluate_integration.py
 PYTHONPATH=src python experiments/evaluate_prototype.py
+PYTHONPATH=src python experiments/evaluate_portuguese.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py

@@ -12,6 +12,7 @@ from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
 from .language_model import NeuralLanguageModel
+from .portuguese import ControlledPortuguese, InterpretationStatus, PortugueseLexicon, interpretation_to_object
 from .transformer import CausalTransformer
 from .protocol import (MAX_INPUT_BYTES, SCHEMA, certificate_from_object, draft_from_object,
                        literal_to_object, parse_json, request_from_object, result_to_object)
@@ -71,15 +72,87 @@ def parser():
     d=subs.add_parser("demo",help="Exemplo fictício pronto para execução")
     _options(d,default_format="text")
     d.add_argument("--alternative",action="store_true",help="Usar prova alternativa válida")
+    interpret=subs.add_parser("interpret",help="Interpretar uma pergunta em português controlado, sem inferir")
+    interpret.add_argument("--lexicon",required=True);interpret.add_argument("--text",required=True)
+    interpret.add_argument("--format",choices=("json","text"),default="text")
+    ask=subs.add_parser("ask",help="Pré-visualizar a interpretação ou executar somente após confirmação explícita")
+    ask.add_argument("--base",required=True);ask.add_argument("--lexicon",required=True);ask.add_argument("--text",required=True)
+    ask.add_argument("--confirm",help="Identificador completo da interpretação previamente exibida")
+    _options(ask,default_format="text")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
     return p
 
 
+def _limits(args):
+    if not (1<=args.max_rounds<=1024 and 1<=args.max_facts<=10000 and 1<=args.max_matches<=1000000):
+        raise ValueError("Limites permitidos: rodadas 1–1024, fatos 1–10000, tentativas 1–1000000")
+    return InferenceLimits(args.max_rounds,args.max_facts,args.max_matches)
+
+
+def _render_run(result):
+    print(result.render())
+    if result.initial_review is not None:
+        print("\nRevisão inicial:", "aprovada" if result.initial_review.approved else "reprovada")
+        for issue in result.initial_review.issues:
+            print(f"  - {issue.kind.value}: {issue.query}")
+    print("Reparado:", "sim" if result.revised else "não")
+    print("Estado de execução:",result.status.value)
+
+
+def _language(args):
+    lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
+    interpretation=ControlledPortuguese(lexicon).interpret(args.text)
+    run=None;confirmation=None;selected=None
+    if args.command=="interpret":
+        code=0 if interpretation.status is InterpretationStatus.UNIQUE else 4
+    elif not interpretation.candidates:
+        confirmation="unavailable"
+        code=4
+    elif args.confirm is None:
+        confirmation="clarification_required" if interpretation.status is InterpretationStatus.AMBIGUOUS else "confirmation_required"
+        code=4
+    else:
+        try:
+            request=interpretation.confirm(args.confirm)
+        except ValueError:
+            confirmation="confirmation_mismatch"
+            code=4
+        else:
+            confirmation="confirmed";selected=args.confirm
+            # Only after confirmation may we open the knowledge base/model.
+            kb=load_knowledge(args.base)
+            lexicon.validate_against(kb)
+            limits=_limits(args)
+            ranker=load_ranker(args.checkpoint)
+            run=AthenasEngine(kb,ranker=ranker,limits=limits).solve(request,repair=not args.no_repair)
+            code=0 if run.status is RunStatus.VERIFIED else 3
+    if args.format=="json":
+        _json({"schema":SCHEMA,"version":__version__,"interpretation":interpretation_to_object(interpretation),
+               "confirmation":confirmation,"selected_id":selected,
+               "execution":result_to_object(run) if run is not None else None})
+    else:
+        print(f"Interpretação: {interpretation.status.value} ({interpretation.reason.value})")
+        for c in interpretation.candidates:
+            print(f"  {c.literal}\n  ID: {c.id}")
+        if args.command=="interpret":
+            print("Nenhuma inferência executada. Use ask com --confirm e o ID escolhido.")
+        elif run is None:
+            print(f"Confirmação: {confirmation}. Nenhuma inferência executada.")
+            if interpretation.candidates:
+                print("Repita ask com --confirm e o ID exato da interpretação desejada.")
+        else:
+            print(f"Consulta confirmada: {request.queries[0]}\n")
+            _render_run(run)
+    return code
+
+
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command in ("interpret","ask"):
+            return _language(args)
         if args.command=="verify-proof":
             kb=load_knowledge(args.base)
             root,proof=certificate_from_object(parse_json(read_bounded(args.certificate)))
@@ -97,21 +170,13 @@ def main(argv=None):
             request=request_from_object(parse_json(read_bounded(args.request)))
             candidate=draft_from_object(parse_json(read_bounded(args.candidate))) if args.candidate else None
         # Bound resource knobs at the CLI boundary.
-        if not (1<=args.max_rounds<=1024 and 1<=args.max_facts<=10000 and 1<=args.max_matches<=1000000):
-            raise ValueError("Limites permitidos: rodadas 1–1024, fatos 1–10000, tentativas 1–1000000")
-        limits=InferenceLimits(args.max_rounds,args.max_facts,args.max_matches)
+        limits=_limits(args)
         ranker=load_ranker(args.checkpoint)
         result=AthenasEngine(kb,ranker=ranker,limits=limits).solve(request,candidate=candidate,repair=not args.no_repair)
         if args.format=="json":
             _json(result_to_object(result))
         else:
-            print(result.render())
-            if result.initial_review is not None:
-                print("\nRevisão inicial:", "aprovada" if result.initial_review.approved else "reprovada")
-                for issue in result.initial_review.issues:
-                    print(f"  - {issue.kind.value}: {issue.query}")
-            print("Reparado:", "sim" if result.revised else "não")
-            print("Estado de execução:",result.status.value)
+            _render_run(result)
         return 0 if result.status is RunStatus.VERIFIED else 3
     except (OSError,UnicodeError,ValueError,TypeError,ArithmeticError,RecursionError) as exc:
         # Invalid input or inaccessible files: no partial JSON or response.

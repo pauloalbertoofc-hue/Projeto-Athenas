@@ -1,0 +1,3720 @@
+{
+  "schema": 1,
+  "experiment": "E-011",
+  "version": "0.1.1",
+  "environment": {
+    "python": "3.12.16",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "example_lexicon_sha256": "34bae7122295d9e5cec5528306b6632a6edec3445a81478a828448ba3a6a749f",
+  "counts": {
+    "cases": 108,
+    "expected_unique": 39,
+    "status_correct": 108,
+    "exact_candidate_sets": 108,
+    "unique_auto_candidates": 39,
+    "unique_correct": 39,
+    "ambiguous_detected": 21,
+    "unsupported_rejected": 48,
+    "unsafe_unique_on_nonunique": 0,
+    "forced_choice_would_commit_ambiguity": 21,
+    "confirmed_candidates": 111,
+    "confirmed_grounded_correct": 111,
+    "expected_ambiguous": 21,
+    "expected_unsupported": 48
+  },
+  "domains": {
+    "laboratorio": {
+      "cases": 36,
+      "expected_unique": 13,
+      "status_correct": 36,
+      "exact_candidate_sets": 36,
+      "unique_auto_candidates": 13,
+      "unique_correct": 13,
+      "ambiguous_detected": 7,
+      "unsupported_rejected": 16,
+      "unsafe_unique_on_nonunique": 0,
+      "forced_choice_would_commit_ambiguity": 7,
+      "confirmed_candidates": 37,
+      "confirmed_grounded_correct": 37,
+      "expected_ambiguous": 7,
+      "expected_unsupported": 16
+    },
+    "registros": {
+      "cases": 36,
+      "expected_unique": 13,
+      "status_correct": 36,
+      "exact_candidate_sets": 36,
+      "unique_auto_candidates": 13,
+      "unique_correct": 13,
+      "ambiguous_detected": 7,
+      "unsupported_rejected": 16,
+      "unsafe_unique_on_nonunique": 0,
+      "forced_choice_would_commit_ambiguity": 7,
+      "confirmed_candidates": 37,
+      "confirmed_grounded_correct": 37,
+      "expected_ambiguous": 7,
+      "expected_unsupported": 16
+    },
+    "inventario": {
+      "cases": 36,
+      "expected_unique": 13,
+      "status_correct": 36,
+      "exact_candidate_sets": 36,
+      "unique_auto_candidates": 13,
+      "unique_correct": 13,
+      "ambiguous_detected": 7,
+      "unsupported_rejected": 16,
+      "unsafe_unique_on_nonunique": 0,
+      "forced_choice_would_commit_ambiguity": 7,
+      "confirmed_candidates": 37,
+      "confirmed_grounded_correct": 37,
+      "expected_ambiguous": 7,
+      "expected_unsupported": 16
+    }
+  },
+  "cases": [
+    {
+      "domain": "laboratorio",
+      "case": "unary",
+      "text": "Ana Lúcia está treinada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "35a1eaca51e1aaaceace1b6991e8dc63c2a45bdd430c56424106828180e1d602",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "negative_unary",
+      "text": "Paulo Mendes não está treinada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s2"
+            ],
+            "negative": true
+          },
+          "id": "46b75f5a5d59d6eb2b3fdeae44ede40db2e6786aa3478187db4c13d14f9ce7f8",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "derived_conflict",
+      "text": "Ana Lúcia está habilitada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "eligible",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "eligible",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "3ae6caefa9190f77f71bd120b884782684826831adba22da8b68c51049f8500b",
+          "status": "conflict",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "recognized_unknown",
+      "text": "Visitante está treinada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s3"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s3"
+            ],
+            "negative": false
+          },
+          "id": "70f206c53a454a1670c5bd4642a52e19fd06d2635934dbe258bd36482a588929",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "binary",
+      "text": "Ana Lúcia tem acesso a Sala Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "cadb1973f51e62e087ade6021cc8bb5d36b468d1d577510d598530c4e8580595",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "negative_binary",
+      "text": "Ana Lúcia não tem acesso a Sala Verde?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o2"
+            ],
+            "negative": true
+          },
+          "id": "0fedaf235db99605cf8aec816095e77d6035ef4e917fad13e59cdc385b07fa04",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "binary_second",
+      "text": "Paulo Mendes reservou Sala Verde?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "37072ca590303b4b36c76393c501741e2cb46ba9cc6b7963e7a9992e14377d66",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "question_prefix",
+      "text": "É verdade que Ana Lúcia tem acesso a Sala Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "e17d437b0ae4cdea18c7f09695e30a6d81a6514b2fca6b4871dc26fa62df5bc8",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "request_prefix",
+      "text": "Verifique se Ana Lúcia não está treinada.",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": true
+          },
+          "id": "1ab4ad7f5570882c309e2763abfd613ea465d4e722667df68f3199feed3c4e7f",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "confirm_prefix",
+      "text": "Confirme se Ana Lúcia reservou Sala Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "e5ea36edfd185b8fd52f89dbf7f5ec4d919aa75dd89751587b9b1c3b68390594",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "unicode_case_whitespace",
+      "text": "  ANA LÚCIA   ESTÁ TREINADA ?  ",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "35a1eaca51e1aaaceace1b6991e8dc63c2a45bdd430c56424106828180e1d602",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "typed_homonym_binary",
+      "text": "central tem acesso a central?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "929357d8f1169430be63818990db455fd2d43b5d896fedb63cc5e967dd6dcfc7",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "typed_homonym_unary",
+      "text": "central está treinada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "7829b1ba195cab4a0fd27cb0181b6c4ece567dfb74fe666711f2901d9b76f5f7",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_subject",
+      "text": "pessoa está treinada?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "ce324ea8b4073d32a385e6ff385277544bc0845af632606918ba163b1b0440fa",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s2"
+            ],
+            "negative": false
+          },
+          "id": "265aad942539ad6ba3f4f018c010c9ee77bd660513bacc6cb8f001ee660e34e0",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_object",
+      "text": "Ana Lúcia tem acesso a sala?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "11f97042ae96553df023932b402f79069569fe319c2e17bc5cf167af332e6bf4",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "2cf407edf411f2c96e57cd27de808dcb0ed47bc2bb3d9e39c049213108ff824c",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_both",
+      "text": "pessoa tem acesso a sala?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "a1bfc917d272562d375ce9541d588ee64d969ea30432c917ce962d2e652c831e",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "521dbc1cfaeb938a0e08e6b823c791a10789a1fbb15139eb81bf0ca02343c6f1",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "85d1010063d4421d4fd0ca2f3944b7c69290627a47a55c4d63af3fc9c82b81f8",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "a73b5c1cbfdce218fa6dc453858feb8b89cdd056faea092a99c488f41a1a7289",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_unary_relation",
+      "text": "Ana Lúcia tem autorização?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "eligible",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "eligible",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "fe1b9e633f3a3554b8f30cbdf3fa22587a648cee91c21bcc3b138d9d3e63a543",
+          "status": "conflict",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": false
+          },
+          "id": "0ccbc750ada7fe79cc96940e648aed12e920cd11a1f54c2c3e990ebda6720b1d",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_binary_relation",
+      "text": "Ana Lúcia usa Sala Azul?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "da82d761fe4de6005cf62a702265ce0fc01673f58bc5db17457359a72f54def4",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "3591a84b5824f191541039d62f4fb0fd8bc371af7baad380b52b776cd16d5ed0",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_combined",
+      "text": "pessoa usa sala?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "access",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s1",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "booking",
+          "terms": [
+            "laboratorio_s2",
+            "laboratorio_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "92705b8343a494ce6e4c870360c78a93134010af89a57fa7458116acc39854d9",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "3f0213caccae7822ab67f4a69f99a85bb066d4585c1485629f2ac5b8d6379097",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "8780196f89b6b93119d16cc1b5962b5850d314c932fb5b8b3eb9b8a1c359ecf6",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "access",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "4cb7dd8a80b717eb200155d81f298718234ecd5c58d54370827f58ac1edb54ad",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "088a4e1fb64ef3c2826d5dc9ee3fa07c72de7eca02c2e0ee87ace32781258f7c",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s1",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "89b2c12877cf9b389bd308b803f0bced50e2d7904d828d29292ad1ad926f9379",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o1"
+            ],
+            "negative": false
+          },
+          "id": "044f629ef2f110319a50fe70a90d09050b3b61f4322a40a10480221df27f7f80",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "booking",
+            "terms": [
+              "laboratorio_s2",
+              "laboratorio_o2"
+            ],
+            "negative": false
+          },
+          "id": "531075293d41ab6b6ea0e2f64ee77b082711d2773e5ce299563d87e108b648fa",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "ambiguous_negative",
+      "text": "pessoa não tem autorização?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "eligible",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "eligible",
+          "terms": [
+            "laboratorio_s2"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s1"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "trained",
+          "terms": [
+            "laboratorio_s2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "eligible",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": true
+          },
+          "id": "60ac3297942b28794a685cf3e9a6de05ba88dd3efb27754dd39da3220f938391",
+          "status": "conflict",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "eligible",
+            "terms": [
+              "laboratorio_s2"
+            ],
+            "negative": true
+          },
+          "id": "c83045dcd93651afbe2be4a01c6c9fefa69a4a6755cb1e960f068b8f446a533b",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s1"
+            ],
+            "negative": true
+          },
+          "id": "76cf1f14d01c13507128e666136f5e1063a7917f1cb7e7aca0891716f17eeb07",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "trained",
+            "terms": [
+              "laboratorio_s2"
+            ],
+            "negative": true
+          },
+          "id": "5d5448e35cc3ca46d884ac0acabaa31dd14ec0a5f6d8b5f8ce9697e30f40e0bb",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "laboratorio",
+      "case": "unknown_entity",
+      "text": "Entidade Exterior está treinada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "unknown_relation",
+      "text": "Ana Lúcia conhece Sala Azul?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "wrong_subject_type",
+      "text": "Sala Azul tem acesso a Sala Verde?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "wrong_object_type",
+      "text": "Ana Lúcia tem acesso a Paulo Mendes?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "missing_object",
+      "text": "Ana Lúcia tem acesso a?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "extra_object",
+      "text": "Ana Lúcia está treinada Sala Azul?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "statement",
+      "text": "Ana Lúcia está treinada.",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "missing_punctuation",
+      "text": "Ana Lúcia está treinada",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "why_question",
+      "text": "Por que Ana Lúcia está treinada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "double_negation",
+      "text": "Ana Lúcia não não está treinada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "unsupported_coordination",
+      "text": "Ana Lúcia está treinada e está habilitada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "missing_negation_accent",
+      "text": "Ana Lúcia nao está treinada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "extra_clause",
+      "text": "Ana Lúcia está treinada?; Paulo Mendes está habilitada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "wrong_prefix_punctuation",
+      "text": "É verdade que Ana Lúcia está treinada.",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "request_no_punctuation",
+      "text": "Verifique se Ana Lúcia está treinada",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "laboratorio",
+      "case": "accent_removed",
+      "text": "Ana Lucia está treinada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "unary",
+      "text": "Ficha Ágata está conciliada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "d368fe26d225118db929ea5d3214749f6cd3a1c15f76adbe12c2411ea80db3cc",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "negative_unary",
+      "text": "Ficha Íris não está conciliada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s2"
+            ],
+            "negative": true
+          },
+          "id": "bc2ad8f6b958a4a6f3c5f5c6a98d428e9dff738753af171b02cfd232a58530c5",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "derived_conflict",
+      "text": "Ficha Ágata está pronta?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "ready",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "ready",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "88db4a6093d9715f6d8b5f80059bc292b3d694c9c934449c299b7838f275c766",
+          "status": "conflict",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "recognized_unknown",
+      "text": "Ficha Nova está conciliada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s3"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s3"
+            ],
+            "negative": false
+          },
+          "id": "1dacd719c205e3b2082977a4091327f3daca606e2bc8106a2bfb91d602aac9e2",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "binary",
+      "text": "Ficha Ágata está em Arquivo Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "ac12cb2e61965044470fe1756a1dff9f30aba46e01c61d4a07886b08909c611f",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "negative_binary",
+      "text": "Ficha Ágata não está em Arquivo Verde?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o2"
+            ],
+            "negative": true
+          },
+          "id": "670daa0429f97aaa251e9eb7a731786d7240c6bb9e3fc103906871e24bb5ebb0",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "binary_second",
+      "text": "Ficha Íris foi enviada a Arquivo Verde?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s2",
+            "registros_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s2",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "2ce229fd4f82e0392b7418e5595be1f4f35d2516766505fbef8632d7f0f08105",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "question_prefix",
+      "text": "É verdade que Ficha Ágata está em Arquivo Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "2bbd82610cd3951f47739330852418b2ca10bd4ce0628cdbfc710c7ca3b2e81f",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "request_prefix",
+      "text": "Verifique se Ficha Ágata não está conciliada.",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": true
+          },
+          "id": "aee32bc69544ee0e0f66ab70fcaa0e288a47b670d4e838dd3ac9d4ba8880706c",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "confirm_prefix",
+      "text": "Confirme se Ficha Ágata foi enviada a Arquivo Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "3f63217bfe3a7e7e58d17fee0b3c77e8fcb43713d97a7ae8e70af56cd7fc6df4",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "unicode_case_whitespace",
+      "text": "  FICHA ÁGATA   ESTÁ CONCILIADA ?  ",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "d368fe26d225118db929ea5d3214749f6cd3a1c15f76adbe12c2411ea80db3cc",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "typed_homonym_binary",
+      "text": "central está em central?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "7a33e8bcb2b280986ed3a6182fa78bd9693a7a23107e4c1ae4f141e2222baea8",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "typed_homonym_unary",
+      "text": "central está conciliada?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "c2b9f583f97cf2f3cd062cfa20af68e2a9b587fb51285e5aabde2d3f55fc80ea",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_subject",
+      "text": "ficha está conciliada?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "1432844b424bdbad454bf0cf402d93d0d20f9bc199dd7562bcf08798610ec1ca",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s2"
+            ],
+            "negative": false
+          },
+          "id": "56508de5c6eb52978409522f3fcb6fea81b50c7ccdc9420a820065f1eeb715e1",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_object",
+      "text": "Ficha Ágata está em arquivo?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "51379ea9c341eaa64f37f140789a9600cd40634ee9a535e7839c210e706c37bf",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "58b3d03abf074c77141f7f9954dfeed4b561d285d399159fd10b5479db6405bf",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_both",
+      "text": "ficha está em arquivo?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s2",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s2",
+            "registros_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "c5ea444b42c288285f505f2ce11ba4c2b3bb94ed9c10d48d8876ffdc0674751e",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "1054d2b2e2cbcb22ade47642f4a0ec7ee138a83604879ad3385b0804b6860f03",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s2",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "b0019bb0affaab6bc4f50348f280e8c892b958889b813fa6e8fffb312360ee41",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s2",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "e2da552493c7519b1ac1e132096b8cac72e71314fa419dd48f1e562890090cca",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_unary_relation",
+      "text": "Ficha Ágata está regular?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "ready",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "ready",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "8974f214b8d6e0c145571e6e27241f7bad4cea0433c11b454befda6bcc898ab8",
+          "status": "conflict",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": false
+          },
+          "id": "006f1c7cc8ae0cfaafaada7ebc2ae0fe208b4261ca0e3155b4799f0383781431",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_binary_relation",
+      "text": "Ficha Ágata consta em Arquivo Azul?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "1ffca47eb840936fe9d547046c124795e19f913ede0ee4ed52e3f77db6275d17",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "715ef3267b835f82291f4b4a6fc1f9fd84ff0805c58445af20b5c2709049d47f",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_combined",
+      "text": "ficha consta em arquivo?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s1",
+            "registros_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s2",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "sent",
+          "terms": [
+            "registros_s2",
+            "registros_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s1",
+            "registros_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s2",
+            "registros_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stored",
+          "terms": [
+            "registros_s2",
+            "registros_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "eabd922667be334f8f06385e531dfc39388fcd248d06b2c2fcd25def7ba4b786",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s1",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "025c4085617ce6d271768d780b0cb1a940852218eb6c33792fbca19d17579d5a",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s2",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "c9aaeccf34b0fff99d5a7169cf1b61af9625b070ef1c9f76de35a65b8328a9fe",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "sent",
+            "terms": [
+              "registros_s2",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "d624c2a7b382ba397582ade75f1edaa3b6411a4017b6b0203b46426199e68077",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "61bd44a21c137f2c55d9e3b2e885d4d16b8c0bff7d8d01c29f18e69b64d31568",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s1",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "d14928a28c7ab08215bfbe151bb5bc9f85c095cd393988e39808cbbea76d3b72",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s2",
+              "registros_o1"
+            ],
+            "negative": false
+          },
+          "id": "12044203dde32b49575995fba0972956283804b351642c4bff6ed5b4ff4c8552",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stored",
+            "terms": [
+              "registros_s2",
+              "registros_o2"
+            ],
+            "negative": false
+          },
+          "id": "eeb2ecf0c4d8d2f4945a2436360a1546388cf1e5bf259a40b693d83368671bd6",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "ambiguous_negative",
+      "text": "ficha não está regular?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "ready",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "ready",
+          "terms": [
+            "registros_s2"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s1"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "reconciled",
+          "terms": [
+            "registros_s2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "ready",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": true
+          },
+          "id": "7aaaaeae9fc4bdbc991a6567ae35102d46a04b170b4960cd8aa04a27830527b6",
+          "status": "conflict",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "ready",
+            "terms": [
+              "registros_s2"
+            ],
+            "negative": true
+          },
+          "id": "7f7f8713e5bb8ad741d82aec28ca8d0466185d2304587a2972c886b801152f0d",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s1"
+            ],
+            "negative": true
+          },
+          "id": "fffad3a801e01f3c92d9071ea9277210845b9057d41cbe70b613f90c683bafb6",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reconciled",
+            "terms": [
+              "registros_s2"
+            ],
+            "negative": true
+          },
+          "id": "5af7d0942fe6087e3f1f5600f9afa220b646487f01610cac19cd835ccb81559a",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "registros",
+      "case": "unknown_entity",
+      "text": "Entidade Exterior está conciliada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "unknown_relation",
+      "text": "Ficha Ágata conhece Arquivo Azul?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "wrong_subject_type",
+      "text": "Arquivo Azul está em Arquivo Verde?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "wrong_object_type",
+      "text": "Ficha Ágata está em Ficha Íris?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "missing_object",
+      "text": "Ficha Ágata está em?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "extra_object",
+      "text": "Ficha Ágata está conciliada Arquivo Azul?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "statement",
+      "text": "Ficha Ágata está conciliada.",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "missing_punctuation",
+      "text": "Ficha Ágata está conciliada",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "why_question",
+      "text": "Por que Ficha Ágata está conciliada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "double_negation",
+      "text": "Ficha Ágata não não está conciliada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "unsupported_coordination",
+      "text": "Ficha Ágata está conciliada e está pronta?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "missing_negation_accent",
+      "text": "Ficha Ágata nao está conciliada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "extra_clause",
+      "text": "Ficha Ágata está conciliada?; Ficha Íris está pronta?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "wrong_prefix_punctuation",
+      "text": "É verdade que Ficha Ágata está conciliada.",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "request_no_punctuation",
+      "text": "Verifique se Ficha Ágata está conciliada",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "registros",
+      "case": "accent_removed",
+      "text": "Ficha Agata está conciliada?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "unary",
+      "text": "Peça Âmbar está separável?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "3359ee5001385c9238f5d2aa61c1ad7e9b46c3b2d08c4e4ef8c27b0483c3153f",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "negative_unary",
+      "text": "Peça Beta não está separável?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s2"
+            ],
+            "negative": true
+          },
+          "id": "609b79c444219afe7a5d8f064a46e47ec6cffd123771f1012f37c80f081cb105",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "derived_conflict",
+      "text": "Peça Âmbar está expedível?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "dispatchable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "dispatchable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "d5b0d464de75d4e24b0a4142933913c857c5c3ddba919339cfa12bb505bba08d",
+          "status": "conflict",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "recognized_unknown",
+      "text": "Peça Nova está separável?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s3"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s3"
+            ],
+            "negative": false
+          },
+          "id": "8ae13d7717827d7cf322acfb6e8d3a96c635aa47cdb7764c1401b65a4358f524",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "binary",
+      "text": "Peça Âmbar tem estoque em Depósito Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "ae5a77aa80f021fb99303e7e0afe2b9831deb9e6b409380665b2104a5c9bab94",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "negative_binary",
+      "text": "Peça Âmbar não tem estoque em Depósito Verde?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o2"
+            ],
+            "negative": true
+          },
+          "id": "bcc2ac8ccae7f5ac7eb5abe9d2dddfe324f555e39a772f25f787970136aa8b12",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "binary_second",
+      "text": "Peça Beta está reservada em Depósito Verde?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "15816fc801a09dadf20149c5b5e54887e2895f318d0e07533f1aba846841b535",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "question_prefix",
+      "text": "É verdade que Peça Âmbar tem estoque em Depósito Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "d92de76087cf923c4678d28f2cec79d8f4fe8a35038f20feb68e04caa9016ff0",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "request_prefix",
+      "text": "Verifique se Peça Âmbar não está separável.",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": true
+          },
+          "id": "2fd24516e084fe432cacedcd54eb9bc3f24b186d77b4902e4bedc20bb4475189",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "confirm_prefix",
+      "text": "Confirme se Peça Âmbar está reservada em Depósito Azul?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "55a2df43b4c55b0730aa19b4855babdd50885427897a348fdb02a2c3c3a193c9",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "unicode_case_whitespace",
+      "text": "  PEÇA ÂMBAR   ESTÁ SEPARÁVEL ?  ",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "3359ee5001385c9238f5d2aa61c1ad7e9b46c3b2d08c4e4ef8c27b0483c3153f",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "typed_homonym_binary",
+      "text": "central tem estoque em central?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "5b02a770fa33aabbe0750056dc6f40d74ccb95726cd2699754e41decd95b30f5",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "typed_homonym_unary",
+      "text": "central está separável?",
+      "expected_status": "unique",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "unique",
+      "reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "1a0c73208867e6d8fa60c69cfe2e82587e1da097aad631a7897546e809e1f1b4",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_subject",
+      "text": "peça está separável?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "fc89aa2baa64626f0c0e05153dd1391ed6161d1a24c7860e1367f348066c73d0",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s2"
+            ],
+            "negative": false
+          },
+          "id": "4d7eab7b69ec02295f350e3b45021ea0b9c9304bd488a4257fec5c8dac558154",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_object",
+      "text": "Peça Âmbar tem estoque em depósito?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "096989a2fd0aece8915c3ed6cbeb7b19c69d21e6c7eef3c87ad7138beb222a59",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "0913e3d7300e264be0dc95de47347876b8f3485bbc267c303c2c09794cb697f6",
+          "status": "refuted",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_both",
+      "text": "peça tem estoque em depósito?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "71245c9e107e3a375866cc72024357a4b0d01781e27c738f5cdeb283790dfe40",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "c014448c30b56340f8bf85384aea7920bb296d8f40ed23c6d47495e0b73156c2",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "6386dcee44eda1301c0f27c8c17f4901742bc85c54cb8fb2d404f1b201aa1868",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "bc1c774c964785049f7fda02325df786e7e6544f02f48af8a55e0a8e05e65f82",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_unary_relation",
+      "text": "Peça Âmbar está disponível?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "dispatchable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "dispatchable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "ab20db8d3433777b2e8cfb24be1a935d29577cdd3e845af41d1889e8589a7b8e",
+          "status": "conflict",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": false
+          },
+          "id": "6128e63b5209eeda01cdf7d2ba9c88d0d221a1d566c17c2ca8874d06d3351594",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_binary_relation",
+      "text": "Peça Âmbar consta em Depósito Azul?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "14721bf92f1b5065b7a10c0da3f03241a96ebdca2b0b397e47e446a2fcd76f5d",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "3ed32ca620f9113e05b2e3303633b1f87e2723ef45e4bb65abeebfca9c009697",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_combined",
+      "text": "peça consta em depósito?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "reserved_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s1",
+            "inventario_o2"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o1"
+          ],
+          "negative": false
+        },
+        {
+          "predicate": "stock_at",
+          "terms": [
+            "inventario_s2",
+            "inventario_o2"
+          ],
+          "negative": false
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "ff7bc7d7905a052f5dec7eb4a2f8ca1d944a2ed166dc3385dfcb1d96a428037e",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "621d14d2f7a2dd71740d30ffc2bb5b4f64c09c35deacd1f44fdca08dbeee3582",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "bf97ae252d72427704cbc03abf78e4c120591fa6862d5fd31317b80717d99572",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "reserved_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "ebe7f724b215ea07c0d6b5cb34787cffff159c921375828065d4dffbbe706961",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "88f048a89d0697b75402676844b18b0130cd623189e6e036763651c5816ab3af",
+          "status": "supported",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s1",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "3dc121a3bd47c48ca820cc7154d642a962d80e3236f0c2a1354d4e3ffab34f39",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o1"
+            ],
+            "negative": false
+          },
+          "id": "0e9eea8268956974c2a17a52f8e34bfb0dff9a868f9ead2a68c131fc0bd046b3",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "stock_at",
+            "terms": [
+              "inventario_s2",
+              "inventario_o2"
+            ],
+            "negative": false
+          },
+          "id": "f76b326d2e63a2d4d81de67e27212ccce377d45c5c802999bb1754052c4e0a38",
+          "status": "unknown",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "ambiguous_negative",
+      "text": "peça não está disponível?",
+      "expected_status": "ambiguous",
+      "expected": [
+        {
+          "predicate": "dispatchable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "dispatchable",
+          "terms": [
+            "inventario_s2"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s1"
+          ],
+          "negative": true
+        },
+        {
+          "predicate": "separable",
+          "terms": [
+            "inventario_s2"
+          ],
+          "negative": true
+        }
+      ],
+      "actual_status": "ambiguous",
+      "reason": "multiple_logical_queries",
+      "exact": true,
+      "confirmed": [
+        {
+          "query": {
+            "predicate": "dispatchable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": true
+          },
+          "id": "2ff550dcfd69baa606566f381891979975e7a92ef4763c73de2d8111ec5eebe3",
+          "status": "conflict",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "dispatchable",
+            "terms": [
+              "inventario_s2"
+            ],
+            "negative": true
+          },
+          "id": "f5380ca37e8958d449616f3199c68e14be5f9db55c6181397c7edfa567d52c00",
+          "status": "unknown",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s1"
+            ],
+            "negative": true
+          },
+          "id": "fe8203da5d5db5434733289f01865812c9380ddac04d6308584f763173b66f91",
+          "status": "refuted",
+          "correct": true
+        },
+        {
+          "query": {
+            "predicate": "separable",
+            "terms": [
+              "inventario_s2"
+            ],
+            "negative": true
+          },
+          "id": "86fca6f98f4aa34973df0ceb50d77b8b5bc519d3d220857a7b7bac78c4df2150",
+          "status": "supported",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "inventario",
+      "case": "unknown_entity",
+      "text": "Entidade Exterior está separável?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "unknown_relation",
+      "text": "Peça Âmbar conhece Depósito Azul?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "wrong_subject_type",
+      "text": "Depósito Azul tem estoque em Depósito Verde?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "wrong_object_type",
+      "text": "Peça Âmbar tem estoque em Peça Beta?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "missing_object",
+      "text": "Peça Âmbar tem estoque em?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "extra_object",
+      "text": "Peça Âmbar está separável Depósito Azul?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "statement",
+      "text": "Peça Âmbar está separável.",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "missing_punctuation",
+      "text": "Peça Âmbar está separável",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "why_question",
+      "text": "Por que Peça Âmbar está separável?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "double_negation",
+      "text": "Peça Âmbar não não está separável?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "unsupported_coordination",
+      "text": "Peça Âmbar está separável e está expedível?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "missing_negation_accent",
+      "text": "Peça Âmbar nao está separável?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "extra_clause",
+      "text": "Peça Âmbar está separável?; Peça Beta está expedível?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "wrong_prefix_punctuation",
+      "text": "É verdade que Peça Âmbar está separável.",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "request_no_punctuation",
+      "text": "Verifique se Peça Âmbar está separável",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "unsupported_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "inventario",
+      "case": "accent_removed",
+      "text": "Peca Ambar está separável?",
+      "expected_status": "unsupported",
+      "expected": [],
+      "actual_status": "unsupported",
+      "reason": "no_complete_lexical_match",
+      "exact": true,
+      "confirmed": []
+    }
+  ],
+  "cli_cases": [
+    {
+      "case": "interpret_unique",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "interpret_relation_ambiguity",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "unsupported_wh_question",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "unique_preview_no_base_access",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "ambiguous_preview_no_base_access",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "confirmed_conflict",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "confirmed_ambiguous_negative",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "changed_text_rejects_id",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "unsupported_no_execution",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "confirmed_budget_abstention",
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "passed": true
+    },
+    {
+      "case": "confirmed_own_checkpoint",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "recognized_unknown_not_parse_failure",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "changed_lexicon_rejects_id",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "arity_mismatch_with_base",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "bad_lexicon",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "passed": true
+    }
+  ]
+}

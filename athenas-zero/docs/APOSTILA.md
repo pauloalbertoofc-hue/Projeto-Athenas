@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.0 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.1 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.0 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.1 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -40,6 +40,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Laboratório 0.0.9 — Integração neuro-simbólica e revisão fundamentada](#laboratório-009--integração-neuro-simbólica-e-revisão-fundamentada)
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
 - [Laboratório 0.1.0 — Protótipo, certificados e engenharia de verificação](#laboratório-010--protótipo-certificados-e-engenharia-de-verificação)
+- [Laboratório 0.1.1 — Interpretação de português controlado](#laboratório-011--interpretação-de-português-controlado)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
 - [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
 
@@ -3198,6 +3199,168 @@ O Git guarda cada versão do código, documentação e evidência. A noção de 
 *Resposta:* os enunciados devem ser convertidos a representação formal sem assumir entidades, sentidos e sinais; medir exatidão de interpretação em entradas inéditas e ambíguas; confirmar interpretações incertas e abster-se quando fora de domínio. A validade da lógica estruturada não demonstra a validade da tradução de frases livres.
 
 **Ponte para 0.1.1:** a primeira fase Zero consolidou matemática, aprendizado neural próprio, representação linguística, atenção, lógica, integração e protótipo auditado. O próximo objetivo proposto é construir um intérprete de português controlado, mantendo a representação explícita e permitindo confirmação de ambiguidades. Athenas continuará evoluindo a partir de engenharia e evidência em vez de criar a aparência de compreensão geral.
+
+---
+
+## Laboratório 0.1.1 — Interpretação de português controlado
+
+**Objetivo formativo:** construir uma interface de semântica formal entre texto e lógica e compreender seus limites. Arquivos: [interpretador](../src/athenas_zero/portuguese.py), [integração CLI](../src/athenas_zero/cli.py), [avaliação E-011](../experiments/evaluate_portuguese.py), [manual](OPERACAO.md).
+
+### 1. A distinção entre uma sequência de palavras e uma proposição
+
+Quando dizemos “Ana Lúcia tem acesso a Sala Azul?”, não entregamos ao computador a proposição em forma lógica. Entregamos caracteres. Para chegar à proposição, precisamos identificar um referente para o sujeito, um significado para a relação e outro referente para o objeto. O enunciado não demonstra que Ana possui acesso: formula uma questão cuja resposta depende de evidências.
+
+Distinga três problemas: (i) identificar qual consulta o usuário quis formular; (ii) determinar se a base fornece evidências para a consulta; (iii) expressar o resultado. Não use a fluência da etapa (iii) como evidência de sucesso na (i) ou na (ii). Um sistema capaz de interpretar perfeitamente uma pergunta mas incapaz de encontrar evidências deve poder declarar desconhecimento. Um sistema incapaz de interpretar sequer deve adivinhar a proposição.
+
+No protótipo construímos uma linguagem controlada, uma sublinguagem do português natural cuja semântica é declarada em código e dados. Não tentamos aprender um analisador neural neste experimento. Tampouco utilizamos um modelo existente. Uma abordagem simbólica é um compromisso metodológico: oferecer referência verificável para futuras comparações com modelos treinados.
+
+### 2. Gramática formal: sintaxe e léxico
+
+Uma gramática descreve sequências admitidas. A notação EBNF a seguir é um esquema da gramática efetivamente implementada; as categorias SUJEITO, RELAÇÃO e OBJETO correspondem a aliases declarados no léxico, e a restrição de aridade é semântica.
+
+~~~text
+mensagem ::= pergunta | pedido
+pergunta ::= ["é verdade que"] proposicao "?"
+pedido ::= ("verifique se" | "confirme se") proposicao ("." | "?")
+proposicao ::= sujeito ["não"] relacao_unaria
+             | sujeito ["não"] relacao_binaria objeto
+~~~
+
+Antes da análise, normalizam-se Unicode NFC, caixa por casefold e espaços entre tokens. A normalização NFC reúne sequências canonicamente equivalentes (por exemplo, uma vogal seguida por marca combinante e sua versão pré-composta). Não se removem acentos: “não” e “nao” não são intercambiáveis pelo nosso contrato. Palavras podem incluir hífen e apóstrofo internos; outras pontuações internas são recusadas. O limite de caracteres é aplicado antes da normalização. A pontuação final é obrigatória, e prefixos e o token “não” recebem tratamento reservado.
+
+Não há vocabulário universal implícito. Uma declaração de entidade contém uma constante, os tipos associados e uma lista de aliases. Uma declaração de relação contém um predicado, aridade 1 ou 2, aliases, e tipos opcionais exigidos do sujeito e do objeto. No léxico de demonstração, “nó central” denota tanto B quanto C. A coincidência é intencional: nosso problema não é reconhecer uma expressão isolada, mas determinar todos os denotados admissíveis.
+
+### 3. Semântica composicional e conjuntos de candidatos
+
+Seja A(s) o conjunto de constantes cujos aliases correspondem integralmente à sequência s, e R(r) o conjunto de predicados cujos aliases correspondem a r. Seja t uma sequência de tokens após o prefixo. Enumeramos as decomposições completas em sujeito s, relação r e, quando necessária, objeto o, com sinal explícito n.
+
+Para a aridade dois, o conjunto de candidatos de uma segmentação é
+
+\[
+C_{s,r,o,n}=\{(p,x,y,n): x\in A(s),\,p\in R(r),\,y\in A(o),\,T_p(x,y)\}.
+\]
+
+Aqui T representa a condição de aridade e pertinência dos tipos declarados. Para aridade um, retiramos y e a condição de objeto. O conjunto total C(t) é a união dos conjuntos de todas as segmentações admissíveis. C é um conjunto de literais assinados, não de caminhos de análise. Duas decomposições que produzam o mesmo literal são uma única interpretação lógica; duas que produzam predicados diferentes são interpretações distintas, ainda que a base venha a dar a ambos a mesma resposta.
+
+Consideremos uma expressão com dois sujeitos possíveis, dois predicados possíveis e dois objetos possíveis. Se não existirem outras restrições, há 2·2·2 = 8 combinações. Com tipos incompatíveis, podemos eliminar interpretações. Tipar, entretanto, não significa deduzir: o tipo atribuído ao referente foi declarado no léxico.
+
+Formalizamos a classificação, quando a busca terminou dentro do orçamento:
+
+- C vazio: não foi encontrada análise completa admitida (unsupported).
+- Cardinalidade de C igual a 1: interpretação única (unique).
+- Cardinalidade maior que 1: ambiguidade lógica (ambiguous).
+
+Se o orçamento for excedido, a resposta é unsupported com motivo específico de limite. Não confundimos conjunto vazio de uma busca completa e ausência de resultado por interrupção.
+
+### 4. Algoritmo e completude relativa ao contrato
+
+O objeto ControlledPortuguese preindexa aliases como tuplas de tokens e percorre todos os finais possíveis do sujeito e da relação dentro do máximo de seis tokens por alias. Detecta “não” imediatamente depois do sujeito. Para aridade um, exige resto vazio; para dois, exige que todo o resto corresponda a um alias de objeto. Em cada combinação verifica tipos e agrega o literal assinado ao conjunto. Ordena candidatos por predicado, termos e polaridade, garantindo comportamento determinístico.
+
+**Proposição:** se a entrada satisfaz o contrato, se seus aliases estão no léxico, e se nenhum orçamento for excedido, todo literal obtido por uma decomposição válida é encontrado.
+
+**Justificativa:** toda decomposição tem uma fronteira de sujeito permitida, uma indicação de negação opcional e uma fronteira de relação permitida. Os dois laços incluem essas fronteiras. A consulta aos índices contém precisamente as declarações associadas àqueles aliases. O laço cartesiano considera o par de entidades aplicável (ou o sujeito sozinho). O teste de aridade e tipos o preserva por hipótese. A deduplicação não elimina seu valor lógico. Logo ele pertence ao conjunto final. A proposição não vale para significados não declarados, sintaxe natural arbitrária ou execução interrompida.
+
+**Complexidade:** com m tokens e limite l de tokens por alias, há no máximo l² fronteiras, contra O(m²) sem limite. Se S, R e O forem as multiplicidades máximas de entidades/relações por alias, o trabalho combinatório binário tem limite grosseiro O(l² S R O), além de indexação, normalização, verificações dos termos e ordenação. O índice exige espaço proporcional ao total de aliases e suas representações. Na implementação, l=6, até 4096 combinações são examinadas e no máximo 16 literais distintos são retornados. Se uma 4097ª tentativa ou 17º literal aparecer, não retornamos opções parciais. É possível ter poucas opções válidas e exceder o orçamento por causa de muitas combinações inválidas; a suíte verifica precisamente esse caso.
+
+### 5. Negação, desconhecimento e ausência de interpretação
+
+Em lógica de mundo aberto, não possuir prova de P não equivale a possuir prova de não P. “A não alcança B?” transforma-se em um literal explicitamente negativo. O motor anterior calcula o estado em relação à polaridade solicitada: se há somente prova positiva de reach(A,B), a consulta negativa é refutada; se há provas para ambas, há conflito; se não há nenhuma, é desconhecida. Nenhuma operação de análise de texto cria uma nova evidência.
+
+Considere três saídas distintas:
+
+| Situação | Diagnóstico |
+|---|---|
+| “D alcança A?” tem interpretação única, mas não há prova de nenhuma polaridade | UNKNOWN após confirmação |
+| “Quem alcança A?” exige variável aberta que a gramática não contém | UNSUPPORTED antes de inferir |
+| Consulta válida, mas fecho interrompido por orçamento | ABSTAINED, sem resposta |
+
+Mesmo que todas soem como “não sei”, a distinção importa cientificamente e para a interface de um produto.
+
+### 6. Confirmação e identidade da intenção
+
+Uma interpretação única dentro de uma gramática pode não ser a intenção real. Por isso até consultas únicas exigem confirmação no comando ask. Para cada candidato, calculamos um digest SHA-256 sobre uma serialização JSON canônica contendo versão da gramática, impressão digital do léxico, texto normalizado e literal assinado.
+
+\[
+I = \operatorname{SHA256}(\operatorname{canon}(g,H(L),t,q)).
+\]
+
+O léxico canônico ordena declarações, tipos e aliases e usa JSON com chaves ordenadas; reordenar o arquivo não altera a identidade semântica. Alterar um alias, mesmo que ele não seja usado na frase, muda a impressão digital. Alterar o texto além das equivalências definidas ou o literal assinado também muda a entrada para o hash. Em princípio hashes podem colidir; não se trata de identidade matemática injetiva. Não é assinatura digital, mecanismo de autorização, autenticação, segredo nem prova de verdade. O ID tampouco fixa a versão da base de conhecimento. O propósito aqui é evitar que uma seleção acidental antiga seja aplicada à interpretação modificada no fluxo da interface.
+
+O comando ask calcula a interpretação, mas não abre a base nem carrega o modelo antes de um ID compatível. Depois converte somente o literal selecionado em QueryRequest e executa o motor de inferência já existente. O ranker neural, opcional, continua restrito à escolha de formulações cujo conteúdo semântico é aprovado. Essa ordem é um contrato testado, não uma recomendação de interface meramente estética.
+
+### 7. Laboratório prático
+
+Na pasta do projeto, defina PYTHONPATH=src (PowerShell: $env:PYTHONPATH = "src"). Execute:
+
+~~~bash
+python -m athenas_zero interpret --lexicon examples/diamond/lexicon.json --text "A não alcança nó central?"
+~~~
+
+Observe dois candidatos: ¬reach('A','B') e ¬reach('A','C'); nenhum foi inferido. Agora examine uma pergunta única:
+
+~~~bash
+python -m athenas_zero ask --base examples/diamond/base.json --lexicon examples/diamond/lexicon.json --text "A alcança D?"
+~~~
+
+Copie o ID exibido, repita o mesmo comando, acrescente --confirm ID_COPIADO e substitua o marcador pelo valor real. O resultado é CONFLICT, pois há evidência de ambas as polaridades. Para examinar saída estruturada, use --format json. O envelope mantém execution nulo antes da confirmação, status e razão separados, as opções e o ID selecionado. Use --max-facts 1 no pedido confirmado para observar abstenção por limite.
+
+Experimente também trocar o alias “alcança” por “se conecta a” no mesmo exemplo: ele corresponde tanto a edge quanto a reach. Interpretar como edge(A,D) é diferente de interpretar como reach(A,D), independentemente da resposta factual. O sistema não define a intenção pelo predicado que tiver mais evidências.
+
+### 8. Avaliação de conjuntos: por que acurácia de uma opção é insuficiente
+
+Para cada entrada i, declaramos o conjunto esperado E_i e observamos C_i. A métrica primária é
+
+\[
+M=\frac1N\sum_{i=1}^N \mathbf 1[C_i=E_i].
+\]
+
+Se um sistema retornar apenas uma das duas interpretações esperadas, poderá aparentar precisão perfeita em uma métrica que examine apenas os candidatos retornados, mas sua cobertura de significados estará incompleta. A igualdade de conjuntos penaliza tanto omissões quanto invenções. Também classificamos unique, ambiguous e unsupported e contamos falsas escolhas únicas em entradas cuja referência não é única.
+
+E-011 construiu três domínios sintéticos (laboratório, registros, inventário), com 36 casos cada. Em cada domínio: 13 únicos, 7 ambíguos e 16 não suportados. O gabarito de interpretação contém literais declarados diretamente, sem invocar o interpretador. Para a inferência, calculamos separadamente os fatos conhecidos e uma consequência de regra de cada cenário, sem pedir ao motor avaliado para produzir os estados esperados. Para cada candidato confirmado, verificamos consulta e estado de evidência.
+
+| Resultado | Observado |
+|---|---:|
+| Conjuntos iguais à referência | 108/108 |
+| Interpretações únicas corretas | 39/39 |
+| Ambiguidades preservadas | 21/21 |
+| Recusas de entradas fora do contrato | 48/48 |
+| Escolha única indevida entre casos não únicos | 0/69 |
+| Consultas e estados corretos após seleção | 111/111 |
+| Subprocessos CLI aceitos | 15/15 |
+| Regressão completa | 392/392 |
+
+Uma política de escolha forçada arbitrária se comprometeria com um significado nos 21 casos ambíguos. Não podemos inferir sua taxa de acerto de intenção: nenhuma intenção humana foi coletada nesses casos. Nesta versão a cobertura de interpretação única é 39/108 ≈ 36,11%, e a fração ambígua é 21/108 ≈ 19,44%; esses números são consequência da composição deliberada da suíte, não estimativas populacionais.
+
+Reproduza com:
+
+~~~bash
+python -m unittest discover -s tests -q
+python experiments/evaluate_portuguese.py
+python experiments/evaluate_portuguese.py --write-report
+~~~
+
+O [relatório E-011](../experiments/results/portuguese_v1.json) armazena casos, conjuntos, identificadores, estados e resultados CLI. Os 38 testes adicionados complementam a regressão anterior de 354. São examinados estabilidade de normalização, colisões de aliases, limites, schema estrito, IDs incompatíveis, negação, múltiplas fronteiras, deduplicação e aridade. Os testes CLI usam uma base inexistente para demonstrar que a prévia não precisa abri-la.
+
+### 9. Crítica metodológica e fronteiras
+
+A gramática e os dados foram elaborados no mesmo projeto; todos os domínios compartilham moldes. Não houve teste cego externo, verificação de intenção humana, aprendizado novo, avaliação representativa de variedades linguísticas ou demonstração de generalização natural. O resultado positivo é uma validação de conformidade com um contrato delimitado, não uma medida de inteligência geral. Os rótulos de tipo são convenções declaradas, não resultados de classificação aprendida.
+
+Comparar esse analisador com um Transformer futuro exigirá especificar os mesmos conjuntos de candidatos, medir recusas corretas, ambiguidades omitidas, custo e generalização para paráfrases não vistas. Um modelo neural poderá atuar como proponente de consultas, desde que exista interface verificável e que suas sugestões não substituam silenciosamente o significado confirmado. Uma hipótese interessante para pesquisa é que a geração neural melhore cobertura sem reduzir a qualidade das recusas. A hipótese ainda não foi testada.
+
+### 10. Exercícios resolvidos
+
+1. **Cardinalidade.** Três referentes de sujeito, dois predicados binários, quatro objetos; todos compatíveis. Quantas combinações? **Resposta:** 3·2·4=24. Se todos gerarem literais diferentes, a implementação recusa ao exceder 16; não mostra os primeiros 16 como lista completa.
+2. **Tipos.** Dois referentes de “central”, um pessoa e outro sala. A relação exige pessoa a sala. Qual o conjunto para “central tem acesso a central?” **Resposta:** um par compatível, pessoa→sala. A compatibilidade depende da declaração, não de inferência factual.
+3. **Polos.** Há prova de P e não de ¬P. Qual o estado de ¬P? **Resposta:** REFUTED em relação à consulta negativa. Não devemos transformar a pergunta em P esquecendo o sinal.
+4. **Deduplicação.** “a b c d” admite [a][b c][d] e [a b][c][d]. Ambas produzem p(a,d). Quantos candidatos? **Resposta:** um, porque o literal assinado, e não o caminho sintático, é a unidade de identidade.
+5. **Informação.** Duas interpretações levam a UNKNOWN. A ambiguidade desaparece? **Resposta:** não. Estados coincidentes não tornam perguntas diferentes equivalentes.
+6. **Confirmação.** Reordenar os aliases no JSON invalida o ID? E acrescentar um alias? **Resposta:** a ordenação canônica preserva o ID no primeiro caso. O segundo altera a representação do léxico e, portanto, exige confirmação nova.
+7. **Avaliação.** E={p(a),q(a)} e C={p(a)}. Qual a precisão por candidato, cobertura e igualdade exata? **Resposta:** precisão 1/1, cobertura 1/2, igualdade 0. Assim uma métrica isolada pode ocultar a omissão.
+8. **Orçamento.** Todas as primeiras 4096 combinações são incompatíveis e resta uma combinação possível. Pode declarar “nenhum significado existente”? **Resposta:** não; indica limite atingido, sem retorno parcial.
+9. **Fronteira operacional.** Um ID é confirmado, mas os fatos foram modificados desde a prévia. O hash garante a mesma resposta factual? **Resposta:** não. Ele vincula a interpretação, não a base. Para garantir reprodutibilidade entre execuções seria necessário vincular uma versão imutável ou digest verificável da base.
+10. **Projeto.** Por que “A alcança B e C?” não foi implementado como duas consultas implicitamente? **Resposta:** a coordenação requer regras de escopo, referência e significado; uma lista de duas perguntas não é automaticamente a proposição lógica P∧Q. Devemos especificar o contrato e testar antes de ampliá-lo.
+
+**Ponte para 0.1.2:** projetar representação de pedidos compostos e contexto referencial explícito. Investigar conjuntamente o tratamento de múltiplas consultas, a explosão combinatória e o efeito de negação/coordenação. A linha de modelos treinados próprios permanece em desenvolvimento científico e não será confundida com a presente gramática.
 
 ---
 

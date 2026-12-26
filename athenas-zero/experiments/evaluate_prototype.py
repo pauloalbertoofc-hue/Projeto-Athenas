@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from athenas_zero import (AthenasEngine, Fact, InferenceLimits, KnowledgeBase, Literal, ProofStep, QueryRequest, Rule,
+from athenas_zero import (__version__, AthenasEngine, Fact, InferenceLimits, KnowledgeBase, Literal, ProofStep, QueryRequest, Rule,
                           RunStatus, TruthStatus, Variable, Draft, grounded_draft, review_draft,
                           verify_certificate)
 from athenas_zero.protocol import request_to_object,draft_to_object
@@ -140,7 +140,7 @@ def cli_acceptance():
     def check(name,r,expected,condition):
         out.append({"case":name,"exit_code":r.returncode,"expected_exit_code":expected,
                     "passed":r.returncode==expected and bool(condition)})
-    r=run("--version"); check("version",r,0,r.stdout.strip()=="0.1.0")
+    r=run("--version"); check("version",r,0,r.stdout.strip()==__version__)
     r=run("demo","--alternative","--no-repair","--format","json")
     j=json.loads(r.stdout);check("demo_alternate",r,0,j["status"]=="verified" and not j["revised"] and j["initial_review"]["approved"])
     r=run(*base,"--candidate",example/"candidate.json","--no-repair")

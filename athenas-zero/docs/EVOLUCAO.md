@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.0 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo operacional de pesquisa 0.1.0, CLI local, protocolo JSON e verificação genérica de certificados de prova  
+**Edição:** 2.1 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.1, português controlado, confirmação explícita, CLI, protocolo JSON e certificados de prova  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.1.0):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005) e na integração delimitada de E-009: 144/240 estados corretos por recuperação direta versus 240/240 por inferência e fluxo integrado, em grafos sintéticos inéditos. H-05 recebe suporte exploratório: 384/384 rascunhos corrompidos detectados e reparados, 0/48 alertas em rascunhos canônicos corretos; um teste adicional com prova alternativa válida revelou falso alerta da exigência canônica. E-010 estendeu H-04/H-05 a três famílias inéditas de regras sintéticas: 240/240 estados, 48/48 candidatos adulterados rejeitados e reparados, e 6/6 provas alternativas válidas aceitas sem reparo (6/6 falsos alertas no modo canônico anterior). A aceitação de 174 certificados mediu conformidade por verificador de regras separado do encadeamento. A seleção neural de frases não melhora nem decide a exatidão factual, verificada por regras; H-06 permanece não testada. Nenhuma conclusão generalista decorre desses experimentos.
+**Estado das hipóteses (0.1.1):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005) e na integração delimitada de E-009: 144/240 estados corretos por recuperação direta versus 240/240 por inferência e fluxo integrado, em grafos sintéticos inéditos. H-05 recebe suporte exploratório: 384/384 rascunhos corrompidos detectados e reparados, 0/48 alertas em rascunhos canônicos corretos; um teste adicional com prova alternativa válida revelou falso alerta da exigência canônica. E-010 estendeu H-04/H-05 a três famílias inéditas de regras sintéticas: 240/240 estados, 48/48 candidatos adulterados rejeitados e reparados, e 6/6 provas alternativas válidas aceitas sem reparo (6/6 falsos alertas no modo canônico anterior). A aceitação de 174 certificados mediu conformidade por verificador de regras separado do encadeamento. A seleção neural de frases não melhora nem decide a exatidão factual, verificada por regras; H-06 permanece não testada. E-011 acrescenta uma investigação de interface semântica simbólica: 108/108 conjuntos de interpretações corretos em três léxicos sintéticos, incluindo 21 ambiguidades, e 111/111 estados corretos após confirmação de cada candidato. Apoia a integração H-04 sob uma gramática explicitamente definida; não constitui evidência adicional de generalização neural H-03, nem testa H-06. Nenhuma conclusão generalista decorre desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -81,6 +81,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Concluído: dois modelos próprios de 9.345 parâmetros, 274 testes, resultado negativo da atenção aprendida frente aos controles |
 | 0.0.9 | Integração experimental | Tarefas delimitadas, interfaces entre módulos, comparação por ablação e revisão de riscos | Concluído: 311 testes; 240 consultas de teste, 384 defeitos injetados e revisados; limitação de provas alternativas registrada |
 | 0.1.0 | Protótipo de pesquisa | Conjunto de capacidades demonstradas, relatório reproduzível e limites explícitos; não equivale a uma IA generalista | Concluído: CLI e protocolo JSON, verificador de certificados, 354 testes, aceitação E-010 |
+| 0.1.1 | Interpretação de português controlado | Conjuntos completos de consultas assinadas, resolução explícita e confirmação antes da inferência | Concluído: 392 testes, E-011 108/108 casos e 15/15 cenários CLI |
+| 0.1.2 (proposto) | Composição de consultas e contexto explícito | Definir semântica de composição, detectar ambiguidades, avaliar falhas e fronteiras | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -173,13 +175,20 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Definir suíte de aceitação inédita com tarefas além dos grafos; relatar cobertura, falhas e custo.
 - [x] Preservar a fronteira entre protótipo de pesquisa e assistente generalista; elaborar plano posterior para compreensão de linguagem, crítica aprendida e corpus autorizado mais amplo.
 
-### Próxima fase proposta: 0.1.1 — Interpretação controlada de linguagem
+### Trabalho realizado: 0.1.1 — Interpretação controlada de linguagem
 
-- [ ] Definir uma gramática de português controlado para converter enunciados delimitados a literais/consultas, sem inferir entidades ou regras ocultas.
-- [ ] Projetar resolução explícita de ambiguidade e política de confirmação/abstenção antes da inferência.
-- [ ] Avaliar interpretação em tarefas inéditas com rótulos independentes; medir cobertura, exatidão, falsos aceites e custo.
-- [ ] Preservar o protocolo estruturado como referência e interface estável de auditoria.
-- [ ] Manter a investigação de tokenização/atenção/corpus autorizado mais amplo e crítica aprendida como linhas adicionais, com novos testes e múltiplas sementes.
+- [x] Implementar léxico explícito versionado e gramática de português controlado para literais ground assinados, unários ou binários, sem pressupor fatos.
+- [x] Enumerar as interpretações completas dentro dos limites, deduplicar semanticamente e preservar ambiguidades entre entidades, relações e segmentações.
+- [x] Exigir confirmação explícita de um identificador vinculado ao texto normalizado, léxico e literal antes de abrir a base ou carregar o ranker; preservar a interface estruturada de referência.
+- [x] Avaliar três famílias sintéticas: 108 casos com conjuntos esperados declarados, 111 candidatos confirmados e 15 subprocessos CLI. Executar regressão integral: 392 testes.
+- [x] Documentar a diferença entre falha de interpretação, ausência de evidência, conflito e falha operacional.
+
+### Próxima fase proposta: 0.1.2 — Composição de consultas e contexto explícito
+
+- [ ] Especificar como representar pedidos com mais de uma consulta sem confundir um conjunto de perguntas com conjunção lógica; avaliar semântica de negação e ambiguidades combinatórias.
+- [ ] Investigar contexto referencial explícito e auditável, sem introduzir resolução implícita de pronomes ou persistência oculta.
+- [ ] Manter a investigação paralela em corpus autorizado, crítica aprendida, tokenização e atenção com novas sementes e conjuntos externos aos moldes atuais.
+- [ ] Preservar os módulos de inferência e verificação, limitar a explosão combinatória e avaliar regressões.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -253,6 +262,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-036 | 25/12/2026 | Modo geral por padrão no orquestrador; modo canônico explicitamente reservado ao replay de E-009 | Corrigir falso alerta sem reescrever os resultados históricos | Implementada em 0.1.0 |
 | D-037 | 25/12/2026 | CLI local via módulo Python, JSON schema 1 estrito, códigos de saída 0/2/3, limites e manual | Protótipo reproduzível sem dependências de execução, servidor ou APIs externas | Implementada em 0.1.0 |
 | D-038 | 25/12/2026 | Aceitação em três famílias de regras, oráculo booleano independente, provas alternativas e subprocessos CLI | Testar generalidade além dos grafos e a interface efetivamente executada | Implementada em 0.1.0 |
+| D-039 | 25/12/2026 | Gramática finita, léxico e restrições de tipos declarados; preservar acentos e negação | Separar interpretação de inferência e evitar invenção de entidades | Implementada em 0.1.1 |
+| D-040 | 25/12/2026 | Enumerar todos os candidatos sem escolha implícita; recusar se exceder orçamento | Evitar transformar lista parcial em certeza | Implementada em 0.1.1 |
+| D-041 | 25/12/2026 | ID de confirmação SHA-256 vinculado a gramática, léxico, entrada normalizada e literal, antes de leitura da base | Impedir seleção acidental incompatível, sem alegar autenticação | Implementada em 0.1.1 |
+| D-042 | 25/12/2026 | Avaliar conjuntos exatos e estados por candidato confirmado, além de cenário CLI sem base disponível | Medir interpretação e execução separadamente; comparar com escolha forçada | Implementada em 0.1.1 |
 
 ### 7.2 Diário de atualizações
 
@@ -269,6 +282,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.8 | Transformer causal próprio, atenção uniforme retreinada, gradientes analíticos, normalização e diagnósticos | 274 testes; 304 verificações de gradiente; 240 comparações de prefixo do checkpoint; atenção aprendida CE teste 1,558418 vs. uniforme 1,003771 e MLP 1,028011 | Integração experimental, crítica e pesquisa complementar de atenção |
 | 25/12/2026 | 0.0.9 | Orquestrador, consultas estruturadas, revisão, reparo, abstenção, ranker neural de formulações | 311 testes; 240/240 estados de teste, 384/384 defeitos detectados e reparados; uma prova alternativa válida reprovada (E-009) | Protótipo 0.1.0 |
 | 25/12/2026 | 0.1.0 | Verificador genérico, CLI e protocolo JSON, manual e aceitação além dos grafos | 354 testes, 240/240 estados, 174/174 certificados, 6/6 alternativas aceitas sem reparo, 10/10 cenários CLI (E-010) | Interpretação controlada 0.1.1 |
+| 25/12/2026 | 0.1.1 | Português controlado, léxico tipado, conjuntos de interpretações, confirmação antes da consulta | 392 testes, E-011: 108/108 conjuntos exatos, 111/111 estados confirmados, 15/15 cenários CLI | Composição e contexto explícito 0.1.2 (proposta) |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -701,6 +715,44 @@ O modo canônico alertou nos 6/6 candidatos alternativos; o geral aceitou 6/6 ma
 
 ---
 
+### 7.2.11 Experimento E-011 — Interpretação controlada e confirmação
+
+**Pergunta:** é possível ligar uma interface linguística controlada a consultas auditáveis sem confundir declaração de intenção, escolha de significado e verificação factual?
+
+**Artefatos:** [portuguese.py](../src/athenas_zero/portuguese.py), [cli.py](../src/athenas_zero/cli.py), [léxico de exemplo](../examples/diamond/lexicon.json), [testes](../tests/test_portuguese.py), [experimento](../experiments/evaluate_portuguese.py), [relatório individual](../experiments/results/portuguese_v1.json).
+
+**Método:** três domínios sintéticos (laboratório, registros e inventário); 36 entradas por domínio, rotuladas por conjuntos de literais assinados declarados separadamente do algoritmo. Cada domínio contém 13 casos únicos, 7 ambíguos e 16 fora do contrato. Para a validação factual, o oráculo de referência é uma lista fechada de fatos assinados acrescida de uma consequência explicitamente calculada; não utiliza o motor inferencial para produzir o gabarito. Medimos ainda 15 cenários CLI reais, incluindo caminhos de base inexistente na prévia, mudança de texto e léxico, negação, limite de inferência e aridade incompatível. Controles de regressão mantêm E-010 e E-009 segundo seus contratos históricos.
+
+| Indicador | Resultado |
+|---|---:|
+| Conjuntos completos de literais corretos | 108/108 |
+| Únicos corretos | 39/39 |
+| Ambiguidades detectadas | 21/21 |
+| Entradas não suportadas recusadas | 48/48 |
+| Interpretação única indevida em não únicos | 0/69 |
+| Candidatos confirmados, com consulta e estado corretos | 111/111 |
+| Cenários CLI | 15/15 |
+| Suíte integral de regressão | 392/392 |
+
+**Controle de escolha forçada:** uma política que selecionasse o primeiro literal em cada conjunto não vazio decidiria unilateralmente os 21 casos ambíguos. Não se mede a taxa de intenção acertada, pois não dispomos de uma escolha humana nesses casos. O nosso sistema exige confirmação inclusive nos 39 casos únicos.
+
+**Limites e análise:** o léxico é manual; não houve treinamento novo. Os dados compartilham estruturas construídas para a gramática e não constituem amostra aleatória ou teste cego de português natural. Tipos restringem o espaço de busca, não representam verdades inferidas. Recusar por limite ou incompatibilidade não prova impossibilidade semântica. O hash de confirmação não autentica usuário, não vincula versão da base e não autoriza efeitos externos. A base continua potencialmente incompleta ou incorreta. Não há correção ortográfica, pronomes, coordenadas sintáticas compostas ou perguntas abertas.
+
+**Reprodução:**
+
+```bash
+cd athenas-zero
+export PYTHONPATH=src
+python -m unittest discover -s tests -q
+python experiments/evaluate_portuguese.py
+# Regenerar somente o relatório da etapa
+python experiments/evaluate_portuguese.py --write-report
+```
+
+**Decisão:** aceitar 0.1.1 no escopo de interpretação declarativa delimitada. Próximo experimento proposto: composição de consultas e contexto explícito; a investigação de linguagem aprendida segue em paralelo, sem atribuir a este interpretador capacidades de um LLM.
+
+---
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -735,7 +787,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.0, incluindo interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.1.1, incluindo interpretador, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -764,6 +816,7 @@ athenas-zero/
       integration.py
       certificate.py
       protocol.py
+      portuguese.py
       demo.py
       cli.py
       __main__.py
@@ -780,6 +833,7 @@ athenas-zero/
     test_transformer.py
     test_integration.py
     test_prototype.py
+    test_portuguese.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -792,15 +846,18 @@ athenas-zero/
     train_transformer.py
     evaluate_integration.py
     evaluate_prototype.py
+    evaluate_portuguese.py
     results/
       integration_v1.json
       prototype_v1.json
+      portuguese_v1.json
   examples/
     diamond/
       base.json
       request.json
       candidate.json
       certificate.json
+      lexicon.json
   data/
     synthetic_pt_v1/
       manifest.json

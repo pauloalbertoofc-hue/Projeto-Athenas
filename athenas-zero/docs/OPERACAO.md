@@ -1,6 +1,6 @@
-# Athenas Zero 0.1.0 — Manual de operação local
+# Athenas Zero 0.1.1 — Manual de operação local
 
-O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Não interpreta perguntas livres em português e não verifica a verdade das fontes no mundo.
+O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
 ## 1. Obter e executar
 
@@ -37,6 +37,8 @@ Use `python3` se o seu ambiente chamar o interpretador dessa forma. Nenhuma inst
 | `python -m athenas_zero demo --alternative --no-repair` | Verifica uma prova alternativa válida, sem repará-la |
 | `python -m athenas_zero query --base ... --request ...` | Executa consulta em arquivos JSON, saída JSON por padrão |
 | `python -m athenas_zero verify-proof --base ... --certificate ...` | Verifica um certificado de uma polaridade |
+| `python -m athenas_zero interpret --lexicon ... --text ...` | Exibe consultas possíveis sem inferir |
+| `python -m athenas_zero ask --base ... --lexicon ... --text ...` | Prévia; execute com `--confirm ID` para selecionar uma consulta |
 | `python -m athenas_zero --help` | Mostra opções disponíveis |
 
 A flag `--format text` habilita apresentação para leitura em query; `--format json` produz protocolo de integração. Para ativar o ranker treinado da Athenas, acrescente:
@@ -115,7 +117,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.0"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.1"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -132,9 +134,10 @@ Rascunhos não verificados não são retornados como respostas. O verificador de
 
 | Código | Interpretação |
 |---:|---|
-| 0 | Resposta verificada ou certificado válido |
+| 0 | Resposta verificada, certificado válido ou interpretação única (interpret) |
 | 2 | Sintaxe/entrada inválida, arquivo não acessível ou checkpoint incompatível; diagnóstico em stderr |
-| 3 | Abstenção (query/demo) ou certificado inválido (verify-proof) |
+| 3 | Abstenção (query/demo/ask confirmado) ou certificado inválido (verify-proof) |
+| 4 | Interpretação não única/não suportada, confirmação ausente ou incompatível; nenhuma inferência |
 
 Para capturar o retorno: Bash `echo $?`; PowerShell `$LASTEXITCODE`. Não trate qualquer saída textual como confirmação: use os códigos e campos de status.
 
@@ -155,17 +158,63 @@ Na pasta `athenas-zero` com PYTHONPATH definido:
 ~~~bash
 python -m unittest discover -s tests -q
 python experiments/evaluate_prototype.py
+python experiments/evaluate_portuguese.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
+# Regenerar o relatório E-011
+python experiments/evaluate_portuguese.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
 
-## 7. Capacidade e fronteiras
+## 7. Interpretação controlada e confirmação
+
+Use o [léxico de exemplo](../examples/diamond/lexicon.json).
+
+~~~bash
+python -m athenas_zero interpret --lexicon examples/diamond/lexicon.json --text "A não alcança nó central?"
+python -m athenas_zero ask --base examples/diamond/base.json --lexicon examples/diamond/lexicon.json --text "A alcança D?"
+~~~
+
+A primeira frase tem duas interpretações assinadas: negação de reach(A,B) ou reach(A,C). A segunda possui apenas reach(A,D), mas mesmo assim exige confirmação. Copie o ID completo de 64 dígitos hexadecimais e repita:
+
+~~~bash
+python -m athenas_zero ask --base examples/diamond/base.json --lexicon examples/diamond/lexicon.json --text "A alcança D?" --confirm ID_COPIADO
+~~~
+
+Substitua ID_COPIADO pelo valor exibido, sem alterar o texto ou léxico. O estado de evidência é CONFLICT nesta base. A ausência de evidência para D alcança A? é UNKNOWN após confirmação; já uma entidade sem alias produz interpretação unsupported antes da inferência. Não são o mesmo diagnóstico.
+
+### Léxico JSON (schema 1)
+
+~~~json
+{
+  "schema": 1,
+  "entities": [
+    {"constant": "ana", "types": ["pessoa"], "aliases": ["Ana Lúcia", "Ana"]},
+    {"constant": "sala-a", "types": ["sala"], "aliases": ["Sala Azul"]}
+  ],
+  "relations": [
+    {"predicate": "access", "arity": 2, "aliases": ["tem acesso a"], "subject_type": "pessoa", "object_type": "sala"},
+    {"predicate": "ready", "arity": 1, "aliases": ["está pronta"], "subject_type": "pessoa", "object_type": null}
+  ]
+}
+~~~
+
+Cada constante e predicado aparece uma única vez; aliases podem coincidir entre declarações. Os tipos são identificadores definidos no léxico; null significa ausência de restrição naquela posição. Predicados unários exigem object_type null. A aridade de predicados conhecidos na base deve coincidir. O léxico não acrescenta fatos à base nem prova que uma entidade possui propriedade.
+
+Gramática: sujeito, opcionalmente NÃO, relação e, se a relação for binária, objeto. Termine com ?. Prefixo opcional É verdade que em perguntas. Também aceita Verifique se ou Confirme se com ponto ou interrogação. Acentos são preservados (NFC), diferenças de maiúsculas/minúsculas e espaços normalizadas. Não há correção automática de palavras, pronomes, quantificadores, consultas múltiplas, perguntas abertas ou coordenação. Os prefixos e a negação têm tratamento reservado.
+
+Limites: 512 caracteres, 32 tokens, 6 tokens por alias, 16 aliases por declaração, 256 entidades, 128 predicados, 16 candidatos distintos, 4096 combinações examinadas. Exceder o orçamento de interpretação não retorna lista parcial.
+
+Com --format json, o envelope contém schema, version, interpretation (status, reason, normalized, lexicon_sha256, candidates), confirmation, selected_id e execution. Antes da confirmação, execution é null. Os estados de interpretação são unique, ambiguous e unsupported; confirmation pode ser null (interpret), confirmation_required, clarification_required, unavailable, confirmation_mismatch ou confirmed. O ID vincula a versão da gramática, léxico canônico, texto normalizado e literal assinado; não é assinatura digital, autenticação, autorização ou compromisso com uma versão da base. Não armazena sessão. A confirmação não valida a veracidade de fatos. O comando interpret não lê a base. Mesmo ask só abre a base após confirmação compatível.
+
+O [relatório E-011](../experiments/results/portuguese_v1.json) apresenta os casos individuais e estados observados.
+
+## 8. Capacidade e fronteiras
 
 - Entrada estruturada e raciocínio finito, com prova/fonte e tratamento de conflitos.
 - Verificação de certificados de regras assinadas, substituições e dependências, inclusive derivações alternativas.
-- Sem interpretação de perguntas livres ou verificação de fatos externos; não usa modelos existentes, serviços de IA ou retrieval na internet.
+- Interpretação de gramática controlada com léxico explícito; sem perguntas livres ou verificação de fatos externos; não usa modelos existentes, serviços de IA ou retrieval na internet.
 - Não há aplicação web, servidor público, autenticação, conversação livre, processo autônomo ou execução de comandos fornecidos em textos. A interface desta edição é CLI local.
 - Não é recomendável usar este protótipo como única autoridade em decisões reais críticas. A lógica é relativa à base, que pode estar incorreta ou incompleta.
 
