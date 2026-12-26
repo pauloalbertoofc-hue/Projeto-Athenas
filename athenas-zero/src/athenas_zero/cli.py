@@ -11,6 +11,7 @@ from .certificate import verify_certificate
 from .composition import PortugueseComposition, ReferenceContext, batch_to_object
 from .semantic import SemanticMLP, propose
 from .robust_semantic import SelectiveSemanticModel
+from .semantic_critic import SemanticReview
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -97,6 +98,11 @@ def parser():
     proposal.add_argument("--subject",required=True);proposal.add_argument("--phrase",required=True)
     proposal.add_argument("--object",dest="object_")
     proposal.add_argument("--negative",action="store_true",help="Polaridade explícita da consulta")
+    review=subs.add_parser("review-proposal",help="Avaliar proposta com crítico próprio; sem execução")
+    review.add_argument("--lexicon",required=True);review.add_argument("--proposer",required=True)
+    review.add_argument("--critic",required=True)
+    review.add_argument("--subject",required=True);review.add_argument("--phrase",required=True)
+    review.add_argument("--object",dest="object_");review.add_argument("--negative",action="store_true")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -193,6 +199,13 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="review-proposal":
+            lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
+            proposer=SelectiveSemanticModel.from_object(parse_json(read_bounded(args.proposer)))
+            critic=SemanticReview.from_object(parse_json(read_bounded(args.critic)))
+            result=critic.review(proposer,lexicon,args.subject,args.phrase,args.object_,negative=args.negative)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="proposed" else 4
         if args.command=="propose":
             lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
             obj=parse_json(read_bounded(args.checkpoint))

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.4 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.5 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -3989,6 +3989,157 @@ Na próxima edição, propomos desenvolver um verificador condicionado ao par (e
 **Ponte para 0.1.5:** testar crítica semântica independente e representação de sequência; criar novo protocolo de generalização e recusa com grupos inéditos. O resultado negativo de agora é conhecimento científico útil: demonstrou a distância entre desempenho de validação e confiabilidade efetiva.
 
 ---
+
+## Laboratório 0.1.5 — Memória recorrente, crítica multirrótulo e a ciência da recusa
+
+### 1. Problema e compromisso científico
+
+Na etapa anterior, o proponente tratava a expressão como um conjunto de features ampliado por bigramas. Identificar ordem por feições locais não garante compreensão de eventos. Considere "bloqueou depois liberou o acesso" e "liberou depois bloqueou o acesso". As palavras são as mesmas, mas o estado terminal difere. Uma abordagem adequada precisaria respeitar a direção da composição, reconhecer o escopo temporal e distinguir declaração de um evento de afirmação sobre o estado presente. A RNN investigada aqui fornece um canal de ordem, mas não implementa uma semântica temporal explícita.
+
+O objetivo é testar se uma segunda rede nossa pode revisar o conjunto de predicados sugerido pela primeira. Essa rede possui seus próprios pesos, arquitetura recorrente e trajetória de otimização; compartilha rótulos e parte do treino com o proponente. Logo, independência arquitetônica não implica independência probabilística. Tampouco a compatibilidade entre frase e predicado prova o fato correspondente.
+
+### 2. Da expressão ao espaço de estados
+
+Se a expressão possui \(T\) tokens, para cada token \(t\) construímos um vetor esparso \(x_t\in\mathbb R^D\). São ativas a feature de palavra e as de trigramas de caracteres delimitados por início e fim, quando conhecidas no vocabulário de treino. Cada entrada ativa recebe \(1/\sqrt{m_t}\), em que \(m_t\) é o número de features ativas; se não há nenhuma, o vetor é zero. Essa normalização resulta em norma euclidiana unitária para qualquer token reconhecido, independentemente do número de suas features.
+
+Sejam \(D=1046\), \(H=10\), \(K=4\) predicados. A inicialização de pesos é própria, aleatória de Glorot, com semente definida. O estado inicial \(h_0=0\). A RNN (recurrent neural network) compartilha as mesmas matrizes em todos os instantes:
+
+\[
+a_t=Wx_t+Uh_{t-1}+b,\qquad h_t=\tanh(a_t)
+\]
+
+com \(W\in\mathbb R^{H\times D}\), \(U\in\mathbb R^{H\times H}\), \(b\in\mathbb R^H\). Os estados não são declarações de verdade; são vetores de ativação cuja utilidade deve ser medida. Ao contrário de uma soma comutativa de tokens, \(h_t\) depende do estado anterior e permite uma função não comutativa da sequência.
+
+Uma leitura usa o último estado e a média de todos os estados. Defina:
+
+\[
+\bar h=T^{-1}\sum_{t=1}^{T}h_t,\qquad r=[h_T;\bar h]\in\mathbb R^{2H},\qquad z=Vr+c.
+\]
+
+A matriz de leitura \(V\in\mathbb R^{K\times 2H}\), o viés \(c\in\mathbb R^K\). Para cada etiqueta, \(p_j=\sigma(z_j)\) é um score. A saída não é softmax: múltiplas etiquetas podem estar corretas. Aritmética de parâmetros: \(HD+H^2+H+K(2H+1)=10460+100+10+84=10654\). O modelo lexicalmente ordenado e o modelo de ordem original têm exatamente a mesma dimensão, vocabulário e inicialização por semente.
+
+### 3. Perda estável e máscara de aridade
+
+A expressão e os slots externos definem um conjunto \(A\) de etiquetas admissíveis pela aridade. Para \(j\in A\), o alvo \(y_j\in\{0,1\}\) indica se a etiqueta faz parte do gabarito. Labels incompatíveis com a aridade não entram na perda. O alvo vazio significa que nenhum predicado da tarefa representa a expressão naquela aridade; não significa que um fato seja falso.
+
+\[
+L=\frac1{|A|}\sum_{j\in A}\left[\max(z_j,0)-y_j z_j+\log(1+e^{-|z_j|})\right].
+\]
+
+Trata-se da forma numericamente estável da BCE, evitando computar logaritmo de zero mesmo quando sigmoid satura. Derivando:
+
+\[
+\delta_j^z=\begin{cases}(\sigma(z_j)-y_j)/|A|,&j\in A,\\0,&j\not\in A.\end{cases}
+\]
+
+O gradiente da cabeça de saída é \(\nabla_V L=\delta^z r^\top\), \(\nabla_c L=\delta^z\). A derivada de \(r\) é \(g_r=V^\top\delta^z=[g_\mathrm{last};g_\mathrm{mean}]\). Repare que a média distribui uma contribuição de \(g_\mathrm{mean}/T\) a cada estado.
+
+### 4. Retropropagação através do tempo — BPTT
+
+A técnica não constitui um novo algoritmo de otimização: é a regra da cadeia aplicada a um grafo desenrolado no tempo. Para cada \(t\), a derivada em relação à pré-ativação \(a_t\) recebe três fontes: o instante seguinte pela matriz \(U\), a média de estados, e a leitura final quando \(t=T\). Como \(\tanh'(a_t)=1-h_t^2\) elemento a elemento:
+
+\[
+d_{T+1}=0,\quad d_t=\left(U^\top d_{t+1}+\frac{g_\mathrm{mean}}{T}+\mathbf 1_{\{t=T\}}g_\mathrm{last}\right)\odot(1-h_t^2).
+\]
+
+Em seguida acumulamos cada contribuição para parâmetros compartilhados:
+
+\[
+\nabla_W L=\sum_t d_t x_t^\top,\quad \nabla_U L=\sum_t d_t h_{t-1}^\top,\quad\nabla_b L=\sum_t d_t.
+\]
+
+Como \(x_t\) é esparso, apenas colunas ativas de \(W\) precisam ser atualizadas naquele instante. O gradiente de \(U\) usa o estado anterior, não o atual. Essa distinção é crucial: trocar \(h_{t-1}\) por \(h_t\) viola o grafo computacional. No código, `_gradient` percorre os estados de trás para frente, acumulando gradientes esparsos e densos. `critic_loss_gradient` permite verificar analiticamente cada entrada por diferenças centrais \((L(\theta_i+\epsilon)-L(\theta_i-\epsilon))/(2\epsilon)\), com \(\epsilon=10^{-5}\) no teste.
+
+**Gradientes explosivos e evanescentes.** Repetir a multiplicação por \(U^\top\operatorname{diag}(1-h_t^2)\) pode amplificar ou atenuar sinais. O clipping global limita a norma do gradiente antes do SGD:
+
+\[
+g'=g\min(1,C/\|g\|_2),\quad \theta\leftarrow\theta-\eta g',\quad C=5,\quad \eta=0.1.
+\]
+
+Se \(g=0\), não há atualização. Clipping não resolve o desaparecimento de gradientes. A arquitetura pequena com pooling é uma escolha de engenharia para investigar a sequência, não a alegação de que memória longa foi resolvida.
+
+### 5. Experimento controlado e quatro papéis de dados
+
+Se dois modelos recebem exatamente os mesmos tokens alfabeticamente ordenados, qualquer permutação desses tokens tem a mesma entrada; um classificador determinístico não pode acertar dois alvos diferentes em um par com colisão. O controle lexical preserva multiplicidades, ao contrário de um saco binário, mas destrói a ordem original. As redes têm os mesmos 10.654 parâmetros e as mesmas seeds 17, 29, 43; somente a ordem de leitura muda. A comparação v2 congelado é uma referência operacional, não uma ablação de igual capacidade (seus pesos e features são diferentes).
+
+1. Treino: os 168 exemplos históricos de treino e 64 inéditos (232). Vocabulário e pesos.
+2. Validação: 40 exemplos novos; selecionar a época com menor BCE e a melhor semente/ordem, sem olhar calibração e teste.
+3. Calibração: 56 exemplos novos; fixar a faixa seletiva sobre os scores dos pesos selecionados, minimizando erros sob restrições e maximizando acertos suportados.
+4. Teste: 76 exemplos novos, 44 grupos, 32 pares e seis ambiguidades completas no gabarito. Avaliar uma única vez a regra pré-selecionada. Depois de visto, não usar como teste cego em novas gerações.
+
+A rede foi treinada por 35 épocas para cada combinação, no máximo. A melhor configuração pela BCE de validação foi ordem original, semente 17, época 6, BCE 0,523762; a melhor lexical, semente 43, época 6, BCE 0,556719. Essa diferença não estabelece significância nem superioridade no teste. Uma validação pequena pode selecionar um modelo instável. Na calibração, o escolhido preservou só duas propostas corretas (2/28 suportadas), nenhuma errada, com faixa [0,10; 0,80). A outra rede preservou somente uma correta. O número de aceites é o denominador relevante para o risco.
+
+### 6. A álgebra da revisão: detecção e falso alarme
+
+Seja \(P\) o conjunto de etiquetas escolhido pelo proponente, \(C\) o conjunto selecionado pela faixa do crítico. Definimos:
+
+\[
+R(P,C)=\begin{cases}P,& P=C\ne\varnothing,\\\varnothing,&\text{caso contrário.}\end{cases}
+\]
+
+Scores no meio da faixa recusam o conjunto completo. O proponente vazio nunca pode ser resgatado pela crítica, e o crítico não adiciona/substitui uma etiqueta. O conjunto retornado é sempre subconjunto do original e, se não vazio, exatamente igual. Logo, na tarefa de conjuntos exatos suportados, o número de propostas corretas preservadas é no máximo o número de propostas originalmente corretas. Este é um limite estrutural: o operador pode melhorar a precisão condicional rejeitando erros, mas não criar novos acertos de casos suportados. Uma etapa futura de revisão com correção seria outra hipótese e exigiria seu próprio contrato.
+
+Ser crítico significa ter uma boa taxa de *deteção* de falhas e uma baixa taxa de falso alarme, não simplesmente discordar. Defina \(n_w\) propostas incorretas originalmente aceitas, \(n_c\) propostas corretas, \(r_w,r_c\) seus respectivos números recusados. A taxa de detecção de falhas é \(r_w/n_w\), a taxa de falso alarme \(r_c/n_c\). O risco residual, se houver aceites, é:
+
+\[
+\mathrm{risco}=\frac{n_w-r_w}{n_w+n_c-r_w-r_c}.
+\]
+
+Na ausência de aceites, o risco é indefinido, não zero. A cobertura é o número de aceites dividido pelo total de casos. O protocolo guarda separadamente falsos aceites fora do contrato, suporte exato e ambiguidades completas.
+
+### 7. O resultado negativo que devemos compreender
+
+| Critério (teste) | Proponente v2 | Revisão escolhida |
+|---|---:|---:|
+| Conjuntos exatos de 76 | 45 | 38 |
+| Suportados exatos de 38 | 22 | 0 |
+| Falsos aceites OOD de 38 | 15 | 0 |
+| Propostas aceitas | 41 | 1 |
+| Aceites errados | 19 | 1 |
+| Risco condicional | 46,34% | 100% |
+| Pares contrastivos ambos exatos | 6/32 | 0/32 |
+| Colisões ambos exatos | 0/8 | 0/8 |
+| Ambiguidade integral | 3/6 | 0/6 |
+
+O filtro detectou 18/19 propostas erradas (94,74%); mas rejeitou 22/22 corretas (100% de falso alarme). A calibração sem erros entre dois aceites não se transferiu ao teste. Entre os 38 casos OOD não houve falso aceite, porém apenas um caso foi aceito no total e estava errado. Recusar tudo teria acertado os 38 alvos vazios e errado todos os suportados: o mesmo número bruto de acertos da revisão, sem a utilidade desejada. Não usar acurácia sozinha para avaliar sistemas seletivos. A rede lexical vencedora de sua modalidade preservou uma proposta correta e uma errada (risco 50%), também acima da meta. A ablação de ordem original não demonstra compreensão de eventos em nenhum dos oito pares de colisão.
+
+### 8. Bootstrap por grupo e a armadilha da confiança
+
+Não reamostramos frases isoladamente: cada par tem membros dependentes, logo uma unidade deve conter todo o grupo. Sorteiam-se 44 grupos com reposição, 1.000 vezes, recalculam-se as métricas e tomam-se percentis 2,5 e 97,5. O procedimento preserva a dependência interna, mas não corrige o caráter sintético da amostra, o tamanho pequeno ou a seleção prévia de modelos.
+
+A cobertura do proponente teve intervalo empírico de 41,33% a 67,11%; para o crítico, 0% a 4,17%. O risco da revisão foi indefinido em 385 réplicas; as 615 restantes deram 100%. O intervalo degenerado não significa que o risco real seja conhecido com certeza: todas as réplicas informativas reutilizam a mesma aceitação errada. Analogamente, zero falsos aceites OOD nas réplicas não implica risco futuro nulo. Uma amostra representativa nova e números maiores de aceites são necessários para sustentar garantias.
+
+### 9. Código, fronteiras, auditoria e decisão
+
+- `semantic_critic.py`: construção do vocabulário, forward, BPTT, treinamento, formato de checkpoint e decisão de conjunto integral.
+- `experiments/train_semantic_critic.py`: corpus, seleção, grade de calibração, comparação, bootstrap e teste real de CLI.
+- `data/semantic_pt_v3/corpus.json`: gabaritos sintéticos, splits e grupos.
+- `models/semantic_pt_v3/recurrent_critic_v3.json`: pesos e política selecionados; SHA-256 canônico do proponente inteiro (pesos e política).
+- `experiments/results/semantic_critic_v3.json`: todas as sementes, métricas por caso e limiar, partições, contratos e hashes.
+
+A chamada `review-proposal` retorna JSON de sugestão não verificada, scores e motivo da recusa; grounding incompleto faz recusar o conjunto. A revisão não lê uma base de fatos, não emite ID de confirmação nem autoriza ação. O fluxo existente permanece inalterado. A impressão digital vincula o checkpoint a uma versão do proponente, mas não autentica a fonte do arquivo nem certifica o modelo.
+
+~~~bash
+export PYTHONPATH=src
+python -m unittest discover -s tests
+python experiments/train_semantic_critic.py
+python -m athenas_zero review-proposal \
+  --lexicon examples/semantic/lexicon.json \
+  --proposer models/semantic_pt_v2/selective_relation_v2.json \
+  --critic models/semantic_pt_v3/recurrent_critic_v3.json \
+  --subject 'Ana Lúcia' --phrase 'tem acesso a' --object 'Sala Azul'
+~~~
+
+516 testes aprovados, 9/9 cenários CLI, reprodução integral. Os testes unitários confirmam cálculo e contratos; os testes experimentais mostram que a estratégia não generalizou. Não se deve promover o filtro a componente padrão. Ciência não é o esforço de fazer a hipótese sobreviver ao gabarito, mas de descobrir sob quais condições ela falha.
+
+### 10. Exercícios resolvidos e preparação da etapa seguinte
+
+1. **Dimensões.** Com \(D=100,H=8,K=4\), quantos parâmetros há? Resposta: \(800+64+8+68=940\). Aumentar o tamanho do vocabulário de 100 para 200 acrescenta \(800\), mantendo o resto.
+2. **Máscara.** Duas etiquetas aridade 2 têm scores 0,8 e 0,3, alvo (1,0); uma terceira aridade 1 tem score 0,99. Gradiente em logits? Resposta: \((-0,1,0,15,0)\). A terceira é excluída do denominador.
+3. **Recusa.** Se P={a,b}, scores (a=0,9,b=0,7), low=0,2, high=0,8? Resposta: conjunto vazio, pois b está na banda de incerteza; aceitar apenas a destruiria a interpretação ambígua.
+4. **Trade-off.** Um proponente acerta 20 e erra 10 aceites. O crítico rejeita nove erros e dois acertos. Qual o risco? Resposta: \(1/(18+1)=5,26\%\), detecção 90%, falso alarme 10%. Se rejeitar os 20 acertos, além dos mesmos nove erros, risco 100%. A mesma detecção de erros pode produzir resultados radicalmente diferentes.
+5. **Ablação.** Por que ordenar palavras antes de treinar é controle útil? Resposta: iguala orçamento e dimensionalidade, preservando conteúdo lexical mas retirando a ordem. Não prova que qualquer ganho decorra exclusivamente de semântica temporal: o modelo ainda pode aprender correlação lexical espúria.
+6. **Projeto.** Como modelar “revogou e depois restabeleceu”? Proponha um estado com valores ativo, inativo e desconhecido, e transições cuja aplicação em sequência respeite efeitos dos eventos. Não converta passado automaticamente em presente; trate incerteza, escopo e estado inicial. Compare com a RNN em pares inéditos e justifique cada estado. A versão 0.1.6 deve investigar esta representação, não assumir que ela seja solução universal.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

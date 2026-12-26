@@ -23,6 +23,8 @@ from .composition import (BatchInterpretation, BatchReason, ClauseDiagnostic, Po
 from .semantic import (SemanticLabel, SemanticSample, SemanticMLP, feature_keys, propose,
                        sample_loss_and_gradient, train_semantic)
 from .robust_semantic import RejectBand, SelectiveSemanticModel
+from .semantic_critic import (RecurrentCritic, SemanticReview, critic_loss_gradient, critic_vocabulary,
+                              proposer_fingerprint, review_labels, train_critic)
 from .losses import Loss
 from .network import (
     DenseLayer, DenseNetwork, LayerGradient, LayerTrace, NetworkExample,
@@ -33,8 +35,10 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 __all__ = [
+    "RecurrentCritic", "SemanticReview", "critic_loss_gradient", "critic_vocabulary",
+    "proposer_fingerprint", "review_labels", "train_critic",
     "RejectBand", "SelectiveSemanticModel",
     "SemanticLabel", "SemanticSample", "SemanticMLP", "feature_keys", "propose",
     "sample_loss_and_gradient", "train_semantic",

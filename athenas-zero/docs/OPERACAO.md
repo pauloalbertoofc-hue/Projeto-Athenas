@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.4 — Manual de operação local
+# Athenas Zero 0.1.5 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.4"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.5"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -165,6 +165,7 @@ python experiments/evaluate_portuguese.py
 python experiments/evaluate_composition.py
 python experiments/train_semantic.py
 python experiments/train_robust_semantic.py
+python experiments/train_semantic_critic.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
@@ -175,6 +176,7 @@ python experiments/evaluate_composition.py --write-report
 python experiments/train_semantic.py --write-report
 # Regenerar exclusivamente checkpoint e relatório v2
 python experiments/train_robust_semantic.py --write-report
+python experiments/train_semantic_critic.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -311,3 +313,15 @@ O modelo experimental fornecido usa low=high=0,50 (modo ordered, semente 43). Fo
 - Não é recomendável usar este protótipo como única autoridade em decisões reais críticas. A lógica é relativa à base, que pode estar incorreta ou incompleta.
 
 Consulte a [apostila](APOSTILA.md) e o [registro de evolução](EVOLUCAO.md) para fundamentos, limitações e próximos experimentos.
+
+## 11. Crítico recorrente opcional (0.1.5)
+
+~~~bash
+python -m athenas_zero review-proposal --lexicon examples/semantic/lexicon.json --proposer models/semantic_pt_v2/selective_relation_v2.json --critic models/semantic_pt_v3/recurrent_critic_v3.json --subject 'Ana Lúcia' --phrase 'tem acesso a' --object 'Sala Azul'
+~~~
+
+`--object` define aridade 2; omita-o para aridade 1. `--negative` é sinal explícito, não forneça negação na expressão. O crítico usa seu próprio modelo recorrente e aceita somente o conjunto não vazio exatamente igual ao proponente. Se o grounding estiver incompleto, recusa tudo. Não substitui candidatos, não consulta fatos, não executa ferramentas. O checkpoint da revisão exige o SHA-256 da representação canônica do proponente e contrato de etiquetas correspondente. Alterar pesos ou política do proponente exige nova revisão experimental.
+
+O envelope JSON contém `review.proposer_sha256`, `review.proposed_predicates`, `review.critic_order`, `review.critic_scores`, `review.critic_policy`, `review.status` e `review.reason`. Acordo e grounding retornam 0; abstenção retorna 4 com lista de candidatos vazia; incompatibilidade de checkpoint ou entrada inválida retorna 2. O escopo permanece `unverified_neural_suggestions_only`. Nem o acordo, nem a recusa representam uma decisão sobre a verdade da proposição. Não há ID de confirmação.
+
+**Limitação experimental importante:** E-015 não conseguiu transferir as metas de risco de 10% ao teste. O filtro preservou 0/22 propostas corretas e rejeitou 18/19 erradas; a única proposta preservada estava errada. Não habilite automaticamente, nem substitua `propose`, `ask` ou `query`. Para reprodução, use `python experiments/train_semantic_critic.py` com PYTHONPATH=src; `--write-report` sobrescreve exclusivamente os artefatos v3.

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.4 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.4, contraste semântico e recusa seletiva experimentais com falha de transferência das metas; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.5 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.5, crítico recorrente optativo com falha de transferência e utilidade; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -211,12 +211,21 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Publicar resultado por caso e grades de validação, modelo, corpus e regressão de 494 testes; reprodução do checkpoint e resultados. Resultado negativo: 13/32 falsos aceites e 16/34 propostas incorretas no teste do modelo selecionado. Não promover à execução autônoma.
 - [ ] Confiabilidade de interpretação livre, correferência e calibração probabilística permanecem pendentes. A interpretação simbólica e o motor de verificação continuam separadamente operacionais.
 
-### Próxima fase proposta: 0.1.5 — Verificador semântico e evidência de transferência
+### Trabalho realizado: 0.1.5 — Crítico recorrente e teste de transferência
 
-- [ ] Investigar segundo componente próprio que critique propostas de relação em pares contrastivos, com entradas condicionadas à etiqueta e contexto de mudança de estado; medir capacidade de detectar erros de um proponente sem transformar sua concordância em verdade.
-- [ ] Comparar representação de sequência (p.ex. modelo recorrente próprio pequeno ou embeddings posicionais) com o baseline de bigramas, procurando distinguir reversão, ordem temporal e estado atual.
-- [ ] Preparar corpus de grupos inéditos e maior diversidade linguística; distinguir seleção de arquitetura, calibração da política e teste retido. Retirar E-013/E-014 da condição de teste cego; registrar intervalo de incerteza e tamanho efetivo da amostra.
-- [ ] Manter o contrato de sugestões, confirmação e inferência sem acoplamento automático até haver evidência suficiente. Preservar investigação de H-06 e crítica criativa.
+- [x] Segundo componente próprio de crítica de compatibilidade frase–predicado: RNN tanh, BPTT, entropia cruzada binária multirrótulo com máscara de aridade, clipping global, seis treinamentos do zero (sem modelos externos).
+- [x] Comparação com v2 congelado e ablação de entrada ordenada alfabeticamente versus ordem original, mesma arquitetura, parâmetros, vocabulário, dados, sementes e orçamento.
+- [x] Corpus original de 236 frases, quatro partições por grupos e sem duplicatas normalizadas em relação às anteriores; teste novo com reversões e estado atual. Calibração separada da validação e bootstrap por grupos.
+- [x] Revisão optativa de conjunto integral, vinculada ao hash do proponente, sem gerar novas etiquetas, executar, confirmar ou consultar base.
+- [x] 516 testes, 9/9 CLI, reprodução de pesos e relatório. Metas de transferência **refutadas no teste**: 18/19 propostas erradas rejeitadas, mas também 22/22 corretas; a única aceitação é errada. Não promover o checkpoint a filtro obrigatório.
+- [ ] H-05 semântica não recebe suporte de benefício líquido; H-06 (crítica de produção criativa) ainda não testada. A ordem neural disponível não equivale a compreensão de sequência temporal.
+
+### Próxima fase proposta: 0.1.6 — Composição explícita de eventos e estados
+
+- [ ] Definir contratos semânticos de evento, transição, estado terminal e escopo temporal; investigar baseline composicional determinístico com gramática limitada e saídas de justificativa.
+- [ ] Medir novos pares inéditos com reversão de ordem, revogação, reativação e estado desconhecido; selecionar por validação e calibrar apenas quando aplicável. E-015 torna-se histórico, nunca reutilizado como teste cego.
+- [ ] Fixar critérios que exijam cobertura suportada mínima além de risco e OOD (proposta inicial: >= 50% suportadas exatas, <= 10% de risco e falsos aceites em teste novo); recusa total não equivale a êxito.
+- [ ] Investigar como uma representação composicional pode auxiliar uma rede aprendida sem substituir o objetivo de IA própria por uma lista de frases; preservar o contrato não executável até comprovação.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -306,6 +315,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-052 | 26/12/2026 | Ablação de features ordenadas (bigramas e bordas), mesmas sementes/dados/largura/orçamento e vocabulário por treino | Investigar a perda de ordem sem alegar controle de contagem de parâmetros | Implementada em 0.1.4 |
 | D-053 | 26/12/2026 | Faixa de recusa, limiar simples, política de recusa integral e seleção restrita por risco/cobertura em validação | Medir custo de propostas incompletas e não forçar escolha | Implementada em 0.1.4 |
 | D-054 | 26/12/2026 | Preservar escolha validada e marcar transfer_limits_passed=false; manter isolamento da inferência | Não confundir o sucesso de execução do experimento com aprovação da hipótese | Implementada em 0.1.4 |
+| D-055 | 26/12/2026 | RNN própria tanh, pooling final + média, BCE mascarada e BPTT; proponente v2 congelado | Separar pesos, investigar dependência de ordem, manter arquitetura pequena | Implementada em 0.1.5 |
+| D-056 | 26/12/2026 | Seis redes com mesma contagem de parâmetros, ordem original vs. lexical; quatro partições, bootstrap por grupos | Medir ordem sem confundir dimensão e separar seleção de calibração | Implementada em 0.1.5 |
+| D-057 | 26/12/2026 | Acordo integral condicionado a fingerprint e grounding completo, sem propostas novas ou inferência | Criticar sem inventar nem transformar concordância em prova | Implementada em 0.1.5 |
+| D-058 | 26/12/2026 | Preservar checkpoint de pesquisa mesmo com resultado negativo, não ativá-lo por padrão | Risco 1/1 e perda de todas as propostas corretas inviabilizam promoção | Implementada em 0.1.5 |
 
 ### 7.2 Diário de atualizações
 
@@ -326,6 +339,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.2 | Composição ordenada, contexto explícito, confirmação integral, diagnóstico por cláusula e associação de respostas | 432 testes, E-012: 90/90 conjuntos, 120/120 planos, 270/270 posições, 17/17 CLI | Proposta de interpretação semântica aprendida em 0.1.3 |
 | 26/12/2026 | 0.1.3 | MLP semântica do zero, corpus original por grupos, proposta isolada, comparação e regressão | 461 testes, E-013: 43/54 vs. 33/54 Jaccard, 9/22 falsos aceites, 8/8 CLI | Robustez semântica/recusa 0.1.4 |
 | 26/12/2026 | 0.1.4 | Seis treinos, corpus contrastivo v2, política seletiva e comparação com v1 congelado | 494 testes, E-014: 37/64 conjuntos exatos, 13/32 falsos aceites, risco 16/34; metas não transferiram | Verificador semântico e sequência 0.1.5 |
+| 26/12/2026 | 0.1.5 | Crítico neural recorrente, sequência vs. ordem lexical, validação/calibração/teste separados, abstenção integral | 516 testes, 9/9 CLI; E-015: 18/19 erradas rejeitadas, 22/22 corretas rejeitadas, risco 1/1; falha de generalização | Composição de eventos e estados 0.1.6 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -922,6 +936,51 @@ python experiments/train_robust_semantic.py --write-report
 
 ---
 
+### 7.2.15 Experimento E-015 — Crítico recorrente, ordem e transferência de calibração
+
+**Hipótese:** o crítico próprio, treinado com pesos separados, pode identificar propostas semanticamente incompatíveis e preservar propostas corretas; a ordem original pode oferecer informação que a entrada alfabeticamente ordenada perde. Critério preliminar: risco condicional e falsos aceites OOD <= 10% após calibração, com aceites não vazios; maximizar o número de casos suportados exatos. Concordância não avalia verdade do mundo.
+
+**Materiais e protocolo.** Proponente v2 congelado e associado à revisão por SHA-256 da representação canônica. 168 exemplos históricos exclusivamente de treino + 64 novos = 232; validação 40 (24 grupos); calibração 56 (32 grupos); teste retido 76 (44 grupos, 32 pares; oito colisões de saco de features e seis ambiguidades). Corpus novo 236 linhas, sem duplicatas normalizadas entre históricos e atual. Cada grupo pertence a uma só partição. Autoria sintética, sem amostra populacional. O vocabulário contém 1.046 features aprendidas somente no treino. Seis redes: ordem original ou lexicalmente ordenada, sementes 17/29/43, 10 unidades, 10.654 parâmetros cada; 35 épocas de orçamento, SGD 0,10, clipping de norma 5. Escolher época, semente e ordem por BCE de validação; apenas depois calibrar o melhor de cada ordem em 66 pares de limiares (11 valores) e fallback de recusa total. Não escolher pela precisão do teste.
+
+| Ordem | Semente | Época selecionada | BCE validação |
+|---|---:|---:|---:|
+| Lexical | 17 | 4 | 0,5639 |
+| Lexical | 29 | 2 | 0,5872 |
+| Lexical | 43 | 6 | 0,5567 |
+| Original | 17 | 6 | 0,5238 |
+| Original | 29 | 5 | 0,5406 |
+| Original | 43 | 3 | 0,6013 |
+
+Vencedora global: ordem original, semente 17, época 6. Faixa low=0,10 high=0,80; calibrada com 2/28 suportados exatos e 0/2 aceites incorretos, 0/28 falsos aceites OOD. Alternativa lexical usa semente 43, época 6, faixa 0,05/0,30; 1/28 suportados, risco 0/1 na calibração. Pouquíssimos aceites tornam a estimativa instável.
+
+| Métrica no teste novo | Proponente v2 | Acordo fixo 0,5 (original 17) | Acordo calibrado (original 17) | Acordo calibrado (lexical 43) |
+|---|---:|---:|---:|---:|
+| Conjuntos exatos | 45/76 | 37/76 | 38/76 | 39/76 |
+| Suportados exatos | 22/38 | 6/38 | 0/38 | 1/38 |
+| Falsos aceites OOD | 15/38 | 7/38 | 0/38 | 0/38 |
+| Risco condicional | 19/41 | 10/16 | 1/1 | 1/2 |
+| Pares ambos exatos | 6/32 | 2/32 | 0/32 | 1/32 |
+| Colisões ambos exatos | 0/8 | 0/8 | 0/8 | 0/8 |
+| Ambiguidades completas | 3/6 | 0/6 | 0/6 | 0/6 |
+
+A revisão escolhida eliminou 18/19 erros do proponente e 22/22 acertos. Nenhum rótulo novo, mas sua cobertura caiu de 41/76 para 1/76; risco entre aceitos subiu de 46,34% a 100%. A ablação lexical não autoriza substituir a escolha a posteriori; também falhou o limite de risco. Não houve evidência de domínio temporal a partir dos pares de colisão. O crítico isolado do escolhido, diagnóstico com limiar 0,5, fez apenas 28/76 conjuntos exatos; não é um novo proponente.
+
+**Incerteza:** bootstrap de 1.000 amostras de 44 grupos com reposição, semente 171. Intervalos percentis descritivos de 95%: cobertura v2 41,33%–67,11% vs. revisão 0%–4,17%; risco v2 37,84%–55,81% vs. revisão 100%–100% (somente 615 réplicas com aceite; 385 sem risco definido). OOD v2 25%–56,10% vs. revisão 0%–0%. A degeneração não oferece garantia de segurança: sem observações de erro OOD não há suporte empírico para estimar esse risco futuro. Grupos sintéticos e pequeno n impedem inferência populacional.
+
+**Reprodução e engenharia:** 516 testes (494 anteriores + 22 novos), 9/9 cenários CLI, gradientes de todos os parâmetros da rede pequena comparados por diferenças centrais, igualdade do controle de ordem, máscara de aridade, serialização, rejeição integral e confirmação de fingerprint. Reexecução integral sem escrita reproduziu pesos e relatório (exit 0):
+
+```bash
+export PYTHONPATH=src
+python -m unittest discover -s tests
+python experiments/train_semantic_critic.py
+# Regenera apenas o checkpoint e relatório E-015:
+python experiments/train_semantic_critic.py --write-report
+```
+
+Artefatos: [treino](../experiments/train_semantic_critic.py), [rede](../src/athenas_zero/semantic_critic.py), [corpus](../data/semantic_pt_v3/README.md), [checkpoint](../models/semantic_pt_v3/recurrent_critic_v3.json), [relatório detalhado por semente, grade e caso](../experiments/results/semantic_critic_v3.json).
+
+**Decisão:** concluir a entrega de pesquisa 0.1.5, não aprovar a hipótese de transferência (`transfer_limits_passed=false`). O modelo não é independente estatisticamente: compartilha parte dos mesmos dados e rótulos da rede anterior; a arquitetura e pesos próprios não tornam a conclusão um veredito de verdade. Nenhum acoplamento automático ao caminho de confirmação e prova. A alta recusa não deve ser confundida com boa crítica. Próximo passo: representar eventos e estados explicitamente, avaliar pares novos e acrescentar critério mínimo de utilidade. H-06 continua pendente.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -956,7 +1015,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.4, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.1.5, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -989,6 +1048,7 @@ athenas-zero/
       composition.py
       semantic.py
       robust_semantic.py
+      semantic_critic.py
       demo.py
       cli.py
       __main__.py
@@ -1009,6 +1069,7 @@ athenas-zero/
     test_composition.py
     test_semantic.py
     test_robust_semantic.py
+    test_semantic_critic.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -1025,6 +1086,7 @@ athenas-zero/
     evaluate_composition.py
     train_semantic.py
     train_robust_semantic.py
+    train_semantic_critic.py
     results/
       integration_v1.json
       prototype_v1.json
@@ -1032,6 +1094,7 @@ athenas-zero/
       composition_v1.json
       semantic_v1.json
       robust_semantic_v2.json
+      semantic_critic_v3.json
   examples/
     diamond/
       base.json
@@ -1043,6 +1106,9 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    semantic_pt_v3/
+      corpus.json
+      README.md
     semantic_pt_v2/
       corpus.json
       README.md
@@ -1056,6 +1122,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    semantic_pt_v3/
+      recurrent_critic_v3.json
     semantic_pt_v2/
       selective_relation_v2.json
     semantic_pt_v1/

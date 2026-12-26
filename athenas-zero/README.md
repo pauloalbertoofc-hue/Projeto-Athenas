@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.4 — robustez semântica experimental.** Mantém gramática controlada, composição, confirmação, inferência e verificação. Novo corpus contrastivo, representação de palavras sensível à ordem e política de recusa por faixa de scores, com seis treinamentos próprios. O modelo escolhido na validação não transferiu as metas de risco ao teste; permanece restrito a sugestões não verificadas, sem execução automática.
+**Versão 0.1.5 — crítico recorrente experimental.** Implementa uma RNN própria treinada por BPTT, revisão de conjunto integral vinculada ao proponente v2 congelado, e E-015 com treino, validação, calibração e teste separados. O crítico reduziu falsos aceites fora do contrato, porém perdeu todas as propostas corretas no teste; falhou a transferência de risco e não é promovido a intérprete. Preserva gramática controlada, composição, confirmação, inferência e verificação.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Crítico recorrente E-015](src/athenas_zero/semantic_critic.py) · [corpus v3](data/semantic_pt_v3/README.md) · [checkpoint](models/semantic_pt_v3/recurrent_critic_v3.json) · [relatório](experiments/results/semantic_critic_v3.json)
 - [Política seletiva E-014](src/athenas_zero/robust_semantic.py) · [corpus contrastivo](data/semantic_pt_v2/README.md) · [checkpoint experimental](models/semantic_pt_v2/selective_relation_v2.json) · [relatório](experiments/results/robust_semantic_v2.json)
 - [Proponente semântico](src/athenas_zero/semantic.py) · [corpus E-013](data/semantic_pt_v1/README.md) · [checkpoint](models/semantic_pt_v1/relation_mlp_v1.json) · [relatório](experiments/results/semantic_v1.json)
 - [Composição e contexto explícito](src/athenas_zero/composition.py) · [Relatório E-012](experiments/results/composition_v1.json)
@@ -47,7 +48,9 @@ A prévia de `ask` não executa inferência (código 4). Repita o comando com `-
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
 
-**Experimento 0.1.4:** 494 testes e 8/8 cenários CLI. Novo teste sintético de 64 frases: checkpoint v1 33/64 conjuntos corretos, 21/32 falsos aceites OOD, 22/32 suportados exatos; v2 escolhido pela validação 37/64, 13/32 falsos aceites, 18/32 suportados exatos. O risco entre aceitos foi 16/34 (47,06%), contra 1/19 (5,26%) na validação. **Falhou a transferência das metas de 10%.** Não trocar pelo modelo com melhor teste retrospectivamente; nenhum checkpoint é ativado automaticamente.
+**Experimento 0.1.5:** 516 testes e 9/9 cenários CLI; reprodução integral de E-015. Treino com 232 frases, seis redes de 10.654 parâmetros cada. Teste de 76 expressões: proponente v2 22/38 suportadas exatas, 15/38 falsos aceites fora do contrato, 19/41 risco; revisão 0/38 suportadas exatas, 0/38 falsos aceites, 1/1 risco. Rejeitou 18/19 propostas erradas e 22/22 corretas; zero novos rótulos. **Hipótese de transferência falhou.** Não ativar revisão como filtro obrigatório.
+
+**Experimento histórico 0.1.4:** 494 testes e 8/8 cenários CLI. Novo teste sintético de 64 frases: checkpoint v1 33/64 conjuntos corretos, 21/32 falsos aceites OOD, 22/32 suportados exatos; v2 escolhido pela validação 37/64, 13/32 falsos aceites, 18/32 suportados exatos. O risco entre aceitos foi 16/34 (47,06%), contra 1/19 (5,26%) na validação. **Falhou a transferência das metas de 10%.** Não trocar pelo modelo com melhor teste retrospectivamente; nenhum checkpoint é ativado automaticamente.
 
 **Experimento histórico 0.1.3:** 461 testes aprovados. E-013 (54 frases de teste por famílias): alias exato 22/54, vizinho de Jaccard 33/54, MLP escolhido por validação 43/54 (79,63%). Sementes 17/29/43: 41/44/43 acertos. O modelo selecionado aceitou indevidamente 9/22 casos fora do domínio e preservou 6/8 ambiguidades completas. **Não está apto a decidir consultas sozinho.** A proposta neural não acessa a base e não emite IDs de confirmação; o experimento é investigação, não liberação de interpretação irrestrita.
 
@@ -74,6 +77,7 @@ PYTHONPATH=src python experiments/evaluate_portuguese.py
 PYTHONPATH=src python experiments/evaluate_composition.py
 PYTHONPATH=src python experiments/train_semantic.py
 PYTHONPATH=src python experiments/train_robust_semantic.py
+PYTHONPATH=src python experiments/train_semantic_critic.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -213,3 +217,11 @@ Para reproduzir os resultados: `PYTHONPATH=src python experiments/evaluate_integ
 ## Próxima etapa
 
 Proposta para 0.1.5: investigar um verificador semântico independente e representações de sequência para distinguir estado atual, mudança e reversão; separar validação de arquitetura e calibração de limiares em novos grupos, medir incerteza e transferência antes de ampliar o parsing de frases inteiras. Em paralelo, investigar atenção e crítica aprendida, sem tratar texto gerado como prova. O resultado de E-009 e os checkpoints anteriores são preservados; E-009 reproduz o modo de prova canônica histórico, enquanto o CLI desde 0.1.0 usa revisão geral por padrão.
+
+## Revisão recorrente de propostas (0.1.5)
+
+~~~bash
+python -m athenas_zero review-proposal --lexicon examples/semantic/lexicon.json --proposer models/semantic_pt_v2/selective_relation_v2.json --critic models/semantic_pt_v3/recurrent_critic_v3.json --subject 'Ana Lúcia' --phrase 'tem acesso a' --object 'Sala Azul'
+~~~
+
+A saída conserva o escopo de sugestões não verificadas, acrescentando scores, política, impressão SHA-256 do proponente e motivo da recusa. Não aceita base, não autoriza inferência, nem produz ID de confirmação. O comando retorna 0 quando há acordo integral e grounding, 4 na abstenção e 2 na entrada inválida. O acordo não é prova. Checkpoints anteriores continuam operacionais; a revisão é explicitamente optativa, experimental. O script de reprodução sem argumento compara pesos e relatório existentes; `--write-report` regenera apenas os artefatos v3.
