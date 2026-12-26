@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.2 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** neurônio artificial 0.0.2 validado  
+**Edição:** 1.3 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** primeiro aprendizado supervisionado 0.0.3 validado em regressão sintética  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-Todas as hipóteses estão **não testadas**. Seus critérios deverão ser detalhados antes da coleta definitiva; nenhuma conclusão sobre capacidade geral pode ser inferida apenas desses experimentos.
+**Estado das hipóteses (0.0.3):** H-01 obteve suporte experimental no escopo delimitado de regressão linear com derivadas analíticas explícitas, dados sintéticos e solução de referência (E-003). H-02 a H-06 permanecem não testadas. Os demais critérios deverão ser detalhados antes das respectivas coletas; nenhuma conclusão sobre capacidade generalista pode ser inferida desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo cognitivo do diagrama ainda não está implementado; existem a fundação numérica e um neurônio individual com parâmetros fixos em 0.0.2. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O núcleo cognitivo do diagrama ainda não está implementado; existem a fundação numérica, um neurônio individual e aprendizado supervisionado desse neurônio por descida do gradiente em lote completo (0.0.3). O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -73,7 +73,7 @@ O núcleo cognitivo do diagrama ainda não está implementado; existem a fundaç
 | 0.0.0 | Carta científica e material didático | Documentos no Git; escopo, objetivos e critérios explícitos | Concluído (documental) |
 | 0.0.1 | Núcleo numérico e testes | Vetores, matrizes, operações dimensionais, casos inválidos, tolerância de ponto flutuante; testes executados | Concluído: 44 testes aprovados |
 | 0.0.2 | Neurônio artificial e ativações | Soma ponderada, derivadas, sigmoid estável, ReLU, testes em extremos e exemplos calculados à mão | Concluído: 81 testes e 67 verificações de derivada aprovados |
-| 0.0.3 | Aprendizado por gradiente | Regressão, perda definida, gradiente analítico verificado por diferenças finitas, curvas de erro | Planejado |
+| 0.0.3 | Aprendizado por gradiente | Regressão, perda definida, gradiente analítico verificado por diferenças finitas, curvas de erro | Concluído: 116 testes, 24 verificações de gradiente da perda e H-01 apoiada no experimento delimitado |
 | 0.0.4 | Rede multicamadas própria | Retropropagação, XOR, avaliação em exemplos distintos; pesos iniciados do zero | Planejado |
 | 0.0.5 | Memória e inferência | Fatos com origem, regras, dedução, contradições, recuperação e abstenção quando faltar fundamento | Planejado |
 | 0.0.6 | Representação linguística | Corpus licenciado, divisão de dados, tokenizador próprio, baselines probabilísticos | Planejado |
@@ -102,14 +102,23 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Validar cálculos manuais, valores extremos, precisão aproximada e derivadas por diferenças finitas nos pontos diferenciáveis.
 - [x] Registrar resultados e adicionar o Laboratório 0.0.2 à apostila.
 
-### Próximo trabalho: 0.0.3 — Aprendizado por gradiente
+### Trabalho realizado: 0.0.3 — Aprendizado por gradiente
 
-- [ ] Implementar perdas quadráticas e derivadas da perda em relação à previsão.
-- [ ] Compor essas derivadas com as sensibilidades do neurônio pela regra da cadeia.
-- [ ] Implementar atualização simultânea de parâmetros com taxa de aprendizado explícita.
-- [ ] Demonstrar regressão em dados sintéticos com solução analítica conhecida (H-01); medir perda inicial, final e em pontos não utilizados no treino.
-- [ ] Comparar com solução analítica; verificar gradientes da perda com diferenças finitas e registrar condições de convergência e falhas.
-- [ ] Atualizar os dois documentos com explicação, resultados e próximos desafios.
+- [x] Implementar perdas quadráticas e derivadas da perda em relação à previsão.
+- [x] Compor essas derivadas com as sensibilidades do neurônio pela regra da cadeia.
+- [x] Implementar atualização simultânea de parâmetros com taxa de aprendizado explícita.
+- [x] Demonstrar regressão em dados sintéticos exatos e ruidosos com referência analítica; medir perda e testar pontos não utilizados no treino.
+- [x] Comparar com mínimos quadrados, verificar gradientes por diferenças finitas e observar divergência em taxa excessiva.
+- [x] Atualizar os dois documentos com resultados e laboratório.
+
+### Próximo trabalho: 0.0.4 — Rede multicamadas própria
+
+- [ ] Implementar camadas densas, composição de funções, dimensões e armazenamento de intermediários para retropropagação.
+- [ ] Derivar e implementar gradientes por camada e por lote manualmente.
+- [ ] Inicializar parâmetros próprios com semente explícita e quebra de simetria.
+- [ ] Verificar gradientes da rede por diferenças finitas.
+- [ ] Comparar um neurônio e uma pequena rede não linear no XOR (H-02). Medir acertos, perda, sensibilidade à semente e casos que não pertencem aos quatro vértices, sem atribuir a estes últimos um rótulo sem definir antes a regra de extensão.
+- [ ] Documentar testes, limitações e critérios de aceitação.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -152,6 +161,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-009 | 25/12/2026 | Neurônio imutável, com API de avaliação intermediária e derivadas da saída explícitas | Separar inferência, sensibilidade e futura atualização dos parâmetros | Implementada em 0.0.2 |
 | D-010 | 25/12/2026 | Ativações por enumeração e fórmulas de derivada sem cancelamento nas caudas | Contrato auditável, estabilidade numérica e transparência | Implementada em 0.0.2 |
 | D-011 | 25/12/2026 | ReLU adota subgradiente zero no ponto não diferenciável | Convenção explícita; excluir esse ponto da comparação com derivada central | Implementada em 0.0.2 |
+| D-012 | 25/12/2026 | Perdas quadrática e meia quadrática; objetivo é média das perdas individuais | Definir escala do gradiente, permitir comparação e interpretação manual | Implementada em 0.0.3 |
+| D-013 | 25/12/2026 | Descida do gradiente em lote completo; estados imutáveis e atualização simultânea | Determinismo e rastreabilidade da regra de aprendizagem | Implementada em 0.0.3 |
+| D-014 | 25/12/2026 | Regressão com referência fechada de mínimos quadrados, teste apartado e contraexemplo de taxa excessiva | Avaliar a aprendizagem e explicitar seu limite | Implementada em 0.0.3 |
 
 ### 7.2 Diário de atualizações
 
@@ -160,6 +172,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.0 documental | Definição da visão, princípios, hipóteses, marcos, critérios e apostila inicial | Estes documentos no repositório | Iniciar experimento de operações vetoriais e testes |
 | 25/12/2026 | 0.0.1 | Núcleo numérico em Python puro, testes, microbenchmark, README e atualização da apostila | 44 testes aprovados; benchmark executado (ver ficha E-001) | Neurônio artificial e ativações |
 | 25/12/2026 | 0.0.2 | Neurônio, identidade/sigmoid/tanh/ReLU, derivadas da saída, testes e laboratório didático | 81 testes aprovados; 67/67 verificações analítico-numéricas (E-002) | Aprendizado por gradiente e regressão |
+| 25/12/2026 | 0.0.3 | Perdas, gradiente médio, treinamento de neurônio, regressão exata e ruidosa | 116 testes aprovados, 24/24 verificações de gradiente da perda, critérios H-01 atingidos (E-003) | Rede multicamadas e retropropagação |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -232,6 +245,51 @@ Cada ciclo deverá obedecer a esta ordem:
 
 **Matéria estudada:** [Laboratório 0.0.2 — O primeiro neurônio](APOSTILA.md#laboratório-002--o-primeiro-neurônio).
 
+### 7.2.3 Experimento E-003 — primeiro aprendizado e hipótese H-01
+
+- **Data e versão:** 25/12/2026, 0.0.3.
+- **Hipótese:** um neurônio com ativação identidade, perdas próprias e gradientes analíticos explícitos pode ajustar parâmetros por descida do gradiente e recuperar uma relação linear sintética.
+- **Escopo:** [losses.py](../src/athenas_zero/losses.py), [training.py](../src/athenas_zero/training.py), [test_losses.py](../tests/test_losses.py), [test_training.py](../tests/test_training.py), [train_regression.py](../experiments/train_regression.py).
+- **Ambiente:** Python 3.12.16, Linux x86_64, CPU, sem dependências externas.
+- **Dados:** sintéticos, construídos por y = 2x + 1. Caso exato: treino x inteiros de −3 a 3 (7 exemplos); teste −2,5, −0,75, 0,5, 2,5 e 4,5 (5 exemplos inéditos). Caso ruidoso: 25 pontos de −3 a 3 com espaçamento 1/4 no treino; 24 pontos deslocados em meio espaçamento no teste; ruídos gaussianos independentes de desvio padrão 0,3, sementes respectivas 2026 e 2027. Nenhuma amostra de teste é passada ao treinador.
+- **Parâmetros do procedimento:** pesos e viés iniciados em zero; ativação identidade; perda média meia quadrática; 200 épocas, passo 0,1. Baseline fechado de mínimos quadrados ordinários (OLS), calculado apenas no treino, e preditor constante igual à média dos alvos de treino.
+- **Critérios codificados antes da execução:** máximo erro absoluto dos parâmetros frente ao OLS < 1e-6; MSE de teste inferior ao do preditor constante; no caso exato, MSE de teste < 1e-12. Verificação de gradientes da perda em ambas as perdas e nas quatro ativações, passo central 1e-5, tolerâncias relativa 1e-7 e absoluta 1e-9. Contraprova: taxa 0,6 deve aumentar a perda após 12 épocas no caso exato.
+- **Comandos executados a partir de `athenas-zero/`:**
+
+  ```bash
+  PYTHONPATH=src python -m unittest discover -s tests -v
+  PYTHONPATH=src python experiments/train_regression.py
+  ```
+
+**Resultados observados:** 116 testes unitários aprovados (81 anteriores, 35 novos), nenhuma falha e nenhum erro, 0,061 s na execução de referência. 24/24 comparações individuais do gradiente da perda aprovadas, maior erro absoluto 1,494e-11; não são 24 métodos adicionais da suíte.
+
+| Caso | Peso OLS | Viés OLS | Peso aprendido | Viés aprendido | Maior erro paramétrico |
+|---|---:|---:|---:|---:|---:|
+| Exato | 2 | 1 | 2,000000000000 | 0,999999999294 | 7,055e-10 |
+| Ruidoso | 2,034386832588 | 0,984091826417 | 2,034386832588 | 0,984091825723 | 6,943e-10 |
+
+| Época | Meia perda quadrática média, exato | Meia perda quadrática média, ruidoso |
+|---|---:|---:|
+| 0 | 8,5 | 7,26246602198 |
+| 1 | 3,285 | 3,50930536525 |
+| 10 | 0,0610808199705 | 0,114274369513 |
+| 50 | 1,32806994438e-5 | 0,0528246220971 |
+| 100 | 3,52753955431e-10 | 0,0528117609217 |
+| 200 | 2,4887069157e-19 | 0,0528117605801 |
+
+| MSE dos dados de teste | Aprendido | OLS | Constante (média dos alvos de treino) |
+|---|---:|---:|---:|
+| Exato | 4,97741517415e-19 | 0 | 26,85 |
+| Ruidoso | 0,0732681030719 | 0,073268103024 | 11,7809189043 |
+
+**Contraexemplo observado:** passo 0,6, caso exato, 12 épocas: perda inicial 8,5, final 25713,5976033. Todos os critérios programados passaram. O gradiente médio da perda foi verificado separadamente das derivadas da saída verificadas em E-002.
+
+**Interpretação:** o otimizador manual recuperou numericamente a solução de mínimos quadrados, inclusive com ruído, e superou o preditor constante no teste sintético. No caso ruidoso, os parâmetros estimados não devem coincidir exatamente com a lei geradora, pois o OLS ajusta a amostra finita. Os conjuntos são pequenos, a função verdadeira é linear e a arquitetura está corretamente especificada para esse problema. Não houve teste em dados de produção, avaliação de robustez estatística ampla, GPU, autodiferenciação geral, memorizar linguagem ou inferência generalista. No treinador de referência, armazenamos contribuições de todos os exemplos para o gradiente médio (memória de ordem O(Nd)); a implementação ainda não é otimizada para grandes lotes. A taxa de aprendizado não é adaptativa e a convergência depende da tarefa. O crescimento da perda à taxa 0,6 é uma falha deliberadamente observada, não um erro omitido.
+
+**Decisão:** aceitar o marco 0.0.3 e considerar H-01 sustentada apenas nos cenários testados. H-02 a H-06 continuam em aberto. Próxima etapa: composição de camadas e retropropagação própria.
+
+**Matéria estudada:** [Laboratório 0.0.3 — O primeiro aprendizado](APOSTILA.md#laboratório-003--o-primeiro-aprendizado).
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -266,7 +324,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.2; o manifesto de dados permanece planejado.
+Estrutura existente da versão 0.0.3; o manifesto de dados permanece planejado.
 
 ```text
 athenas-zero/
@@ -281,13 +339,18 @@ athenas-zero/
       numerics.py
       activations.py
       neuron.py
+      losses.py
+      training.py
   tests/
     test_numerics.py
     test_activations.py
     test_neuron.py
+    test_losses.py
+    test_training.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
+    train_regression.py
   data/manifests/        # planejado, ainda não criado
 ```
 

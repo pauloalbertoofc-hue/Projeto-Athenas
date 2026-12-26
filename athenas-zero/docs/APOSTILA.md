@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.2 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.3 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 e 0.0.2 apresentam a implementação efetiva do núcleo numérico e do primeiro neurônio, com resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.3 apresentam a implementação efetiva do núcleo numérico, do primeiro neurônio e de seu primeiro mecanismo de aprendizado supervisionado, com resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -26,6 +26,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 7 — O neurônio artificial](#capítulo-7--o-neurônio-artificial)
 - [Laboratório 0.0.2 — O primeiro neurônio](#laboratório-002--o-primeiro-neurônio)
 - [Capítulo 8 — Aprendizado de máquina](#capítulo-8--aprendizado-de-máquina)
+- [Laboratório 0.0.3 — O primeiro aprendizado](#laboratório-003--o-primeiro-aprendizado)
 - [Capítulo 9 — Redes profundas e retropropagação](#capítulo-9--redes-profundas-e-retropropagação)
 - [Capítulo 10 — Lógica, memória e inferência](#capítulo-10--lógica-memória-e-inferência)
 - [Capítulo 11 — Linguagem natural e modelos de linguagem](#capítulo-11--linguagem-natural-e-modelos-de-linguagem)
@@ -751,6 +752,197 @@ Um modelo com erro pequeno no treino e erro grande no teste pode estar sobreajus
 
 ---
 
+## Laboratório 0.0.3 — O primeiro aprendizado
+
+**Situação:** implementado e testado em 25/12/2026.  
+**Pré-requisitos:** capítulos 5, 6, 7 e 8 e Laboratório 0.0.2.  
+**Código real:** [losses.py](../src/athenas_zero/losses.py), [training.py](../src/athenas_zero/training.py), [test_losses.py](../tests/test_losses.py), [test_training.py](../tests/test_training.py) e [train_regression.py](../experiments/train_regression.py).  
+**Registro:** [Experimento E-003 — hipótese H-01](EVOLUCAO.md#723-experimento-e-003--primeiro-aprendizado-e-hipótese-h-01).
+
+### A1. Aprender não é simplesmente calcular
+
+No laboratório anterior, fornecemos os pesos. Nesta etapa, fornecemos exemplos de entrada e alvo, uma função de perda e um critério de alteração dos parâmetros. O algoritmo parte de parâmetros iniciais e ajusta-os com base na discrepância observada. Não é necessário indicar a fórmula geradora dos alvos ao treinador.
+
+A tarefa experimental é limitada: descobrir a relação linear aproximada entre números de entrada e saída. Conhecemos a relação geradora para poder conferir o resultado. Essa estratégia é importante em engenharia de aprendizado de máquina: antes de tentar resolver um problema sem resposta conhecida, comprovamos o mecanismo em um problema controlado.
+
+### A2. Derivando a função de perda
+
+Considere um neurônio com ativação identidade, $\hat y=w^\top x+b$. A previsão $\hat y$ pode diferir do alvo observado $y$. Definimos o erro $e=\hat y-y$.
+
+O erro simples pode ser negativo ou positivo; médias de erros podem cancelar-se. Ao elevar ao quadrado, obtemos penalidade não negativa e maior sensibilidade a erros de grande magnitude. Escolhemos duas variantes:
+
+$\ell_{\text{quadrática}}(\hat y,y)=(\hat y-y)^2,\qquad \ell_{\text{meia}}(\hat y,y)=\frac12(\hat y-y)^2.$
+
+A segunda possui um fator $1/2$ que simplifica sua derivada: $\partial\ell_{\text{meia}}/\partial\hat y=\hat y-y$. A derivada da primeira é $2(\hat y-y)$. Ambas têm o mesmo minimizador quando aplicadas ao mesmo conjunto, mas escalam o gradiente diferentemente. Mantendo a taxa de aprendizado igual, a atualização com a perda quadrática completa tem o dobro da magnitude da atualização com a meia perda quadrática.
+
+O objetivo do treinador de lote completo é a **média** das perdas individuais:
+
+$J(w,b)=\frac1N\sum_{i=1}^N\ell(f(w^\top x_i+b),y_i).$
+
+A média evita que duplicar todos os exemplos, sem alterar suas proporções, simplesmente duplique a atualização. O teste test_batch_mean_not_sum verifica essa propriedade em um caso determinístico.
+
+### A3. Regra da cadeia: da saída à perda
+
+O módulo neuron.py já calcula as sensibilidades $\partial\hat y/\partial w_j$, $\partial\hat y/\partial x_j$ e $\partial\hat y/\partial b$. Para a meia perda quadrática, a composição produz
+
+$\begin{aligned}
+\frac{\partial J}{\partial w_j}&=\frac1N\sum_{i=1}^N(\hat y_i-y_i) f'(z_i)x_{ij},\\
+\frac{\partial J}{\partial b}&=\frac1N\sum_{i=1}^N(\hat y_i-y_i) f'(z_i).
+\end{aligned}$
+
+Aqui $x_{ij}$ significa a coordenada $j$ da observação $i$, e $f'(z_i)$ é a derivada da ativação. Não se deve confundir essas derivadas com as da saída do neurônio: o erro observado multiplica a sensibilidade, alterando inclusive seu sinal.
+
+No treinador há uma fronteira explícita entre módulos. loss.derivative calcula a derivada da perda em relação à previsão. neuron.derivatives calcula as sensibilidades da saída. O gradiente de cada exemplo surge ao multiplicá-las, como mostrado pelo trecho efetivo:
+
+~~~python
+prediction = neuron.forward(sample.inputs)
+per_example_loss.append(loss(prediction, sample.target))
+factor = loss.derivative(prediction, sample.target)
+sensitivities = neuron.derivatives(sample.inputs)
+per_example_weights.append(sensitivities.weights.scale(factor).values)
+per_example_bias.append(_result(factor * sensitivities.bias))
+~~~
+
+As contribuições são reunidas e divididas pelo número de exemplos. A implementação guarda as contribuições por exemplar para transparência didática, consumindo memória proporcional a $Nd$, com $N$ observações e $d$ coordenadas. Futuramente poderemos acumular gradientes sem manter todas as contribuições, medir a economia e comparar a precisão.
+
+### A4. Atualização simultânea e descida do gradiente
+
+Se $\theta=(w,b)$ denota o conjunto dos parâmetros, uma expansão de Taylor de primeira ordem em torno de $\theta$ dá
+
+$J(\theta+\Delta)\approx J(\theta)+\nabla J(\theta)^\top\Delta.$
+
+Escolhendo $\Delta=-\eta\nabla J(\theta)$, para $\eta>0$ pequeno, obtemos
+
+$J(\theta+\Delta)\approx J(\theta)-\eta\|\nabla J(\theta)\|^2.$
+
+Isso explica a direção da descida: o termo de primeira ordem é não positivo. Não garante queda para passos arbitrariamente grandes, nem globalidade de um mínimo em problemas não convexos.
+
+O método utilizado é full-batch gradient descent. Calculamos o gradiente de todos os exemplos sobre o **mesmo estado inicial da época**; só então produzimos novos pesos e novo viés. Não é correto atualizar um peso e calcular a derivada do próximo no estado parcialmente atualizado, pois isso descreve outra regra.
+
+~~~python
+new_weights = state.weights.subtract(grad.weights.scale(config.learning_rate))
+new_bias = _result(state.bias - _result(config.learning_rate * grad.bias))
+state = Neuron(new_weights, new_bias, state.activation)
+~~~
+
+O histórico contém a perda média em época 0 (antes de qualquer ajuste), e após cada uma das atualizações. O modelo inicial permanece intacto. Um ponto com gradiente zero não se move por esse algoritmo; em problemas não convexos pode ser mínimo, máximo ou ponto de sela, dependendo da geometria local.
+
+### A5. Calculando uma época à mão
+
+Nosso primeiro experimento utiliza as entradas inteiras $x\in\{-3,-2,-1,0,1,2,3\}$ e os alvos $y=2x+1$. A média das entradas é zero; a média de $x^2$ é $28/7=4$. Portanto a função objetivo com ativação identidade se simplifica:
+
+$J(w,b)=\frac12\left[4(w-2)^2+(b-1)^2\right].$
+
+As derivadas são $\partial_w J=4(w-2)$ e $\partial_b J=b-1$. Com $w=0$, $b=0$ e $\eta=0{,}1$, os gradientes são −8 e −1. A primeira atualização dá
+
+$w_1=0-0{,}1(-8)=0{,}8,\qquad b_1=0-0{,}1(-1)=0{,}1.$
+
+A perda inicial é $J(0,0)=8{,}5$ e a nova perda $J(0{,}8,0{,}1)=3{,}285$. Esses valores coincidiram com a execução real.
+
+Na época seguinte, o novo gradiente de $w$ é $4(0{,}8-2)=-4{,}8$, e o de $b$ é $0{,}1-1=-0{,}9$. Assim $w_2=1{,}28$ e $b_2=0{,}19$. Observe que não fornecemos 2 e 1 ao algoritmo de treinamento; apenas os alvos. A forma fechada foi usada aqui para compreender o comportamento e verificar o resultado.
+
+### A6. Uma referência independente: mínimos quadrados
+
+A exatidão da lei geradora é conhecida, mas dados ruidosos não se ajustam perfeitamente. Precisamos de uma referência que represente o melhor ajuste linear para a amostra, não apenas a lei geradora. Em regressão univariada, anulando as derivadas do erro quadrático e rearranjando as equações, obtemos
+
+$w^*=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qquad b^*=\bar y-w^*\bar x.$
+
+O denominador deve ser diferente de zero, ou seja, as entradas não podem ser todas iguais. A segunda equação vem de $\sum_i(wx_i+b-y_i)=0$; substituí-la na primeira produz a expressão de $w^*$. Essa solução fechada de mínimos quadrados ordinários (OLS) é calculada separadamente no experimento, não usada para atualizar o neurônio.
+
+Quando a matriz Hessiana é positiva definida, como nesta regressão com entradas distintas, existe mínimo global único. Na forma exata de N5, a Hessiana da meia perda média é diagonal com elementos 4 e 1. Isso permite analisar a convergência sem depender apenas de uma curva observada.
+
+### A7. Por que um passo grande demais causa divergência?
+
+A atualização do peso no caso exato pode ser reescrita
+
+$w_{t+1}-2=(1-4\eta)(w_t-2),\qquad b_{t+1}-1=(1-\eta)(b_t-1).$
+
+Para convergência de qualquer estado inicial nesse caso específico, ambos os fatores devem ter módulo inferior a 1. Para o peso, $|1-4\eta|<1$ implica $0<\eta<0{,}5$; para o viés, $0<\eta<2$. A interseção é $0<\eta<0{,}5$. Com $\eta=0{,}1$, os fatores são 0,6 e 0,9. Com $\eta=0{,}6$, o fator do peso é −1,4: o erro muda de sinal e aumenta em magnitude.
+
+Executamos essa contraprova: em 12 épocas, a perda passou de 8,5 para 25713,5976033. Nem todo ajuste resultará em aprendizagem bem-sucedida. A divergência foi prevista pela matemática e observada experimentalmente. A faixa de convergência acima depende da curvatura desta função e não deve ser aplicada automaticamente a modelos distintos.
+
+Em uma quadrática de Hessiana simétrica definida positiva, o passo constante da descida do gradiente convergente em todas as direções satisfaz $0<\eta<2/\lambda_{\max}$, onde $\lambda_{\max}$ é o maior autovalor da Hessiana. A razão é que cada direção própria tem fator de atualização $1-\eta\lambda$. A generalização a funções não quadráticas exige hipóteses adicionais.
+
+### A8. Verificação experimental e generalização delimitada
+
+No experimento E-003, ambos os neurônios começaram com peso zero e viés zero. Treinamos durante 200 épocas à taxa de 0,1. A avaliação foi realizada em entradas não usadas no treinamento. No caso ruidoso, usamos ruído gaussiano independente (desvio padrão 0,3), sementes diferentes e entradas distintas.
+
+| Caso | Amostras de treino | Amostras reservadas para teste | Peso final | Viés final |
+|---|---:|---:|---:|---:|
+| Exato | 7 | 5 | 2,000000000000 | 0,999999999294 |
+| Ruidoso | 25 | 24 | 2,034386832588 | 0,984091825723 |
+
+| Época | Meia perda média exata | Meia perda média ruidosa |
+|---:|---:|---:|
+| 0 | 8,5 | 7,26246602198 |
+| 1 | 3,285 | 3,50930536525 |
+| 10 | 0,0610808199705 | 0,114274369513 |
+| 50 | 0,0000132806994438 | 0,0528246220971 |
+| 100 | 3,52753955431e-10 | 0,0528117609217 |
+| 200 | 2,4887069157e-19 | 0,0528117605801 |
+
+Na avaliação, relatamos MSE (perda quadrática média, duas vezes a meia perda média para os mesmos dados). Não compare diretamente meia perda de treino com MSE de teste como se fossem a mesma escala.
+
+| Teste MSE | Modelo aprendido | Solução fechada OLS | Preditor constante |
+|---|---:|---:|---:|
+| Exato | 4,97741517415e-19 | 0 | 26,85 |
+| Ruidoso | 0,0732681030719 | 0,073268103024 | 11,7809189043 |
+
+A diferença máxima entre parâmetros aprendidos e OLS foi de aproximadamente $7{,}055\times10^{-10}$ no caso exato e $6{,}943\times10^{-10}$ no ruidoso. O pequeno erro restante é compatível com o número finito de épocas e a precisão numérica. No problema com ruído, os parâmetros estimados são aproximadamente 2,0344 e 0,9841; a divergência em relação à lei geradora 2 e 1 não significa que o otimizador falhou. O modelo reproduz a melhor solução linear da amostra de treino, e o teste ruidoso não deveria necessariamente ter erro zero.
+
+O resultado mostra aprendizagem em uma tarefa limitada e generalização para esses exemplos sintéticos. O algoritmo já conhece a família de funções afins por sua arquitetura; não descobriu arbitrariamente a forma de toda função possível. Os conjuntos são pequenos e o teste não estabelece validade em dados reais, novas distribuições ou problemas de linguagem. Não estimamos intervalo de confiança populacional a partir dessa única realização. Um estudo profissional ampliaria as repetições, investigaria erro fora da faixa de treino e avaliaria sensibilidade a outras distribuições e níveis de ruído.
+
+### A9. Verificação do gradiente da perda
+
+O laboratório 0.0.2 verificou $\partial\hat y/\partial w$ e $\partial\hat y/\partial b$. Aqui verificamos $\partial J/\partial w$ e $\partial J/\partial b$, uma função diferente.
+
+Para cada ativação e para cada uma das duas perdas, variamos separadamente dois pesos e o viés em $h=10^{-5}$, com os mesmos exemplos. A diferença finita central da média das perdas foi comparada ao gradiente analítico calculado pelo treinador. Os pontos escolhidos são diferenciáveis para ReLU. Foram $4\times2\times3=24$ comparações.
+
+**Resultados:** 24/24 aprovadas; maior discrepância absoluta observada de $1{,}494\times10^{-11}$ usando tolerâncias relativa $10^{-7}$ e absoluta $10^{-9}$. A suíte completa executou 116 métodos de teste (35 novos), todos aprovados. Entre eles estão verificação de atualização simultânea, perda, dimensões, conjuntos vazios, valores não finitos, trajetória de treinamento, regressão com múltiplas entradas, aprendizado de alvos sigmoid e contraexemplo de divergência. As comparações individuais da verificação numérica não constituem métodos unitários adicionais.
+
+### A10. Como reproduzir
+
+No diretório athenas-zero:
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+PYTHONPATH=src python experiments/train_regression.py
+~~~
+
+Para experimentar um treinamento mínimo no interpretador:
+
+~~~python
+from athenas_zero import Activation, Example, Loss, Neuron, TrainingConfig, Vector, mean_loss, train
+
+initial = Neuron(Vector([0]), 0, Activation.IDENTITY)
+training = [Example(Vector([x]), 2*x+1) for x in range(-3, 4)]
+result = train(initial, training, TrainingConfig(epochs=200, learning_rate=.1))
+test = [Example(Vector([4.5]), 10)]
+print(result.model.weights.values, result.model.bias)
+print(result.loss_history[0], result.loss_history[-1])
+print(mean_loss(result.model, test, Loss.SQUARED))
+~~~
+
+Compare a saída com a tabela. Observe que os exemplos de teste não são passados à função train. Não selecione repetidamente a taxa de aprendizado usando o conjunto de teste: use dados de validação quando começar a ajustar hiperparâmetros.
+
+### A11. Exercícios de compreensão
+
+1. Calcule a meia perda quadrática e sua derivada em relação à previsão quando $\hat y=4$, $y=7$.
+2. No neurônio identidade com uma entrada $x=2$, alvo 5, peso e viés iniciais 0, calcule o gradiente e a primeira atualização com $\eta=0{,}1$. Calcule a nova perda.
+3. Prove que duplicar todos os exemplos de treino não altera a média das perdas nem seu gradiente.
+4. Derive a equação do viés de mínimos quadrados partindo de $\partial J/\partial b=0$.
+5. Para a quadrática exata de A5, determine o efeito de $\eta=0{,}5$. O erro do peso converge para zero se o peso inicial difere de 2?
+6. Por que não podemos interpretar o MSE ruidoso de 0,0733 como evidência de aprendizagem de qualquer função arbitrária?
+7. O que deveria acontecer com a atualização quando todos os alvos coincidirem com as previsões?
+8. Para um neurônio ReLU inativo com alvo positivo, a perda pode ser positiva e o gradiente zero? Explique.
+9. Qual a diferença entre parâmetros aprendidos e hiperparâmetros nesta implementação?
+
+**Gabarito comentado:** (1) 4,5 e −3. (2) inicialmente $\hat y=0$, erro −5, gradientes de peso e viés −10 e −5; novos peso 1 e viés 0,5, previsão 2,5, perda 3,125. (3) numerador e denominador são multiplicados por dois, cancelando o fator. (4) $\sum_i (wx_i+b-y_i)=0$ implica $w\bar x+b=\bar y$. (5) fator $1-4\eta=-1$, erro alterna sem diminuir; não converge para 0 salvo se já for 0. (6) a arquitetura é afim, os dados são sintéticos e pequenos; generalização foi medida apenas nesse protocolo. (7) gradiente zero na perda quadrática e ausência de mudança. (8) sim; a derivada da ativação é zero na região inativa, interrompendo a propagação do gradiente. (9) peso e viés são aprendidos; taxa, épocas, escolha de ativação e função de perda são configurações.
+
+**Ponte para 0.0.4:** uma única transformação afim seguida de ativação monotônica não permite representar XOR por uma fronteira linear. Construiremos uma rede com camadas não lineares, derivaremos a retropropagação camada a camada e verificaremos os gradientes de todos os parâmetros. O passo científico seguinte é H-02, não uma alegação de inteligência geral.
+
+---
+
 ## Capítulo 9 — Redes profundas e retropropagação
 
 ### 9.1 Composição de camadas
@@ -1076,7 +1268,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). O próximo ciclo dirigido será a regressão e o gradiente da perda, não apenas da saída.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3 (Laboratório 0.0.3); o próximo ciclo dirigido será a construção de redes multicamadas e a retropropagação.
 
 ---
 
