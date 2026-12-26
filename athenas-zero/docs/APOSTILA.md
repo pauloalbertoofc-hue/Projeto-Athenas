@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.3 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.4 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.3 apresentam a implementação efetiva do núcleo numérico, do primeiro neurônio e de seu primeiro mecanismo de aprendizado supervisionado, com resultados observados.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.4 apresentam a implementação efetiva do núcleo numérico, do primeiro neurônio, do aprendizado supervisionado e da primeira rede multicamadas com retropropagação, com resultados observados.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -28,6 +28,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 8 — Aprendizado de máquina](#capítulo-8--aprendizado-de-máquina)
 - [Laboratório 0.0.3 — O primeiro aprendizado](#laboratório-003--o-primeiro-aprendizado)
 - [Capítulo 9 — Redes profundas e retropropagação](#capítulo-9--redes-profundas-e-retropropagação)
+- [Laboratório 0.0.4 — A primeira rede multicamadas](#laboratório-004--a-primeira-rede-multicamadas)
 - [Capítulo 10 — Lógica, memória e inferência](#capítulo-10--lógica-memória-e-inferência)
 - [Capítulo 11 — Linguagem natural e modelos de linguagem](#capítulo-11--linguagem-natural-e-modelos-de-linguagem)
 - [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
@@ -991,6 +992,206 @@ Isto é uma construção manual, não evidência de aprendizado. O verdadeiro ex
 
 ---
 
+## Laboratório 0.0.4 — A primeira rede multicamadas
+
+**Situação:** implementado e testado em 25/12/2026.  
+**Pré-requisitos:** composição de funções, álgebra linear, regra da cadeia, derivadas parciais e Laboratórios 0.0.1–0.0.3.  
+**Código real:** [network.py](../src/athenas_zero/network.py), [test_network.py](../tests/test_network.py), [train_xor.py](../experiments/train_xor.py).  
+**Registro:** [Experimento E-004 — hipótese H-02](EVOLUCAO.md#724-experimento-e-004--rede-multicamadas-e-hipótese-h-02).
+
+### R1. Da unidade à camada
+
+Um neurônio calcula uma transformação afim e uma função de ativação. Uma camada densa reúne múltiplos neurônios, cada um com seu vetor de pesos e viés. Se a entrada possui $d$ coordenadas e a camada possui $m$ neurônios, organizamos os pesos em $W\in\mathbb R^{m\times d}$, com uma linha por neurônio:
+
+$z=Wa+b,\qquad a_{\mathrm{novo}}=f(z).$
+
+A função de ativação atua coordenada por coordenada. Tome, por exemplo, $W=\begin{pmatrix}1&2\\-1&3\end{pmatrix}$, $a=(1,2)^\top$, $b=(0{,}5,-1)^\top$. O produto é $(5,5)^\top$ e a pré-ativação $(5{,}5,4)^\top$. Uma ativação identidade mantém esse vetor. O teste test_layer_forward_and_trace verifica exatamente esse cálculo.
+
+As formas não são meramente convenções de programação: se uma camada gera quatro ativações, a próxima precisa consumir quatro entradas. Em $2\to4\to1$, temos $W^{(1)}$ com forma $4\times2$ e $W^{(2)}$ com forma $1\times4$. O número total de parâmetros é $4\cdot2+4+1\cdot4+1=17$. O baseline $2\to1$ tem três parâmetros.
+
+No código, DenseLayer possui Matrix de pesos, Vector de vieses e Activation. DenseNetwork contém uma tupla de camadas com dimensões validadas. Matrix e Vector continuam sendo os objetos imutáveis desenvolvidos na fundação 0.0.1. A representação não utiliza bibliotecas externas de redes neurais.
+
+### R2. Passagem direta e memória intermediária
+
+Denotemos $a^{(0)}=x$ e, para $l=1,\ldots,L$,
+
+$z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)},\qquad a^{(l)}=f^{(l)}(z^{(l)}).$
+
+A saída é $a^{(L)}$. A fim de derivar o erro posteriormente, o programa registra a entrada, a pré-ativação e a saída de cada camada em um LayerTrace. Essa memória é transitória dentro do cálculo, não uma memória cognitiva de fatos.
+
+~~~python
+def evaluate(self, inputs):
+    z = self.weights.matvec(inputs).add(self.biases)
+    return LayerTrace(inputs, z, Vector(self.activation(v) for v in z.values))
+~~~
+
+O método DenseNetwork.evaluate percorre as camadas em ordem. Cada saída torna-se a entrada da camada seguinte. A avaliação forward retorna somente a saída final. O rastreamento dos intermediários permite examinar saturação, dimensões e erros, além de fornecer os valores necessários às derivadas.
+
+### R3. Por que um neurônio único não resolve XOR?
+
+A disjunção exclusiva booleana vale 1 quando exatamente uma das entradas vale 1:
+
+| $x_1$ | $x_2$ | XOR |
+|---:|---:|---:|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+Suponha um neurônio sigmoid com saída classificada como 1 quando $\sigma(w_1x_1+w_2x_2+b)\ge 0{,}5$. Pela monotonicidade da sigmoid, isso equivale a $w_1x_1+w_2x_2+b\ge0$. Para acertar os quatro casos, seria necessário:
+
+$b<0,\quad w_2+b\ge0,\quad w_1+b\ge0,\quad w_1+w_2+b<0.$
+
+Somando as duas desigualdades centrais, $w_1+w_2+2b\ge0$. Logo $w_1+w_2+b\ge-b>0$, contradizendo a última desigualdade. Portanto tal classificador não pode acertar a tabela toda. Essa é uma impossibilidade matemática, não uma limitação que mais épocas ou uma taxa de aprendizado melhor possam eliminar.
+
+Uma composição de camadas **sem** ativações não lineares também não resolve o problema, pois a composição de funções afins permanece afim:
+
+$W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2).$
+
+Ao inserir tanh, ReLU ou outra ativação não linear, a rede deixa de se reduzir a uma transformação afim única. O ganho depende de encontrar parâmetros adequados. É esse o papel do treinamento.
+
+### R4. Inicialização e quebra de simetria
+
+No laboratório anterior, iniciamos um neurônio identidade com parâmetros zero, uma escolha adequada à regressão estudada. Em uma camada com múltiplos neurônios, iniciar todos com pesos idênticos pode manter suas atualizações idênticas, tornando-os redundantes. Inicialização aleatória controlada quebra essa simetria.
+
+Definimos duas escalas. Para uma camada com $d$ entradas e $m$ saídas usamos Glorot uniforme para as ativações identidade, tanh e sigmoid, sorteando de $U[-c,c]$, $c=\sqrt{6/(d+m)}$. Para ReLU usamos He uniforme com $c=\sqrt{6/d}$. Para variável uniforme em $[-c,c]$, média zero e variância $c^2/3$; assim as variâncias teóricas são $2/(d+m)$ e $2/d$, respectivamente. Essas heurísticas procuram equilibrar escalas das ativações e gradientes sob hipóteses simplificadas, não garantem treinamento bem-sucedido.
+
+O código cria um gerador pseudoaleatório Random(seed), local à rede, e amostra os pesos; os vieses começam em zero. Os pesos são originados por nós, sem checkpoints. A semente reproduz a sequência do gerador no ambiente compatível; a reprodutibilidade entre plataformas não é automaticamente garantida bit a bit.
+
+### R5. Derivando a retropropagação
+
+O objetivo de uma amostra com $q$ saídas e vetor-alvo $y$ é
+
+$J=\frac{1}{q}\sum_{k=1}^q \ell(a_k^{(L)},y_k).$
+
+O lote possui $N$ amostras; o objetivo total é a média de seus $J$. A perda média por saída é uma escolha explícita: dobrar o número de coordenadas não dobra automaticamente a escala de todo gradiente.
+
+Defina $\delta^{(l)}=\nabla_{z^{(l)}}J$, o vetor que mede a sensibilidade da perda em relação a cada pré-ativação da camada $l$. No último nível, a regra da cadeia dá
+
+$\delta^{(L)}=\nabla_{a^{(L)}}J\odot f^{(L)\prime}(z^{(L)}),$
+
+onde $\odot$ é o produto elemento a elemento. Cada coordenada do primeiro fator é $\partial\ell/\partial a_k^{(L)}$ dividido por $q$.
+
+Para uma camada intermediária, como $z^{(l+1)}=W^{(l+1)}a^{(l)}+b^{(l+1)}$, a derivada de $z_i^{(l+1)}$ em relação a $a_j^{(l)}$ é $W_{ij}^{(l+1)}$. Portanto
+
+$\frac{\partial J}{\partial a_j^{(l)}}=\sum_i W_{ij}^{(l+1)}\delta_i^{(l+1)},$
+
+ou, em forma vetorial,
+
+$\delta^{(l)}=\left((W^{(l+1)})^\top\delta^{(l+1)}\right)\odot f^{(l)\prime}(z^{(l)}).$
+
+A transposição não é arbitrária. Se $W^{(l+1)}$ tem forma $m_{l+1}\times m_l$, o produto de sua transposta por $\delta^{(l+1)}\in\mathbb R^{m_{l+1}}$ retorna um vetor de dimensão $m_l$, exatamente a dimensão requerida.
+
+Agora derive a perda em relação a um peso da camada atual. Como $z_i^{(l)}=\sum_j W_{ij}^{(l)}a_j^{(l-1)}+b_i^{(l)}$, temos $\partial z_i^{(l)}/\partial W_{ij}^{(l)}=a_j^{(l-1)}$. Consequentemente,
+
+$\nabla_{W^{(l)}}J=\delta^{(l)}(a^{(l-1)})^\top,\qquad \nabla_{b^{(l)}}J=\delta^{(l)}.$
+
+O primeiro termo é um produto externo: se $\delta$ tem dimensão $m$ e $a$ dimensão $d$, ele gera exatamente uma matriz $m\times d$, a forma dos pesos. Isso é diferente do produto interno usado na avaliação.
+
+Trecho efetivo da implementação:
+
+~~~python
+slopes = Vector(layer.activation.derivative(z)
+                for z in trace.preactivation.values)
+delta = _hadamard(upstream, slopes)
+dw = Matrix((_result(d*x) for x in trace.inputs.values)
+            for d in delta.values)
+gradients.append(LayerGradient(dw, delta))
+if index > 0:
+    upstream = layer.weights.transpose().matvec(delta)
+~~~
+
+O algoritmo percorre as camadas de trás para frente reutilizando os valores intermediários. Só depois de calcular e reunir os gradientes de todas as camadas e de todos os exemplos a atualização é realizada. Retropropagação calcula sensibilidades; descida do gradiente usa essas sensibilidades. São operações diferentes.
+
+### R6. Uma rede pequena calculada à mão
+
+Considere duas camadas escalares, identidades, peso inicial $w_1=2$, $w_2=3$, vieses 0, entrada $x=1$, alvo $y=1$. A passagem direta produz $a^{(1)}=2$ e $\hat y=6$. A meia perda quadrática é $12{,}5$.
+
+A última camada tem $\delta^{(2)}=\hat y-y=5$, gradientes $\partial_{w_2}J=5\cdot2=10$ e $\partial_{b_2}J=5$. Recuando uma camada, $\delta^{(1)}=3\cdot5=15$, gradientes $\partial_{w_1}J=15\cdot1=15$ e $\partial_{b_1}J=15$.
+
+Com taxa 0,1, os parâmetros novos são $w_1=0{,}5$, $b_1=-1{,}5$, $w_2=2$, $b_2=-0{,}5$. Esses valores correspondem ao teste test_simultaneous_update_across_layers. Nesse exemplo, a nova previsão é −2,5 e a perda cai para 6,125. Uma taxa arbitrária pode aumentar a perda; o objetivo do teste é verificar a fórmula de atualização simultânea, não garantir convergência.
+
+Observe a necessidade de utilizar $w_2=3$, o estado anterior à atualização, para propagar $\delta^{(1)}$. Usar o novo $w_2=2$ no mesmo cálculo mudaria o método.
+
+### R7. Auditoria do gradiente de toda a rede
+
+Para cada elemento de cada matriz e cada vetor de vieses, alteramos somente aquele parâmetro em $+h$ e $-h$. Aplicamos novamente a avaliação e calculamos a diferença finita central da perda média. Comparamos esse valor com seu equivalente obtido pela retropropagação. O procedimento é caro (duas passagens por parâmetro), mas serve para pequenos modelos como instrumento de validação.
+
+O primeiro modelo de auditoria possui arquitetura 2→3→2→2, três camadas, ativações tanh, sigmoid e identidade, duas coordenadas de saída, 23 parâmetros. O segundo tem 2→2→1, ReLU e sigmoid, nove parâmetros e exemplos deliberadamente afastados do ponto não diferenciável da ReLU. Para cada modelo, auditamos as duas perdas quadráticas disponíveis.
+
+| Modelo | Parâmetros | Comparações | Aprovadas | Maior erro absoluto |
+|---|---:|---:|---:|---:|
+| Suave 2→3→2→2 | 23 | 46 | 46 | 7,667e-12 |
+| ReLU 2→2→1 | 9 | 18 | 18 | 2,473e-12 |
+
+O passo foi $h=10^{-5}$ e as tolerâncias relativa $10^{-7}$ e absoluta $10^{-9}$. Todas as 64 comparações foram aprovadas. A suíte de testes executou 143 métodos, sendo 27 novos, todos aprovados. A verificação multicamadas complementa as auditorias do neurônio; ela não prova o comportamento de todo programa para quaisquer dados ou ativações.
+
+### R8. Aprendendo XOR: comparação experimental
+
+Treinamos uma rede $2\to4\to1$ (tanh oculta, sigmoid final) e um baseline $2\to1$ (sigmoid). Ambos receberam os quatro vértices da tabela e descida do gradiente de lote completo, meia perda quadrática média, taxa 1,0 e 1.200 épocas. A comparação usa as sementes 2026–2030, mesmos dados e quantidade de épocas, mas a rede maior executa mais operações. Fizemos uma execução piloto antes do registro final; os experimentos são exploratórios, não evidência confirmatória independente de seleção de hiperparâmetros.
+
+| Semente | Baseline: acertos | Multicamadas: acertos | Perda final multicamadas |
+|---|---:|---:|---:|
+| 2026 | 3/4 | 4/4 | 0,000851306 |
+| 2027 | 3/4 | 4/4 | 0,000806507 |
+| 2028 | 3/4 | 4/4 | 0,000806375 |
+| 2029 | 1/4 | 4/4 | 0,000783700 |
+| 2030 | 3/4 | 4/4 | 0,000617851 |
+
+O baseline convergiu para perda de aproximadamente 0,125; suas saídas ficaram muito próximas de 0,5, fazendo a classificação depender de diferenças pequenas no limiar. A mediana da perda multicamadas foi 0,000806375. Para a semente 2026:
+
+| Época | Baseline | Rede multicamadas |
+|---:|---:|---:|
+| 0 | 0,139990715 | 0,134796002 |
+| 1 | 0,138600503 | 0,133094970 |
+| 10 | 0,131699717 | 0,127691679 |
+| 100 | 0,125468495 | 0,114286658 |
+| 300 | 0,125004660 | 0,017097822 |
+| 600 | 0,125000012 | 0,002699107 |
+| 1200 | 0,125000000 | 0,000851306 |
+
+As saídas aprendidas para (0,0), (0,1), (1,0), (1,1) nessa semente foram 0,020355; 0,957567; 0,954729; 0,050458. A rede aprendeu uma função que classifica corretamente os quatro casos. Isso não significa que as saídas sejam probabilidades calibradas; só verificamos os valores e o limiar escolhido.
+
+### R9. A limitação que o acerto perfeito esconde
+
+Todo o domínio do XOR booleano foi usado no treino. Logo, quatro acertos não medem generalização a novos pontos booleanos. Para investigar outra capacidade, definimos explicitamente uma extensão contínua no quadrado unitário:
+
+$g(x_1,x_2)=\mathbf 1[(x_1\ge0{,}5)\ne(x_2\ge0{,}5)].$
+
+Essa função não foi fornecida à rede durante o treinamento, a não ser por seus valores nos vértices. Ela é uma das infinitas extensões possíveis, e o aprendiz não pode inferi-la univocamente apenas pelos quatro exemplos.
+
+Sondamos 16 combinações dos valores 0,1; 0,2; 0,8; 0,9 (afastados da fronteira) e quatro combinações de 0,49; 0,51 (perto da fronteira). Nas cinco sementes, a rede acertou 16/16 sondagens afastadas, porém apenas 2/4 sondagens de fronteira. Todos esses pontos foram mantidos fora do treino.
+
+A conclusão é mais informativa que um único indicador “100%”: a arquitetura não linear permite ajustar a tabela XOR, mas a fronteira de decisão aprendida não coincide precisamente com a extensão escolhida. A falha pode depender da distribuição insuficiente de exemplos, dos parâmetros, da arquitetura e da função objetivo. Em um experimento posterior poderíamos amostrar o interior do quadrado, reservar dados de teste, avaliar erro por distância da fronteira e comparar sementes independentes. Não se deve alterar o modelo repetidamente com base nesses mesmos pontos e depois chamá-los de teste independente.
+
+### R10. Reproduzir, estudar e aprofundar
+
+Os comandos a seguir, executados dentro de athenas-zero, reproduzem a suíte e o experimento documentado.
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+PYTHONPATH=src python experiments/train_xor.py
+~~~
+
+A etapa usa CPU, sem framework de aprendizado, e guarda contribuições de gradientes de cada exemplo para clareza. Para modelos grandes, seria necessário limitar memória intermediária, usar minibatches e implementar operações eficientes. Nada disso é exigido para validar a primeira rede pequena; tudo precisará de experimentação futura.
+
+**Exercícios:**
+
+1. Determine as formas das matrizes e dos vieses de uma arquitetura 3→5→2; calcule o número de parâmetros.
+2. Refaça a contradição das quatro desigualdades de XOR sem consultar a demonstração.
+3. Por que duas camadas identidade não acrescentam uma fronteira não linear?
+4. Calcule o produto externo de $\delta=(2,-1)^\top$ e $a=(3,4,5)^\top$.
+5. Em uma rede 2→3→1, indique as formas de $\delta^{(2)}$, $(W^{(2)})^\top\delta^{(2)}$ e do gradiente da primeira matriz.
+6. Na rede escalar de R6, calcule a previsão após a atualização e explique por que a fórmula correta não implica diminuição da perda para qualquer taxa.
+7. Qual é a diferença entre escolher um limiar e calibrar uma probabilidade?
+8. Proponha uma experiência em que pontos entre os vértices do XOR sejam usados no treino e uma nova divisão independente seja usada para testar a extensão contínua.
+
+**Gabarito:** (1) matrizes 5×3 e 2×5, vieses 5 e 2; $15+5+10+2=32$. (2) somar as restrições das classes positivas torna a última incompatível com $b<0$. (3) composição de afins é afim. (4) $\begin{pmatrix}6&8&10\\-3&-4&-5\end{pmatrix}$. (5) dimensões 1, 3 e matriz 3×2. (6) nova camada 1: $0{,}5\cdot1-1{,}5=-1$, saída $2(-1)-0{,}5=-2{,}5$, nova perda 6,125, menor neste exemplo; isso, porém, ocorre apenas para estes parâmetros e taxa, não é garantia geral. (7) classificar pelo limiar é uma decisão; calibrar exige que probabilidades correspondam a frequências observadas em dados independentes representativos. (8) questão aberta: defina previamente as partições e métricas por região, incluindo casos próximos à fronteira.
+
+**Ponte para 0.0.5:** a rede neural já aprende tarefas numéricas simples, mas ainda não representa conhecimento explícito, procedência, contradição ou dedução. Investigaremos mecanismos simbólicos e memória antes de integrar modelos de linguagem. A modularidade permitirá testar separadamente a aprendizagem neural e a inferência lógica.
+
+---
+
 ## Capítulo 10 — Lógica, memória e inferência
 
 ### 10.1 Proposições
@@ -1268,7 +1469,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3 (Laboratório 0.0.3); o próximo ciclo dirigido será a construção de redes multicamadas e a retropropagação.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. O próximo ciclo será memória e inferência simbólica.
 
 ---
 

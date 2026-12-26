@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.3 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** primeiro aprendizado supervisionado 0.0.3 validado em regressão sintética  
+**Edição:** 1.4 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** rede neural multicamadas 0.0.4 validada no XOR e na verificação de retropropagação  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.0.3):** H-01 obteve suporte experimental no escopo delimitado de regressão linear com derivadas analíticas explícitas, dados sintéticos e solução de referência (E-003). H-02 a H-06 permanecem não testadas. Os demais critérios deverão ser detalhados antes das respectivas coletas; nenhuma conclusão sobre capacidade generalista pode ser inferida desses experimentos.
+**Estado das hipóteses (0.0.4):** H-01 obteve suporte nos cenários de regressão sintética (E-003). H-02 obteve suporte exploratório: uma rede multicamadas não linear classificou os quatro casos do XOR nas cinco inicializações estudadas; o neurônio único não o fez, sob protocolo equivalente (E-004). As sondagens adicionais mostram limitações perto da fronteira de uma extensão contínua definida por limiar. H-03 a H-06 permanecem não testadas. Nenhuma conclusão sobre capacidade generalista pode ser inferida desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo cognitivo do diagrama ainda não está implementado; existem a fundação numérica, um neurônio individual e aprendizado supervisionado desse neurônio por descida do gradiente em lote completo (0.0.3). O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O núcleo cognitivo do diagrama ainda não está implementado; existem a fundação numérica, neurônios individuais, rede densa multicamadas e aprendizado supervisionado com retropropagação explícita em lote completo (0.0.4). O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -74,7 +74,7 @@ O núcleo cognitivo do diagrama ainda não está implementado; existem a fundaç
 | 0.0.1 | Núcleo numérico e testes | Vetores, matrizes, operações dimensionais, casos inválidos, tolerância de ponto flutuante; testes executados | Concluído: 44 testes aprovados |
 | 0.0.2 | Neurônio artificial e ativações | Soma ponderada, derivadas, sigmoid estável, ReLU, testes em extremos e exemplos calculados à mão | Concluído: 81 testes e 67 verificações de derivada aprovados |
 | 0.0.3 | Aprendizado por gradiente | Regressão, perda definida, gradiente analítico verificado por diferenças finitas, curvas de erro | Concluído: 116 testes, 24 verificações de gradiente da perda e H-01 apoiada no experimento delimitado |
-| 0.0.4 | Rede multicamadas própria | Retropropagação, XOR, avaliação em exemplos distintos; pesos iniciados do zero | Planejado |
+| 0.0.4 | Rede multicamadas própria | Retropropagação, XOR, avaliação em exemplos distintos; pesos iniciados do zero | Concluído: 143 testes; 64 verificações de gradiente; XOR 4/4 em cinco sementes |
 | 0.0.5 | Memória e inferência | Fatos com origem, regras, dedução, contradições, recuperação e abstenção quando faltar fundamento | Planejado |
 | 0.0.6 | Representação linguística | Corpus licenciado, divisão de dados, tokenizador próprio, baselines probabilísticos | Planejado |
 | 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Planejado |
@@ -111,14 +111,23 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Comparar com mínimos quadrados, verificar gradientes por diferenças finitas e observar divergência em taxa excessiva.
 - [x] Atualizar os dois documentos com resultados e laboratório.
 
-### Próximo trabalho: 0.0.4 — Rede multicamadas própria
+### Trabalho realizado: 0.0.4 — Rede multicamadas própria
 
-- [ ] Implementar camadas densas, composição de funções, dimensões e armazenamento de intermediários para retropropagação.
-- [ ] Derivar e implementar gradientes por camada e por lote manualmente.
-- [ ] Inicializar parâmetros próprios com semente explícita e quebra de simetria.
-- [ ] Verificar gradientes da rede por diferenças finitas.
-- [ ] Comparar um neurônio e uma pequena rede não linear no XOR (H-02). Medir acertos, perda, sensibilidade à semente e casos que não pertencem aos quatro vértices, sem atribuir a estes últimos um rótulo sem definir antes a regra de extensão.
-- [ ] Documentar testes, limitações e critérios de aceitação.
+- [x] Implementar camadas densas, composição de funções, dimensões e armazenamento de intermediários.
+- [x] Derivar e implementar gradientes por camada e por lote manualmente.
+- [x] Inicializar parâmetros próprios com semente explícita e quebra de simetria.
+- [x] Verificar gradientes da rede por diferenças finitas.
+- [x] Comparar um neurônio e uma pequena rede não linear no XOR (H-02); medir as cinco inicializações e sondar a extensão contínua explicitamente definida.
+- [x] Documentar testes, limitações e critérios de aceitação.
+
+### Próximo trabalho: 0.0.5 — Memória e inferência
+
+- [ ] Definir representação de fatos, relações, procedência, regras e estado desconhecido explícito.
+- [ ] Construir memória persistível e mecanismo de busca/recuperação simples, sem embeddings pré-treinados.
+- [ ] Implementar inferência simbólica por encadeamento progressivo, explicação das deduções e tratamento explícito de contradições.
+- [ ] Validar deduções novas, cadeias finitas, ciclos, conflito, ausência de evidência e isolamento de dados.
+- [ ] Comparar recuperação e dedução com um baseline sem regras, sem pretender ter validado compreensão de linguagem.
+- [ ] Atualizar apostila e registro de evolução.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -164,6 +173,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-012 | 25/12/2026 | Perdas quadrática e meia quadrática; objetivo é média das perdas individuais | Definir escala do gradiente, permitir comparação e interpretação manual | Implementada em 0.0.3 |
 | D-013 | 25/12/2026 | Descida do gradiente em lote completo; estados imutáveis e atualização simultânea | Determinismo e rastreabilidade da regra de aprendizagem | Implementada em 0.0.3 |
 | D-014 | 25/12/2026 | Regressão com referência fechada de mínimos quadrados, teste apartado e contraexemplo de taxa excessiva | Avaliar a aprendizagem e explicitar seu limite | Implementada em 0.0.3 |
+| D-015 | 25/12/2026 | Camadas densas imutáveis, vetores-coluna e histórico intermediário de passagem direta | Compatibilidade com álgebra já implementada e retropropagação auditável | Implementada em 0.0.4 |
+| D-016 | 25/12/2026 | Inicialização própria Glorot uniforme, He uniforme para ReLU; sementes explícitas | Quebrar simetria e controlar escala inicial | Implementada em 0.0.4 |
+| D-017 | 25/12/2026 | Média de perdas sobre exemplos e coordenadas da saída; atualização simultânea | Definir sem ambiguidade a escala do gradiente multicamadas | Implementada em 0.0.4 |
+| D-018 | 25/12/2026 | Protocolo exploratório XOR 2-4-1 contra 2-1, com extensão contínua explícita e resultados de fronteira | Distinguir ajuste da tabela booleana e generalização de uma regra adicional | Implementada em 0.0.4 |
 
 ### 7.2 Diário de atualizações
 
@@ -173,6 +186,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.1 | Núcleo numérico em Python puro, testes, microbenchmark, README e atualização da apostila | 44 testes aprovados; benchmark executado (ver ficha E-001) | Neurônio artificial e ativações |
 | 25/12/2026 | 0.0.2 | Neurônio, identidade/sigmoid/tanh/ReLU, derivadas da saída, testes e laboratório didático | 81 testes aprovados; 67/67 verificações analítico-numéricas (E-002) | Aprendizado por gradiente e regressão |
 | 25/12/2026 | 0.0.3 | Perdas, gradiente médio, treinamento de neurônio, regressão exata e ruidosa | 116 testes aprovados, 24/24 verificações de gradiente da perda, critérios H-01 atingidos (E-003) | Rede multicamadas e retropropagação |
+| 25/12/2026 | 0.0.4 | Camadas densas, inicialização própria, retropropagação e experimento repetido XOR | 143 testes aprovados; 64/64 verificações de gradiente; H-02 apoiada nos cinco casos exploratórios (E-004) | Memória e inferência |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -290,6 +304,49 @@ Cada ciclo deverá obedecer a esta ordem:
 
 **Matéria estudada:** [Laboratório 0.0.3 — O primeiro aprendizado](APOSTILA.md#laboratório-003--o-primeiro-aprendizado).
 
+### 7.2.4 Experimento E-004 — rede multicamadas e hipótese H-02
+
+- **Data e versão:** 25/12/2026, 0.0.4.
+- **Hipótese:** camadas densas não lineares permitem aprender relações que um classificador de fronteira linear não pode representar, exemplificadas pelo XOR.
+- **Escopo:** [network.py](../src/athenas_zero/network.py), [test_network.py](../tests/test_network.py), [train_xor.py](../experiments/train_xor.py).
+- **Ambiente:** Python 3.12.16, Linux x86_64, CPU e biblioteca padrão. Inicialização própria uniformemente aleatória e determinística com as sementes.
+- **Procedimento:** baseline 2→1 (sigmoid, 3 parâmetros); candidato 2→4→1 (tanh na camada oculta e sigmoid na saída, 17 parâmetros). Ambos treinados nos quatro vértices da tabela XOR, com meia perda quadrática média, 1.200 épocas, taxa 1,0, sementes 2026, 2027, 2028, 2029 e 2030. Usamos a mesma quantidade de épocas, não o mesmo custo computacional. A configuração teve uma execução piloto nessas sementes antes da medição registrada; trata-se de validação exploratória, não de ensaio independente pré-registrado.
+- **Aceitação codificada para a execução registrada:** baseline não alcança 4/4, candidato alcança 4/4 com limiar 0,5 e perda final < 0,01 em cada semente; gradientes de todos os parâmetros dos dois modelos de auditoria concordam com diferenças finitas centrais (h=1e-5; tolerâncias relativa 1e-7 e absoluta 1e-9). Sondagens contínuas diagnósticas, não usadas no ajuste nem no critério principal: extensão por XOR dos limiares x≥0,5 e y≥0,5; 16 pontos afastados (produto cartesiano de 0,1; 0,2; 0,8; 0,9) e quatro pontos de fronteira (0,49; 0,51).
+- **Comandos executados em `athenas-zero/`:**
+
+  ```bash
+  PYTHONPATH=src python -m unittest discover -s tests -v
+  PYTHONPATH=src python experiments/train_xor.py
+  ```
+
+**Resultados observados:** 143 métodos de teste aprovados (116 anteriores, 27 novos), zero falhas, zero erros; 0,324 s na execução registrada. Auditoria de todos os parâmetros, para as duas perdas quadráticas: modelo suave 2→3→2→2, 46/46 comparações, máximo erro absoluto 7,667e-12; modelo ReLU 2→2→1 em pontos sem quinas, 18/18 comparações, máximo erro 2,473e-12. Total de 64/64 comparações individuais, distinto dos métodos de teste.
+
+| Semente | Acertos do baseline /4 | Perda baseline | Acertos multicamadas /4 | Perda multicamadas | Sondagem afastada /16 | Sondagem de fronteira /4 |
+|---|---:|---:|---:|---:|---:|---:|
+| 2026 | 3 | 0,125000000 | 4 | 0,000851306 | 16 | 2 |
+| 2027 | 3 | 0,125000000 | 4 | 0,000806507 | 16 | 2 |
+| 2028 | 3 | 0,125000000 | 4 | 0,000806375 | 16 | 2 |
+| 2029 | 1 | 0,125000000 | 4 | 0,000783700 | 16 | 2 |
+| 2030 | 3 | 0,125000000 | 4 | 0,000617851 | 16 | 2 |
+
+Critério principal: **5/5** sementes. Mediana da perda multicamadas: 0,000806375. Para semente 2026, a rede forneceu, na ordem (0,0), (0,1), (1,0), (1,1), as saídas 0,020355; 0,957567; 0,954729; 0,050458. As saídas do baseline ficaram próximas a 0,5; seus diferentes acertos refletem o limiar e pequenas diferenças numéricas, não uma medida robusta de capacidade.
+
+| Época (semente 2026) | Perda baseline | Perda multicamadas |
+|---:|---:|---:|
+| 0 | 0,139990715 | 0,134796002 |
+| 1 | 0,138600503 | 0,133094970 |
+| 10 | 0,131699717 | 0,127691679 |
+| 100 | 0,125468495 | 0,114286658 |
+| 300 | 0,125004660 | 0,017097822 |
+| 600 | 0,125000012 | 0,002699107 |
+| 1200 | 0,125000000 | 0,000851306 |
+
+**Interpretação e limites:** o XOR booleano possui quatro entradas possíveis; todos os quatro vértices foram usados no treino. Os 4/4 medem ajuste à tabela, não generalização booleana fora dos quatro casos. A impossibilidade de um único neurônio sigmoid com limiar 0,5 classificar perfeitamente a tabela resulta de sua fronteira afim; não depende da qualidade do otimizador. Os pontos adicionais só têm rótulos em virtude da extensão escolhida. Acertos de 16/16 longe da fronteira em todas as sementes contrastam com 2/4 na fronteira em cada semente, uma falha de generalização para a regra contínua escolhida. Não houve busca independente de hiperparâmetros ou avaliação em tarefas reais. O treinador conserva estados por camada e por amostra, por clareza; memória e tempo ainda não são otimizados, sem minibatches ou aceleração. A retropropagação está implementada para camadas densas e perdas/ativações suportadas, não como autodiferenciação geral.
+
+**Decisão:** aceitar 0.0.4; H-02 é apoiada no escopo do XOR exploratório, sem afirmar generalização universal. Não ocultar a falha perto da fronteira; reutilizar esse diagnóstico em experimentos de generalização. H-03 a H-06 continuam não testadas. Prosseguir para memória e inferência.
+
+**Matéria estudada:** [Laboratório 0.0.4 — A primeira rede multicamadas](APOSTILA.md#laboratório-004--a-primeira-rede-multicamadas).
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -324,7 +381,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.3; o manifesto de dados permanece planejado.
+Estrutura existente da versão 0.0.4; o manifesto de dados permanece planejado.
 
 ```text
 athenas-zero/
@@ -341,16 +398,19 @@ athenas-zero/
       neuron.py
       losses.py
       training.py
+      network.py
   tests/
     test_numerics.py
     test_activations.py
     test_neuron.py
     test_losses.py
     test_training.py
+    test_network.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
     train_regression.py
+    train_xor.py
   data/manifests/        # planejado, ainda não criado
 ```
 
