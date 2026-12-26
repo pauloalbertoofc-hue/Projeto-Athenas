@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.2 — Manual de operação local
+# Athenas Zero 0.2.3 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.2.2"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.2.3"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -474,3 +474,25 @@ python experiments/train_implicit_scope.py
 python -m unittest discover -s tests
 ~~~
 Não se treina durante a CLI. O treinador valida igualdade exata de dois checkpoints e dois relatórios; --write-report regenera exclusivamente E-022. Pesos anteriores são preservados.
+
+
+## 19. Proposta contextual e lattice multi-rótulo (0.2.3)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero propose-context-tree --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/context_scope_pt_v1/context_multi_v1.json --text 'relatou que liberou o acesso depois bloqueou o acesso'
+~~~
+
+O comando usa palavras normalizadas, mesmos limites e gramática de E-022, sem pontuação ou delimitadores. Exige checkpoint `context_lattice_proposer`, gramática e contrato vinculados por hash. Os formatos E-022 e E-023 não são intercambiáveis. O classificador contextual observa até duas palavras adjacentes por lado, com posição, n-gramas e features de fronteira. Alvos podem ser distribuídos entre vários rótulos; política de lattice admite múltiplos papéis acima dos limiares relativos e de rejeição. Evidência exclusivamente contextual/ comprimento não licencia span. Aliases exatos continuam prioritários.
+
+A saída JSON tem scope experimental_context_lattice_proposal_only, tokens, signatures, candidates, status, reason, operations, lexical_spans, lexical_roles e multi_role_spans (lista de intervalos com mais de um papel). Códigos 0/4/2 e recusa atômica por limites seguem E-022. Nenhum candidato é escolhido entre alternativas. Um parse único não prova unicidade. A lista de papéis é diagnóstico lexical, não probabilidade de verdade, efeito ou aridade.
+
+**Estado experimental importante:** local_single, local_multi, context_single e context_multi foram treinados; todas as políticas aprovadas pela calibração são declared_only. Isto significa que para texto não declarado o fallback aprendido permanece desativado, mesmo com um modelo treinado. A comparação de cobertura sem restrição de risco consta no relatório apenas como análise retrospectiva e não é checkpoint de uso. Não altere a política como forma de contornar essa decisão. Em modo declarado, o exemplo retorna duas árvores; não prova utilização de hipótese aprendida. Não há --initial, --arity, --base, --confirm nem estado de saída.
+
+Reprodução com PYTHONPATH=src:
+~~~bash
+python data/context_scope_pt_v1/build_corpus.py
+python experiments/train_context_scope.py
+python -m unittest discover -s tests
+~~~
+Execução normal verifica igualdade exata dos quatro checkpoints e dois relatórios E-023, (--write-report regenera apenas esses arquivos). Pesos e testes de etapas anteriores permanecem congelados.

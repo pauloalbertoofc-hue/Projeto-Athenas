@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.12 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.13 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -5541,6 +5541,143 @@ No caso test_14_wide_or_narrow (“ambicionou cancelou a reserva do arquivo depo
 7. **Desafio de projeto:** projete lattice que mantenha mais de uma classe para span incerto, com limite de cardinalidade e política de recusa. Apresente um caso em que isso recupera a árvore perdida e outro em que aumenta conjuntos espúrios. Defina uma avaliação que não confunda maior cobertura com melhor risco.
 
 **Competência esperada:** conseguir derivar gradientes, provar a recorrência, interpretar uma floresta de árvores, distinguir ambiguidade de incerteza lexical e justificar a separação da proposta de qualquer execução. O objetivo é compreender por que a Athenas pode errar mesmo quando todos os testes unitários do chart passam.
+
+## Laboratório 0.2.3 — Contexto de fronteira, alvos distribuídos e lattice multi-rótulo
+
+### 1. Da classificação de um segmento à incerteza de classificação
+
+Na versão 0.2.2, um classificador atribuía no máximo um papel lexical a um span desconhecido. No teste, “ambicionou cancelou a reserva do arquivo depois restaurou a marcação do almoxarifado” foi reconhecido com uma folha grande na primeira metade, absorvendo o marcador. Uma árvore sobrevivente parecia única justamente porque outras tinham desaparecido antes da busca. Isto é uma falsa unicidade. Não é solucionável ordenando as árvores restantes: a alternativa perdida já não está no espaço de busca.
+
+Vamos distinguir três problemas:
+
+1. **Fronteira:** quais palavras pertencem ao constituinte? Um intervalo longo pode representar um átomo, ou decompor-se em marcador e evento.
+2. **Papel:** para o mesmo intervalo, que tipo de constituinte é plausível? Um relato de conjectura pode ser operacionalmente marcado como relato ou possibilidade.
+3. **Anexação:** como os constituintes combinam-se nas árvores? Mesmo com fronteiras e papéis conhecidos, uma sequência pode ser interna ou externa ao escopo de um operador.
+
+A relação lexical ℒ(i,j) agora é um subconjunto dos cinco papéis válidos. Em um mesmo intervalo podem restar múltiplas classes. Uma lattice lexical é o conjunto desses intervalos e possibilidades, que podem sobrepor-se. A gramática de E-022 recebe essa relação, enumera árvores completas e recusa se o limite for excedido. Não é a gramática que decide qual relato é verdadeiro. O modelo nem é autorizado a interpretar estados.
+
+### 2. Contexto exterior: quais informações a máquina observa?
+
+Considere, de maneira didática, “idealizava a revisão do arquivo” e “idealizava cancelou o cadastro no arquivo”. No nosso corpus artificial, a primeira pode ser uma descrição lexical de uma atividade planejada, a segunda um marcador de intenção seguido por uma descrição de evento. O mesmo intervalo da primeira palavra tem observações internas idênticas, porém vizinhos diferentes. Uma função de palavras internas f(u) devolve a mesma distribuição para o mesmo u; ela não consegue distinguir esses dois contextos, mesmo que tenha parâmetros ilimitados. Se a decisão depende do vizinho, precisamos ampliar a entrada.
+
+Para a sequência x=(x₀,...,xₙ₋₁), tomamos o intervalo [i,j), até duas palavras imediatamente anteriores e duas posteriores. Seja
+
+\[
+\phi(x,i,j)=\big(\phi_{\mathrm{lex}}(x_{i:j}),\phi_{\mathrm{ctx}}(x,i,j)\big).
+\]
+
+Na implementação, essas não são matrizes densas concatenadas, mas um conjunto de chaves esparsas. As características lexicais compartilhadas são comprimento, palavras, bigramas e n-gramas subword de ordem 2/3/4, com posição interna. Para as externas, adicionamos palavra adjacente e distância, indicação de conector, borda, n-gramas 2/3 e pares de fronteira. Posição start/end/inside/whole. Os modos local e context usam a mesma quota lexical de até 3.400; context tem quota adicional de 1.800 chaves. Selecionamos por frequência **apenas no treino** ordenada deterministicamente. Vocabulário da validação ou teste não influencia essa seleção.
+
+Não confunda com representação contextual global de Transformer. A janela de dois vizinhos não observa palavras distantes. Duas frases cuja observação interna e janela sejam iguais têm features iguais, mesmo que a interpretação exija contexto exterior mais longo. Palavras fora da janela não alteram as features, propriedade verificada em teste. Informação exclusivamente contextual ou de comprimento não licencia o span: é preciso ao menos uma feature lexical ativa. Essa é uma decisão conservadora, não garantia de ausência de falso positivo.
+
+### 3. Distribuição-alvo em vez de rótulo escolhido arbitrariamente
+
+Definimos seis classes: evento, negação, relato, intenção, possibilidade e rejeição. Para um candidato com conjunto de papéis positivos S, definimos:
+
+\[
+q_r=\begin{cases}|S|^{-1},&r\in S,\\0,&r\notin S.\end{cases}
+\]
+
+Quando nenhum papel é anotado, S={reject}. Rejeição não é simultaneamente alvo positivo de outra classe. Se o segmento de conjectura está anotado com relato e possibilidade, q_relato=q_possibilidade=1/2, todos os demais zero. Isso é uma distribuição de supervisão artificial uniforme; não estamos estimando a frequência de interpretações humanas. A uniformidade não impõe que as duas leituras sejam equiprováveis no mundo.
+
+Para o vetor esparso normalizado v, logits z=Wv+b e softmax p_r, use a perda:
+
+\[
+L(q,p)=-\sum_r q_r\log p_r=\log\sum_r e^{z_r}-\sum_rq_rz_r,
+\]
+
+porque Σq_r=1. A derivada por logit é p_r−q_r, logo
+
+\[
+\frac{\partial L}{\partial W_{rk}}=(p_r-q_r)v_k,
+\qquad
+\frac{\partial L}{\partial b_r}=p_r-q_r.
+\]
+
+Daí decorre a implementação de context_loss_gradient e o SGD manual de train_context. Se a rede tem 6 classes e 4 features, são 24 pesos mais 6 vieses: 30 parâmetros. As diferenças finitas centradas verificam todos esses 30 gradientes no teste para alvo duplo. Se q é one-hot, recuperamos exatamente a derivação anterior. Quando há mais de um papel, a perda não exige concentrar toda a massa em um arbitrariamente.
+
+**Interpretação pela teoria da informação:** H(q,p)=H(q)+D_KL(q||p). Para qualquer distribuição p com suporte contendo o de q, D_KL≥0. Logo se p pudesse ser ajustada livremente em todo o simplex, a mínima CE seria atingida por p=q. Uma softmax finita produz p estritamente positivo; zeros de q são aproximados, não atingidos exatamente por logits finitos. Em modelo compartilhado sobre muitos spans, não há garantia de alcançar esse ótimo simultaneamente em todas as ocorrências.
+
+**Exemplo numérico.** Ordem das classes [event, negate, report, intend, possible, reject], p=(.10,.05,.40,.05,.30,.10), alvo q=(0,0,.5,0,.5,0). Gradiente de logits = (.10,.05,−.10,.05,−.20,.10), cuja soma é zero. Se duas features ativas normalizam-se por 1/√2, cada peso ativo de report recebe −.10/√2; com taxa .2, o peso aumenta em .02/√2. O peso de possible aumenta em .04/√2. Os de evento e reject diminuem. A soma zero mostra invariância a deslocamento comum aditivo dos logits. O algoritmo não necessita decorar a fórmula: ela vem da derivada de log-sum-exp.
+
+### 4. Candidatos, supervisão e desbalanceamento
+
+Construímos um candidato para cada intervalo de até oito palavras, sem atravessar conector reservado. A anotação de uma superfície é a união dos papéis e spans presentes em **todas** as árvores explicitamente construídas pelo autor. As ocorrências não anotadas são rejeição. No E-022 a anotação era lexical global da forma; aqui a unidade é ocorrência, incluindo seu contexto. Um marcador positivo numa posição pode não ser positivo em outra ocorrência. O modelo local que não observa exterior tem acesso à mesma informação lexical, mas não consegue distinguir as ocorrências pelo contexto.
+
+Treino E-023 contém 502 candidatos positivos (24 com dois papéis), 6.669 negativos. Mantemos todos os positivos e amostramos 1.004 negativos com semente fixa 17. Essa amostragem limita custo e evita dominância absoluta de rejeição; mas altera a distribuição de classes. A validação usa 338 positivas e 4.647 negativas sem amostragem. Probabilidades da softmax não são automaticamente calibradas para decisão de árvore. O treino usa dois modos, duas sementes candidatas e 12 épocas; seleção por menor CE de validação. A prioridade de aliases declarados é uma restrição de engenharia que não foi aprendida.
+
+### 5. Da distribuição à lattice: seleção relativa e contra rejeição
+
+Se p é uma distribuição sobre as seis classes, defina h=max_{r≠reject}p_r. O operador de lattice aceita cada papel válido r quando, em conjunto:
+
+- p_r ≥ a (mínimo absoluto);
+- h−p_r ≤ δ (folga relativa ao melhor);
+- p_r > p_reject e p_r−p_reject ≥ m (margem contra rejeição);
+- existe evidência lexical, o papel atende aos limites do tipo e a política não é somente declarada.
+
+No modo single exigimos ainda um único argmax não rejeição. No modo multi, empate entre papéis não rejeição não é automaticamente erro: ambos podem ser admitidos. Aliases declarados têm prioridade exata. O chart recebe a relação aceita e produz a floresta; não há combinação probabilística de scores de árvores, nem escolha de hipótese por ordem alfabética ou frequência.
+
+Exemplo: p_report=.45, p_possible=.40, p_reject=.15, restantes zero. Com a=.25, δ=.15, m=0, ambos os papéis são admitidos. Single retém report. Com δ=.04, possibility é removido porque .05>.04. O modelo não pode declarar que a alternativa não existe apenas porque se tornou inaceitável pelo limiar. O campo multi_role_spans mostra os intervalos com múltiplos rótulos sobreviventes; não afirma que todos participem de alguma árvore completa.
+
+### 6. Monotonicidade da busca, não da qualidade
+
+Se uma lattice L₁ é subconjunto de L₂ (cada papel de cada span em L₁ está presente em L₂), as árvores geradas pelo mesmo chart sem estouro de limites satisfazem T(L₁)⊆T(L₂). Prove por indução no comprimento do intervalo: uma folha aceita por L₁ continua aceita em L₂; cada combinação de filhos previamente derivável continua derivável porque os filhos permanecem no chart. A propriedade é relativa à mesma gramática, aos mesmos tokens e à ausência de recusa de orçamento.
+
+Mas igualdade com o gold não é monotônica. Se G={A,B}:
+- T(L₁)={A} é incompleto (falsa unicidade);
+- T(L₂)={A,B} é correto;
+- T(L₃)={A,B,C} contém todo gold, mas ainda está errado em igualdade exata.
+
+Assim, aumentar a lattice pode reduzir falsas unicidades e ao mesmo tempo aumentar conjuntos espúrios. Diminuí-la pode melhorar precisão ao custo de omitir leituras importantes. Em caso de estouro de limite, recusamos toda a floresta: a monotonicidade conjuntista não implica monotonicidade de saída quando há um orçamento computacional. A construção de L é exatamente onde E-023 atua; o algoritmo de chart E-022 permanece inalterado, para separar mudanças experimentais.
+
+Existe uma sutileza sobre alternativas de **fronteira**, mesmo quando há apenas um papel por span. Uma frase "conjecturou que autorizou a passagem no farol" pode ter, na gramática artificial, uma descrição atômica de registro de relato ou um operador de relato/possibilidade com evento filho, dependendo do gabarito. A hipótese de átomo longo é distinta da hipótese de papéis múltiplos num span curto. Precisamos avaliar separadamente essas dimensões. Não devemos concluir que resolver ambiguidade de papel resolve fronteiras.
+
+### 7. Separação experimental e metas decididas antes do teste
+
+Corpus: 768 sentenças, 219 treino, 147 validação, 147 calibração, 255 teste. Grupos construídos com descrições e marcadores disjuntos de cada partição, except controles conhecidos. Os golds de conjunto vêm de especificações e renderização independente; o oráculo recebe os spans/papéis corretos e deve recuperar todos os conjuntos. Não é avaliação de linguagem natural: nomes e variantes podem soar artificiais. As ambiguidades duplas de conjectura são convenções operacionais. As superfícies por família são correlacionadas. Teste contém 98 únicos, 109 ambíguos, 48 inválidos e 36 casos de topologias de condição/prefixo reservadas exclusivamente a ele.
+
+Local tem 2.768 features, 16.614 parâmetros e validação CE aproximada .073510; contextual 4.568, 27.414 e CE .049854. Ambos seed 29, época 12, entre seeds 17 e 29. A comparação de duas arquiteturas mostra perda local menor com contexto, mas a tarefa final é outra: conjuntos.
+
+Em calibração, a grade single tem 15 políticas e multi tem 57, incluindo somente declarado. As restrições são risco de conjunto ≤10%, falsa unicidade ≤10%, retorno OOD ≤10%; maximização de cobertura exata entre as factíveis. O critério adicional em teste é cobertura ≥50%. Nenhuma configuração aprendida respeitou simultaneamente os tetos; as quatro políticas selecionadas desabilitam fallback aprendido e aceitam só aliases declarados. Isso é uma decisão experimental legítima, não falha silenciosa do código. Um sistema que recusa entradas desconhecidas não resolve a tarefa aprendida, mesmo que tenha 0% de risco sobre poucos controles.
+
+| Teste | Conjuntos válidos exatos /207 | Risco | OOD | Falsa unicidade |
+|---|---:|---:|---:|---:|
+| Oráculo spans e tipos | 207 | 0/207 | 0/48 | 0/109 |
+| E-022 congelado | 11 | 7/18 | 0/48 | 2/109 |
+| Quatro políticas E-023 selecionadas (declarado) | 3 | 0/3 | 0/48 | 0/109 |
+
+É incorreto afirmar que a nova versão "melhorou para 0% de falsas unicidades" omitindo que devolveu apenas três conjuntos. A avaliação é seletiva: risco condicional e cobertura têm relação crítica. Meta de cobertura não satisfeita. Mantemos os pesos para investigação posterior, com a política aprendida desabilitada.
+
+### 8. Diagnósticos após a falha de calibração: aprender sem manipular teste
+
+Como análise retrospectiva, sem alterar o modo publicado, escolhemos da grade a configuração com maior cobertura exata na calibração mesmo que viole risco. Avaliamos esses quatro diagnósticos no teste para caracterizar a falha. Isso é **exploratório**, não uma confirmação independente da política, nem um checkpoint recomendado, e não retreina a rede ou altera a seleção original.
+
+| Hipótese diagnóstica | Válidos exatos /207 | Ambíguos exatos /109 | Falsa unicidade /109 | Risco de conjunto |
+|---|---:|---:|---:|---:|
+| Local single | 100 | 24 | 24 | 48/148 |
+| Local multi | 118 | 48 | 12 | 30/148 |
+| Contexto single | 142 | 47 | 20 | 44/186 |
+| Contexto multi | 154 | 68 | 11 | 29/183 |
+
+Os quatro têm 0/48 OOD. Contexto multi, 74,40% válidos exatos, tem risco 15,85% e falsa unicidade 10,09%; não passou nem no diagnóstico testado. Na calibração recupera 96/115, risco 17/113=15,04% e falsa unicidade 7/57=12,28%, já inviável. Os limiares escolhidos diferem entre estratégias; portanto o contraste não isola causalmente apenas arquitetura ou apenas cardinalidade. O conjunto de dados agrupa exemplos, logo não se deve tratar as frequências como ensaio de observações independentes.
+
+O diagnóstico multi recuperou 24/24 dual_role (local e contextual), enquanto single recuperou 0/24. Por quê? O gold contém duas classes de operador no mesmo intervalo. Nenhuma previsão single aprendida pode incluir ambos no mesmo span, por construção. Em contraste, o grupo lexical de átomo vs operador tem contexto multi 13/24, contexto single 16/24; as 11 falsas unicidades de contexto multi pertencem a essa família. O mesmo ganho na diversidade de rótulos não recuperou a folha longa faltante. Topologias novas: 18/36 contexto (single ou multi), 12/36 local. Contexto multi recupera os 24 spans dual-role anotados, 597 de 634 spans totais, inclui o conjunto gold em 172/207, mas igualdade exata em 154/207. A diferença são conjuntos com árvores adicionais. Em diagnóstico otimista, remover spans não-gold dá 169 conjuntos exatos; substituir os papéis no cruzamento de limites recuperados e gold dá 172. Nenhuma dessas intervenções é implementada em produção, elas têm acesso a informações que não estarão disponíveis ao usuário.
+
+### 9. Implicação de engenharia e continuidade
+
+Há uma diferença entre implementar uma capacidade algorítmica (manter vários rótulos, enumerar árvores) e demonstrar que o modelo aprendeu a exercê-la sob as metas operacionais. A primeira foi verificada por testes e oráculo; a segunda não passou. O próximo laboratório deve explorar uma perda ou revisão estruturada para aprender a **cobertura de conjunto** e rejeitar extras, não otimizar apenas CE local. Pode-se construir um conjunto inicial de candidatos e aprender a identificar spans extras, hipóteses faltantes ou custo de uma intervenção estrutural. Quaisquer novos critérios devem ser registrados antes de um teste com novas famílias. O sistema deverá explicitar que não consegue determinar a leitura, quando necessário, em vez de produzir certeza falsa. Nenhuma proposta aprendida se converte automaticamente em estado.
+
+### 10. Exercícios de compreensão, cálculo e pesquisa
+
+1. **Cálculo e entropia:** derive ∂L/∂z_r para q uniforme sobre três rótulos. Verifique a soma dos seis componentes. Compare o gradiente de um alvo one-hot nas mesmas probabilidades.
+2. **Álgebra e otimização:** escreva o vetor esparso para três features ativas. Calcule a atualização de uma coluna de W para p_r=.25 e q_r=.5, η=.2. Demonstre por que o peso aumenta. O que aconteceria se v não fosse normalizado em spans longos?
+3. **Identificabilidade:** construa duas frases que compartilham o mesmo span interior mas têm contexto diferente; depois duas que compartilham também as duas palavras de cada lado e diferem apenas a distância maior. Explique quais modos conseguem distingui-las pelas features existentes.
+4. **Teoria de conjuntos:** demonstre T(L₁)⊆T(L₂) para L₁⊆L₂ dentro do orçamento. Dê contraexemplo para a afirmação de que cobertura de igualdade exata sempre melhora ao acrescentar papéis. Esclareça por que estouro de chart não é uma poda válida.
+5. **Políticas:** calcule as classes aceitas para p=(.10,.05,.40,.05,.30,.10), mínimo .25, folga .15, margem contra reject .2; depois aumente a margem a .21. Compare single e multi. O que muda se p_report=p_possible=.35 e p_reject=.15?
+6. **Estatística e ciência:** calcule risco do contexto multi no diagnóstico, cobertura exata, falsa unicidade, e os critérios de calibração que falharam. Explique por que aprová-lo porque recuperou 154/207 seria violação da metodologia. É relevante que E-022 e E-023 usam corpora diferentes?
+7. **Desafio profissional:** abra context_scope_cases_v1.json; escolha uma família lexical que sofreu falsa unicidade e uma dual_role recuperada. Desenhe a lattice gold e a lattice proposta. Proponha métrica para avaliar cobertura de fronteiras e uma revisão de árvore que não elimine leitura plausível. Defina grupos de treino, validação, calibração, teste, oráculos e critérios de parada antes do novo experimento.
+
+**Meta de domínio:** entender e derivar alvos distribuídos, distinguir informação lexical de contexto de janela, provar a propriedade de inclusão da busca e detectar a diferença entre um ganho exploratório e uma política aprovada. Um engenheiro de IA não deve esconder resultados negativos nem manipular o teste para produzir uma versão aparentemente melhor.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

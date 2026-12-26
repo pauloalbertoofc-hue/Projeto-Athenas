@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.12 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.2, floresta sintática plana e proposta aprendida de fronteiras, alternativas não selecionadas, subword passa metas sintéticas mas produz falsa unicidade; interpretação declarada E-021 preservada; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.13 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.3, lattice contextual multi-rótulo implementada; quatro políticas mantêm somente declarado após falha de calibração, diagnóstico aprendido sem promoção; interpretação declarada E-021 preservada; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -93,7 +93,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.0 | Escopo global e revisão composicional de modalidade | Teste novo de prefixos, sufixos, modalidade interna e escopo; ablação de posição e calibração independente | Concluído como investigação: 688 testes; global e relativo passam metas por estrato; atenção/prefixo não |
 | 0.2.1 | Escopo lógico e vínculo entre operadores e eventos | Contrastes de anexação, negação, relato, múltiplos eventos; árvore explícita versus baselines aprendidos | Concluído: 733 testes; proposta subword aprovada no domínio delimitado; interpretação permanece declarada |
 | 0.2.2 | Proposta de fronteiras e anexação sem delimitadores completos | Aprender spans e conjuntos de árvores; comparar oráculo e baseline | Concluído: 777 testes; subword 128/210 conjuntos; falsa unicidade 1/84; contexto exterior e novas topologias ainda não testados |
-| 0.2.3 (proposto) | Lattice lexical contextual e ambiguidade sob incerteza | Manter múltiplos rótulos por span, contextualizar limites, calibrar cobertura/risco de conjunto e clarificação | Pendente |
+| 0.2.3 | Lattice lexical contextual e ambiguidade sob incerteza | Contexto, alvos distribuídos e múltiplos papéis; oráculos de fronteiras e tipos | Engenharia concluída: 819 testes; calibração aprendida falhou; diagnóstico contextual multi 154/207, 11/109 falsas unicidades |
+| 0.2.4 (proposto) | Revisão estruturada e cobertura de hipóteses lexicais | Treinar critério de conjunto para fronteiras, tipos e candidatos; calibrar recusa de falsa unicidade sem perder alternativas | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -291,12 +292,19 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Propostas sem efeito ou seleção arbitrária de leitura; manter interpretação declarada autoritativa.
 - [ ] Contextualização de fronteiras e extrapolação para topologias inéditas: não concluídas neste marco, transferidas à pesquisa seguinte.
 
-### Próxima fase proposta: 0.2.3 — Lattice de fronteiras contextual e ambiguidade sob incerteza
+### Trabalho realizado: 0.2.3 — Contexto lexical e lattice de múltiplos papéis
 
-- Criar corpus contrastivo novo com marcadores/folhas cujas palavras possam ser internamente confundidas, sequências e condições em topologias não vistas; separar famílias e gabaritos por grupo antes do treino.
-- Comparar span independente E-022 congelado a modelo contextual próprio e lattice de múltiplos papéis por span. Distinguir ausência de alternativa conhecida de prova de unicidade; evitar falsa unicidade por poda lexical.
-- Testar oráculos de fronteira e rótulo separadamente, cobertura de conjuntos, falsos únicos, tamanho da floresta, OOD, erros por classe e custo. Calibrar sem acesso ao teste; quando limite ou incerteza impedir identificação, recusar integralmente ou pedir clarificação operacional.
-- Manter alternativas como proposta, sem estado e sem autorização automática de interpretação. Não promover por uma única métrica.
+- [x] Corpus independente de 768 superfícies com ambiguidade de fronteira, papel e anexação; 36 casos de topologia inédita no teste.
+- [x] Modelo próprio de spans com janela local exterior, alvos uniformes multi-rótulo, chart E-022 preservado, comparação local/contextual e single/multi.
+- [x] Calibração com três tetos de risco, oráculos de spans/papéis, diagnóstico de cobertura sem restrição. Resultado negativo de promoção: as quatro políticas selecionadas são somente declarado.
+- [x] Propostas sem estado, hash de artefatos, recusa atômica. Clarificação automática não implementada; ambiguidade é listada sem executar.
+
+### Próxima fase proposta: 0.2.4 — Revisão estruturada de hipóteses e recusa seletiva
+
+- Desenvolver perda/revisão baseada em conjuntos de árvores e fronteiras sobre uma lattice preservada, em vez de somente CE local por span. Distinguir hipóteses faltantes de hipóteses espúrias e falso único de OOD.
+- Usar E-023 congelado como baseline; especialmente os casos de átomo de relato versus operador e folha. Projetar novas famílias contrastivas e splits antes de treino, incluindo casos onde contexto não resolve a ambiguidade.
+- Comparar orçamento de busca, oráculos de tipos/fronteiras, conjuntos exatos, cobertura de gold, falsas unicidades e risco. Manter todas as alternativas plausíveis ou recusar integralmente; não escolher uma leitura quando falta informação.
+- Calibrar conjunto/recusa exclusivamente em calibração. Se nenhuma política atender metas, manter fallback declarado. Não retreinar nos erros conhecidos do teste histórico para alegar teste novo.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -417,7 +425,11 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-083 | 26/12/2026 | Chart por intervalos com gramática plana ambígua e alternativas completas | Não impor precedência arbitrária; oráculo permite separar representação e aprendizado | Implementada em 0.2.2 |
 | D-084 | 26/12/2026 | Classificador esparso de seis papéis lexicais por span; word/subword; prioridade declarada | Isolar aprendizado de fronteira antes da contextualização; medir falsas unicidades | Implementada em 0.2.2 |
 | D-085 | 26/12/2026 | Calibrar conjunto exato, risco, OOD e falsa unicidade; recusar integralmente ao exceder limites | Não emitir conjunto truncado nem tratar saída única como prova | Implementada em 0.2.2 |
-| D-086 | 26/12/2026 | Lattice contextual multi-rótulo como etapa futura, não promover propostas a estados | Falsa unicidade observada por absorção de marcador numa folha | Proposta 0.2.3 |
+| D-086 | 26/12/2026 | Lattice contextual multi-rótulo como etapa futura, não promover propostas a estados | Falsa unicidade observada por absorção de marcador numa folha | Implementada em 0.2.3 |
+| D-087 | 26/12/2026 | Contexto de até dois tokens por lado, mesma quota lexical; alvos uniformes sobre papéis positivos | Isolar contexto e evitar forçar um único rótulo em caso anotado como dual | Implementada em 0.2.3 |
+| D-088 | 26/12/2026 | Comparar single/multi com calibração de risco e falsa unicidade; mesmo chart E-022 | Não confundir aumento de cobertura com aprovação operacional | Implementada em 0.2.3 |
+| D-089 | 26/12/2026 | Preservar fallback somente declarado nos quatro checkpoints; diagnóstico de maior cobertura separado | Nenhuma política aprendida passou simultaneamente as metas na calibração | Implementada em 0.2.3 |
+| D-090 | 26/12/2026 | Próxima revisão baseada em conjunto de hipóteses e limites de fronteira, mantendo recusa | Fronteiras de átomo/relato e papéis espúrios persistem apesar do contexto | Proposta 0.2.4 |
 
 ### 7.2 Diário de atualizações
 
@@ -446,6 +458,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.0 | Escopo do segmento, quatro arquiteturas, retenção de raiz e calibração estratificada | 688 testes, 33/33 CLI; global 64/72 e relativo 65/72, 0/252 OOD, 107/132 trilhas, 0/84 OOD; atenção 7/61 risco e fallback | Anexação de operadores e escopo lógico 0.2.1 |
 | 26/12/2026 | 0.2.1 | AST delimitada, avaliação hipotética conservadora e classificador de marcador independente, dois comandos separados | 733 testes, 28/28 CLI; subword 18/20 marcadores, 200/240 árvores, 0/80 OOD; oráculos 240/240 estruturas e 220/220 semânticas; diagnóstico combinado 173/220 | Proposta de fronteiras/anexação 0.2.2 |
 | 26/12/2026 | 0.2.2 | Chart plano, classificador de spans e conjunto exato de alternativas | 777 testes, 10/10 CLI; oráculo 210/210; subword 128/210, 50/84 ambíguas, 0/80 OOD, risco 10/138, falsa unicidade 1/84; word falha risco | Lattice contextual 0.2.3 |
+| 26/12/2026 | 0.2.3 | Contexto exterior, soft targets e lattice multirótulo; análise de risco | 819 testes, 12/12 CLI; oráculo 207/207; quatro políticas só declarado 3/207; diagnóstico contextual multi 154/207 e 24/24 dual, 29/183 risco e 11/109 falsa unicidade | Revisão estruturada 0.2.4 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1476,6 +1489,43 @@ python -m unittest discover -s tests
 
 **Decisão:** aprovar a estrutura determinística e o resultado subword apenas no domínio sintético da proposta; word não passou risco máximo. Uma falsa unicidade impede qualquer promoção a interpretação de estado. E-021 explícito preservado. Aprendizagem da fronteira demonstrada em teste limitado, não há contextualização exterior, teste de topologias novas, inferência de conectores, pontuação, aridades ou predicados; H-03/H-05 limitadas e H-06 não avaliada. Próxima pesquisa 0.2.3: lattice contextual multi-rótulo, critérios de recusa diante de incerteza lexical e avaliação de topologias inéditas, sem usar teste para ajustar.
 
+### 7.2.23 Experimento E-023 — Lattice contextual e ambiguidade lexical
+
+**Data/versão:** 26/12/2026, 0.2.3. **Pergunta:** a observação das palavras vizinhas de um span e a preservação de papéis alternativos recuperam conjuntos válidos quando uma frase suporta diferentes fronteiras e papéis de operador? E-022 demonstrou falsa unicidade por absorção do marcador no evento. O objetivo aqui é diagnóstico e redução da lacuna, não interpretação livre ou estado.
+
+**Implementação:** [context_scope.py](../src/athenas_zero/context_scope.py) e novo CLI propose-context-tree. Modelo esparso de seis classes, com alvos uniformes sobre os papéis anotados naquele intervalo, inclusive dois papéis, e rejeição única se não anotado. CE = −Σ q log p; gradiente logits p−q. O modo local usa subword e features de posição interna do E-022; o contextual acrescenta até dois tokens de cada lado, indicadores de borda/conector, n-gramas 2/3 externos e combinações de fronteira. Quota lexical comum 3.400 e quota contexto 1.800, seleção por frequência em ocorrências de treino exclusivamente, sem lexicalização exterior como única evidência. A posição é local: não é Transformer contextual nem atenção global. Aliases declarados mantêm prioridade e hash vincula a gramática/contrato. Política admite cada papel não rejeição acima de mínimo absoluto, distância até melhor não rejeição dentro da folga, score estritamente acima de rejeição e margem mínima contra rejeição. Single exige argmax único; multi aceita todos os sobreviventes, inclusive empates. Regras de validade excluem spans de conectores e papéis incompatíveis. O chart E-022 enumera exaustivamente as árvores segundo a relação lexical; nenhum top-k de árvore ou poda silenciosa. Limites anteriores, 40 palavras, 24 árvores por célula, 60.000 adições, preservados. Saída contém diagnósticos de spans/papéis e todas as árvores aceitas, jamais estado, aridade, efeito ou verdade; 0 proposed, 4 ambiguous/abstained, 2 erro. Falta de alternativa no chart não prova ausência real.
+
+**Dados:** [corpus](../data/context_scope_pt_v1/README.md) 768 superfícies, grupos disjuntos (219 treino,147 validação,147 calibração,255 teste). Gold de alternativas derivado de especificações escritas e renderizadas independentemente; união dos spans e papéis em cada superfície. 98 golds únicos, 109 ambíguos, 48 OOD no teste; 24 dual_role, 24 lexical, 36 topologias novel (condição aninhada, prefixo sobre condição e sequência, prefixo em antecedente sequencial), 3 controles declarados, 120 válidos de topologia compartilhada. Marcadores/folhas não declarados disjuntos entre partições, não iguais aos spans positivos do E-022, mas morfologia e estruturas de família correlacionadas; nenhum texto natural, semântica artificial, alguns nomes e frases não naturais. O gold de relato como átomo ou operador é licença operacional, não equivalência semântica no português. Contexto de intenção vs descrição atômica, duplo papel de “conjecturar que” operacional e OOD sintético. Treino conserva 502 ocorrências positivas (341 event, 36 intend, 26 negate, 48 possible, 75 report; 24 multi-target, contagens de papel sobrepostas), amostra 1.004 de 6.669 negativos com seed 17. Validação sem amostra, 338 positivas e 4.647 negativas (16 multi-target). Nenhum peso antigo utilizado no treino novo. O E-022 congelado é baseline apenas.
+
+**Treinamento:** dois modos x seeds 17/29, 12 épocas, η=.2, zero init, modelo escolhido por CE de validação. Local 2.768 features/16.614 parâmetros, seed29 época12 CE .073510; contexto 4.568/27.414, seed29 época12 CE .049854. Menor CE contextual não é suficiência estrutural. Políticas single: 7 mínimos x 2 margens contra reject + fallback, 15. Multi: 7 mínimos x 4 folgas relativas x 2 margens + fallback, 57. Critério máximo de conjuntos válidos exatos sujeito a <=10% de risco de conjunto, aceitação OOD e falsa unicidade, meta adicional teste cobertura >=50%. **Todas as quatro políticas selecionaram declared_only** (3/115 conjuntos na calibração, risco 0/3); nenhuma configuração aprendida na grade respeitou simultaneamente os três tetos. Não alterar política depois de observar teste. Checkpoints continuam com pesos treinados para reprodução, mas sem uso aprendido no modo público.
+
+| Teste (255) | Únicos exatos /98 | Ambíguos exatos /109 | Válidos exatos /207 | Risco | OOD /48 | Falsa unicidade /109 |
+|---|---:|---:|---:|---:|---:|---:|
+| Oráculo spans/tipos | 98 | 109 | 207 | 0/207 | 0 | 0 |
+| Baseline declarado | 2 | 1 | 3 | 0/3 | 0 | 0 |
+| Subword E-022 congelado | 9 | 2 | 11 | 7/18 | 0 | 2 |
+| Cada uma das quatro políticas selecionadas | 2 | 1 | 3 | 0/3 | 0 | 0 |
+
+**Diagnóstico retrospectivo não promovido.** Após constatar falha, aplicamos como análise a política de cada grade que maximiza cobertura de conjunto na **calibração** sem exigir os três tetos (empate menor risco/erros/false unique/OOD); pesos e políticas publicadas inalterados, não é novo teste confirmatório nem política recomendada. As escolhas de limiar não são iguais, de modo que diferenças entre linhas refletem arquitetura, política e interação com dados. Nenhuma linha corresponde a checkpoint de uso aprendido.
+
+| Diagnóstico | Cal válidos /115 | Cal risco | Cal falsa unicidade /57 | Teste únicos /98 | Teste ambíguos /109 | Teste válidos /207 | Teste risco | Teste falsa unicidade /109 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| local single | 59 | 38/97 | 18 | 76 | 24 | 100 | 48/148 | 24 |
+| local multi | 70 | 27/97 | 10 | 70 | 48 | 118 | 30/148 | 12 |
+| contexto single | 85 | 30/115 | 13 | 95 | 47 | 142 | 44/186 | 20 |
+| contexto multi | 96 | 17/113 | 7 | 86 | 68 | 154 | 29/183 | 11 |
+
+OOD 0/32 calibração e 0/48 teste para esses diagnósticos; isso não torna seguro o conjunto de árvores. Contexto multi tem 74,40% cobertura, risco 15,85%, falsa unicidade 10,09%, os dois últimos acima do teto inclusive no teste; na calibração risco 15,04%, falsa unicidade 12,28%. Recupera integralmente os 24/24 casos dual_role (local multi também 24/24, single 0/24); topologias inéditas 18/36 contexto multi e single, 12/36 local multi/single. Em lexical (átomo vs operador) 13/24 contexto multi, 16/24 contexto single; 11 falsas unicidades do contexto multi são desse subgrupo. Em casos compartilhados 96/120 contra 105/120 no contexto single: múltiplos papéis podem acrescentar hipóteses espúrias. Contexto multi inclui todo gold em 172/207, mas só 154 exatos, portanto cobertura por inclusão não é igualdade. Recupera 597/634 spans gold; 24/24 spans com dois papéis completos, 33 entradas têm spans multi-rótulo (alguns espúrios). Remover limites de spans não-gold eleva conjuntos exatos a 169/207; trocar rótulos pela anotação apenas nos limites recuperados e descartar os extras eleva a 172/207. Intervenções otimistas offline, não prova de causa isolada nem parte da API; o oráculo completo 207/207 identifica perda por descoberta de constituintes. Os limites do chart não estouram nesse corpus; testes unitários cobrem estouro.
+
+**Reprodução:** 819/819 testes (777+42) e 12/12 CLI. 30 derivadas por diferenças finitas para alvo duplo, normalização, janela, evidência lexical, ties multi/single, prioridades, schemas, hash, determinismo, limites/cap e ausência de estado. Corpus idêntico byte a byte; reexecução verificou quatro checkpoints e dois relatórios. Artefatos: [relatório](../experiments/results/context_scope_v1.json), [casos](../experiments/results/context_scope_cases_v1.json), [context multi](../models/context_scope_pt_v1/context_multi_v1.json), [context single](../models/context_scope_pt_v1/context_single_v1.json), [local multi](../models/context_scope_pt_v1/local_multi_v1.json), [local single](../models/context_scope_pt_v1/local_single_v1.json). Na raiz athenas-zero com PYTHONPATH=src:
+~~~sh
+python data/context_scope_pt_v1/build_corpus.py
+python experiments/train_context_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** engenharia concluída, hipótese de melhoria contextual e preservação multi-rótulo recebe evidência diagnóstica, promoção aprendida rejeitada. Todos os checkpoints em modo declarado, E-021/E-022 intactos. 0 falsa unicidade por recusa não é resolução do problema. O próximo passo é 0.2.4 revisão estruturada de hipóteses/fronteiras e recusa seletiva, com novas famílias, sem editar retrospectivamente critérios de aprovação. H-03/H-05 limitadas ao domínio proposto; H-06 não avaliada.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1510,7 +1560,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.2, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.3, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1548,6 +1598,7 @@ athenas-zero/
       event_learning.py
       operator_scope.py
       implicit_scope.py
+      context_scope.py
     scope_modality.py
     modality.py
     factored_events.py
@@ -1576,6 +1627,7 @@ athenas-zero/
     test_event_learning.py
     test_operator_scope.py
     test_implicit_scope.py
+    test_context_scope.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1600,6 +1652,7 @@ athenas-zero/
     train_event_learning.py
     train_operator_scope.py
     train_implicit_scope.py
+    train_context_scope.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1618,6 +1671,8 @@ athenas-zero/
       operator_scope_cases_v1.json
       implicit_scope_v1.json
       implicit_scope_cases_v1.json
+      context_scope_v1.json
+      context_scope_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1642,6 +1697,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    context_scope_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     implicit_pt_v1/
       README.md
       build_corpus.py
@@ -1694,6 +1753,11 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    context_scope_pt_v1/
+      local_single_v1.json
+      local_multi_v1.json
+      context_single_v1.json
+      context_multi_v1.json
     implicit_pt_v1/
       word_spans_v1.json
       subword_spans_v1.json
