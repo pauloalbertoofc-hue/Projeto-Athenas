@@ -28,6 +28,7 @@ from .semantic_critic import (RecurrentCritic, SemanticReview, critic_loss_gradi
 from .temporal import State, EventAlias, Event, TemporalContract, temporal_agreement
 from .event_learning import (EventClass, EventSample, EventNet, EventPolicy, LearnedEvents,
                              event_classes, event_features, event_loss_gradient, train_events, temporal_fingerprint)
+from .modality import ModalEvents, ModalityNet, ModalityPolicy, ModalitySample, modality_features, modality_loss_gradient, train_modality
 from .factored_events import FactoredEventNet, SequencePolicy, ConditionalEvents, factored_loss_gradient, train_factored_events
 from .losses import Loss
 from .network import (
@@ -39,8 +40,9 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.1.8"
+__version__ = "0.1.9"
 __all__ = [
+    "ModalEvents", "ModalityNet", "ModalityPolicy", "ModalitySample", "modality_features", "modality_loss_gradient", "train_modality",
     "FactoredEventNet", "SequencePolicy", "ConditionalEvents", "factored_loss_gradient", "train_factored_events",
     "EventClass", "EventSample", "EventNet", "EventPolicy", "LearnedEvents",
     "event_classes", "event_features", "event_loss_gradient", "train_events", "temporal_fingerprint",

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.8 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.8, cabeças condicionais e calibração separada de sequência, cobertura melhor mas sem promoção da composição aprendida; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.9 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.1.9, revisão de modalidade independente sobre backbone congelado, metas prefixais cumpridas mas stress sufixal reprovado; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -85,7 +85,12 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.1.2 | Composição de consultas e contexto explícito | Definir semântica de composição, detectar ambiguidades, avaliar falhas e fronteiras | Concluído: 432 testes, E-012 90/90 conjuntos, 120/120 planos, 17/17 CLI |
 | 0.1.3 | Primeiro proponente semântico aprendido do zero | Corpus próprio, grupos separados, comparação de baselines e múltiplas sementes, sem execução automática | Concluído como experimento: 461 testes, 43/54 casos, 9/22 falsos aceites; insuficiente para execução autônoma |
 | 0.1.4 | Robustez semântica e política de recusa | Contrastes difíceis, novos grupos e limiares avaliados sem seleção pelo teste, análise de risco/cobertura | Concluído como investigação: 494 testes; metas de transferência falharam, sem execução automática |
-| 0.1.5 (proposto) | Verificação semântica independente e sequência | Criticar propostas contraditórias, separar seleção/calibração/teste, comparar sequência e baselines em grupos novos | Pendente |
+| 0.1.5 | Verificação semântica independente e sequência | Crítica recorrente, seleção/calibração/teste separados | Concluído como investigação, sem promoção |
+| 0.1.6 | Composição temporal explícita | Ordem, negação e estados hipotéticos sob contrato | Concluído |
+| 0.1.7 | Reconhecimento neural de eventos | Separar reconhecimento da composição; calibrar risco | Concluído como investigação; metas falharam |
+| 0.1.8 | Fatoração condicional | Comparação plana e fatorada, calibração separada de sequência | Concluído como investigação; limitação OOD/sequência |
+| 0.1.9 | Revisão independente de modalidade | Comparar gates, congelar backbone e testar famílias novas | Concluído: 660 testes, metas prefixais cumpridas, stress sufixal falhou |
+| 0.2.0 (proposto) | Escopo global e revisão composicional de modalidade | Teste novo de prefixos, sufixos, modalidade interna e escopo; ablação de posição e calibração independente | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -250,12 +255,21 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] 631 testes, 12/12 CLI, reprodução integral de pesos e relatórios, ambos os corpora reproduzidos byte a byte. Preservar métricas, checkpoints e limites dos experimentos anteriores.
 - [ ] Reconhecimento de modalização inédita continua gargalo; não se demonstrou superioridade global da fatoração. H-06 permanece pendente.
 
-### Próxima fase proposta: 0.1.9 — Elegibilidade de ocorrência e incerteza fora da distribuição
+### Trabalho realizado: 0.1.9 — Elegibilidade de ocorrência e modalidade
 
-- [ ] Investigar gate de ocorrência independente das cabeças de predicado/efeito, treinado do zero, com pares afirmativo/modal cuidadosamente balanceados e marcadores de plano, especulação, relato, tentativa e ambiguidade.
-- [ ] Reservar famílias de modalidade inteiras inéditas, além de objetos/lexemas; medir falso aceite por família e por contraste mínimo, não apenas média. Comparar decisão de evento plana, fatorada e gate explícito sem transformar lista de marcadores conhecidos em suposta compreensão geral.
-- [ ] Separar seleção de modelo pela validação, calibração de ocorrência/evento e regra de sequência em famílias próprias; avaliar risco e cobertura de trilhas novas. Explorar alternativas à pontuação por produto, pois confiança alta em evento errado pode sobreviver à porta.
-- [ ] Fixar metas iniciais anteriores (>= 50% suportados exatos, <= 10% risco/OOD) e exigir utilidade para promoção; E-018 torna-se histórico, não teste cego. Preservar caminho contratual sem execução automática e H-06 como investigação futura.
+- [x] Rede própria de quatro modalidades (afirmado, intenção, atribuído, incerto) com regressão softmax esparsa e SGD, em duas representações posicionais: palavras e palavras + n-gramas de caracteres. Sem regra de marcadores no runtime. O backbone E-018 fica congelado e vinculado por hash.
+- [x] 780 novas expressões prefixais em 52 famílias nominais, 448 sequências e 72 casos sufixais diagnósticos; marcadores exatos segregados por partição prefixal. Formas verbais, raízes e construções podem reaparecer; não alegar que famílias semânticas inteiras foram todas inéditas.
+- [x] Seleção de época/semente por CE de validação, calibração conjunta do gate/evento em partição própria, porta de sequência em outra partição. Mantidos os limites target de ≥50% dos suportados exatos e ≤10% risco e OOD, no teste prefixal.
+- [x] Resultado: ambos gates 69/72 eventos válidos, 1/70 risco, 0/108 falsos aceites; 98/132 sequências completas, 0/98 risco, 0/60 OOD. Sem gate, recusa total após recalibração. Subword 150/180 classes modais exatas contra 144/180 word, mas sem ganho integrado.
+- [x] Diagnóstico de escopo: ambos aceitam 34/72 ressalvas sufixais indevidamente. Sem promoção para língua livre; preservação da gramática explícita, dos checkpoints e dos relatórios antigos. 660/660 testes e 10/10 cenários CLI, reexecução idêntica.
+
+### Próxima fase proposta: 0.2.0 — Escopo global de modalidade em eventos
+
+- [ ] Construir representação de toda a sentença/segmento, capaz de reconhecer marcadores depois do verbo/objeto e no interior, sem listas de produção nem alterar o teste E-019.
+- [ ] Comparar prefixo, features globais sem posição, posição relativa, e um modelo de contexto recorrente ou atenção própria; controlar orçamento, dimensionalidade e conjuntos de treino.
+- [ ] Novo corpus de famílias e construções inteiras retidas, incluindo intenções, relatos, ressalvas sufixais, indícios e casos afirmados lexicalmente similares. Separar “ocorrência textual” de “verdade”, manter a convenção de infinitivo nu documentada.
+- [ ] Calibrar conjuntamente evento/modalidade e separadamente cadeia, definir metas para estratos de posição e risco, preservar recusas integrais. E-019 torna-se diagnóstico histórico, nunca teste cego para seleção.
+- [ ] Não ampliar execução, autonomia, memória factual ou H-06 sem evidência correspondente.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -361,6 +375,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-068 | 26/12/2026 | Retreinar rede plana no mesmo corpus, largura, sementes e orçamento; cinco partições por famílias, incluindo sequência-calibração disjunta | Comparar arquiteturas sem confundir ganho de corpus com ganho de fatoração e evitar selecionar sequência pelo teste | Implementada em 0.1.8 |
 | D-069 | 26/12/2026 | Porta de sequência por produto heurístico dos scores locais, fallback explícito de recusa aprendida e prioridade de aliases | Medir propagação de erro e evitar resultado parcial; não assumir independência nem probabilidade factual | Implementada em 0.1.8 |
 | D-070 | 26/12/2026 | Preservar plana e fatorada e publicar resultados completos, sem trocar regra de sequência após teste | Ganho de cobertura da fatorada não atingiu OOD; plana passou evento mas não sequência | Implementada em 0.1.8 |
+| D-071 | 26/12/2026 | Congelar o backbone E-018 e aprender revisão de quatro modalidades por softmax esparso; hash integral | Isolar benefício da revisão sem alterar reconhecimento de predicado/efeito | Implementada em 0.1.9 |
+| D-072 | 26/12/2026 | Comparar palavras e subwords posicionais com mesmos dados e orçamento; formas exatas retidas, três sementes | Medir transferência lexical e evitar tratar marcadores como compreensão geral | Implementada em 0.1.9 |
+| D-073 | 26/12/2026 | Seleção CE, calibração conjunta gate/evento e depois sequência separada; controle congelado sem gate recalibrado | Controlar risco seletivo, cobertura e composição | Implementada em 0.1.9 |
+| D-074 | 26/12/2026 | Publicar stress sufixal separado e não alterar limiares após resultados | Metas prefixais cumpridas, mas escopo global insuficiente; manter pesquisa optativa | Implementada em 0.1.9 |
 
 ### 7.2 Diário de atualizações
 
@@ -385,6 +403,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.1.6 | Contrato de eventos, estado terminal, escopo, recusa atômica e E-016 com lacunas lexicais explícitas | 560 testes, 12/12 CLI; 88/88 estados, 48/64 positivos, 0/48 risco, 0/32 OOD; revisão de v2 13/23 corretas e 30/30 erros rejeitados | Proponente de eventos aprendido 0.1.7 |
 | 26/12/2026 | 0.1.7 | MLP softmax de eventos, calibração confiança/margem, composição híbrida optativa | 598 testes, 11/11 CLI; fixo 42/72 eventos, 36/120 trilhas; calibrado 0 aceites; oráculo 120/120; metas não atingidas | Fatoração das classes e contraste difícil 0.1.8 |
 | 26/12/2026 | 0.1.8 | Fatoração condicional, contraste nominal/modal, comparação plana e calibração de sequência separada | 631 testes, 12/12 CLI; eventos: plana 73/120, OOD 3/60; fatorada 100/120, OOD 7/60; sequências: plana 93/240, fatorada fallback zero; oráculo 240/240 | Elegibilidade de ocorrência e incerteza OOD 0.1.9 |
+| 26/12/2026 | 0.1.9 | Revisão modal independente, palavras/subwords e backbone congelado; contraste prefixal e stress sufixal | 660 testes, 10/10 CLI; ambos gates 69/72 eventos, 0/108 OOD; 98/132 sequências, 0/60 OOD; stress 34/72 falso aceite | Escopo global de modalidade 0.2.0 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1196,6 +1215,65 @@ Artefatos: [experimento](../experiments/train_factored_events.py), [modelo fator
 
 **Decisão:** aceitar engenharia 0.1.8 e evidência preliminar de reconhecimento com corpus contrastivo, inclusive a melhora em relação ao modelo histórico congelado no mesmo teste. A fatoração demonstra compromisso entre utilidade/risco, mas não vence a plana sob todos os critérios; a calibração da sequência fatorada falhou. Dados sintéticos, padrões parcialmente repetidos, grupos dependentes e baixo número de famílias OOD impedem generalização ou garantia de risco. H-03/H-05 permanecem experimentais para linguagem temporal aprendida; H-06 não testada. Próximo objetivo: gate de ocorrência e incerteza por família de modalidade, mantendo calibração de sequência separada e novo teste.
 
+### 7.2.19 Experimento E-019 — Revisão de modalidade independente
+
+**Pergunta:** uma segunda tarefa aprendida de modo independente pode melhorar a elegibilidade dos eventos sem retreinar semântica e efeitos? A fatoração E-018 reconheceu bem os suportados, mas confundiu modalidades e falhou no critério combinado. E-019 intervém no reconhecimento, não no compositor determinístico.
+
+**Arquitetura:** [modality.py](../src/athenas_zero/modality.py), classificador linear de quatro classes, com vetores de indicadores posicionais nas três primeiras palavras. Variante word: unigrama e bigrama posicional; variante subword: tudo isso e indicadores internos de caracteres de comprimentos 2, 3, 4, com fronteiras. Normalização pela raiz do número de indicadores ativos conhecidos; pesos e vieses iniciados em zero, softmax estável, entropia cruzada categórica, gradiente explícito, SGD com embaralhamento pelo seed. As classes são asserted, intention, attributed, uncertain; a primeira é elegibilidade textual, não certeza de fatos. Bare infinitive elegível somente por convenção anterior. O gate exige classe asserted estritamente vencedora e score ≥ limiar; se não, recusa. Em seguida, a cabeça E-018 exige sua política de classe suportada, confiança e margem. A regra de composição permanece contratual e o gate de sequência é o produto heurístico dos scores dos eventos aprendidos aceitos (não de probabilidades factuais). Aliases exatos prioritários. A recusa não contém trilha parcial. Não modificar base, inferir fatos ou executar.
+
+**Dados:** [corpus E-019](../data/event_pt_v3/README.md), 780 eventos prefixais em 52 famílias de 15 entradas: 3 efeitos × 5 formas, 2 afirmadas (finita, infinitiva) e 3 modais (intenção, atribuído, incerto). 448 sequências e 72 sufixos de stress (dois marcadores adicionados aos 36 eventos finitos de teste). Gerador independente reaproveita estruturas lexicais E-018 sem copiar expressões completas; verifica sobreposição normalizada por aridade com corpora anteriores, aliases e dentro da etapa. Grupos prefixais e formas exatas de marcadores não cruzam splits; raízes podem reaparecer, e não se presume toda família morfológica/semântica inédita. A classificação de modalidade recebe somente E-019 treino; o backbone congelado pode conhecer partes das expressões por treinamento anterior. Os sufixos são dependentes das famílias de teste e não usados para seleção.
+
+| Partição | Famílias | Eventos | Suportados | Sequências (suportadas) |
+|---|---:|---:|---:|---:|
+| Treino | 16 | 240 | 96 | — |
+| Validação | 8 | 120 | 48 | 128 (88) |
+| Calibração evento | 8 | 120 | 48 | — |
+| Calibração sequência | 8 | 120 | 48 | 128 (88) |
+| Teste | 12 | 180 | 72 | 192 (132) |
+| Stress sufixal | mesmas 12 | 72 | 0 | — |
+
+**Protocolo fixado:** palavras/subwords × sementes (17,29,43), 60 épocas, taxa .3, inicialização zero, apenas a ordem do SGD varia por seed. Seleção independente de época e seed por CE de validação. Word D=413, 1.656 parâmetros; subword D=2.422, 9.692 parâmetros. A diferença dimensional é confounder da comparação de representação. CE validação word seed17=.106825, 29=.107265, 43=.107101; subword 17=.056224, 29=.055399, 43=.056142, todos época60, selecionados 17 e 29. Backbone: checkpoint fatorado E-018 exato por SHA-256 canônico, nenhuma atualização; checkpoint de revisão vincula modelo anterior inteiro e tem políticas próprias, sem substituir/declarar aprovada a política E-018. Controle reaplica grid evento anterior sem gate, no mesmo E-019 evento-calibração; para cada gate, produto cartesiano de 7 limiares asserted e 55 políticas de evento (385 candidatas), escolha pela maior quantidade de suportados exatos com risco/OOD ≤10%, desempates explícitos por erros e limiares. Não selecionar pela cobertura mínima no grid: 50% suportados exatos é critério de teste, não possibilidade de fingir utilidade em fallback. Em sequência-calibração usa 11 limiares de produto mais fallback e os mesmos limites de risco. O teste jamais escolhe pesos ou limiares. Ambos gates selecionaram asserted .95, evento .50 margem .20, sequência .80. Controle escolheu recusa total aprendida.
+
+| Calibração | Eventos suportados exatos | Risco | OOD | Sequências exatas suportadas | Risco seq. | OOD seq. |
+|---|---:|---:|---:|---:|---:|---:|
+| Controle | 0/48 | indef. | 0/72 | 0/88 | indef. | 0/40 |
+| Word | 48/48 | 0/48 | 0/72 | 88/88 | 0/88 | 0/40 |
+| Subword | 48/48 | 0/48 | 0/72 | 88/88 | 0/88 | 0/40 |
+
+| Teste prefixal de eventos | Suportados exatos | Aceitos errados/aceitos | OOD aceitos/OOD | Quintetos completos/36 |
+|---|---:|---:|---:|---:|
+| E-018 política local congelada (diagnóstico) | 52/72 | 23/75 | 23/108 | 11 |
+| Controle E-019 recalibrado | 0/72 | 0/0 indef. | 0/108 | 0 |
+| Word + backbone | 69/72 | 1/70 | 0/108 | 34 |
+| Subword + backbone | 69/72 | 1/70 | 0/108 | 34 |
+
+Classificação modal argmax: word 144/180, CE .989561; subword 150/180, CE .692569. Word confunde 12/36 intenções com asserted; subword 6/36. Ambos confundem 24/36 incertos com atribuídos; a decisão seletiva integra gate e backbone e não aceita as modalidades no teste prefixal. Não confundir erro de classe modal isolado com erro de evento integrado.
+
+| Teste de sequências | Trilhas exatas suportadas | Aceitos errados/aceitos | OOD aceitos/OOD |
+|---|---:|---:|---:|
+| Oráculo de componentes | 132/132 | 0/132 | 0/60 |
+| E-018 publicado | 0/132 | indef. | 0/60 |
+| Controle recalibrado | 0/132 | indef. | 0/60 |
+| Word só porta de evento (diagnóstico) | 124/132 | 1/125 | 0/60 |
+| Subword só porta de evento (diagnóstico) | 124/132 | 1/125 | 0/60 |
+| Word e sequência | 98/132 | 0/98 | 0/60 |
+| Subword e sequência | 98/132 | 0/98 | 0/60 |
+
+A porta .80 perde cobertura no teste, mas é escolha da calibração separada. Não removê-la com base no pós-hoc. A trilha errada com apenas porta local possuía terminal correto: verificar trilha é indispensável. Ambos atendem as metas prefixais no evento e sequência. **Não passam no stress:** E-018 política local aceita 24/72 sufixos; controle recalibrado 0/72 com utilidade zero; ambos gates aceitam 34/72 não suportados (47,22%). Classificação de modalidade argmax 0/72 correta nos dois, porque a janela inicial contém a formulação afirmada e não a ressalva. Isto é uma falha estrutural e de distribuição, não resolvida pela granularidade de caracteres. A nova porta melhora o domínio observado, piora o stress em relação à antiga política local. Nenhum risco zero amostral constitui garantia populacional.
+
+**Artefatos e reprodução:** [relatório E-019](../experiments/results/modality_v1.json), [eventos e stress](../experiments/results/modality_cases_v1.json), [sequências](../experiments/results/modality_sequences_cases_v1.json), [word](../models/event_pt_v3/word_modality_v1.json), [subword](../models/event_pt_v3/subword_modality_v1.json). O relatório registra SHA-256, decisões de seleção, curvas, matrizes de confusão, contagens por marcador e trilhas por casos; a grade conjunta é reproduzível e o relatório retém contagens e dez configurações viáveis de maior cobertura. A partir da raiz athenas-zero com PYTHONPATH=src:
+
+~~~sh
+python data/event_pt_v3/build_corpus.py
+python experiments/train_modality.py
+python -m unittest discover -s tests
+# --write-report regenera apenas dois checkpoints e três relatórios E-019
+~~~
+
+660/660 testes (631 históricos + 29 novos), 10/10 CLI; diferença finita em todos os pesos e vieses de um modelo pequeno, estabilidade do softmax, gradientes inativos, treino determinístico, índices de vocabulário sem validação, verificações de esquema/hash, prioridade de alias, recusa atômica e negação. Reexecução integral verificou igualdade dos dois checkpoints e três relatórios; gerador reproduziu três corpora byte a byte. Os antigos artefatos não foram editados; CLI nova interpret-modal-state exige contrato, backbone e checkpoint próprios.
+
+**Decisão:** engenharia 0.1.9 concluída; ambos os modelos experimentais passam somente no teste prefixal delimitado. Escolha de publicar ambos para auditar a ausência de diferença integrada, sem declarar vencedor geral. Reprovação sufixal impede promover reconhecimento a língua livre. H-03/H-05 seguem apoiadas apenas no domínio experimental; H-06 não testada. Próxima versão 0.2.0: escopo de modalidade ao longo do segmento, controles de posição, novo teste de modalidades internas/sufixais e compostas. Critérios por estrato, não otimizar E-019 após observar. Não confundir reconhecer formulação com verificar acontecimento.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1230,7 +1308,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.1.8, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.1.9, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1266,7 +1344,8 @@ athenas-zero/
       semantic_critic.py
       temporal.py
       event_learning.py
-      factored_events.py
+      modality.py
+    factored_events.py
       demo.py
       cli.py
       __main__.py
@@ -1290,6 +1369,7 @@ athenas-zero/
     test_semantic_critic.py
     test_temporal.py
     test_event_learning.py
+    test_modality.py
     test_factored_events.py
   experiments/
     benchmark_numerics.py
@@ -1310,6 +1390,7 @@ athenas-zero/
     train_semantic_critic.py
     evaluate_temporal.py
     train_event_learning.py
+    train_modality.py
     train_factored_events.py
     results/
       integration_v1.json
@@ -1322,6 +1403,9 @@ athenas-zero/
       temporal_v1.json
       event_learning_v1.json
       factored_events_v1.json
+      modality_v1.json
+      modality_cases_v1.json
+      modality_sequences_cases_v1.json
       factored_events_cases_v1.json
       factored_sequences_cases_v1.json
   examples/
@@ -1338,6 +1422,12 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    event_pt_v3/
+      README.md
+      build_corpus.py
+      events.json
+      suffix_stress.json
+      sequences.json
     event_pt_v2/
       README.md
       build_corpus.py
@@ -1368,6 +1458,9 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    event_pt_v3/
+      word_modality_v1.json
+      subword_modality_v1.json
     event_pt_v2/
       factored_events_v1.json
       flat_comparison_v1.json

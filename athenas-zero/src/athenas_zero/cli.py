@@ -15,6 +15,7 @@ from .semantic_critic import SemanticReview
 from .temporal import TemporalContract
 from .event_learning import LearnedEvents
 from .factored_events import ConditionalEvents
+from .modality import ModalEvents
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -119,6 +120,11 @@ def parser():
     factored.add_argument("--contract",required=True);factored.add_argument("--checkpoint",required=True)
     factored.add_argument("--text",required=True);factored.add_argument("--arity",required=True,type=int,choices=(1,2))
     factored.add_argument("--initial",help="Arquivo JSON de hipóteses iniciais")
+    modal=subs.add_parser("interpret-modal-state",help="Revisão aprendida de modalidade; experimental")
+    modal.add_argument("--contract",required=True);modal.add_argument("--backbone",required=True)
+    modal.add_argument("--checkpoint",required=True);modal.add_argument("--text",required=True)
+    modal.add_argument("--arity",required=True,type=int,choices=(1,2))
+    modal.add_argument("--initial",help="Arquivo JSON de hipóteses iniciais")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -215,7 +221,7 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
-        if args.command in ("interpret-state","interpret-learned-state","interpret-factored-state"):
+        if args.command in ("interpret-state","interpret-learned-state","interpret-factored-state","interpret-modal-state"):
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
             initial=parse_json(read_bounded(args.initial)) if args.initial is not None else None
             if args.initial is not None and not isinstance(initial,dict):
@@ -226,6 +232,10 @@ def main(argv=None):
             elif args.command=="interpret-factored-state":
                 factored=ConditionalEvents.from_object(parse_json(read_bounded(args.checkpoint)))
                 result=factored.interpret(contract,args.text,args.arity,initial)
+            elif args.command=="interpret-modal-state":
+                modal=ModalEvents.from_object(parse_json(read_bounded(args.checkpoint)))
+                backbone=ConditionalEvents.from_object(parse_json(read_bounded(args.backbone)))
+                result=modal.interpret(backbone,contract,args.text,args.arity,initial)
             else:
                 result=contract.interpret(args.text,args.arity,initial)
             _json({"schema":SCHEMA,"version":__version__,**result})

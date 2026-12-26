@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.8 — Manual de operação local
+# Athenas Zero 0.1.9 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.8"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.9"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -381,3 +381,28 @@ O envelope JSON acrescenta `recognition_scope`, `learned_contract_sha256`, `lear
 **Limites publicados:** a rede plana passou os critérios empíricos de evento em E-018, mas não a cobertura de sequência (93/240). A rede fatorada passou risco e cobertura de evento, mas não OOD (7/60); a política de sequência fatorada `learned_abstain=true` é explícita. A variante com apenas regra local aceitou 146/240 sequências corretamente no teste, mas falhou as restrições na calibração separada; não substituir pela regra local retrospectivamente. Dessa forma o artefato publicado fatorado resolve aliases conhecidos e recusa fallback aprendido. Nenhum modo é padrão do motor de inferência.
 
 Reprodução: `python data/event_pt_v2/build_corpus.py` regenera corpora v2; `python experiments/train_factored_events.py` compara pesos, casos e relatório; `--write-report` sobrescreve apenas esses artefatos E-018.
+
+## 15. Revisão de modalidade independente (0.1.9)
+
+Não é uma interpretação de língua livre. A revisão primeiro classifica a modalidade da expressão candidata pelo prefixo, depois o backbone fatorado avalia predicado e efeito, e por fim a regra de sequência decide se a trilha completa pode ser apresentada. A ocorrência afirmada é uma categoria textual do corpus, não verificação do acontecimento no mundo.
+
+~~~bash
+python -m athenas_zero interpret-modal-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v3/subword_modality_v1.json --arity 2 --text 'conferiu a credencial da cantina'
+~~~
+
+Se a entrada for aceita, a trilha hipotética traz `recognition.source` declared ou learned; em passos learned, `modality_scores` (asserted, intention, attributed, uncertain), confiança e margem do evento. O hash canônico do backbone inteiro é verificado; trocar pelo checkpoint plano ou editar o contrato resulta em entrada inválida. O resultado explicita `recognition_scope: experimental_modality_review_only`, `modality_policy`, `learned_event_policy`, `learned_sequence_policy`, `learned_sequence_score` e `learned_rejection`.
+
+- **0:** interpretação hipotética completa.
+- **4:** recusa integral (terminal nulo, trilha vazia); nenhuma alteração de estado externa.
+- **2:** argumentos, esquema, backbone ou contrato inválidos.
+- Aliases declarados continuam prioritários, inclusive quando o fallback aprendido é recusado. `--initial arquivo.json` informa apenas hipóteses iniciais. Não aceita `--base` ou confirmação de execução.
+- Para comparação, troque apenas `--checkpoint` para `models/event_pt_v3/word_modality_v1.json`. Ambos têm os mesmos limiares selecionados; as representações e pesos são distintos.
+- Limitação constatada: “conferiu a credencial da cantina segundo relatos” pode ser interpretado como afirmado mesmo com a ressalva. Ambos os modelos erraram 34/72 casos sufixais. A aprovação nos testes prefixais não autoriza uso em linguagem livre, nem no lugar dos comandos explícitos anteriores.
+
+Reprodução (ambiente sem serviços externos):
+~~~bash
+python data/event_pt_v3/build_corpus.py
+python experiments/train_modality.py
+python -m unittest discover -s tests
+~~~
+A execução normal verifica igualdade dos artefatos publicados; `--write-report` regenera exclusivamente E-019. Os pesos E-018 permanecem congelados.

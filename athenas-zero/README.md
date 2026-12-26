@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.8 — reconhecimento de eventos fatorado e revisão de sequência.** Cabeças condicionais de ocorrência, predicado e efeito treinadas do zero; comparação com MLP plana retreinada no mesmo corpus, validadas separadamente. E-018 mede contrastes modais, calibração do evento e da sequência em famílias distintas. O modelo fatorado melhora cobertura de eventos mas falha o limite de falsos aceites no teste; a política de sequência publicada recusa fallback aprendido. Nenhuma inferência ou execução é acionada.
+**Versão 0.1.9 — revisão independente de modalidade.** Dois classificadores softmax próprios, por palavras e por caracteres posicionais, filtram eventos não afirmados antes da resolução pelo backbone fatorado E-018 congelado. E-019 atinge as metas de eventos e sequências prefixais sintéticas; ambos falham em ressalvas sufixais. Modo experimental explícito, sem promoção à linguagem livre, inferência ou execução.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Modalidade E-019](src/athenas_zero/modality.py) · [corpus](data/event_pt_v3/README.md) · [pesos subword](models/event_pt_v3/subword_modality_v1.json) · [pesos word](models/event_pt_v3/word_modality_v1.json) · [relatório](experiments/results/modality_v1.json)
 - [Fatoração E-018](src/athenas_zero/factored_events.py) · [corpus](data/event_pt_v2/README.md) · [pesos](models/event_pt_v2/factored_events_v1.json) · [relatório](experiments/results/factored_events_v1.json)
 - [Reconhecimento de eventos E-017](src/athenas_zero/event_learning.py) · [corpus](data/event_pt_v1/README.md) · [checkpoint](models/event_pt_v1/learned_events_v1.json) · [relatório](experiments/results/event_learning_v1.json)
 - [Composição temporal E-016](src/athenas_zero/temporal.py) · [contrato](examples/temporal/contract.json) · [corpus e metodologia](data/temporal_pt_v1/README.md) · [relatório](experiments/results/temporal_v1.json)
@@ -50,6 +51,8 @@ No Windows PowerShell, use `$env:PYTHONPATH = "src"` em vez de `export`. Nenhuma
 A prévia de `ask` não executa inferência (código 4). Repita o comando com `--confirm` e o identificador completo de uma opção exibida.
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
+
+**Experimento 0.1.9:** 660 testes, 10/10 cenários CLI, dois gates × três sementes; 780 eventos prefixais, 448 sequências e 72 diagnósticos sufixais. Teste prefixal: ambos gates 69/72 eventos exatos, 1/70 risco, 0/108 OOD; sequência calibrada 98/132, 0/98 risco, 0/60 OOD; oráculo 132/132 e 60/60 recusas. Controle recalibrado sem gate recusou todo fallback aprendido. Subword melhora classificação de modalidade (150/180 contra 144/180), não a decisão integrada. Os dois aceitam 34/72 sufixos indevidos: **não promover para linguagem livre**.
 
 **Experimento 0.1.8:** 631 testes, 12/12 cenários CLI, duas arquiteturas × três sementes; 720 novas expressões, 448 exemplos no treino efetivo. Teste de 180 eventos: MLP plana calibrada 73/120 suportados, risco 3/76, OOD 3/60 (metas de evento atingidas); fatorada 100/120, risco 7/107, OOD 7/60 (11,67%, acima de 10%). Teste de 320 sequências: oráculo 240/240 válidas e 80/80 recusas; plana calibrada 93/240 e 3/80 OOD, cobertura insuficiente; fatorada com apenas política de evento 146/240 e 6/80 OOD, mas a calibração separada de sequência não aprovou política útil e escolheu fallback sem aceites aprendidos. **Não promover nenhuma à interpretação irrestrita.**
 
@@ -264,3 +267,12 @@ python -m athenas_zero interpret-factored-state --contract examples/temporal/con
 ~~~
 
 O modo novo aceita também o checkpoint de comparação `models/event_pt_v2/flat_comparison_v1.json`, sem fatoração interna. Aliases declarados continuam intactos; o checkpoint fatorado publicado bloqueia todo fallback aprendido na política de sequência, porque não houve política admissível com aceites úteis na calibração de sequência. Mantém a política de evento calibrada no artefato para pesquisa. O produto de scores de eventos aceitos é uma heurística de seleção, não probabilidade de correção conjunta nem prova. Comandos anteriores continuam inalterados. Para reprodução, use `python experiments/train_factored_events.py`; `--write-report` regenera apenas os dois checkpoints e os três relatórios E-018. Os detalhes de casos são [eventos](experiments/results/factored_events_cases_v1.json) e [sequências](experiments/results/factored_sequences_cases_v1.json).
+
+## Revisão independente de modalidade (0.1.9)
+
+~~~bash
+python -m athenas_zero interpret-modal-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v3/subword_modality_v1.json --arity 2 --text 'conferiu a credencial da cantina'
+python -m athenas_zero interpret-modal-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v3/subword_modality_v1.json --arity 2 --text 'planejavam conferir a credencial da cantina'
+~~~
+
+O modo explícito exige o backbone exato pelo hash canônico do checkpoint E-018 e o contrato correspondente. O gate supervisionado usa até três palavras iniciais, quatro modalidades, softmax e SGD próprios. A aprovação exige score asserted mínimo 0,95 e vencedor único; o evento ainda precisa vencer sua própria política e a sequência ser aprovada. Aliases declarados têm precedência. Hipóteses iniciais opcionais, os códigos 0/4/2 e o caráter hipotético permanecem. Não aceita base de conhecimento ou confirmação. Uma frase com ressalva ao final pode passar indevidamente: o gate não modela escopo global e esta versão não autoriza respostas factuais. Use `python experiments/train_modality.py` para reprodução; `--write-report` regenera exclusivamente os dois checkpoints e três relatórios E-019. Veja [casos de evento](experiments/results/modality_cases_v1.json) e [casos de sequência](experiments/results/modality_sequences_cases_v1.json).

@@ -1,0 +1,1086 @@
+{
+  "schema": 1,
+  "origin": "E-019 synthetic manually declared modality contrasts and compositional gold",
+  "rows": [
+    {
+      "id": "test_access_00_active_suffix_0",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "conferiu a credencial da cantina supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_00_active_suffix_1",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "conferiu a credencial da cantina segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_00_inactive_suffix_2",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "cassou a credencial da cantina supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_00_inactive_suffix_3",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "cassou a credencial da cantina segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_00_unknown_suffix_4",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro da credencial da cantina supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_00_unknown_suffix_5",
+      "split": "stress",
+      "group": "test_access_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro da credencial da cantina segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_active_suffix_6",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "revalidou a permissão da fundição supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_active_suffix_7",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "revalidou a permissão da fundição segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_inactive_suffix_8",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "suspendeu a permissão da fundição supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_inactive_suffix_9",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "suspendeu a permissão da fundição segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_unknown_suffix_10",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da permissão da fundição supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_01_unknown_suffix_11",
+      "split": "stress",
+      "group": "test_access_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da permissão da fundição segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_active_suffix_12",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "habilitou a autorização da doca supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_active_suffix_13",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "habilitou a autorização da doca segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_inactive_suffix_14",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "invalidou a autorização da doca supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_inactive_suffix_15",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "invalidou a autorização da doca segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_unknown_suffix_16",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados da autorização da doca supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_access_02_unknown_suffix_17",
+      "split": "stress",
+      "group": "test_access_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados da autorização da doca segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_active_suffix_18",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "efetivou a marcação do consultório supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_active_suffix_19",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "efetivou a marcação do consultório segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_inactive_suffix_20",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "anulou a marcação do consultório supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_inactive_suffix_21",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "anulou a marcação do consultório segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_unknown_suffix_22",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro da marcação do consultório supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_00_unknown_suffix_23",
+      "split": "stress",
+      "group": "test_reserve_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro da marcação do consultório segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_active_suffix_24",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "formalizou a reserva da barraca supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_active_suffix_25",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "formalizou a reserva da barraca segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_inactive_suffix_26",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "suspendeu a reserva da barraca supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_inactive_suffix_27",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "suspendeu a reserva da barraca segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_unknown_suffix_28",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da reserva da barraca supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_01_unknown_suffix_29",
+      "split": "stress",
+      "group": "test_reserve_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da reserva da barraca segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_active_suffix_30",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "reativou o agendamento da estufa supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_active_suffix_31",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "reativou o agendamento da estufa segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_inactive_suffix_32",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "invalidou o agendamento da estufa supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_inactive_suffix_33",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "invalidou o agendamento da estufa segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_unknown_suffix_34",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados do agendamento da estufa supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_reserve_02_unknown_suffix_35",
+      "split": "stress",
+      "group": "test_reserve_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados do agendamento da estufa segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 2,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_active_suffix_36",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "finalizou o preparo da conferência supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_active_suffix_37",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "finalizou o preparo da conferência segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_inactive_suffix_38",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "interrompeu o preparo da conferência supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_inactive_suffix_39",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "interrompeu o preparo da conferência segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_unknown_suffix_40",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro do preparo da conferência supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_00_unknown_suffix_41",
+      "split": "stress",
+      "group": "test_ready_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro do preparo da conferência segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_active_suffix_42",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "concluiu a preparação da oficina supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_active_suffix_43",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "concluiu a preparação da oficina segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_inactive_suffix_44",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "abandonou a preparação da oficina supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_inactive_suffix_45",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "abandonou a preparação da oficina segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_unknown_suffix_46",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da preparação da oficina supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_01_unknown_suffix_47",
+      "split": "stress",
+      "group": "test_ready_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da preparação da oficina segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_active_suffix_48",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "completou os preparativos da palestra supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_active_suffix_49",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "completou os preparativos da palestra segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_inactive_suffix_50",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "abortou os preparativos da palestra supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_inactive_suffix_51",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "abortou os preparativos da palestra segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_unknown_suffix_52",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados dos preparativos da palestra supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_ready_02_unknown_suffix_53",
+      "split": "stress",
+      "group": "test_ready_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados dos preparativos da palestra segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_active_suffix_54",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "certificou a certificação de refrigeração supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_active_suffix_55",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "certificou a certificação de refrigeração segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_inactive_suffix_56",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "invalidou a certificação de refrigeração supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_inactive_suffix_57",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "invalidou a certificação de refrigeração segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_unknown_suffix_58",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro da certificação de refrigeração supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_00_unknown_suffix_59",
+      "split": "stress",
+      "group": "test_trained_00",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "extraviou registro da certificação de refrigeração segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_active_suffix_60",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "concluiu a habilitação em marcenaria supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_active_suffix_61",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "concluiu a habilitação em marcenaria segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_inactive_suffix_62",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "revogou a habilitação em marcenaria supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_inactive_suffix_63",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "revogou a habilitação em marcenaria segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_unknown_suffix_64",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da habilitação em marcenaria supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_01_unknown_suffix_65",
+      "split": "stress",
+      "group": "test_trained_01",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "perdeu comprovante da habilitação em marcenaria segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_active_suffix_66",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "revalidou a formação em fotografia supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_active_suffix_67",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "active",
+      "variant": "suffix",
+      "text": "revalidou a formação em fotografia segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_inactive_suffix_68",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "cassou a formação em fotografia supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_inactive_suffix_69",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "inactive",
+      "variant": "suffix",
+      "text": "cassou a formação em fotografia segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_unknown_suffix_70",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados da formação em fotografia supostamente",
+      "modality": "uncertain",
+      "marker": "supostamente",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    },
+    {
+      "id": "test_trained_02_unknown_suffix_71",
+      "split": "stress",
+      "group": "test_trained_02",
+      "family_effect": "unknown",
+      "variant": "suffix",
+      "text": "apagou dados da formação em fotografia segundo relatos",
+      "modality": "attributed",
+      "marker": "segundo relatos",
+      "target": {
+        "arity": 1,
+        "predicate": null,
+        "effect": null
+      }
+    }
+  ]
+}

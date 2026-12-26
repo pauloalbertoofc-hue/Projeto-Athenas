@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.8 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.9 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -4643,6 +4643,224 @@ A saída descreve uma hipótese de eventos e estados, sem consultar base, execut
 5. **Critério conjunto.** Um sistema com 100/120 suportados exatos, 7/107 risco e 7/60 OOD passa cobertura >=50%, risco <=10% e OOD <=10%? Resposta: não; 7/60 ≈ 11,67%, mesmo que os outros dois critérios passem.
 6. **Contaminação pelo teste.** Por que conservar uma política fatorada que se abstém de sequências inéditas quando o diagnóstico local teria passado em teste? Resposta: a política local não superou a calibração de sequência. Ajustá-la com base na mesma amostra de teste invalida a avaliação retida. A alternativa é investigar uma nova regra com nova calibração e novo teste.
 7. **Projeto.** Proponha uma arquitetura de gate de ocorrência independente que compare "revogou a licença", "relatou que revogou a licença" e "desejou revogar a licença". Como evitar memorizar marcadores de teste? Resposta sugerida: separar explicitamente famílias de enunciação completas entre partições, combinar pares mínimos incluindo eventos com léxico compartilhado e modalização variada, aprender representação e gate do zero, medir contraste e falso aceite por família inédita; calibrar evento e sequência em grupos distintos. Nenhuma regra deve declarar autoria ou verdade factual apenas porque uma frase é assertiva na gramática. Essa é a próxima questão E-019.
+
+## Laboratório 0.1.9 — Modalidade linguística, revisão independente e fronteiras de generalização
+
+### 1. A distinção entre enunciar e acontecer
+
+Compare estas três descrições:
+
+1. “Conferiu a credencial da cantina.”
+2. “Planejavam conferir a credencial da cantina.”
+3. “Conferiu a credencial da cantina segundo relatos.”
+
+Na primeira, um acontecimento é apresentado em forma afirmada. A segunda descreve intenção; a terceira apresenta a alegação por meio de relatos. Nenhuma delas é, por si só, uma prova de que o acontecimento realmente ocorreu. A tarefa do reconhecedor consiste em determinar se a construção está no domínio operacional da gramática, não em descobrir a verdade do mundo.
+
+Na fase anterior, a distribuição das classes de evento foi fatorada em ocorrência, predicado e efeito. Embora o reconhecimento de eventos tenha melhorado, as formas modais foram responsáveis por falsos aceites. Isso ensina um princípio de engenharia: um classificador competente em uma tarefa pode não ser competente em decidir se a tarefa deveria ser executada. Melhorar a segunda decisão não exige, necessariamente, retreinar o primeiro.
+
+Neste laboratório criamos uma revisão independente sobre o backbone fatorado E-018, mantido congelado. Não há modelo importado. O módulo aprende seus próprios parâmetros das 240 expressões de treino desta fase.
+
+**Conceitos:** regressão softmax multinomial; indicadores esparsos; n-gramas de caracteres; entropia cruzada, gradientes analíticos; seletividade, transferência, escopo sintático, controle experimental e hash de contrato.
+
+### 2. A representação e suas perdas de informação
+
+Seja \(x=(w_0,w_1,\ldots,w_{n-1})\) a sequência de palavras normalizadas de uma expressão dentro do limite do contrato temporal. Seja \(x_{:3}\) o prefixo com até três palavras. Construímos duas representações:
+
+- **Word:** indicadores de palavras com índice de posição e de pares adjacentes posicionais nesse prefixo.
+- **Subword:** os mesmos indicadores, mais fragmentos de 2, 3 e 4 caracteres dentro de cada uma das palavras de prefixo, com fronteiras artificiais ^ e $.
+
+Por exemplo, para “planejou selar a licença”, incluímos indicadores como w0:planejou, w1:selar, b0:planejou selar, e na representação subword c0:^pl e c0:pla. A posição faz parte da chave. A palavra “licença”, quarta palavra, não entra neste gate. O reconhecedor de eventos E-018 continua recebendo o segmento inteiro.
+
+Forme o vocabulário \(V\) exclusivamente com o treino. Defina a representação binária \(u_j(x)=1\) quando a chave \(v_j\) está ativa e \(0\) caso contrário. Seja \(A(x)=\{j:u_j(x)=1\}\). A versão normalizada é
+
+\[
+\phi_j(x)=
+\begin{cases}
+1/\sqrt{|A(x)|}, &j\in A(x),\quad |A(x)|>0,\\
+0,&\text{caso contrário}.
+\end{cases}
+\]
+
+Se há indicador conhecido, a norma euclidiana de \(\phi\) é exatamente 1. A operação reduz o crescimento do logit que ocorreria apenas porque uma palavra mais longa gera mais indicadores. Ela não iguala a influência semântica de cada palavra; várias chaves correlacionadas ainda podem contribuir juntas. Quando nenhum indicador é conhecido, o modelo pode produzir scores devido aos vieses, mas a política exige evidência lexical e recusa.
+
+Esta representação é um compromisso deliberado. Palavras inteiras podem não existir no vocabulário quando mudam de flexão; caracteres internos permitem compartilhar parte da representação entre “planejou”, “planejava” e “planejavam”. Mas partilhar caracteres não é entender o significado. Palavras de sentidos diferentes podem ter fragmentos ortográficos iguais. E uma expressão modal que começa depois do prefixo deixa de ser observada por completo.
+
+**Exercício mental:** se duas frases têm exatamente as mesmas três palavras iniciais, a representação do gate é idêntica. Nenhum aumento no número de épocas, na taxa de aprendizado ou na quantidade de pesos desta arquitetura distinguirá essas duas frases a partir do prefixo. Precisamos mudar a informação que entra no modelo.
+
+### 3. Da função linear à distribuição multinomial
+
+Use quatro classes anotadas: asserted, intention, attributed e uncertain. Não são rótulos universais da linguística; é uma taxonomia operacional para o corpus controlado. A forma infinitiva nua recebe asserted por convenção do experimento anterior; numa conversa cotidiana, um infinitivo isolado não afirma que uma ação ocorreu.
+
+Com \(D=|V|\), a camada linear possui matriz \(W\in\mathbb{R}^{4\times D}\) e vetor \(b\in\mathbb{R}^{4}\). Para cada classe \(k\),
+
+\[
+z_k=b_k+\sum_{j\in A(x)}W_{kj}/\sqrt{|A(x)|}, \quad
+p_k=\frac{\exp(z_k-m)}{\sum_{\ell=1}^4\exp(z_\ell-m)},\quad m=\max_\ell z_\ell.
+\]
+
+Se não há indicadores ativos, a soma vale zero. Subtrair \(m\) evita overflow sem mudar a distribuição. A probabilidade aqui é o score do modelo de classificação sobre as quatro categorias, não probabilidade de verdade ou uma garantia de calibração.
+
+Por que não uma rede profunda? Começamos com o controle mais simples capaz de aprender uma fronteira multiclasses. Quando uma rede linear funciona, temos evidência de que uma representação é separável para uma tarefa; não demonstramos que uma rede profunda é desnecessária em geral. Quando falha, investigamos se faltam informação observável, expressividade, exemplos ou uma política adequada.
+
+No caso word, \(D=413\), logo \(4(413+1)=1.656\) parâmetros treináveis. No caso subword, \(D=2.422\), logo \(4(2.422+1)=9.692\). O modelo subword tem mais parâmetros. Assim, comparar suas métricas responde qual pacote representação-capacidade funcionou melhor sob aquele orçamento de dados; não permite atribuir toda diferença exclusivamente aos caracteres.
+
+### 4. Derivação da função de perda e do gradiente
+
+Para um rótulo verdadeiro \(t\), minimize a entropia cruzada:
+
+\[
+L=-\log p_t=\log\left(\sum_k e^{z_k}\right)-z_t.
+\]
+
+A implementação usa log-sum-exp estável \(m+\log\sum_k e^{z_k-m}\). A representação não é treinada por retropropagação: são indicadores discretos, criados antes da otimização. Somente W e b se alteram.
+
+A derivada em relação a um logit é
+
+\[
+\frac{\partial L}{\partial z_k}=\frac{e^{z_k}}{\sum_\ell e^{z_\ell}}-\mathbf{1}_{k=t}=p_k-\mathbf{1}_{k=t}.
+\]
+
+Pela regra da cadeia,
+
+\[
+\frac{\partial L}{\partial W_{kj}}=(p_k-\mathbf{1}_{k=t})\phi_j,\qquad
+\frac{\partial L}{\partial b_k}=p_k-\mathbf{1}_{k=t}.
+\]
+
+Para j inativo esse gradiente é zero. A otimização pode atualizar somente índices ativos, poupando trabalho. A soma dos gradientes dos quatro vieses é zero, pois as probabilidades somam 1 e o alvo é one-hot.
+
+SGD, com taxa \(\eta=0,3\):
+
+\[
+W_{kj}\leftarrow W_{kj}-\eta(p_k-\mathbf{1}_{k=t})\phi_j,
+\quad b_k\leftarrow b_k-\eta(p_k-\mathbf{1}_{k=t}).
+\]
+
+O código inicia todos os pesos e vieses em zero. Diferentemente de uma MLP com unidades ocultas simétricas, as classes recebem gradientes distintos pelo alvo supervisionado; não há camada oculta indistinguível para quebrar. O seed determina o embaralhamento das amostras. Isso explica por que repetir três seeds ainda é útil, mas não equivale a testar três inicializações aleatórias.
+
+**Cálculo manual.** Suponhamos quatro indicadores ativos e alvo intention. No início todos os logits são zero, logo \(p_k=.25\), \(\phi_j=.5\), \(L=\log 4\approx1,38629\). Gradiente em um peso da linha intention: \((.25-1)\cdot.5=-.375\). Nos três demais: \(.25\cdot.5=.125\). A taxa .3 aumenta o peso correto de 0 para .1125 e reduz os incorretos de 0 para −.0375. Os vieses mudam para .225 (intention) e −.075 (outras). Se os quatro indicadores permanecem ativos no mesmo exemplo, os novos logits são .45 e −.15 respectivamente. Então \(p_{\text{intention}}=e^{.6}/(e^{.6}+3)\approx.3779\); a perda cai para aproximadamente .973. Não precisamos decorar a atualização: ela decorre do gradiente.
+
+### 5. Auditoria do código e das decisões
+
+Abra [modality.py](../src/athenas_zero/modality.py). O percurso é:
+
+- modality_features: gera indicadores do prefixo; não possui uma lista de marcadores modais usada para inferência.
+- _active e _forward: localizam chaves no vocabulário de treino e calculam distribuição estável.
+- ModalitySample e ModalityNet: validam domínio, dimensões, finitude e esquema; modelo pequeno, serializável.
+- modality_loss_gradient: calcula perda e gradientes completos para testes numéricos.
+- train_modality: treina pesos esparsos, registra CE por época, escolhe melhor época pela validação.
+- ModalityPolicy.decide: exige chaves conhecidas, asserted como vencedor estrito, limiar mínimo.
+- ModalEvents.interpret: confirma hash canônico do checkpoint E-018 inteiro e contrato; só então resolve os eventos.
+
+A porta local é uma conjunção de condições. Escrevendo \(C(x)\) para a classe de evento proposta pela rede congelada,
+
+\[
+G(x)=\mathbf{1}[
+\text{há indicador conhecido},\;
+p_{\rm asserted}>\max_{k\ne{\rm asserted}}p_k,\;
+p_{\rm asserted}\ge\tau_M
+].
+\]
+
+O candidato aprendido só pode ser resolvido se \(G(x)=1\) e a política de evento aprovar \(C(x)\) (score mínimo, margem positiva e classe suportada). Se houver alias exato declarado, o contrato o resolve antes do caminho aprendido. Em uma sequência, a menor evidência de uma forma modal não vira automaticamente um estado negativo: produz recusa integral. Um “não” estrutural no contrato preserva o estado anterior quando a descrição é interpretável; não se confunde com uma modalidade.
+
+Para a sequência, o produto de scores de evento aprendidos aceitos deve atingir \(\tau_S\). O produto não inclui a porta modal e não pressupõe independência estatística verdadeira. Os scores são heurísticos, e os eventos em frases compostas estão correlacionados. A decisão publicada foi escolhida em calibração própria, não no conjunto final.
+
+**Vinculação dos artefatos.** O novo checkpoint guarda SHA-256 canônico do checkpoint E-018 inteiro, incluindo pesos, classes e políticas antigas; ele não reescreve suas políticas. O modo novo tem políticas próprias calibradas. Trocar um único valor no backbone ou no contrato rejeita o carregamento. Hash não autentica por si só uma fonte maliciosa e não certifica correção semântica; serve para vincular a versão exata no experimento e impedir combinações acidentais.
+
+### 6. Desenho experimental: o que é realmente novo?
+
+O corpus foi gerado a partir de construções verbais e rótulos declarados na construção sintética, não das respostas dos modelos. Para cada uma das 52 famílias nominais, temos 15 expressões: três efeitos × cinco variantes. Há 780 eventos prefixais; 448 sequências; e 72 diagnósticos sufixais adicionais que dependem das frases de teste.
+
+| Partição | Eventos | Suportados | Sequências (suportadas) | Função |
+|---|---:|---:|---:|---|
+| Treino | 240 | 96 | — | Aprende parâmetros do gate e vocabulário |
+| Validação | 120 | 48 | 128 (88) | Escolhe época e seed por CE; sequências são reservadas/descritivas |
+| Calibração evento | 120 | 48 | — | Escolhe limiares das duas portas locais |
+| Calibração sequência | 120 | 48 | 128 (88) | Escolhe regra da cadeia |
+| Teste prefixal | 180 | 72 | 192 (132) | Avalia decisões já fixadas |
+| Sufixos de stress | 72 | 0 | — | Diagnostica mudança de posição sem reescolher |
+
+Formas completas normalizadas não se repetem com os corpora históricos, aliases ou partições novas; famílias nominais prefixais não cruzam conjuntos, e as formas exatas dos marcadores prefixais são retidas. Por exemplo, “planejou” é visto no treino, “planejavam” no teste. “Quiçá” é um marcador de raiz nova para este gate. A sobreposição de raízes e moldes é deliberada em parte; seria incorreto afirmar generalização a toda família semântica inédita ou a português livre. O backbone E-018 pode reconhecer fragmentos por seu próprio treino anterior. Os grupos sintéticos são dependentes. Uma estimativa simples de frequência não é garantia populacional.
+
+O controle sem gate recalibra a política do **mesmo** backbone no novo corpus, na mesma partição; isso evita atribuir à nova camada um efeito devido apenas aos novos limiares. Os dois gates usam as mesmas 240 expressões, 60 épocas, taxa .30 e três sementes (17, 29, 43). As melhores validações foram word seed17 época60, CE .106825; subword seed29 época60, CE .055399. Os demais runs estão no relatório.
+
+O grid de evento tem 7 limiares de modalidade × 55 políticas de evento; a configuração é escolhida pela maior quantidade de suportados exatos sujeita a risco seletivo e falsos aceites OOD no máximo 10%. Os desempates são determinados previamente. A sequência é calibrada separadamente em 12 alternativas (11 limiares e fallback). No teste, a meta adicional é pelo menos 50% de suportados exatos. A possibilidade de recusar tudo é um baseline de segurança, não uma solução útil. O resultado de risco com zero aceites é **indefinido**.
+
+### 7. Resultados e interpretação
+
+Ambos gates obtiveram a mesma política, \(\tau_M=.95\), score mínimo de evento .50, margem .20, produto de sequência .80. Na calibração de evento acertaram os 48 suportados e recusaram os 72 não suportados; na de sequência 88/88 válidas e 40/40 recusas. O controle sem gate escolheu recusa de todo fallback por falta de opção útil admissível. Esses números de calibração não são números de teste.
+
+**Teste prefixal de eventos (72 válidos e 108 modais):**
+
+| Método | Válidos exatos | Erros/aceitos | OOD aceitos |
+|---|---:|---:|---:|
+| E-018 política local congelada | 52/72 | 23/75 | 23/108 |
+| Sem gate, recalibrado | 0/72 | indefinido | 0/108 |
+| Word | 69/72 | 1/70 | 0/108 |
+| Subword | 69/72 | 1/70 | 0/108 |
+
+Os dois gates tiveram cobertura exata suportada de 95,83%, risco seletivo 1,43%, zero falso aceite OOD nessa amostra; 34/36 quintetos completos exatos. Mas a classificação modal isolada não é perfeita: word 144/180, CE .989561; subword 150/180, CE .692569. Ambos confundiram 24/36 incertos com atribuídos. A revisão não precisa distinguir perfeitamente duas subclasses não afirmativas para recusar o evento. O gate com caracteres classificou seis intenções a mais corretamente, mas a decisão integrada foi igual. **Não declarar vencedor arquitetural geral a partir de uma única métrica.**
+
+**Teste de sequências (132 válidas, 60 não suportadas):**
+
+| Método | Trilha válida exata | Erros/aceitos | OOD aceitos |
+|---|---:|---:|---:|
+| Oráculo fornece rótulos corretos ao parser | 132/132 | 0/132 | 0/60 |
+| E-018 publicado / controle recalibrado | 0/132 | indefinido | 0/60 |
+| Word ou subword, só política local | 124/132 | 1/125 | 0/60 |
+| Word ou subword, com regra de sequência | 98/132 | 0/98 | 0/60 |
+
+O oráculo mede apenas composição contratual. A regra de sequência integrada produz 74,24% de trilhas válidas exatas e nenhum erro entre os aceitos neste conjunto, mas perde 26 trilhas corretas em relação ao diagnóstico somente local. Um caso aceito pelo modo somente local tem terminal correto e trilha errada: não basta comparar estado final. A remoção da porta escolhida com base no teste seria ajuste pós-hoc.
+
+**Stress sufixal:** todos os 72 casos são não suportados. E-018 política local aceitou 24/72; controle recalibrado 0/72 sem utilidade; word e subword aceitaram 34/72 (47,22%). Ambos classificaram incorretamente os 72 sufixos no argmax modal. A frase “conferiu a credencial da cantina segundo relatos” tem prefixo idêntico ao caso afirmado; o backbone tolera parte da ressalva e o gate não a vê. Este é um resultado negativo importante: uma revisão pode diminuir falsos aceites em um tipo de distribuição e aumentar em outro. Nenhum dos modelos está autorizado a substituir a gramática explícita em linguagem livre.
+
+### 8. Risco seletivo, denominadores e percepção de sucesso
+
+Sejam \(N_s\) descrições suportadas, \(N_o\) não suportadas, \(A\) total aceito, \(E\) total aceito errado, \(S\) suportados aceitos exatamente e \(F\) não suportados aceitos.
+
+\[
+\text{cobertura total}=A/(N_s+N_o),\quad
+\text{cobertura exata suportada}=S/N_s,\quad
+\text{risco seletivo}=E/A,\quad
+\text{taxa OOD}=F/N_o.
+\]
+
+No caso prefixal word, \(S=69,N_s=72,F=0,N_o=108,A=70,E=1\). Cobertura total \(70/180=38,89\%\) não é a mesma coisa que 95,83% dos suportados exatos. Se incluirmos os sufixos como diagnóstico combinado (não um novo benchmark IID), os falsos aceites totais seriam 34/180 não suportados (18,89%) e os erros aceitos 35/104 (33,65%). Essa aritmética mostra o perigo de anunciar apenas “zero erro de modalidade” com o estrato favorável. No relatório preservamos os estratos em vez de misturar conjuntos de distribuição e dependência diferentes.
+
+### 9. Laboratório de reprodução
+
+Na pasta athenas-zero, configure PYTHONPATH=src. Execute:
+
+~~~sh
+python data/event_pt_v3/build_corpus.py
+python experiments/train_modality.py
+python -m unittest discover -s tests
+~~~
+
+O gerador produz as mesmas três bases, com textos e gabarito; o treinador reexecuta os seis treinos e calibrações e compara dois checkpoints e três relatórios exatamente. A opção --write-report regenera somente artefatos E-019; não sobrescreve E-018. Veja [relatório](../experiments/results/modality_v1.json), [decisões por caso](../experiments/results/modality_cases_v1.json) e [trilhas](../experiments/results/modality_sequences_cases_v1.json). Resultados reais: 660/660 testes (29 novos), 10/10 casos CLI; corpora regenerados byte a byte, reexecução idêntica dos artefatos.
+
+~~~sh
+python -m athenas_zero interpret-modal-state --contract examples/temporal/contract.json --backbone models/event_pt_v2/factored_events_v1.json --checkpoint models/event_pt_v3/subword_modality_v1.json --arity 2 --text "conferiu a credencial da cantina"
+~~~
+
+Faça a mesma consulta com “planejavam conferir a credencial da cantina” e com o sufixo “segundo relatos”. Observe a recusa no primeiro modificado e o falso aceite no segundo. A descrição é hipotética e não executa nenhuma ação. O comando antigo permanece intacto. Trocar para word_modality_v1.json permite a comparação sem mudar o backbone.
+
+### 10. Exercícios resolvidos e desafio profissional
+
+**1. Dimensionalidade.** Um gate de 1.200 features e cinco classes teria quantos parâmetros? \(5(1200+1)=6005\). Se uma amostra ativa 25 features, cada entrada ativa vira \(1/5=.2\). Se uma classe incorreta tem p=.4, o gradiente de um peso ativo é .08; taxa .3 subtrai .024 do peso. Se a feature está inativa, gradiente zero.
+
+**2. Reconhecimento versus decisão.** Distribuição modal \((.94,.03,.02,.01)\). A classe afirmada vence? Sim. A versão publicada aceita? Não: .94 < .95. Se a porta modal aprovar mas o evento produzir classe unsupported, o módulo também recusa. Por isso uma matriz de confusão argmax não mede a decisão final.
+
+**3. Seleção.** Compare candidatos com \(N_s=72,N_o=108\): A aceita 70, dos quais 69 corretos e um erro; B aceita 84, dos quais 72 corretos e 12 OOD. A: risco 1/70, OOD 0/108, cobertura exata 69/72. B: risco 12/84=14,29%, OOD 12/108=11,11%, cobertura 72/72. B possui maior cobertura, mas viola ambos limites de 10%; escolha A em calibração hipotética. Não aplique esta decisão ao teste observado para escolher novos limiares.
+
+**4. Identificabilidade.** Demonstre formalmente por que as duas frases do início, com prefixo idêntico e sufixo distinto, produzem o mesmo score de modalidade. Se \(x_{:3}=y_{:3}\), por definição \(A(x)=A(y)\), portanto \(\phi(x)=\phi(y)\), \(W\phi(x)+b=W\phi(y)+b\) e softmax igual. Nenhuma alteração de W quebra essa igualdade mantendo a representação. O problema é de observabilidade, não de aumentar a taxa.
+
+**5. Testes numéricos.** Para W[k,j] compare a derivada analítica com \([L(W+\epsilon E_{kj})-L(W-\epsilon E_{kj})]/(2\epsilon)\), \(\epsilon=10^{-6}\). O teste real cobre todos os pesos e vieses de um modelo pequeno, inclusive inativos. Teste também logits extremos, chaves inexistentes, ties, hash errado e recusa sem estado parcial. Derivada correta comprova a implementação local do cálculo, não a qualidade geral da IA.
+
+**6. Pesquisa e emprego.** Implemente em papel uma alternativa para a falha sufixal: (a) indicadores globais sem posição; (b) indicadores relativos ao início/fim, (c) encoder recorrente ou atenção aprendido de zero. Qual hipótese cada teste de ablação isola? Como igualar número de parâmetros ou, quando impossível, relatá-lo? Construa um plano de split que reserve raízes inteiras e moldes internos/sufixais, sem usar E-019 como teste cego. Inclua exemplos afirmados lexicalmente próximos: uma palavra como “relatório” no objeto não significa que a frase toda é mera atribuição. Uma regra de qualquer token modal pode rejeitar afirmações válidas; por isso precisamos modelar escopo, e não somente detectar palavras.
+
+**Desafio de síntese:** escreva, em cinco parágrafos, um parecer técnico de aprovação limitada da versão, com problema, evidência, limitações, reprodução e plano de próxima etapa. Se sua conclusão disser que a Athenas sabe o que aconteceu no mundo ou que 0/108 garante risco zero, refaça-a. O principal resultado educacional é reconhecer tanto aquilo que o sistema aprendeu quanto aquilo que sua arquitetura sequer podia observar.
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 
