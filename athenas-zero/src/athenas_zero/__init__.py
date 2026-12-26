@@ -18,6 +18,8 @@ from .integration import (AthenasEngine, Draft, EngineResult, IssueKind, NeuralP
 from .portuguese import (ControlledPortuguese, Entity, Interpretation, InterpretationCandidate,
                          InterpretationReason, InterpretationStatus, PortugueseLexicon, Relation,
                          interpretation_to_object)
+from .composition import (BatchInterpretation, BatchReason, ClauseDiagnostic, PortugueseComposition,
+                          QueryPlan, ReferenceContext, batch_to_object)
 from .losses import Loss
 from .network import (
     DenseLayer, DenseNetwork, LayerGradient, LayerTrace, NetworkExample,
@@ -28,8 +30,10 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = [
+    "BatchInterpretation", "BatchReason", "ClauseDiagnostic", "PortugueseComposition",
+    "QueryPlan", "ReferenceContext", "batch_to_object",
     "ControlledPortuguese", "Entity", "Interpretation", "InterpretationCandidate",
     "InterpretationReason", "InterpretationStatus", "PortugueseLexicon", "Relation",
     "interpretation_to_object",

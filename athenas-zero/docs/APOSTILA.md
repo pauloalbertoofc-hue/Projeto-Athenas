@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.1 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.2 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.1 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.2 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita. A etapa 0.1.2 acrescenta composição ordenada de consultas, contexto referencial declarado e auditoria da associação entre perguntas e respostas.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -41,6 +41,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
 - [Laboratório 0.1.0 — Protótipo, certificados e engenharia de verificação](#laboratório-010--protótipo-certificados-e-engenharia-de-verificação)
 - [Laboratório 0.1.1 — Interpretação de português controlado](#laboratório-011--interpretação-de-português-controlado)
+- [Laboratório 0.1.2 — Composição de consultas e contexto referencial](#laboratório-012--composição-de-consultas-e-contexto-referencial)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
 - [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
 
@@ -3361,6 +3362,198 @@ Comparar esse analisador com um Transformer futuro exigirá especificar os mesmo
 10. **Projeto.** Por que “A alcança B e C?” não foi implementado como duas consultas implicitamente? **Resposta:** a coordenação requer regras de escopo, referência e significado; uma lista de duas perguntas não é automaticamente a proposição lógica P∧Q. Devemos especificar o contrato e testar antes de ampliá-lo.
 
 **Ponte para 0.1.2:** projetar representação de pedidos compostos e contexto referencial explícito. Investigar conjuntamente o tratamento de múltiplas consultas, a explosão combinatória e o efeito de negação/coordenação. A linha de modelos treinados próprios permanece em desenvolvimento científico e não será confundida com a presente gramática.
+
+---
+
+## Laboratório 0.1.2 — Composição de consultas e contexto referencial
+
+**Objetivos de formação:** modelar uma tarefa composta; distinguir sequência, conjunto e conjunção; demonstrar a cardinalidade de interpretações combinadas; projetar identidade e confirmação de intenção; verificar o vínculo entre resultados e cláusulas originais. Consulte [composition.py](../src/athenas_zero/composition.py), [portuguese.py](../src/athenas_zero/portuguese.py), [E-012](../experiments/evaluate_composition.py) e o [manual operacional](OPERACAO.md).
+
+### 1. Antes de automatizar a complexidade, defina o significado da tarefa
+
+Imagine a pergunta: “A alcança D?; A não alcança B?”. O solicitante formulou duas perguntas. Embora possamos representar cada uma por uma proposição, não devemos concluir que ele pediu um valor lógico único para sua conjunção. A distinção é sutil, mas fundamental para a ciência da computação.
+
+Uma sequência ordenada de consultas é uma tupla
+
+\[
+Q=(q_1,q_2,\ldots,q_k).
+\]
+
+O resultado é uma tupla de estados e evidências correspondente, isto é, uma função que associa cada posição à resposta pertinente. Um conjunto de consultas, ao contrário, não conserva posição nem multiplicidade. Uma conjunção lógica é uma fórmula diferente, cuja avaliação exige uma semântica de conectivo. Em especial, nosso motor lida com estados de evidência que podem ser conflitantes ou desconhecidos. Não basta aplicar uma tabela de verdade clássica de dois valores a esses quatro estados.
+
+A Athenas 0.1.2 adota a primeira interpretação: perguntas independentes agrupadas numa única execução. A sintaxe obriga a separar as cláusulas por ponto e vírgula e a conservar a pontuação final de cada uma. A conjunção não é implementada, assim como nenhuma regra de implicação que transforme a resposta de uma cláusula em premissa da próxima. É uma escolha de contrato, não uma deficiência que devemos disfarçar com uma interface mais fluente.
+
+~~~text
+pedido_composto ::= mensagem (";" mensagem){0,7}
+mensagem ::= pergunta | pedido_delimitado
+sujeito ::= alias_de_entidade | referencia
+objeto ::= alias_de_entidade | referencia
+referencia ::= "@" nome
+~~~
+
+As demais produções seguem o laboratório 0.1.1. Espaços são tratados no interior de cada cláusula; segmentos vazios, pontuação faltante e tentativas de usar o ponto e vírgula sem uma mensagem posterior são recusados. A negação é local à cláusula, imediatamente após o sujeito, não um operador sobre a lista.
+
+### 2. Contexto como ambiente de vinculação (binding environment)
+
+Na comunicação humana, expressões como “ela”, “aquele objeto”, “o primeiro” pressupõem informação sobre discurso e mundo. Substituir automaticamente um pronome pelo último nome mencionado é uma heurística, e não uma definição de correferência. No presente estágio, tornamos explícito aquilo que normalmente está implícito.
+
+Se E é o universo finito de constantes declaradas no léxico, o contexto é uma função parcial
+
+\[
+\Gamma: N \rightharpoonup E,
+\]
+
+em que N é o conjunto de nomes válidos de referências. A função é parcial porque um nome não vinculado não possui valor; logo a interpretação que depende dele não pode produzir uma consulta concreta. A função não precisa ser injetiva: dois nomes podem indicar a mesma constante. Um nome, entretanto, não pode receber simultaneamente dois valores no mesmo contexto.
+
+O exemplo JSON contém:
+
+~~~json
+{
+  "schema": 1,
+  "bindings": [
+    {"name": "origem", "constant": "A"},
+    {"name": "central", "constant": "B"},
+    {"name": "destino", "constant": "D"}
+  ]
+}
+~~~
+
+Em @origem alcança @destino?, os referentes são A e D. Em @origem alcança nó central?, o objeto pode ser B ou C, pois o alias “nó central” é ambíguo; @central, por sua vez, aponta diretamente para B. Observe que a segunda forma não procura “central” como texto no léxico. É uma consulta à função Γ e identifica a entidade canônica sem recorrer aos aliases. Se a entidade vinculada for do tipo errado para a relação, a restrição de tipo continua aplicável.
+
+A implementação aceita até 32 nomes ASCII, de 1 a 32 caracteres, começando por uma letra minúscula e seguidos por letras minúsculas, dígitos ou sublinhados. O texto sofre normalização de caixa como no analisador original. A chave JSON deve respeitar a forma canônica prevista; a constante é comparada exatamente ao ID declarado, sem normalizá-la como linguagem natural. Assim, referência a uma entidade com ID “A” não equivale necessariamente ao ID “a”. Isso separa a semântica do identificador da ortografia de seu alias.
+
+O ambiente é declarado a cada execução. A Athenas não armazena esse contexto entre comandos, não o atualiza com respostas e não interpreta pronomes ou referências a uma resposta anterior. O objeto ReferenceContext verifica o contrato, ordena as vinculações e resolve as constantes antes de analisar o pedido.
+
+### 3. A combinatória da ambiguidade
+
+Seja C_i o conjunto de literais assinados admissíveis na cláusula i. Cada candidato de C_i já foi deduplicado por identidade lógica no analisador individual. Para k perguntas, o conjunto de planos admissíveis é o produto cartesiano
+
+\[
+\mathcal{P}=C_1\times C_2\times\cdots\times C_k.
+\]
+
+Cada plano é uma tupla ordenada, não um conjunto. Se C_1={p(a),q(a)} e C_2={r(b),s(b)}, há quatro planos. O princípio multiplicativo da combinatória afirma:
+
+\[
+|\mathcal{P}|=\prod_{i=1}^{k}|C_i|.
+\]
+
+**Demonstração por indução:** para uma cláusula o resultado é a própria cardinalidade de C_1. Admita a relação para k−1 cláusulas. Cada plano dessas cláusulas pode ser estendido de exatamente |C_k| formas, pois a última escolha é independente e as tuplas são ordenadas. Como duas extensões correspondentes a diferentes tuplas iniciais não podem coincidir, multiplicamos as cardinalidades. Isso também explica por que um conjunto vazio em qualquer posição torna o produto vazio.
+
+No código, a cardinalidade é calculada antes de chamar itertools.product. Assim, 4 interpretações em cada uma de duas cláusulas geram 16 planos, exatamente o limite; se acrescentarmos outra com 2 interpretações, teremos 32 e todo o pedido será recusado. O algoritmo não retorna os primeiros 16. Uma lista truncada poderia eliminar o significado pretendido sem informar que ele existia.
+
+A composição é limitada a oito cláusulas e 2048 caracteres agregados; permanecem os limites locais de 512 caracteres, 32 tokens, 16 candidatos e 4096 tentativas do estágio anterior. No pior caso, o trabalho de análise local corresponde à soma dos trabalhos das cláusulas, antes da expansão de planos. A precondição de cardinalidade limita a materialização a 16 tuplas de até oito literais. A complexidade de materialização é O(k·|P|); a computação do produto de k inteiros é linear no número de fatores se considerarmos custo aritmético limitado por estes orçamentos. Não devemos confundir essa estimativa de operações com uma medição de segundos.
+
+A classificação do plano inteiro é unique para uma tupla; ambiguous para mais de uma, desde que dentro do orçamento; unsupported quando há cláusula inválida, sintaxe de lote inválida ou limite excedido. Os diagnósticos locais são preservados, mas nenhuma cláusula isolada é oferecida como execução parcial do pedido composto.
+
+### 4. A deduplicação da execução não elimina a ordem semântica
+
+Considere o plano
+
+\[
+Q=(P,Q,P,\neg P).
+\]
+
+O segundo Q na notação representa aqui um literal diferente de P. Como a revisão exige consultas sem duplicatas, construímos a sequência U dos literais distintos, em ordem de primeira ocorrência. No exemplo:
+
+~~~text
+clause_queries  = [P, Q, P, ¬P]
+query_request   = [P, Q, ¬P]
+clause_to_query = [0, 1, 0, 2]
+~~~
+
+Formalmente, seja u_j a j-ésima consulta distinta. Existe uma função m de posições das cláusulas para índices das consultas, tal que u_{m(i)}=q_i para toda cláusula i. A resposta à cláusula i é então a resposta verificada a u_{m(i)}. O mapa une a intenção original, a execução deduplicada e a apresentação.
+
+A deduplicação usa o literal assinado inteiro, de modo que P e ¬P não coincidem. Além disso, é aplicada *depois* da formação das tuplas. Os planos (P,Q,P) e (P,Q,Q) compartilham a mesma sequência deduplicada (P,Q), mas correspondem a diferentes significados na terceira cláusula. Eles devem ter identificadores distintos e exigir escolha entre ambos. Se deduplicássemos as interpretações por consulta executada, confundiríamos equivalência computacional com equivalência de intenção.
+
+**Invariante:** para toda posição i de um plano válido, a consulta que m(i) indexa é exatamente o literal assinado naquela posição. O método QueryPlan produz a sequência deduplicada por primeira ocorrência e o mapa derivado dela. Os experimentos reconstruíram essas duas estruturas independentemente, comparando também todos os estados após inferência.
+
+### 5. Confirmação atômica e fronteira do plano
+
+A palavra “atômica” aqui refere-se à decisão de interpretar e executar o plano como um todo: não se permite confirmar clandestinamente apenas uma das cláusulas nem retornar respostas parciais após falha. Não se trata de uma transação de banco de dados distribuída; a Athenas ainda não possui operações mutantes ou ações externas.
+
+Definimos a identidade de um plano com um hash da representação canônica dos elementos:
+
+\[
+I=\operatorname{SHA256}(\operatorname{canon}(g,H(L),H(\Gamma),t,Q)).
+\]
+
+g distingue a gramática composta (batch-1) da individual; L é o léxico; Γ, o contexto inteiro; t, o texto normalizado seguido da ordem das cláusulas; Q, a tupla de literais assinados. Uma alteração do contexto, até mesmo de um vínculo não empregado naquela frase, muda a identidade da entrada do hash. Reordenar as declarações no arquivo não muda a representação canônica. Reordenar as cláusulas muda a intenção ordenada e, salvo equivalências triviais ou colisão de hash, muda a identidade. Assim, preservamos a coerência da seleção com a prévia.
+
+O hash não prova a intenção humana, não autentica sua identidade nem fixa os fatos da base. Não pode ser usado como credencial. O comando de prévia não lê a base de conhecimento nem o modelo neural. Depois de confirmar o ID completo de um plano, ask-many produz uma única QueryRequest, executa o motor, inspeciona o resultado, e fornece estados e evidências somente se a revisão integral for aprovada. Se houver abstenção por esgotamento do fecho ou rascunho reprovado sem reparo, verified_answer é null. Como na etapa anterior, UNKNOWN após o fecho completo é estado de evidência, não falha de interpretação.
+
+### 6. Implementação e experimento de bancada
+
+O módulo PortugueseComposition reutiliza ControlledPortuguese. A gramática anterior aceita os mesmos tokens e produz os mesmos IDs em interpret e ask. A variante interna da análise admite tokens de referência apenas na modalidade composta e utiliza a tabela de entidades declaradas, sem injetar texto no léxico. IDs locais não servem para confirmar o lote: somente QueryPlan pode ser selecionado pela interface composta.
+
+Na pasta athenas-zero, use PYTHONPATH=src (PowerShell: $env:PYTHONPATH = "src"). Primeiro:
+
+~~~bash
+python -m athenas_zero interpret-many --lexicon examples/diamond/lexicon.json --context examples/diamond/context.json --text "@origem alcança @destino?; @origem não alcança nó central?"
+~~~
+
+A prévia apresenta dois planos: reach(A,D) seguido de ¬reach(A,B), ou reach(A,D) seguido de ¬reach(A,C). Nenhum foi executado. Copie um ID inteiro e faça:
+
+~~~bash
+python -m athenas_zero ask-many --base examples/diamond/base.json --lexicon examples/diamond/lexicon.json --context examples/diamond/context.json --text "@origem alcança @destino?; @origem não alcança nó central?" --confirm ID_COPIADO
+~~~
+
+Substitua o marcador ID_COPIADO pelo valor real. Na base de demonstração, a primeira consulta está em conflito e a negação da segunda é refutada (em ambas as alternativas), pois as arestas geram alcance positivo para B e C e não há evidência negativa para esses pares. A coincidência da resposta não elimina a ambiguidade original.
+
+Substitua nó central por @central para observar uma opção única. Acrescente novamente a primeira pergunta para observar a deduplicação: em JSON, clause_queries tem três posições e query_request tem duas; clause_to_query é [0,1,0]. Teste @inexistente ou uma cláusula sem ponto de interrogação: nenhuma lista executável é retornada. Acrescente --max-facts 1 ao pedido confirmado para observar abstenção integral.
+
+### 7. Avaliação de planos e manutenção da ciência
+
+E-012 utiliza três domínios sintéticos novos (biblioteca, oficina e catálogo), 30 pedidos por domínio. O gabarito contém conjuntos de tuplas ordenadas de consultas, declarado sem invocar o interpretador analisado. O oráculo factual declara fatos assinados e uma consequência da regra calculada separadamente. Medimos igualdade exata de conjuntos, classificação e razão, exatidão de plano confirmado, associação por posição e sucesso da CLI.
+
+| Indicador | Resultado |
+|---|---:|
+| Pedidos com conjuntos e diagnósticos corretos | 90/90 |
+| Únicos | 36/36 |
+| Ambíguos | 18/18 |
+| Recusados | 36/36 |
+| Recusas previstas por limite | 9/9 |
+| Planos retornados indevidamente em recusados | 0/36 |
+| Planos confirmados corretos | 120/120 |
+| Posições de cláusulas corretas | 270/270 |
+| Consultas deduplicadas acumuladas por plano | 216 |
+| Cenários CLI | 17/17 |
+| Testes de regressão | 432/432 |
+
+É importante não chamar os 120 planos de 120 usuários: um mesmo pedido ambíguo produz vários planos, cada um confirmado isoladamente pelo experimento. Também não é correto afirmar que a solução economizou 20% do tempo: a diferença de cardinalidade (270−216)/270=0,20 mede a redução de repetições na lista de consultas, não tempo real. O fecho do motor é global e seu custo pode dominar o fluxo. Um experimento de desempenho deve medir custo real, controlar ambiente e comparar implementações sob o mesmo contrato.
+
+Um baseline de escolha forçada teria se comprometido com um significado em 18 pedidos ambíguos. Não há seleção humana para estimar quantos seriam errados. A exatidão dos conjuntos no laboratório não é evidência de sucesso em conversação natural: os dados foram planejados segundo as mesmas gramáticas e compartilham moldes.
+
+Reexecute:
+
+~~~bash
+python -m unittest discover -s tests -q
+python experiments/evaluate_composition.py
+python experiments/evaluate_composition.py --write-report
+~~~
+
+São 40 testes adicionais à regressão de 392 da etapa anterior. O [relatório por caso](../experiments/results/composition_v1.json) preserva os resultados mensuráveis. E-011 continua reproduzível; nenhum checkpoint anterior foi modificado. Não houve novo treino neural nesta versão.
+
+### 8. Exercícios comentados
+
+1. **Produto cartesiano.** Três cláusulas com 2, 4 e 2 interpretações, respectivamente. Quantos planos? **Resposta:** 16, dentro do limite. Uma quarta com 2 alternativas produziria 32, recusados integralmente.
+2. **Conjunto vazio.** As cardinalidades locais são (2,0,5). Qual a cardinalidade do produto? **Resposta:** zero. Uma cláusula não interpretável torna o plano inteiro indisponível, ainda que as demais tenham significados.
+3. **Função parcial.** Dois nomes podem apontar para a mesma constante? **Resposta:** sim. Um único nome não pode exibir dois valores simultaneamente. Ausência de vínculo não é negação de existência da entidade.
+4. **Ordem e multiplicidade.** Converta (A,B,A,C,B) em requisição e mapa. **Resposta:** [A,B,C] e [0,1,0,2,1]. Justifique verificando cada posição.
+5. **Polaridade.** Converta (P,¬P,P). **Resposta:** [P,¬P] e [0,1,0]. A negação não é um atributo descartável de apresentação.
+6. **Identidade de planos.** (A,B,A) e (A,B,B) têm a mesma lista deduplicada. Devem ter o mesmo ID? **Resposta:** não. A terceira cláusula difere; o hash incorpora a sequência completa, não somente a requisição.
+7. **Escopo.** Uma consulta retorna SUPPORTED e outra UNKNOWN. Qual o resultado da lista? **Resposta:** a sequência desses estados e suas evidências. Não há conectivo agregado neste contrato.
+8. **Confirmação.** Uma vinculação não usada no texto foi alterada depois da prévia. O ID anterior deve funcionar? **Resposta:** não; a identidade vincula o contexto inteiro. Isso é uma escolha conservadora. Não significa que houve alteração no conjunto de planos daquela frase.
+9. **Avaliação.** Um sistema retorna um plano correto para um pedido com quatro alternativas esperadas. O resultado passa na igualdade de conjuntos? **Resposta:** não, apesar da precisão por candidato retornado poder ser 100%. Faltam três alternativas.
+10. **Investigação.** Como testar desempenho real da deduplicação? **Resposta:** compare duas implementações sob o mesmo corpus, protocolo e base; conte consultas, etapas de fecho e verificações, cronometre repetições e reporte distribuição, sem concluir causalidade a partir da cardinalidade isolada.
+
+### 9. A transição para aprendizagem semântica
+
+Uma gramática controlada é uma referência valiosa, mas não deve se converter na solução final de linguagem da Athenas. A próxima pergunta de pesquisa é: um modelo inicializado e treinado por nós pode propor interpretações de paráfrases que a gramática não contempla, sem aumentar o número de escolhas falsas e ambiguidades ocultas?
+
+A avaliação deve isolar a capacidade aprendida de reproduzir moldes vistos. Podemos construir dados próprios com grupos de paráfrases, entidades e relações, congelar os splits antes do treino, separar moldes e domínios e comparar com a interface simbólica e baselines simples. O resultado de um proponente neural não será prova factual; representará apenas candidatos submetidos ao contrato, às verificações e à escolha do usuário. Definiremos a arquitetura e métricas na etapa proposta, sem afirmar resultado antecipado.
+
+**Ponte para 0.1.3:** primeira investigação de interpretação semântica aprendida a partir de parâmetros próprios, com controles, dados de origem explícita, múltiplas sementes e comparação com o presente baseline. A composição e confirmação permanecem fundamentos auditáveis.
 
 ---
 

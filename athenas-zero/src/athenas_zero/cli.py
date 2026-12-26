@@ -8,6 +8,7 @@ import sys
 
 from . import __version__
 from .certificate import verify_certificate
+from .composition import PortugueseComposition, ReferenceContext, batch_to_object
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -79,6 +80,15 @@ def parser():
     ask.add_argument("--base",required=True);ask.add_argument("--lexicon",required=True);ask.add_argument("--text",required=True)
     ask.add_argument("--confirm",help="Identificador completo da interpretação previamente exibida")
     _options(ask,default_format="text")
+    batch=subs.add_parser("interpret-many",help="Interpretar perguntas separadas por ponto e vírgula")
+    batch.add_argument("--lexicon",required=True);batch.add_argument("--text",required=True)
+    batch.add_argument("--context",help="Contexto JSON explícito para referências @nome")
+    batch.add_argument("--format",choices=("json","text"),default="text")
+    many=subs.add_parser("ask-many",help="Executar um plano de consultas somente após confirmação")
+    many.add_argument("--base",required=True);many.add_argument("--lexicon",required=True);many.add_argument("--text",required=True)
+    many.add_argument("--context",help="Contexto JSON explícito para referências @nome")
+    many.add_argument("--confirm",help="Identificador completo do plano exibido")
+    _options(many,default_format="text")
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -103,9 +113,15 @@ def _render_run(result):
 
 def _language(args):
     lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
-    interpretation=ControlledPortuguese(lexicon).interpret(args.text)
+    is_batch=args.command in ("interpret-many","ask-many")
+    preview_only=args.command in ("interpret","interpret-many")
+    if is_batch:
+        context=ReferenceContext.from_object(parse_json(read_bounded(args.context))) if args.context is not None else ReferenceContext()
+        interpretation=PortugueseComposition(lexicon,context).interpret(args.text)
+    else:
+        interpretation=ControlledPortuguese(lexicon).interpret(args.text)
     run=None;confirmation=None;selected=None
-    if args.command=="interpret":
+    if preview_only:
         code=0 if interpretation.status is InterpretationStatus.UNIQUE else 4
     elif not interpretation.candidates:
         confirmation="unavailable"
@@ -129,21 +145,39 @@ def _language(args):
             run=AthenasEngine(kb,ranker=ranker,limits=limits).solve(request,repair=not args.no_repair)
             code=0 if run.status is RunStatus.VERIFIED else 3
     if args.format=="json":
-        _json({"schema":SCHEMA,"version":__version__,"interpretation":interpretation_to_object(interpretation),
+        payload=batch_to_object(interpretation) if is_batch else interpretation_to_object(interpretation)
+        _json({"schema":SCHEMA,"version":__version__,"interpretation":payload,
                "confirmation":confirmation,"selected_id":selected,
                "execution":result_to_object(run) if run is not None else None})
     else:
         print(f"Interpretação: {interpretation.status.value} ({interpretation.reason.value})")
+        if is_batch:
+            print("Semântica: perguntas independentes (não conjunção lógica).")
+            for clause in interpretation.clauses:
+                print(f"  Cláusula {clause.index+1}: {clause.status.value} ({clause.reason.value})")
         for c in interpretation.candidates:
-            print(f"  {c.literal}\n  ID: {c.id}")
-        if args.command=="interpret":
-            print("Nenhuma inferência executada. Use ask com --confirm e o ID escolhido.")
+            if is_batch:
+                for i,q in enumerate(c.clause_queries,1):
+                    print(f"  {i}. {q}")
+                print(f"  ID do plano: {c.id}")
+            else:
+                print(f"  {c.literal}\n  ID: {c.id}")
+        if preview_only:
+            command="ask-many" if is_batch else "ask"
+            print(f"Nenhuma inferência executada. Use {command} com --confirm e o ID escolhido.")
         elif run is None:
             print(f"Confirmação: {confirmation}. Nenhuma inferência executada.")
             if interpretation.candidates:
-                print("Repita ask com --confirm e o ID exato da interpretação desejada.")
+                print(f"Repita {args.command} com --confirm e o ID exato da interpretação desejada.")
         else:
-            print(f"Consulta confirmada: {request.queries[0]}\n")
+            if is_batch:
+                plan=next(c for c in interpretation.candidates if c.id==selected)
+                print("Plano confirmado (cláusula → índice de consulta):")
+                for i,j in enumerate(plan.clause_to_query,1):
+                    print(f"  {i} → {j+1}: {plan.clause_queries[i-1]}")
+                print()
+            else:
+                print(f"Consulta confirmada: {request.queries[0]}\n")
             _render_run(run)
     return code
 
@@ -151,7 +185,7 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
-        if args.command in ("interpret","ask"):
+        if args.command in ("interpret","ask","interpret-many","ask-many"):
             return _language(args)
         if args.command=="verify-proof":
             kb=load_knowledge(args.base)

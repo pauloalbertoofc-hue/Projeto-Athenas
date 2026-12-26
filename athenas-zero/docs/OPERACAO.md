@@ -1,6 +1,6 @@
-# Athenas Zero 0.1.1 — Manual de operação local
+# Athenas Zero 0.1.2 — Manual de operação local
 
-O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
+O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
 ## 1. Obter e executar
 
@@ -39,6 +39,8 @@ Use `python3` se o seu ambiente chamar o interpretador dessa forma. Nenhuma inst
 | `python -m athenas_zero verify-proof --base ... --certificate ...` | Verifica um certificado de uma polaridade |
 | `python -m athenas_zero interpret --lexicon ... --text ...` | Exibe consultas possíveis sem inferir |
 | `python -m athenas_zero ask --base ... --lexicon ... --text ...` | Prévia; execute com `--confirm ID` para selecionar uma consulta |
+| `python -m athenas_zero interpret-many --lexicon ... --text ... [--context ...]` | Prévia de planos ordenados de perguntas independentes |
+| `python -m athenas_zero ask-many --base ... --lexicon ... --text ... [--context ...]` | Confirmar plano inteiro com `--confirm ID` |
 | `python -m athenas_zero --help` | Mostra opções disponíveis |
 
 A flag `--format text` habilita apresentação para leitura em query; `--format json` produz protocolo de integração. Para ativar o ranker treinado da Athenas, acrescente:
@@ -117,7 +119,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.1"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.2"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -134,9 +136,9 @@ Rascunhos não verificados não são retornados como respostas. O verificador de
 
 | Código | Interpretação |
 |---:|---|
-| 0 | Resposta verificada, certificado válido ou interpretação única (interpret) |
+| 0 | Resposta verificada, certificado válido ou interpretação única (interpret/interpret-many) |
 | 2 | Sintaxe/entrada inválida, arquivo não acessível ou checkpoint incompatível; diagnóstico em stderr |
-| 3 | Abstenção (query/demo/ask confirmado) ou certificado inválido (verify-proof) |
+| 3 | Abstenção (query/demo/ask/ask-many confirmado) ou certificado inválido (verify-proof) |
 | 4 | Interpretação não única/não suportada, confirmação ausente ou incompatível; nenhuma inferência |
 
 Para capturar o retorno: Bash `echo $?`; PowerShell `$LASTEXITCODE`. Não trate qualquer saída textual como confirmação: use os códigos e campos de status.
@@ -159,10 +161,13 @@ Na pasta `athenas-zero` com PYTHONPATH definido:
 python -m unittest discover -s tests -q
 python experiments/evaluate_prototype.py
 python experiments/evaluate_portuguese.py
+python experiments/evaluate_composition.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
 python experiments/evaluate_portuguese.py --write-report
+# Regenerar o relatório E-012
+python experiments/evaluate_composition.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -210,11 +215,58 @@ Com --format json, o envelope contém schema, version, interpretation (status, r
 
 O [relatório E-011](../experiments/results/portuguese_v1.json) apresenta os casos individuais e estados observados.
 
-## 8. Capacidade e fronteiras
+## 8. Consultas compostas e contexto explícito (0.1.2)
+
+Use o arquivo [context.json](../examples/diamond/context.json), juntamente com o léxico e a base do exemplo.
+
+~~~bash
+python -m athenas_zero interpret-many --lexicon examples/diamond/lexicon.json --context examples/diamond/context.json --text "@origem alcança @destino?; @origem não alcança nó central?"
+~~~
+
+O primeiro componente é reach(A,D); o segundo é ambíguo entre a negação de reach(A,B) e de reach(A,C). A saída mostra os dois planos ordenados completos. Selecione o ID de um plano e execute:
+
+~~~bash
+python -m athenas_zero ask-many --base examples/diamond/base.json --lexicon examples/diamond/lexicon.json --context examples/diamond/context.json --text "@origem alcança @destino?; @origem não alcança nó central?" --confirm ID_COPIADO
+~~~
+
+A consulta A→D tem conflito; as duas negações alternativas são refutadas nessa base. Use o ID completo mostrado na prévia. Sem confirmação, ask-many retorna código 4 e não abre a base. O contexto é opcional; sem ele, use aliases normais do léxico, nunca referências desconhecidas.
+
+### Contexto JSON (schema 1)
+
+~~~json
+{
+  "schema": 1,
+  "bindings": [
+    {"name": "origem", "constant": "A"},
+    {"name": "destino", "constant": "D"}
+  ]
+}
+~~~
+
+O nome é único, com 1 a 32 caracteres ASCII: começa com a-z e continua com a-z, 0-9 ou sublinhado. Use @nome no texto, sujeito à normalização de caixa da gramática. A constante deve corresponder exatamente a uma entidade do léxico; tipos continuam sendo verificados. A referência é resolvida diretamente para a entidade, não expandida para um alias que poderia ter homônimos. Pode haver até 32 vínculos. Campos extras, duplicatas, IDs ausentes e tipos errados são rejeitados. Nada é gravado entre invocações. Não há referência implícita a respostas anteriores.
+
+### Composição e protocolo
+
+Uma mensagem tem 1 a 8 cláusulas, separadas por ponto e vírgula ASCII, cada uma com a pontuação e gramática individual do §7 intactas. Não se aceita cláusula vazia, ponto e vírgula final, conjunção implícita ou mistura de consultas com atualizações de fatos. Todo o texto tem limite de 2048 caracteres; cada cláusula mantém os limites do interpretador anterior. O máximo de planos completos é 16. O interpretador calcula o tamanho do produto de candidatos antes de enumerá-lo. Cláusula inválida ou limite excedido implica nenhuma opção executável, sem resultados parciais.
+
+Em --format json, interpretation contém:
+
+- semantics: ordered_independent_queries, sem valor lógico agregado;
+- status, reason, normalized, lexicon_sha256, context_sha256 e context canônico;
+- clauses: diagnóstico por índice de cláusula, status, razão e número de candidatos locais;
+- candidates: ID do plano, clause_queries em ordem, query_request deduplicado na primeira ocorrência e clause_to_query, vetor de índices a partir de zero.
+
+Exemplo: se três cláusulas produzem [P,Q,P], query_request é [P,Q] e clause_to_query é [0,1,0]. P e ¬P são consultas distintas. Planos com requisições deduplicadas idênticas, mas correspondências diferentes, continuam distintos. Após confirmação, execution.verified_answer.answers segue a ordem de query_request. Em abstenção, verified_answer é null, sem respostas de parte da lista.
+
+O identificador de plano depende da gramática batch-1, léxico, contexto inteiro, texto normalizado e sequência assinada de cláusulas. Uma mudança de vínculo, ainda que não utilizado, exige seleção nova. IDs de interpret/ask individuais não confirmam um plano composto, nem o inverso; a compatibilidade dos IDs individuais existentes é preservada.
+
+As consultas são independentes e respondidas em uma execução de inferência/revisão; não representam P ∧ Q, não criam fatos e não são um fluxo de ações. Os estados de interpretação e execução não se confundem. A base permanece fora do hash de confirmação, que não é assinatura nem controle de acesso. Veja [E-012](../experiments/results/composition_v1.json).
+
+## 9. Capacidade e fronteiras
 
 - Entrada estruturada e raciocínio finito, com prova/fonte e tratamento de conflitos.
 - Verificação de certificados de regras assinadas, substituições e dependências, inclusive derivações alternativas.
-- Interpretação de gramática controlada com léxico explícito; sem perguntas livres ou verificação de fatos externos; não usa modelos existentes, serviços de IA ou retrieval na internet.
+- Interpretação de gramática controlada com léxico e contexto explícitos; composição de perguntas independentes e confirmação atômica do plano; sem perguntas livres ou verificação de fatos externos; não usa modelos existentes, serviços de IA ou retrieval na internet.
 - Não há aplicação web, servidor público, autenticação, conversação livre, processo autônomo ou execução de comandos fornecidos em textos. A interface desta edição é CLI local.
 - Não é recomendável usar este protótipo como única autoridade em decisões reais críticas. A lógica é relativa à base, que pode estar incorreta ou incompleta.
 

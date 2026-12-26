@@ -24,6 +24,7 @@ MAX_ALIASES=16
 MAX_CANDIDATES=16
 MAX_COMBINATIONS=4096
 _WORD=re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*\Z",re.UNICODE)
+_REFERENCE=re.compile(r"@[a-z][a-z0-9_]{0,31}\Z",re.ASCII)
 _QUESTION_PREFIX=("é","verdade","que")
 _REQUEST_PREFIXES=(("verifique","se"),("confirme","se"))
 
@@ -35,9 +36,9 @@ def _norm(text):
     return unicodedata.normalize("NFC",unicodedata.normalize("NFC",text).casefold())
 
 
-def _words(text):
+def _words(text,*,allow_reference=False):
     tokens=tuple(_norm(text).split())
-    if not tokens or not all(_WORD.fullmatch(w) for w in tokens):
+    if not tokens or not all(_WORD.fullmatch(w) or (allow_reference and _REFERENCE.fullmatch(w)) for w in tokens):
         raise ValueError("Expected words without internal punctuation")
     return tokens
 
@@ -183,6 +184,7 @@ class InterpretationReason(Enum):
     SYNTAX="unsupported_syntax"
     NO_MATCH="no_complete_lexical_match"
     LIMIT="interpretation_limit"
+    UNBOUND_REFERENCE="unbound_reference"
 
 
 @dataclass(frozen=True,slots=True)
@@ -225,6 +227,10 @@ class ControlledPortuguese:
             for a in r.aliases:self._relations.setdefault(tuple(a.split()),[]).append(r)
 
     def interpret(self,text:str):
+        """Original single-clause grammar and stable v1 identifiers."""
+        return self._interpret(text)
+
+    def _interpret(self,text:str,*,references=None,context_sha=None):
         """Enumerate all complete parses, deduplicate by signed literal.
 
         Fail closed on punctuation/grammar or candidate budget. No guessing
@@ -241,12 +247,18 @@ class ControlledPortuguese:
             return fail(InterpretationReason.SYNTAX)
         punctuation=raw[-1]
         try:
-            tokens=_words(raw[:-1])
+            tokens=_words(raw[:-1],allow_reference=references is not None)
         except ValueError:
             return fail(InterpretationReason.SYNTAX)
         if len(tokens)>MAX_TOKENS:
             return fail(InterpretationReason.LIMIT)
         normalized=" ".join(tokens)+punctuation
+        if references is not None and any(w.startswith("@") and w not in references for w in tokens):
+            return fail(InterpretationReason.UNBOUND_REFERENCE,normalized)
+        def entities(alias):
+            if references is not None and len(alias)==1 and alias[0].startswith("@"):
+                return references.get(alias[0],())
+            return self._entities.get(alias,())
         request=next((p for p in _REQUEST_PREFIXES if tokens[:len(p)]==p),None)
         if request:
             body=tokens[len(request):]
@@ -259,7 +271,7 @@ class ControlledPortuguese:
         found={};attempts=0
         # Every possible subject boundary and relation boundary within alias budget.
         for end in range(1,min(len(body),MAX_ALIAS_TOKENS)+1):
-            subj=body[:end];subjects=self._entities.get(subj,())
+            subj=body[:end];subjects=entities(subj)
             if not subjects:
                 continue
             start=end
@@ -271,7 +283,7 @@ class ControlledPortuguese:
                     if relation.arity==1:
                         objects=(None,) if not tail else ()
                     else:
-                        objects=self._entities.get(tail,()) if tail else ()
+                        objects=entities(tail) if tail else ()
                     for subject in subjects:
                         for obj in objects:
                             attempts+=1
@@ -285,8 +297,11 @@ class ControlledPortuguese:
                             literal=Literal(relation.predicate,terms,negative)
                             if literal in found:
                                 continue
-                            identifier=_digest({"grammar":1,"lexicon":self._sha,"text":normalized,
-                                                "literal":{"predicate":literal.predicate,"terms":terms,"negative":negative}})
+                            identity={"grammar":1,"lexicon":self._sha,"text":normalized,
+                                      "literal":{"predicate":literal.predicate,"terms":terms,"negative":negative}}
+                            if context_sha is not None:
+                                identity.update(grammar=2,context=context_sha)
+                            identifier=_digest(identity)
                             found[literal]=InterpretationCandidate(identifier,literal," ".join(subj)," ".join(rel),
                                                                    " ".join(tail) if obj is not None else None)
                             if len(found)>MAX_CANDIDATES:

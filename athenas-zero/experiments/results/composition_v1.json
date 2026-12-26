@@ -1,0 +1,7545 @@
+{
+  "schema": 1,
+  "experiment": "E-012",
+  "version": "0.1.2",
+  "environment": {
+    "python": "3.12.16",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "example_context_sha256": "150c4f33604dec0c0c8357158166aae043de8de575d8c93147834512113eb925",
+  "counts": {
+    "cases": 90,
+    "expected_unique": 36,
+    "exact_plan_sets": 90,
+    "status_reason_correct": 90,
+    "unsafe_plan_on_rejected": 0,
+    "forced_choice_would_commit_ambiguity": 18,
+    "confirmed_plans": 120,
+    "confirmed_plans_correct": 120,
+    "clause_positions": 270,
+    "distinct_queries": 216,
+    "clause_positions_correct": 270,
+    "expected_ambiguous": 18,
+    "expected_unsupported": 36,
+    "limit_rejections": 9
+  },
+  "domains": {
+    "biblioteca": {
+      "cases": 30,
+      "expected_unique": 12,
+      "exact_plan_sets": 30,
+      "status_reason_correct": 30,
+      "unsafe_plan_on_rejected": 0,
+      "forced_choice_would_commit_ambiguity": 6,
+      "confirmed_plans": 40,
+      "confirmed_plans_correct": 40,
+      "clause_positions": 90,
+      "distinct_queries": 72,
+      "clause_positions_correct": 90,
+      "expected_ambiguous": 6,
+      "expected_unsupported": 12,
+      "limit_rejections": 3
+    },
+    "oficina": {
+      "cases": 30,
+      "expected_unique": 12,
+      "exact_plan_sets": 30,
+      "status_reason_correct": 30,
+      "unsafe_plan_on_rejected": 0,
+      "forced_choice_would_commit_ambiguity": 6,
+      "confirmed_plans": 40,
+      "confirmed_plans_correct": 40,
+      "clause_positions": 90,
+      "distinct_queries": 72,
+      "clause_positions_correct": 90,
+      "expected_ambiguous": 6,
+      "expected_unsupported": 12,
+      "limit_rejections": 3
+    },
+    "catalogo": {
+      "cases": 30,
+      "expected_unique": 12,
+      "exact_plan_sets": 30,
+      "status_reason_correct": 30,
+      "unsafe_plan_on_rejected": 0,
+      "forced_choice_would_commit_ambiguity": 6,
+      "confirmed_plans": 40,
+      "confirmed_plans_correct": 40,
+      "clause_positions": 90,
+      "distinct_queries": 72,
+      "clause_positions_correct": 90,
+      "expected_ambiguous": 6,
+      "expected_unsupported": 12,
+      "limit_rejections": 3
+    }
+  },
+  "cases": [
+    {
+      "domain": "biblioteca",
+      "case": "single",
+      "text": "Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "2c8f38d2da7e3a8e05b3e5ca6231546c5b696328f1c70e7be69f476f1e921121",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "two_distinct",
+      "text": "Leitora Íris reservou Livro Âmbar?; Leitor Luís está cadastrada?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "61bd7d6391ced2e32e72272b4125159ebb3f562ded5130dd0791eaa3f18ebd6c",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "references",
+      "text": "@s reservou @o?; @other está cadastrada?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "d4ad5d38a01cba8451c701f90cbc0cfdaaa986ded74b2c1f54b7d32a751a2f80",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "repeated",
+      "text": "Leitora Íris reservou Livro Âmbar?; @s reservou @o?; Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "1b8e312501546a1f8c0993217a65f90a8050dc93998d0e9c3e8fcb44bf5b2870",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "opposite_polarities",
+      "text": "Leitora Íris reservou Livro Âmbar?; Leitora Íris não reservou Livro Âmbar?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": true
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "57d0dfa09fc99105b571155892f437f68e7e90095e941a4be329ebb696eeaa0e",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": true
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "interleaved_repeats",
+      "text": "Leitor Luís está cadastrada?; Leitora Íris reservou Livro Âmbar?; Leitor Luís está cadastrada?; Leitora Íris não reservou Livro Âmbar?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_b"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_b"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": true
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "2707fd6e2f260aa0d6db3b3ac4e72adbf49f203069147f5a385c9a45ce858854",
+          "clause_queries": [
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_b"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_b"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": true
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict",
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "typed_homonyms",
+      "text": "central reservou central?; @s reservou @destino?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "f300428f1a329851cc57b53316d4098fcd4b8bd9277cad276ec715215dbc0d7e",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "exact_reference_bypasses_alias",
+      "text": "@other reservou @destino?; @s consultou @o?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "q",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "427a8588c93d4bb270a39752d46ac3e8a6893e7566a0600fb6a4446eabd231ea",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "q",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "unknown_not_unsupported",
+      "text": "@other reservou @o?; @other consultou @destino?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "q",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "b6fc88ae13ef63cb4024490335bf2968b84cd829430e92a7883cffa26795de49",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "q",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "prefixes",
+      "text": "É verdade que @s reservou @o?; Verifique se @s está cadastrada.",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "5869c3efc176d6b24b69ea2b97b39e08a66280b856641ec45b2202fe38e8cff0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "unicode_and_case",
+      "text": "  LEITORA ÍRIS RESERVOU LIVRO ÂMBAR ? ; @S ESTÁ CADASTRADA ? ",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "0b5571503c34c6978bb778b61d660e29ba2057aacc9a9bdae551290a36617a33",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "eight_clauses",
+      "text": "Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?; Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "6d69b2c060de48f5e740cdf070b47725d25e65009cfddf50db8cde5d352e605f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "ambiguous_subject",
+      "text": "leitor reservou @o?; @s está cadastrada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_a"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "bace21fccf6655fec89372f4ace84e24495ba098b8639700ba7bf97d4ff39260",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        },
+        {
+          "id": "9617559fe22d5f23e5dc51ce3795b222b9a902c372d8a070d1d2003be894339e",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "ambiguous_relation",
+      "text": "@s tem relação com @o?; Leitor Luís está cadastrada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_b"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "q",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "257d054d4d80f4c0c81cd8ab2c833b93ba7c9f78340cdc51704354f4fd3e732d",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "618ebdf15cdfc08532fc1dbf258aa8b28d24e17c37248e7e2fdb3fcde3c4c436",
+          "clause_queries": [
+            {
+              "predicate": "q",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "ambiguous_object_negative",
+      "text": "@s não reservou livro?; @s está cadastrada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": true
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_a"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": true
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "biblioteca_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "1b495a468163f9b1079ab0cf1c03bb1ec65f72cbf968b44dbd8fb42fb1b9d141",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": true
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        },
+        {
+          "id": "8b3ceb32bc175efeb4f2feb7f02ce978f6c3c9eb5652172bd3490d3d75c09064",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": true
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "biblioteca_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "supported",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "two_independent_ambiguities",
+      "text": "@s reservou livro?; @s reservou livro?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "3b5f094e63120946bd5fa512b901d6ffc856ec1dcdbfffaaf9ce1267d93a7332",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "837d54c54aa69c707fbbc05ed5a1ff600d34f3930fac68cd0c8ddf4a3adf6b20",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "8610dd5e4b18d3d514c50c5c238bbb7fbac7660b8847fb538edebc18d1277d8b",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "b7321f799d23db8af68a5a6ec1954064a79acc87c5f6cb34493ae5ccd83820c0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "same_request_distinct_clause_mapping",
+      "text": "Leitora Íris reservou Livro Âmbar?; @s reservou @destino?; @s reservou livro?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "968f1d6a82f42a22408126b8c9f15e4855bf88f582040cc6aa15324de1a879c8",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            0
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "9da8f930e68716e3408f733f91992a5e97260f050ad080e9656cdd2166eabbbc",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "product_at_limit",
+      "text": "leitor reservou livro?; leitor reservou livro?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_a",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "biblioteca_b",
+              "biblioteca_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "53e97c167273683776a1b62ca6d69d97b19e7f47621fd74b2e86d30c4fb4f647",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "22c237615998f7c505d7068662fa066f8d1077e7d2592c11bccbcd80cd0a3a1b",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "909a1b8eba90a2aea975755f08ad66a9b5cb422485b252c7c081126a1f2aae14",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "f5e91e2faf0b4157a88185b160bb963c1c3569cd4294cb19ce164bf1726ba6d2",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "61d710987fd1ffa8deb8a43a154d3f981e58f29ba2c55d39ccc66b382f77729a",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "bfffd3881134e4d115269f7de694e0cde0c8e44bd2ef5d5d689d18ac03a153db",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "b4ca39e9e5d0d396fc973698b66a34e86786da447996ab119ce8da8a858bd2ee",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "5a9cf467f0f185525a82facf73ca17b50f6c9707e9d722555ac430fbf4d48c06",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "e8df01a957529ebb2be600e0fbfb3f3c70fc141ef85bec1bc145e692239c5b76",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "d42a332b0a1a47e9f36b3a04ccd92a35d539c7b83e69fda5be1d2f6a5c5f96ab",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "feff9d333a1de3daac6f1962223e8a6e936fa4d11378aca54ef6d56487fe542f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "92c32a1fb1c4e3c5fedfa75aeb04c02095c5cbe5c25e4765ae8cda3ee7723f9d",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "b2e78ef363415e3dfc3c1656ac59236660de2182b3de9e89b48f98580f52aadd",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "71b2ced0318ce6242250954d5caed1853fdf15c3cf3ea69d0bddd440af073745",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_a",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "29d6127762f8cd55d650fe76b96bf3b2edd32776b97ef8f728170cdd8e935648",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "c482fb25cb71d95cdf784f5f850568495460ccfe145fc8dc54a436af7c22d391",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "biblioteca_b",
+                "biblioteca_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "biblioteca",
+      "case": "product_over_limit",
+      "text": "leitor reservou livro?; leitor reservou livro?; @s reservou livro?",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "unknown_reference",
+      "text": "Leitora Íris reservou Livro Âmbar?; @unbound reservou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "wrong_reference_type",
+      "text": "@o reservou @s?; Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "unknown_relation",
+      "text": "Leitora Íris reservou Livro Âmbar?; @s inventou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "reference_in_relation",
+      "text": "@s @o @destino?; Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "unmarked_pronoun",
+      "text": "Leitora Íris reservou Livro Âmbar?; ele reservou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "unsupported_conjunction",
+      "text": "@s reservou @o e @destino?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "empty_middle",
+      "text": "Leitora Íris reservou Livro Âmbar?;;Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unsupported",
+      "expected_reason": "invalid_batch_syntax",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "invalid_batch_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "trailing_separator",
+      "text": "Leitora Íris reservou Livro Âmbar?; ",
+      "expected_status": "unsupported",
+      "expected_reason": "invalid_batch_syntax",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "invalid_batch_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "missing_punctuation",
+      "text": "Leitora Íris reservou Livro Âmbar?; @s está cadastrada",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "too_many_clauses",
+      "text": "Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?;Leitora Íris reservou Livro Âmbar?",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "biblioteca",
+      "case": "too_long",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "single",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "a49ec29c71361388a6dc7588407e4b1132bf6ca9dc8a93cc9f6311af8bdc260d",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "two_distinct",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; Técnico André está habilitada?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "dc6b02b6c1e3b0a39144b2df7e0e341d7385807eb319404c2cc40667016e1f2f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "references",
+      "text": "@s inspecionou @o?; @other está habilitada?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "d43953b2a29b344b593437c299825537ac900f04a0ed0393aa0cfca20922d63d",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "repeated",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; @s inspecionou @o?; Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "a8eec433798c5ff035019623ac1d70630cdeb7eb40ac0a3db19cf8b669bcdb97",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "opposite_polarities",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia não inspecionou Máquina Ágata?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": true
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "3c377025fef27125c078fc623c8cf624afc137dccc222d514375aef921cec9d8",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": true
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "interleaved_repeats",
+      "text": "Técnico André está habilitada?; Técnica Lúcia inspecionou Máquina Ágata?; Técnico André está habilitada?; Técnica Lúcia não inspecionou Máquina Ágata?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_b"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_b"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": true
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "04a6607f0a1daf4bdd3365008310de916f2702b1320ff9b72bc07286c4575729",
+          "clause_queries": [
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_b"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_b"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": true
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict",
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "typed_homonyms",
+      "text": "central inspecionou central?; @s inspecionou @destino?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "6862dd214f2b8487e89f5b0fd15a56e782f30e6e6be1356eb9811337067bd36f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "exact_reference_bypasses_alias",
+      "text": "@other inspecionou @destino?; @s reparou @o?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "q",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "675efa7c7364ac276561eafff7092f2c5058f8438532e8b8da2555d55d6f0f6f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "q",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "unknown_not_unsupported",
+      "text": "@other inspecionou @o?; @other reparou @destino?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "q",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "1c30d90c91c2d566a8140fd2b8cca48c0f5e7e2a1a68f3f89172897093cfb747",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "q",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "prefixes",
+      "text": "É verdade que @s inspecionou @o?; Verifique se @s está habilitada.",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "8e20c6b3ad1a5fcaef38a7eb7cd2dcd861b9ba91344a913e24790bd0b4def96b",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "unicode_and_case",
+      "text": "  TÉCNICA LÚCIA INSPECIONOU MÁQUINA ÁGATA ? ; @S ESTÁ HABILITADA ? ",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "0bb725cedc748a6cdc6b85ef13aff71d032773652c77a1300dbe08e55dfceda2",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "eight_clauses",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?; Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "db66a7462626a488b599d0b5ea7925f28d96aa0759a88fe139cc23a4e7177052",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "ambiguous_subject",
+      "text": "técnico inspecionou @o?; @s está habilitada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_a"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "82e1b6cc5de9919df27ff3b166b6af0055f4db21b937781c16a3428c17af4643",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        },
+        {
+          "id": "09a552a191aa8bfd66b85323b70a203f0ebcdc6bcd38675c4566eae7324128d6",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "ambiguous_relation",
+      "text": "@s trabalhou em @o?; Técnico André está habilitada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_b"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "q",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "f5d470c79a62cfc2f4e19ee2720a317ce148b0b253fbd03bbe138b629aee5155",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "6e27eecb9a8075af8040326fb91d6891c864ad4ae9fb8f6d9c446ccb10347dda",
+          "clause_queries": [
+            {
+              "predicate": "q",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "ambiguous_object_negative",
+      "text": "@s não inspecionou máquina?; @s está habilitada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": true
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_a"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": true
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "oficina_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "16e3fa106f98c1eaf535f6ead06076bbc3a8a7600c7189532ae9949a38366dd5",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": true
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        },
+        {
+          "id": "012fa09159e165b6e2fea2849178d2ee53066f4c29db0971c316530bcf1f4485",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": true
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "oficina_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "supported",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "two_independent_ambiguities",
+      "text": "@s inspecionou máquina?; @s inspecionou máquina?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "4e3d60ece25be3a51edb4c388d760cb49587a9763358aeb1d92297a2a21ceeb1",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "f12385260d91722c39292b60c259eca14369112e1c4cd343b2d84bf949b18718",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "4c4065c100dd7f0f2ce4ee722e923fb812a79a70c1cc37bbf92e7be1b6ebc49c",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "1ca62f9073dd97b16b4bbcc32b79434734b83233867c0e56c33974f32ea130d5",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "same_request_distinct_clause_mapping",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; @s inspecionou @destino?; @s inspecionou máquina?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "3746efbd37560944ac5de25d237026143cf44e2bea95ef127883190b4ac38d0f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            0
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "13d60b8151c313bbb0d5bac6e49f1d49bfbb20737d2524ad21d67991397246f9",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "product_at_limit",
+      "text": "técnico inspecionou máquina?; técnico inspecionou máquina?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_a",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "oficina_b",
+              "oficina_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "750d73bd62ff389b95a0b5c658fd03e7823bafa8dbb6af9268be15de3680304f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "6f99b03809ee6ce099e183e83538227e7216152aacd03f2d05f260f863f73f0c",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "2b5772be3932252ca562944626eb6d62a1edbc7ae83907cf1c94afdb7bc7f5b9",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "b9012b27dc191ede17ab4fe765e5cd753cf8b9d899cc9874d446ba5eb751c628",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "fd77cfe5fb93597c783324c1b92fff9139a35a35d4b63f3ee34dbecb7d604ab0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "7913fb757fa53db76677e7b02d0617f355dd0ea415e23f3ec29e22afe11a6751",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "faee13ee6cd45ebe7e432cdf611379890647780e081f09328444a991ea696ebc",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "56dcca92d06f23ce1a0bee1115d683c65934ee8955d17d03dae37d834d2d5cae",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "4b780dc9b04a43fd7f5b0a25b411119a9d848132186f04c66337668ae6863b68",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "cd45fac856160c3e6d68cb6e93b55801982b6f9f2212bee7b1a175add564343c",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "30214f8eaccd3fe501ec7a3d85ae1ee9e375c2321616c12cc502efe45c472a62",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "8f62db3638279c7c4662377b952abbfdc127acb6f8bbc15a253419115bec7738",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "a2271d68dbaeac2a78f7545de893f671c2019e4cf99db4e4e454ac4420ae99f3",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "3b43a942365c98b4c13d8296e7fd454f02548aa82a86ff48ded8deb8fdd336b9",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_a",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "be70ed612ce46e8cffbf4f8d52245aaaa3991351044de88f546e80d3c61fe557",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "9d7f159146e86f8d15b6bd604b16223d46b7285a165a3df37f674bdb63eaab1f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "oficina_b",
+                "oficina_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "oficina",
+      "case": "product_over_limit",
+      "text": "técnico inspecionou máquina?; técnico inspecionou máquina?; @s inspecionou máquina?",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "unknown_reference",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; @unbound inspecionou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "wrong_reference_type",
+      "text": "@o inspecionou @s?; Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "unknown_relation",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; @s inventou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "reference_in_relation",
+      "text": "@s @o @destino?; Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "unmarked_pronoun",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; ele inspecionou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "unsupported_conjunction",
+      "text": "@s inspecionou @o e @destino?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "empty_middle",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?;;Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unsupported",
+      "expected_reason": "invalid_batch_syntax",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "invalid_batch_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "trailing_separator",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; ",
+      "expected_status": "unsupported",
+      "expected_reason": "invalid_batch_syntax",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "invalid_batch_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "missing_punctuation",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?; @s está habilitada",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "too_many_clauses",
+      "text": "Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?;Técnica Lúcia inspecionou Máquina Ágata?",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "oficina",
+      "case": "too_long",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "single",
+      "text": "Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "74161c91d9ba730537d68c774757c3ea925c239eafe92ce966a1b8600856e6e2",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "two_distinct",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; Ficha Âmbar está validada?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "0d8cf2238c58a50b3d251a1958c2b9a5f74d5093ccd01c8caac435134c0b40b0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "references",
+      "text": "@s consta em @o?; @other está validada?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "69ec809b82c95b5c597c64c689a421d8c69df01b1b2629862f62c5b535c23869",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "repeated",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; @s consta em @o?; Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "571c7b19e14fff69ed1393ff55918aad9f39d9ce8fa3e8cba5f47a29e406db6e",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "opposite_polarities",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon não consta em Pasta Índigo?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": true
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "c2b7892259fe3f02ac1a8bbf993f315a48461012ff416592e0d0e2f9008e8416",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": true
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "interleaved_repeats",
+      "text": "Ficha Âmbar está validada?; Ficha Épsilon consta em Pasta Índigo?; Ficha Âmbar está validada?; Ficha Épsilon não consta em Pasta Índigo?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_b"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_b"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": true
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "a89236987b03df35eacf147ae44bc61c1683e9a907be4ebb7f0c06336c77c02f",
+          "clause_queries": [
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_b"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_b"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": true
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict",
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "typed_homonyms",
+      "text": "central consta em central?; @s consta em @destino?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "cd039464a37589a82fe2c1f78401454241e24de0ef001389b4dbf5a0a5a5b3ec",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "exact_reference_bypasses_alias",
+      "text": "@other consta em @destino?; @s foi enviada a @o?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "q",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "e6fcb4e512501ec4ea2a2d58e0214764e2191f983c4c47e994e72af42aafbd89",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "q",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "unknown_not_unsupported",
+      "text": "@other consta em @o?; @other foi enviada a @destino?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "q",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "7ae2176e0eaf7ffb1c0e751328c6cae07ea5b4ded76a0cb3d2ee82e8abf8cb70",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "q",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "prefixes",
+      "text": "É verdade que @s consta em @o?; Verifique se @s está validada.",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "d7db7f56024f0629343b88b5d728a58c589f7a38967a2741490f7cd8310a7558",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "unicode_and_case",
+      "text": "  FICHA ÉPSILON CONSTA EM PASTA ÍNDIGO ? ; @S ESTÁ VALIDADA ? ",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "37df3a605e52fe277ac08d54a66054511129036be96227f199bc26c6d6108fdb",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "eight_clauses",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?; Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unique",
+      "expected_reason": "matched",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "unique",
+      "actual_reason": "matched",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "80d9e2c521afd7c03030971150fb51f236abae5f048ead682a6a1efa5e6e7f52",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "ambiguous_subject",
+      "text": "ficha consta em @o?; @s está validada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_a"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "cd78104fafd653f35bb4283a7da9bea711a4ee086ffcc71a04fcf3db43677bf6",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        },
+        {
+          "id": "0ecff9c95104720233f5206faf10c52c04792609a9357e1057215bed2deb42c2",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "ambiguous_relation",
+      "text": "@s está vinculada a @o?; Ficha Âmbar está validada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_b"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "q",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_b"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "b3ab79a08f08130f3331bdb984212193b8d5022b79d55770123735c81b0d39e9",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "2298bf54b6b7145e5a4845b88854fad1f817076e1ea3cb562b5b46857a2717ce",
+          "clause_queries": [
+            {
+              "predicate": "q",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_b"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "ambiguous_object_negative",
+      "text": "@s não consta em pasta?; @s está validada?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": true
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_a"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": true
+          },
+          {
+            "predicate": "u",
+            "terms": [
+              "catalogo_a"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "937fdba42e08feef39a0d4794a0fffb9099e98985b1a770146cdaab9a9331cb6",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": true
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "supported"
+          ],
+          "correct": true
+        },
+        {
+          "id": "c63f1eb908626930d7ce582985f8c21e4e4586c6c7d25f6a5fc7f16e1a00642f",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": true
+            },
+            {
+              "predicate": "u",
+              "terms": [
+                "catalogo_a"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "supported",
+            "supported"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "two_independent_ambiguities",
+      "text": "@s consta em pasta?; @s consta em pasta?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "14a9161b8cb5a8c23f959a460c15862290f43906270bd54ff52e24dc5ee5c42a",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "a545df768cc1d090fadc414d6216bbe59d234fbc618eca6f78174c33c76e38a6",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "fcfc121696f9a494101026bb0f40cd65b5a013df2dca2fc553491cc13d14325e",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "c72659c7fb145ddd765808113f0b7ba01f9e6a2d0d058d5f0d531d0baf417d0d",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "same_request_distinct_clause_mapping",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; @s consta em @destino?; @s consta em pasta?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "4cbe5077a9500ffa676bd904e92052d608e54d0ee4e36b37427985ed306aa1cf",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            0
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "f176cd3f17d2009eb6bf077ee9ea2152545886a892a2af40b57ceb85bc433540",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "product_at_limit",
+      "text": "ficha consta em pasta?; ficha consta em pasta?",
+      "expected_status": "ambiguous",
+      "expected_reason": "multiple_ordered_query_plans",
+      "expected_plans": [
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_a",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_x"
+            ],
+            "negative": false
+          }
+        ],
+        [
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          },
+          {
+            "predicate": "p",
+            "terms": [
+              "catalogo_b",
+              "catalogo_y"
+            ],
+            "negative": false
+          }
+        ]
+      ],
+      "actual_status": "ambiguous",
+      "actual_reason": "multiple_ordered_query_plans",
+      "exact": true,
+      "confirmed": [
+        {
+          "id": "62b15356318728bf651a9713701ca7fef7d271daf354d17cc663f99ef6bd96de",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "2d10f1f227e85294b1187d2d45fcc40b2e88356c03e3b37658d0126a8493fdc0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "ad7f1855561833aaf88f1f77a8adf7f9df884594b49bbe3d28a79aef25f843e0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "6171efd63720f4028f702eca0bef7f96d3d984f0e41fe0ad8088aefc605f564c",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "conflict",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "6f1a6b0d5c1900e326293825c6c1a594826e83c485575f40cc48a08dc6565c10",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "6d6ba0cb0f1cb7486034126dd946ba5747fb6dd946cb58aff2647eccc708b0d4",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "ec73d085b81f1f49a20662c89b61e1c89c7df32102f092b0e26af95b94a1cd20",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "529e10acd72c812587bbce6db80549d2107f54435c992270a2ae85edfec4f81d",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "refuted",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "91093429fd4795b68df75c1a6de02a53735d3e70ac3e9c8a6446ec489e54bef5",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "2a004cbd857cfcb27ad223a51486acd1cc34be8c7c82bd4be2cf1988d92b826e",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "2a3635aebd619c1ae55c833db767d2b1c805baf00fca27e3c8f1be38f7a87744",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "d37d520bbe00ad8afb7f34825aa4438e18ef5b181e71b156d5dd19fab4c3a7a0",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "48f0dd3e44245c477d841c6475174fb6331deada0c7ee357db278963867d056c",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "conflict"
+          ],
+          "correct": true
+        },
+        {
+          "id": "ac753693f356f9bebfc28b25fbba24505fdfb4d2335574e6983fd86e7a44eb01",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_a",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "refuted"
+          ],
+          "correct": true
+        },
+        {
+          "id": "71216cefd6f829bc729cebc067a1baf6ed2a184b7b68a0eb0fa41e8b6f2e5eb7",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_x"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            1
+          ],
+          "verified_statuses": [
+            "unknown",
+            "unknown"
+          ],
+          "correct": true
+        },
+        {
+          "id": "485824f93137b7c9fb80bcf8121532948a30541fcdcd5f811eed1e335dad6892",
+          "clause_queries": [
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            },
+            {
+              "predicate": "p",
+              "terms": [
+                "catalogo_b",
+                "catalogo_y"
+              ],
+              "negative": false
+            }
+          ],
+          "clause_to_query": [
+            0,
+            0
+          ],
+          "verified_statuses": [
+            "unknown"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "domain": "catalogo",
+      "case": "product_over_limit",
+      "text": "ficha consta em pasta?; ficha consta em pasta?; @s consta em pasta?",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "unknown_reference",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; @unbound consta em @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "wrong_reference_type",
+      "text": "@o consta em @s?; Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "unknown_relation",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; @s inventou @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "reference_in_relation",
+      "text": "@s @o @destino?; Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "unmarked_pronoun",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; ele consta em @o?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "unsupported_conjunction",
+      "text": "@s consta em @o e @destino?",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "empty_middle",
+      "text": "Ficha Épsilon consta em Pasta Índigo?;;Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unsupported",
+      "expected_reason": "invalid_batch_syntax",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "invalid_batch_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "trailing_separator",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; ",
+      "expected_status": "unsupported",
+      "expected_reason": "invalid_batch_syntax",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "invalid_batch_syntax",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "missing_punctuation",
+      "text": "Ficha Épsilon consta em Pasta Índigo?; @s está validada",
+      "expected_status": "unsupported",
+      "expected_reason": "unsupported_clause",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "unsupported_clause",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "too_many_clauses",
+      "text": "Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?;Ficha Épsilon consta em Pasta Índigo?",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    },
+    {
+      "domain": "catalogo",
+      "case": "too_long",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected_status": "unsupported",
+      "expected_reason": "batch_limit",
+      "expected_plans": [],
+      "actual_status": "unsupported",
+      "actual_reason": "batch_limit",
+      "exact": true,
+      "confirmed": []
+    }
+  ],
+  "cli_cases": [
+    {
+      "case": "ambiguous_preview",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "preview_no_base_read",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "unique_requires_confirm",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "order_duplicates_and_sign",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "atomic_budget_abstention",
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "passed": true
+    },
+    {
+      "case": "atomic_no_repair_abstention",
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "passed": true
+    },
+    {
+      "case": "changed_plan_rejects_confirmation",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "one_invalid_clause_rejects_whole",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "cartesian_limit_no_partial",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "opposite_polarities_not_deduplicated",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "single_id_not_batch_id",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "batch_id_not_single_id",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "no_context_needed_for_plain_clauses",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "case": "canonical_context_order",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "even_unused_binding_change_rejects_id",
+      "exit_code": 4,
+      "expected_exit_code": 4,
+      "passed": true
+    },
+    {
+      "case": "invalid_context_constant",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "passed": true
+    },
+    {
+      "case": "duplicate_context_json_key",
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "passed": true
+    }
+  ]
+}
