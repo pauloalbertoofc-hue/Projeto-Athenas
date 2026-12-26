@@ -2,7 +2,7 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.0.8 — primeiro Transformer causal.** Um bloco decoder-only próprio, de 9.345 parâmetros, com posições aprendidas, uma cabeça de atenção causal, LayerNorm, conexões residuais, rede feed-forward e gradientes analíticos. Treinamos também uma ablação com atenção uniforme. O MLP e a memória simbólica anteriores permanecem preservados e independentes. Ainda não há conversação ou compreensão geral demonstrada.
+**Versão 0.0.9 — integração experimental e crítica.** Athenas integra memória simbólica, inferência, revisão de rascunhos estruturados, reparo e seleção neural de formulações previamente aprovadas. A autoridade factual continua sendo o fecho da base informada, não os pesos do modelo de linguagem. Não há compreensão de perguntas livres ou conversação geral demonstrada.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
@@ -13,6 +13,7 @@ Laboratório independente de inteligência artificial própria, sem modelos pré
 - [Baselines de linguagem](src/athenas_zero/ngram.py)
 - [Modelo neural de linguagem](src/athenas_zero/language_model.py)
 - [Atenção causal](src/athenas_zero/attention.py) e [Transformer](src/athenas_zero/transformer.py)
+- [Orquestrador e revisão](src/athenas_zero/integration.py) · [Relatório E-009](experiments/results/integration_v1.json)
 - [Relatório E-008](models/synthetic_pt_v1/transformer_evaluation_v1.json) · [pesos da atenção aprendida](models/synthetic_pt_v1/transformer_attention_v1.json) · [pesos da ablação uniforme](models/synthetic_pt_v1/transformer_uniform_v1.json)
 - [Checkpoint treinado](models/synthetic_pt_v1/causal_mlp_v1.json) e [relatório E-007](models/synthetic_pt_v1/evaluation_v1.json)
 - [Testes](tests/)
@@ -29,6 +30,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 PYTHONPATH=src python experiments/evaluate_language.py
 PYTHONPATH=src python experiments/train_language.py
 PYTHONPATH=src python experiments/train_transformer.py
+PYTHONPATH=src python experiments/evaluate_integration.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -111,6 +113,40 @@ print(model.complete("A equipe ", max_tokens=80))
 
 Para regenerar ambos os checkpoints e o relatório E-008: `PYTHONPATH=src python experiments/train_transformer.py --write-artifacts`. Não sobrescreve o MLP.
 
-## Memória e rede
+## Integração experimental e crítica (0.0.9)
 
-Exemplos e resultados dos experimentos anteriores estão preservados na [apostila](docs/APOSTILA.md) e no [registro de evolução](docs/EVOLUCAO.md). A rede e a memória simbólica continuam operando independentemente. A próxima etapa planejada é integração experimental das interfaces neural, simbólica e de revisão, mantendo o MLP como baseline estável e investigando a atenção em experimentos controlados adicionais.
+Entrada estruturada por literais assinados; recuperação direta fornece o rascunho, fecho lógico estabelece suporte/refutação, crítico verifica cobertura, estado, fontes e provas. Se a resposta falhar, o orquestrador pode reconstruí-la pelo fecho e revisar de novo. Orçamento de inferência excedido causa abstenção sem respostas parciais. O ranker MLP só seleciona frases fixas aprovadas para cada estado, com fallback determinístico.
+
+```python
+from pathlib import Path
+from athenas_zero import (
+    AthenasEngine, Fact, KnowledgeBase, Literal, NeuralLanguageModel,
+    NeuralPhraseRanker, QueryRequest, Rule, Variable
+)
+
+x = Variable("x")
+kb = KnowledgeBase(
+    [Fact(Literal("inscrito", ("ana",)), "registro-exemplo")],
+    [Rule("regra_exemplo", (Literal("inscrito", (x,)),),
+          Literal("pode_consultar", (x,)))]
+)
+model = NeuralLanguageModel.from_json(
+    Path("models/synthetic_pt_v1/causal_mlp_v1.json").read_text(encoding="utf-8"))
+engine = AthenasEngine(kb, ranker=NeuralPhraseRanker(model))
+result = engine.solve(QueryRequest((Literal("pode_consultar", ("ana",)),)))
+print(result.render())
+```
+
+| Condição (240 consultas sintéticas de teste) | Estados corretos |
+|---|---:|
+| Recuperação sem regras | 144/240 |
+| Inferência | 240/240 |
+| Integração com revisão | 240/240 |
+
+Foram aprovados **311 testes**. Em 432 rascunhos pareados, detectamos/reparamos 384/384 defeitos e não houve alerta nos 48 canônicos corretos; um teste adicional com prova alternativa válida gerou falso alerta, pois a revisão atual certifica apenas provas canônicas. A suíte também reproduz as tarefas sem seleção neural, confirmando invariância factual. Esses números não se aplicam a conversação livre nem provam a veracidade externa das fontes.
+
+Para reproduzir os resultados: `PYTHONPATH=src python experiments/evaluate_integration.py`. Para regenerar o relatório E-009, acrescente `--write-report`.
+
+## Próxima etapa
+
+Consolidar o protótipo de pesquisa 0.1.0, com interface local estruturada, verificação de provas alternativas, documentação de contratos e suíte de aceitação. Os checkpoints próprios do MLP e do Transformer permanecem preservados e os experimentos de linguagem continuam independentes.

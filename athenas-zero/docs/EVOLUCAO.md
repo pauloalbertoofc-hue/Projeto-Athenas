@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 1.8 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** Transformer causal 0.0.8 treinado do zero, com ablação uniforme; evidência desfavorável à atenção aprendida neste orçamento  
+**Edição:** 1.9 · **Data de abertura:** 25/12/2026 · **Última atualização:** 25/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** integração neuro-simbólica delimitada 0.0.9, com revisão de respostas estruturadas, abstenção e seleção neural de formulações verificadas  
 **Documento complementar:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md)
 
 ## 1. Visão e finalidade
@@ -46,7 +46,7 @@ Modelos externos podem ser consultados, fora da Athenas, como auxiliares de prog
 | H-05 | Uma etapa crítica explícita pode detectar omissões e contradições sem prejudicar excessivamente respostas corretas. | Testes pareados com e sem revisão em conjunto oculto ao desenvolvimento. | Redução de erros e registro da taxa de falsos alertas e latência. |
 | H-06 | Separar continuidade estilística de reinvenção conceitual melhora o atendimento de instruções compostas. | Tarefas literárias e de projeto com duas entregas independentes e rubrica humana. | Cobertura das entregas, fidelidade às restrições e novidade avaliadas separadamente. |
 
-**Estado das hipóteses (0.0.8):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005), mas sua integração neural permanece em aberto. H-05 e H-06 não foram testadas. Nenhuma conclusão generalista decorre desses experimentos.
+**Estado das hipóteses (0.0.9):** H-01 obteve suporte em regressão sintética (E-003); H-02, no XOR exploratório (E-004), com falhas próximas à fronteira contínua; H-03 obteve suporte preliminar por um modelo probabilístico sequencial: bigramas superaram unigramas nos documentos de teste sintéticos para cada tokenização (E-006). Em E-007, o MLP causal próprio com janela de quatro tokens superou o bigrama no mesmo corpus e tokenização (CE de teste 1,028011 vs. 1,704568 nats/token). Isso apoia H-03 no laboratório sintético e não demonstra compreensão semântica; o conjunto de teste já foi usado na etapa 0.0.6, e os textos compartilham moldes. A comparação neural versus bigrama altera tanto contexto quanto parametrização, não isolando a causa da melhora. Em E-008, com janela 4 e uma semente, o Transformer com atenção aprendida (CE teste 1,558418) ficou atrás do MLP (1,028011) e da variante uniforme retreinada (1,003771). A extensão de H-03 que supõe vantagem incremental da atenção aprendida não recebeu suporte nesse orçamento; a hipótese de regularidades sequenciais continua apoiada no laboratório. H-04 obteve suporte no módulo simbólico isolado (E-005) e na integração delimitada de E-009: 144/240 estados corretos por recuperação direta versus 240/240 por inferência e fluxo integrado, em grafos sintéticos inéditos. H-05 recebe suporte exploratório: 384/384 rascunhos corrompidos detectados e reparados, 0/48 alertas em rascunhos canônicos corretos; um teste adicional com prova alternativa válida revelou falso alerta da exigência canônica. A seleção neural de frases não melhora nem decide a exatidão factual, verificada por regras; H-06 permanece não testada. Nenhuma conclusão generalista decorre desses experimentos.
 
 ## 4. Arquitetura de investigação (proposta sujeita a evidências)
 
@@ -64,7 +64,7 @@ flowchart TD
     E -.-> V
 ```
 
-O núcleo cognitivo integrado do diagrama ainda não está implementado; existem a fundação numérica, redes densas próprias com retropropagação, memória simbólica independente tokenização própria, baselines probabilísticos de linguagem um MLP causal treinado do zero com embeddings e geração limitada e, em 0.0.8, um Transformer causal de um bloco com controle uniforme e treinamento próprio. O diagrama representa fronteiras investigáveis, não uma promessa de desempenho. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
+O diagrama é uma arquitetura de investigação, não uma promessa de desempenho. Existem fundação numérica, redes densas próprias, memória simbólica, tokenização, baselines, MLP causal e Transformer de um bloco. Em 0.0.9 implementamos um primeiro fluxo integrado delimitado: consultas estruturadas → recuperação direta → fecho lógico → revisão e reparo → nova revisão → seleção neural restrita de formulações → apresentação com provas. A integração não inclui compreensão de entrada livre, planejamento aberto, aprendizagem autônoma ou geração livre fundamentada. Um módulo é um componente com contrato de entrada e saída, não necessariamente uma inteligência separada. A crítica inicialmente pode ser algorítmica (checagem de requisitos e regras) e mais tarde aprendida; ambas precisam ser avaliadas.
 
 ## 5. Plano de versões da fase Zero
 
@@ -79,7 +79,7 @@ O núcleo cognitivo integrado do diagrama ainda não está implementado; existem
 | 0.0.6 | Representação linguística | Corpus próprio/licenciado, separação de dados, tokenizador próprio, baselines probabilísticos | Concluído: 320 documentos sintéticos próprios, 215 testes, 646 reconstruções, bigramas avaliados |
 | 0.0.7 | Modelo neural de linguagem | Treino do zero, causalidade na predição, perdas de validação e teste, amostras e falhas registradas | Concluído: 8.561 parâmetros, 248 testes, CE de teste 1,028011, checkpoint e relatório |
 | 0.0.8 | Atenção e Transformer pequeno | Implementação e teste de máscara causal, atenção, dimensões, estabilidade e comparação com baseline | Concluído: dois modelos próprios de 9.345 parâmetros, 274 testes, resultado negativo da atenção aprendida frente aos controles |
-| 0.0.9 | Integração experimental | Tarefas delimitadas, interfaces entre módulos, comparação por ablação e revisão de riscos | Planejado |
+| 0.0.9 | Integração experimental | Tarefas delimitadas, interfaces entre módulos, comparação por ablação e revisão de riscos | Concluído: 311 testes; 240 consultas de teste, 384 defeitos injetados e revisados; limitação de provas alternativas registrada |
 | 0.1.0 | Protótipo de pesquisa | Conjunto de capacidades demonstradas, relatório reproduzível e limites explícitos; não equivale a uma IA generalista | Meta condicional |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -157,13 +157,21 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Avaliar geração, métricas e falhas; preservar o checkpoint anterior e documentar a complexidade.
 - [x] Atualizar os dois documentos.
 
-### Próximo trabalho: 0.0.9 — Integração experimental e crítica
+### Trabalho realizado: 0.0.9 — Integração experimental e crítica
 
-- [ ] Definir contratos de entrada/saída de módulos, origem da evidência e política explícita de abstenção.
-- [ ] Integrar memória simbólica, recuperação de fatos e verificação de requisitos sem fingir compreensão livre pelo modelo neural.
-- [ ] Elaborar tarefas delimitadas inéditas, respostas de referência e ablação pareada de memória/inferência/revisão, incluindo falsos alertas e custo.
-- [ ] Manter MLP e Transformer como modelos de pesquisa independentes; não promover a atenção aprendida com o resultado negativo de E-008. Investigar em ciclo adicional, com múltiplas sementes, taxas, janela e novo teste independente.
-- [ ] Documentar resultados e atualizar a apostila, sem transformar a integração em promessa de IA generalista.
+- [x] Definir contratos de entrada/saída de módulos, origem da evidência e política explícita de abstenção.
+- [x] Integrar memória simbólica, recuperação de fatos e verificação de requisitos sem fingir compreensão livre pelo modelo neural.
+- [x] Elaborar tarefas delimitadas inéditas, respostas de referência e ablação pareada de memória/inferência/revisão, incluindo falsos alertas e custo.
+- [x] Manter MLP e Transformer como modelos de pesquisa independentes; não promover a atenção aprendida com o resultado negativo de E-008. A investigação adicional com múltiplas sementes, taxas, janela e novo teste independente permanece pendente.
+- [x] Documentar resultados e atualizar a apostila, sem transformar a integração em promessa de IA generalista.
+
+### Próximo trabalho: 0.1.0 — Primeiro protótipo de pesquisa
+
+- [ ] Preparar interface de linha de comando ou API estruturada local, com entrada de base e consultas, respostas auditáveis e explicação da abstenção.
+- [ ] Incorporar verificação de provas alternativas válidas (generalizar o verificador de regras e premissas, sem sacrificar procedência).
+- [ ] Consolidar execução e documentação de instalação, formato de dados, relatórios e testes de regressão.
+- [ ] Definir suíte de aceitação inédita com tarefas além dos grafos; relatar cobertura, falhas e custo.
+- [ ] Preservar a fronteira entre protótipo de pesquisa e assistente generalista; elaborar plano posterior para compreensão de linguagem, crítica aprendida e corpus autorizado mais amplo.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -228,6 +236,11 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-029 | 25/12/2026 | Controle uniforme causal retreinado com pesos iniciais idênticos, janela 4, Adam e mesmo orçamento do MLP; pesos Q/K inativos no controle | Isolar a aprendizagem de pesos de atenção nesta arquitetura, deixando registrada a diferença de parâmetros efetivamente ativos | Implementada em 0.0.8 |
 | D-030 | 25/12/2026 | Preservar checkpoints MLP, Transformer aprendido e uniforme; registrar resultado negativo e concentração de pesos em validação | Não confundir sofisticação arquitetônica com melhoria empiricamente demonstrada | Implementada em 0.0.8 |
 
+| D-031 | 25/12/2026 | Consultas estruturadas assinadas, rascunho de recuperação direta, fecho completo como autoridade relativa à base, crítica de cobertura/estado/provas | Integrar módulos auditáveis sem tratar probabilidade textual como evidência | Implementada em 0.0.9 |
+| D-032 | 25/12/2026 | Reparar rascunho pelo fecho confiável e revisar novamente; abster globalmente se orçamento de fecho for excedido ou revisão não passar | Evitar liberação de rascunho não verificado, não confundir desconhecido com computação incompleta | Implementada em 0.0.9 |
+| D-033 | 25/12/2026 | MLP 0.0.7 seleciona frases fixas semanticamente aprovadas pelo menor custo logarítmico por byte; fallback determinístico e snapshot de pesos | Integrar o modelo neural sem delegar decisões de verdade, mantendo Transformer em pesquisa | Implementada em 0.0.9 |
+| D-034 | 25/12/2026 | Avaliação nova por grafos, oráculo BFS/DFS e verificação de provas específicos independentes do motor, 8 defeitos pareados e estresse de prova alternativa | Medir H-04/H-05 e expor falso alerta da revisão canônica | Implementada em 0.0.9 |
+
 ### 7.2 Diário de atualizações
 
 | Data | Versão/etapa | Alteração | Evidência | Próximo passo |
@@ -241,6 +254,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 25/12/2026 | 0.0.6 | Corpus próprio, tokenização bytes/BPE, unigramas e bigramas, avaliação de texto reservado | 215 testes aprovados; 646/646 reconstruções; menor CE do bigrama em ambas as tokenizações (E-006) | Modelo neural de linguagem |
 | 25/12/2026 | 0.0.7 | MLP causal, embeddings, retropropagação, Adam, geração limitada, checkpoint próprio | 248 testes aprovados; 41 coordenadas verificadas; CE de teste 1,028011 vs. 1,704568 do bigrama; amostras imperfeitas (E-007) | Atenção causal e Transformer |
 | 25/12/2026 | 0.0.8 | Transformer causal próprio, atenção uniforme retreinada, gradientes analíticos, normalização e diagnósticos | 274 testes; 304 verificações de gradiente; 240 comparações de prefixo do checkpoint; atenção aprendida CE teste 1,558418 vs. uniforme 1,003771 e MLP 1,028011 | Integração experimental, crítica e pesquisa complementar de atenção |
+| 25/12/2026 | 0.0.9 | Orquestrador, consultas estruturadas, revisão, reparo, abstenção, ranker neural de formulações | 311 testes; 240/240 estados de teste, 384/384 defeitos detectados e reparados; uma prova alternativa válida reprovada (E-009) | Protótipo 0.1.0 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -579,6 +593,60 @@ PYTHONPATH=src python experiments/train_transformer.py --write-artifacts
 
 ---
 
+### 7.2.9 Experimento E-009 — Integração delimitada e revisão de evidências
+
+- **Data e versão:** 25/12/2026, 0.0.9.
+- **Questões:** H-04: a inferência integrada melhora estados corretos frente à recuperação direta? H-05: revisão explícita detecta e reduz falhas de rascunhos estruturados sem rejeitar respostas canônicas corretas? Hipótese secundária de engenharia: o modelo neural pode ordenar expressões aprovadas sem modificar fatos, estados ou provas.
+- **Arquitetura:** `QueryRequest` contém de 1 a 32 literais ground únicos; `Draft` até 128 respostas com consulta, estado dos quatro possíveis, provas de suporte e refutação. `AthenasEngine` calcula o fecho completo da base de fatos e regras, obtém rascunho por recuperação direta (ou recebe candidato estruturado), revisa cobertura, duplicatas, consultas extras, estado assinado, conjunto canônico de provas de cada polaridade. Em caso de reprovação, reconstrói a resposta pelo fecho e revisa novamente; não libera rascunho reprovado. Se o orçamento de inferência for excedido, abstenção global, sem fatos parciais. Uma resposta UNKNOWN verificada é diferente de abstenção por computação incompleta.
+- **Neural:** checkpoint MLP 0.0.7, já treinado inteiramente no projeto, SHA-256 `2a0d37e3a68f806886fd2804f30844c56c4b7d95f9b973701e253a64bd8ad135`. `NeuralPhraseRanker` cria snapshot privado fixo, compara duas formulações por estado pelo custo em bits/byte (inclui EOS), guarda resultado em cache e escolhe entre frases aprovadas. Fallback determinístico diante de falha numérica, frase não aprovada ou ranker ausente. Não há retreinamento ou nova dependência; Transformer e pesos anteriores preservados. A escolha de frase não é estimativa de verdade e nenhum texto gerado livremente introduz evidência.
+- **Protocolo:** Python 3.12.16 Linux x86_64, biblioteca padrão. Gerador de grafos sintéticos com 8 nós, componentes, cadeias, possíveis ciclos, fatos negativos explícitos e duas regras de alcance. Splits novos para esta tarefa: 12 cenários de desenvolvimento (semente 20261226) e 48 de teste (20261227), entidades disjuntas; cinco consultas assinadas por cenário, contemplando suporte, refutação, conflito, desconhecido e suporte direto. O gerador usa percurso independente em grafo para referência de alcance, e o verificador independente de provas valida fontes, esquemas de regras específicos, premissas, ordem de derivação e necessidade de todas as etapas, aceitando caminhos alternativos. Não chama o fecho, unificador ou crítico sob teste para decidir a resposta de referência. São tarefas artificiais intencionalmente projetadas, não teste cego de um sistema aberto.
+- **Ablações:** comparar recuperação sem regras, inferência com regras e fluxo integrado. Em cada cenário, contrastar rascunho canônico correto com oito intervenções de defeitos controlados. O oráculo determina adequação de estado e prova de todos os itens; revisar e, se necessário, reparar. Medir alertas pelo rótulo de adequação, verificar o tipo de defeito esperado, custo e abstenção sob orçamento insuficiente. Um caso adicional em grafo diamante testa uma derivação alternativa válida, fora do conjunto de rascunhos canônicos. A suíte também repete todas as tarefas sem ranker para testar invariância factual.
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/evaluate_integration.py
+PYTHONPATH=src python experiments/evaluate_integration.py --write-report
+```
+
+**Resultados:** 311 testes aprovados (37 novos). Desenvolvimento: recuperação 36/60, inferência/integração 60/60; 96/96 defeitos detectados e reparados, 12 limpos sem alerta. Teste:
+
+| Condição | Estados corretos | Respostas completas com provas válidas (48 tarefas) |
+|---|---:|---:|
+| Recuperação direta | 144/240 (60%) | 0/48 |
+| Inferência com regras | 240/240 (100%) | 48/48 |
+| Fluxo integrado | 240/240 (100%) | 48/48 |
+
+O ganho foi de 96 consultas, ou 40 pontos percentuais. Distribuição dos 240 estados de referência: 96 SUPPORTED, 48 REFUTED, 48 CONFLICT, 48 UNKNOWN. Todos os 48 rascunhos de recuperação direta precisaram de algum reparo; os 240 itens verificados receberam frase escolhida pelo MLP. Reexecução das mesmas tarefas com fallback determinístico deu os mesmos estados, provas e detecções; não há ganho factual atribuível ao neural.
+
+| Tipo de rascunho no teste | Casos | Alertas | Corretos antes | Corretos após revisão/reparo |
+|---|---:|---:|---:|---:|
+| Canônico limpo | 48 | 0 | 48 | 48 |
+| Consulta omitida | 48 | 48 | 0 | 48 |
+| Consulta duplicada | 48 | 48 | 0 | 48 |
+| Estado incorreto | 48 | 48 | 0 | 48 |
+| Prova de suporte removida | 48 | 48 | 0 | 48 |
+| Prova de refutação removida | 48 | 48 | 0 | 48 |
+| Fonte forjada | 48 | 48 | 0 | 48 |
+| Consulta extra | 48 | 48 | 0 | 48 |
+| Conflito ocultado | 48 | 48 | 0 | 48 |
+| **Total** | **432** | **384** | **48** | **432** |
+
+No protocolo pareado canônico, TP=384, FP=0, FN=0, TN=48; sensibilidade, precisão e especificidade 100% nesse escopo. O tipo de falha esperado foi detectado em 384/384 defeitos; adequação integral passou de 11,11% para 100%. Custo de abstenção: 48/48 cenários com orçamento artificial de um fato retornaram abstenção sem resposta parcial.
+
+**Teste adicional adverso:** um grafo diamante permite inferir reach(alt_a,alt_d) por alt_b ou alt_c. A prova canônica escolheu alt_b; o candidato usou alt_c, com derivações válidas verificadas pelo oráculo independente. O crítico rejeitou a prova alternativa como `invalid_support` e reconstruiu a prova canônica, mantendo conclusão correta. Portanto há um falso alerta fora dos 48 canônicos corretos. Não afirmar FPR zero universal; o verificador de prova neste estágio certifica apenas o conjunto canônico. Necessário verificar derivações alternativas genéricas em 0.1.0.
+
+**Exemplo de ranking neural:** para SUPPORTED, a frase “Há suporte para a consulta e nenhuma refutação na base.” obteve 5,259883 bits/byte, contra 5,418016 da alternativa aprovada. Para REFUTED, CONFLICT e UNKNOWN, frases selecionadas obtiveram 5,216768, 6,006976 e 4,509281 bits/byte respectivamente. Os custos são altos, pois o MLP é limitado; não equivalem à confiança na conclusão nem à preferência humana. A escolha funciona apenas no conjunto fechado das duas alternativas.
+
+**Custo:** execução final do relatório mediu na máquina de trabalho o total de 0,002175 s para recuperação (48 tarefas), 0,015498 s para fecho+resposta, 0,024047 s para fluxo integrado com cache, 0,018770 s para crítica isolada dos 432 rascunhos e 0,176537 s para fluxo completo/reparo dos 432. O aquecimento dos oito candidatos neurais, após carregar snapshot, levou 0,078687 s. Tempos são observações, não garantia; problemas maiores podem exigir fechos caros. Métricas e casos reproduzidos pela suíte sem ranking; wall time não determinístico.
+
+**Artefatos:** [implementação](../src/athenas_zero/integration.py), [experimento](../experiments/evaluate_integration.py), [relatório por tarefa e defeito](../experiments/results/integration_v1.json). Sem pesos novos, sem modelo externo e sem alteração dos checkpoints anteriores.
+
+**Limites e decisão:** concluir 0.0.9. Evidência favorável de H-04/H-05 nas condições delimitadas; não demonstrado entendimento de português, factualidade da base no mundo, validade de fontes proporcionadas pelo usuário, raciocínio livre ou revisão neural sem regras. O crítico é algorítmico e compartilha o fecho com o reparo; não é um avaliador externo independente. O oráculo do experimento é independente e restrito às regras de grafo. A entrada é estruturada, a prova canônica é uma fronteira explícita e erros sistêmicos na base podem persistir. Avançar para protótipo de pesquisa 0.1.0, com interface auditável e verificação de provas alternativas, sem chamá-lo de assistente generalista.
+
+**Matéria estudada:** [Laboratório 0.0.9 — Integração neuro-simbólica e revisão fundamentada](APOSTILA.md#laboratório-009--integração-neuro-simbólica-e-revisão-fundamentada).
+
+---
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -613,7 +681,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.0.8, incluindo corpus, pesos próprios e relatórios de avaliação.
+Estrutura existente da versão 0.0.9, incluindo orquestrador, corpus, pesos próprios e relatórios de avaliação.
 
 ```text
 athenas-zero/
@@ -638,6 +706,7 @@ athenas-zero/
       language_model.py
       attention.py
       transformer.py
+      integration.py
   tests/
     test_numerics.py
     test_activations.py
@@ -649,6 +718,7 @@ athenas-zero/
     test_language.py
     test_neural_language.py
     test_transformer.py
+    test_integration.py
   experiments/
     benchmark_numerics.py
     check_neuron_gradients.py
@@ -659,6 +729,9 @@ athenas-zero/
     evaluate_language.py
     train_language.py
     train_transformer.py
+    evaluate_integration.py
+    results/
+      integration_v1.json
   data/
     synthetic_pt_v1/
       manifest.json

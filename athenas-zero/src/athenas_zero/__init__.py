@@ -11,6 +11,9 @@ from .knowledge import (
     Answer, Fact, InferenceLimitError, InferenceLimits, InferenceResult,
     KnowledgeBase, Literal, ProofStep, Rule, TruthStatus, Variable,
 )
+from .integration import (AthenasEngine, Draft, EngineResult, IssueKind, NeuralPhraseRanker,
+                          PhraseChoice, PhraseScore, QueryRequest, Review, ReviewIssue, RunStatus,
+                          choose_phrasing, formulations, grounded_draft, review_draft)
 from .losses import Loss
 from .network import (
     DenseLayer, DenseNetwork, LayerGradient, LayerTrace, NetworkExample,
@@ -21,8 +24,11 @@ from .neuron import Neuron, NeuronDerivatives, NeuronEvaluation
 from .numerics import Matrix, ShapeError, Vector
 from .training import BatchGradient, Example, TrainingConfig, TrainingResult, batch_gradient, mean_loss, train
 
-__version__ = "0.0.8"
+__version__ = "0.0.9"
 __all__ = [
+    "AthenasEngine", "Draft", "EngineResult", "IssueKind", "NeuralPhraseRanker",
+    "PhraseChoice", "PhraseScore", "QueryRequest", "Review", "ReviewIssue", "RunStatus",
+    "choose_phrasing", "formulations", "grounded_draft", "review_draft",
     "AttentionGradient", "AttentionResult", "causal_attention", "causal_attention_backward",
     "CausalTransformer", "TransformerTrainingResult", "train_transformer",
     "Completion", "ContextDataset", "ContextGroup", "EpochResult", "LanguageTrainingResult",

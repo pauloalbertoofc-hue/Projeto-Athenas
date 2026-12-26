@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 1.8 | Dezembro de 2026 | Português brasileiro**  
+**Edição 1.9 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.8 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem e primeiro Transformer treinados do zero, incluindo resultados negativos e controles experimentais.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.0.9 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -37,6 +37,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Capítulo 12 — Atenção e Transformers](#capítulo-12--atenção-e-transformers)
 - [Laboratório 0.0.8 — Atenção causal e o primeiro Transformer](#laboratório-008--atenção-causal-e-o-primeiro-transformer)
 - [Capítulo 13 — Arquitetura cognitiva e crítica](#capítulo-13--arquitetura-cognitiva-e-crítica)
+- [Laboratório 0.0.9 — Integração neuro-simbólica e revisão fundamentada](#laboratório-009--integração-neuro-simbólica-e-revisão-fundamentada)
 - [Capítulo 14 — Treinamento, avaliação e pesquisa](#capítulo-14--treinamento-avaliação-e-pesquisa)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
 - [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
@@ -2478,6 +2479,368 @@ Quando a inteligência executar ações, seu plano deverá ser distinto da autor
 
 ---
 
+## Laboratório 0.0.9 — Integração neuro-simbólica e revisão fundamentada
+
+**Implementação efetiva:** [integration.py](../src/athenas_zero/integration.py), [evaluate_integration.py](../experiments/evaluate_integration.py), [test_integration.py](../tests/test_integration.py). **Registro de investigação:** [E-009](EVOLUCAO.md#729-experimento-e-009--integração-delimitada-e-revisão-de-evidências).
+
+### 1. O problema da confiança em uma resposta
+
+Nos laboratórios precedentes construímos dois tipos de mecanismo. O primeiro aprende uma distribuição sobre sequências de tokens. O segundo deriva consequências de fatos e regras formalizados. Não são mecanismos equivalentes. Se um modelo de linguagem atribui alta probabilidade à frase “Há evidência para esta conclusão”, a probabilidade representa adequação estatística da sequência ao que aprendeu, não validade lógica ou verificação da evidência.
+
+Uma arquitetura modular só é útil quando definimos o que cada módulo pode garantir. Neste estágio da Athenas, fazemos uma escolha deliberadamente restritiva: o mecanismo simbólico responde pelo estado da consulta e pela prova relativa à base; o núcleo neural participa somente da seleção entre formulações previamente aprovadas. Isso é uma integração neuro-simbólica em sentido restrito, não um sistema geral de raciocínio neuro-simbólico aprendido de ponta a ponta.
+
+O problema pode ser enunciado assim: dados uma base \(B\), um conjunto de consultas \(Q\) e um rascunho \(D\), desejamos obter uma resposta que cubra todas as consultas, declare corretamente o estado das evidências e permita inspecionar a procedência das derivações. Não pressupomos que os fatos fornecidos sejam verdadeiros no mundo. O sistema só pode verificar a relação entre as afirmações e a base informada.
+
+### 2. Contratos, fronteiras e fluxo de informação
+
+O contrato de entrada consiste em uma lista de 1 a 32 literais ground únicos: predicado, constantes e sinal positivo ou negativo. Uma entrada em português livre não é convertida automaticamente em lógica, pois isso exigiria um parser semântico que ainda não construímos. Se o usuário pergunta “A cidade A tem acesso à cidade C?”, a conversão para \(\operatorname{alcanca}(A,C)\) precisa ser fornecida pelo chamador ou por uma interface futura com confirmação explícita.
+
+O contrato de saída não é apenas uma string. Cada item contém a consulta, seu estado, evidências de suporte e evidências de refutação. Estruturalmente:
+
+| Componente | Entrada | Saída ou responsabilidade |
+|---|---|---|
+| QueryRequest | Literais ground únicos | Escopo formal das consultas |
+| KnowledgeBase | Fatos com fonte, regras assinadas | Fecho ou falha de orçamento |
+| Draft | Até 128 itens estruturados | Rascunho ainda não confiável |
+| review_draft | Pedido, rascunho, fecho completo | Lista de problemas tipados |
+| AthenasEngine | Pedido, base, ranker opcional | Resposta verificada ou abstenção |
+| NeuralPhraseRanker | Estado já verificado | Escolha de frase em conjunto fechado |
+
+O fluxo é:
+
+~~~mermaid
+flowchart TD
+    Q[Consultas estruturadas] --> D[Rascunho por recuperação direta]
+    B[Base de fatos e regras] --> D
+    B --> C[Calcular fecho lógico completo]
+    C -->|orçamento excedido| X[Abstenção sem resposta parcial]
+    D --> V[Revisão de cobertura, estado e provas]
+    C --> V
+    V -->|reprovado| R[Reconstruir a resposta pelo fecho]
+    R --> V2[Segunda revisão]
+    V -->|aprovado| V2
+    C --> V2
+    V2 -->|reprovado| X
+    V2 -->|aprovado| N[Ranker neural de frases aprovadas]
+    N --> O[Resposta com provas]
+    N -->|falha| F[Formulação determinística]
+    F --> O
+~~~
+
+O fecho é calculado antes do rascunho de recuperação ou da revisão; o diagrama mostra dependências, não paralelismo de execução. O ranker recebe apenas o estado confirmado. Nenhuma sequência produzida por ele retorna para a base de fatos ou para a prova lógica.
+
+A arquitetura aceita um candidato externo **estruturado**, por exemplo a saída de uma futura sub-IA. Neste laboratório, os candidatos adversos são construídos por manipulação controlada de rascunhos, não pela geração livre do MLP. Isso permite testar o mecanismo de revisão sem atribuir ao neural capacidades de extração semântica inexistentes.
+
+### 3. O significado de suporte, refutação, conflito e desconhecimento
+
+Retomemos os quatro estados desenvolvidos no laboratório simbólico. Se \(S\) for o fecho de literais assinados de \(B\) e \(q\) uma consulta ground, definimos
+
+$
+p(q)=\mathbf 1[q\in S],\qquad n(q)=\mathbf 1[\neg q\in S].
+$
+
+A função de estado é:
+
+| \(p\) | \(n\) | Estado | Interpretação relativa à base |
+|---:|---:|---|---|
+| 1 | 0 | SUPPORTED | Suporte, sem refutação |
+| 0 | 1 | REFUTED | Refutação, sem suporte |
+| 1 | 1 | CONFLICT | Evidência dos dois lados |
+| 0 | 0 | UNKNOWN | Nenhuma das duas evidências |
+
+O sistema trata a negação como literal assinado, não como ausência de prova. Para a consulta negativa \(\neg q\), os papéis p e n se trocam. CONFLICT e UNKNOWN permanecem invariantes à troca, enquanto SUPPORTED e REFUTED se invertem.
+
+Não se permite a explosão lógica arbitrária: de \(q\) e \(\neg q\), não se conclui qualquer \(r\) sem regra que produza \(r\). A função de revisão deve preservar ambos os lados e jamais apagar uma prova apenas para entregar uma resposta aparentemente coerente.
+
+**Exemplo manual.** Fornecemos estes fatos:
+
+- \(\operatorname{ligacao}(a,b)\), fonte F1;
+- \(\operatorname{ligacao}(b,c)\), fonte F2;
+- \(\neg\operatorname{alcanca}(a,c)\), fonte F3.
+
+As regras são:
+
+$
+\operatorname{ligacao}(x,y)\Rightarrow\operatorname{alcanca}(x,y),
+$
+
+$
+\operatorname{alcanca}(x,z)\land\operatorname{ligacao}(z,y)
+\Rightarrow\operatorname{alcanca}(x,y).
+$
+
+A recuperação direta não encontra o literal positivo \(\operatorname{alcanca}(a,c)\) e encontra seu oposto: REFUTED. A inferência gera alcance até b, depois c, sem remover o fato negativo fornecido. A consulta final é CONFLICT, suportada pelas fontes F1/F2 e refutada por F3. Aqui, a revisão não considera a primeira resposta uma mentira intencional: ela simplesmente não continha a consequência das regras exigidas pelo contrato.
+
+### 4. Fecho por ponto fixo e noção de computação completa
+
+Se \(F\) for o conjunto de fatos e \(T_R\) o operador que acrescenta as consequências de regras cujas premissas estão satisfeitas, a sequência
+
+$
+S_0=F,\qquad S_{k+1}=S_k\cup T_R(S_k)
+$
+
+é monotônica quanto à inclusão. Como a linguagem é finita, sem símbolos de função geradores de termos e com número finito de constantes e predicados, o conjunto de literais ground possíveis é finito. Portanto, com orçamento suficiente, alcançamos \(S_m=S_{m+1}\). Esse é o ponto fixo, ou fecho lógico utilizado pelo motor.
+
+Se, contudo, atingimos um limite de rodadas, fatos ou tentativas de unificação antes de demonstrar o ponto fixo, ausência de \(q\) na aproximação \(S_k\) não prova ausência no fecho. Daí a diferença entre dois eventos:
+
+- **UNKNOWN verificado:** completamos o fecho; nem o literal nem o seu oposto estão presentes.
+- **Abstenção:** não completamos a computação, ou a resposta não passou pela revisão final. Não podemos transformar automaticamente essa condição em UNKNOWN.
+
+A política adotada é abstenção global, sem retornar uma resposta parcialmente verificada. Uma estratégia mais sofisticada poderia apresentar conclusões monotônicas já comprovadas com a advertência de que outras polaridades talvez ainda sejam derivadas; ela exigiria um contrato distinto, não está implementada e não deve ser presumida.
+
+### 5. Rascunho, revisor e especificação formal
+
+Seja \(Q=(q_1,\ldots,q_m)\) uma sequência de consultas distintas e \(D\) uma multissequência de itens de resposta. O crítico verifica três classes independentes de restrição.
+
+**Cobertura.** A multiplicidade de cada consulta solicitada deve ser exatamente 1, e a de toda consulta não solicitada deve ser zero:
+
+$
+\forall q\in Q:\ \operatorname{mult}_D(q)=1,\qquad
+\forall q\notin Q:\ \operatorname{mult}_D(q)=0.
+$
+
+Assim, conter a resposta de todas as consultas não basta: respostas duplicadas e extras também violam o contrato.
+
+**Estado.** Para cada item, a declaração deve ser idêntica ao estado obtido pela função de quatro valores aplicada ao fecho completo. Não basta verificar a polaridade que favorece a conclusão.
+
+**Provas.** O motor de 0.0.5 armazena uma cadeia acíclica canônica de prova por literal. Denotemos as duas cadeias de referência por \(P^+(q)\) e \(P^-(q)\), vazias quando não há evidência naquela polaridade. O contrato atualmente aceito é:
+
+$
+\operatorname{set}(D^+(q))=\operatorname{set}(P^+(q)),\quad
+\operatorname{set}(D^-(q))=\operatorname{set}(P^-(q)),
+$
+
+com cardinalidades iguais para impedir etapas duplicadas. Aceitamos permutar a apresentação dos mesmos passos, pois cada passo explicita seu nível de derivação e dependências. Não aceitamos mudar a fonte, nome da regra, premissa, conclusão ou rodada em relação à prova canônica.
+
+O algoritmo emite tipos de erro distintos: consulta ausente, extra, duplicada, estado incorreto, suporte inválido, refutação inválida. Um item pode apresentar simultaneamente vários problemas. O ocultamento de um conflito, por exemplo, altera o estado e exclui a evidência contrária.
+
+Essa abordagem é deliberadamente uma verificação de conformidade **canônica**, não um demonstrador geral de equivalência de provas. A limitação será testada explicitamente na seção 10.
+
+### 6. Reparo, pós-condição e independência do crítico
+
+Defina \(V(D,Q,S)\) como o conjunto de violações da revisão. Nossa operação de reparo é
+
+$
+D'=\begin{cases}
+D,& V(D,Q,S)=\varnothing,\\
+\operatorname{Canonical}(Q,S),&\text{caso contrário}.
+\end{cases}
+$
+
+Após ordenar os itens segundo o pedido, fazemos \(V(D',Q,S)\) novamente. A condição de publicação é:
+
+$
+\mathrm{complete}(S)\ \land\ V(D',Q,S)=\varnothing .
+$
+
+A saída aprovada possui também as formulações autorizadas e a apresentação das provas. Se a opção de reparo estiver desativada e o candidato falhar, a resposta é rejeitada integralmente. Se a segunda revisão falhar, o mecanismo também se abstém.
+
+Observe que o reparo é **reconstrução determinística** a partir do mesmo motor confiável utilizado pela revisão, não um agente cuja inteligência emergiu independentemente. Se houver um erro sistemático no cálculo do fecho ou na base, revisão e reparo podem compartilhar esse erro. Por isso, a avaliação usa um oráculo de referência com algoritmo diferente e dados de teste cuja resposta pode ser computada sem utilizar o motor de produção.
+
+O objetivo arquitetural é separar responsabilidades e permitir o diagnóstico. Criar vários módulos que todos apelam para o mesmo modelo neural inespecífico não produz automaticamente evidência independente de correção.
+
+### 7. Seleção neural restrita e função de custo
+
+No laboratório anterior, o MLP e os Transformers aprenderam a prever tokens, mas a geração ainda apresentou palavras deformadas. Entregar sua geração livre como conclusão lógica seria um salto de capacidade injustificado. Em vez disso, definimos duas formulações humanas aprovadas para cada estado da consulta.
+
+Seja \(\mathcal F_s=\{f_1,f_2\}\) o conjunto de frases aprovadas para o estado \(s\). O MLP já treinado atribui probabilidade condicional aos tokens de cada frase, sem atualizar pesos. Definimos o custo:
+
+$
+C(f)=-\frac{1}{b(f)\ln2}
+\sum_{t=1}^{T_f}\ln p_\theta(x_t\mid x_{t-C:t-1}),
+$
+
+em que \(b(f)\) é a quantidade de bytes UTF-8 do texto, \(T_f\) inclui EOS, \(C=4\) é a janela do MLP e BOS serve de preenchimento inicial. Selecionamos
+
+$
+f^\star=\operatorname*{argmin}_{f\in\mathcal F_s} C(f).
+$
+
+A normalização por bytes coloca na mesma escala os custos de textos com números distintos de tokens, embora não elimine toda preferência por extensão, vocabulário ou estilo. A função argmin é um **ranker** de formulações, não um avaliador da probabilidade de a proposição ser verdadeira.
+
+O MLP não recebe as fontes de prova, não decide se a consulta é SUPPORTED ou REFUTED e não gera justificativas. O código obtém um snapshot privado constante do checkpoint (8.561 parâmetros originais) e avalia as oito alternativas no total. Como o conjunto e os pesos são fixos, os resultados podem ficar em cache por estado. Cada falha numérica ou candidato não aprovado aciona a alternativa determinística. O verificador de saída exige que a frase pertença ao conjunto aprovado antes de renderizá-la.
+
+**Resultados reais de pontuação** (bits/byte):
+
+| Estado | Primeira formulação | Segunda formulação | Selecionada |
+|---|---:|---:|---|
+| SUPPORTED | 5,418016 | 5,259883 | Segunda |
+| REFUTED | 5,216768 | 6,033330 | Primeira |
+| CONFLICT | 6,211160 | 6,006976 | Segunda |
+| UNKNOWN | 5,724624 | 4,509281 | Segunda |
+
+Para SUPPORTED, a escolhida foi “Há suporte para a consulta e nenhuma refutação na base.” Para UNKNOWN foi “Não há suporte nem refutação na base; a conclusão permanece desconhecida.” O valor de 4,509281 bits/byte não significa confiança de 4,5%, 45% ou outra probabilidade de verdade. As frases sequer são necessariamente mais naturais por terem menor custo segundo um modelo de corpus tão limitado. A evidência de validade factual permanece estrutural e simbólica.
+
+A ativação ou desativação do neural não deve alterar a resposta formal. A suíte reexecuta todas as tarefas com fallback determinístico e demonstra essa invariância para as tarefas investigadas.
+
+### 8. Construção de um oráculo independente
+
+É metodologicamente insuficiente executar um algoritmo de inferência e declarar a sua própria saída como a referência verdadeira para os testes. Isso mede consistência consigo mesmo, não correção externa. Escolhemos tarefas de grafos onde existe outro caminho algorítmico para obter respostas.
+
+Se \(G=(V,E)\) for um grafo dirigido, definimos alcançabilidade não vazia: \(a\leadsto b\) quando existe um caminho de comprimento pelo menos 1 seguindo arestas. Ciclos podem gerar \(a\leadsto a\). No gerador, cada cenário tem oito nós, dois componentes, cadeias impostas, possíveis arestas adicionais e ciclos. Uma pequena parte de relações de alcance positivo também é dada diretamente, como subconjunto das arestas. As negações de alcance são fatos independentes e não são propagadas como ausência de aresta.
+
+O motor geral usa unificação e encadeamento por rodadas; o oráculo usa uma pilha e um conjunto de nós visitados para percorrer arestas originadas em cada nó. É uma busca em profundidade iterativa. O conjunto de alcance obtido a partir de cada origem é combinado com os literais negativos explícitos para produzir os quatro estados.
+
+Além do estado, o oráculo valida a estrutura da prova em passos específicos deste domínio: uma fonte deve existir no conjunto de fatos fornecidos; a regra edge_reach deve ter uma aresta correspondente como premissa; a regra path_extend deve unir os vértices corretamente mediante alcance prévio e aresta; cada premissa deve ter rodada inferior; todas as etapas precisam ser necessárias ao literal final. Ele não invoca o fecho de produção, a revisão, as rotinas de unificação nem a consulta do motor para decidir a referência.
+
+O verificador de referência aceita provas alternativas válidas, ao contrário do revisor canônico de produção. Essa distinção será útil para descobrir falso alerta.
+
+### 9. Avaliação pareada, métricas de detecção e custo
+
+Os cenários de desenvolvimento (12, semente 20261226) e de teste (48, semente 20261227) são novos para esta tarefa estruturada e têm nomes de entidades separados. Sementes são inteiros de reprodução, não datas de coleta. Cada cenário contém cinco consultas assinadas: suporte, refutação, conflito, desconhecido e suporte direto. A distribuição dos estados no teste é 96 suportados e 48 de cada um dos demais estados. É um conjunto sintético intencionalmente balanceado de certas classes, não uma amostra da frequência de erros no mundo.
+
+Para medir o efeito da inferência:
+
+| Condição | Acurácia de estados (240 itens) | Tarefas completas com provas corretas (48) |
+|---|---:|---:|
+| Recuperação de fatos, sem regras | 144/240 = 60% | 0/48 |
+| Inferência completa | 240/240 = 100% | 48/48 |
+| Fluxo integrado, com revisão e neural | 240/240 = 100% | 48/48 |
+
+A melhora observada é \(100\%-60\%=40\) pontos percentuais. Uma tarefa completa exige que todos os cinco itens estejam corretos e possuam exatamente as polaridades de prova necessárias; uma única omissão reprova a tarefa inteira. Isso explica por que a recuperação de fatos possui 60% de acertos por item, mas zero tarefas integralmente corretas.
+
+O fluxo integrado não excedeu a inferência completa na acurácia factual: ambos obtiveram o mesmo resultado. Foi a integração da inferência com a crítica que permitiu revisar o rascunho de recuperação ou outro candidato e reconstruir as respostas. Não atribua os 96 acertos adicionais à rede neural.
+
+Para a crítica, cada caso correto é emparelhado com oito variantes: omitir consulta, duplicar consulta, trocar estado, remover suporte, remover refutação, forjar fonte, incluir consulta extra e ocultar conflito. Assim, 48 casos geram \(48(1+8)=432\) rascunhos de teste. O oráculo confirma se a resposta é correta antes e após a intervenção.
+
+| Rascunhos de teste | Quantidade | Detectados/reprovados | Corretos após reparo |
+|---|---:|---:|---:|
+| Limpos canônicos | 48 | 0 | 48 |
+| Omissões | 48 | 48 | 48 |
+| Duplicatas | 48 | 48 | 48 |
+| Estados errados | 48 | 48 | 48 |
+| Suportes removidos | 48 | 48 | 48 |
+| Refutações removidas | 48 | 48 | 48 |
+| Fontes forjadas | 48 | 48 | 48 |
+| Consultas extras | 48 | 48 | 48 |
+| Conflitos ocultos | 48 | 48 | 48 |
+
+A matriz de confusão, definindo um rascunho defeituoso como classe positiva e qualquer alerta como detecção, é:
+
+$
+TP=384,\quad FN=0,\quad FP=0,\quad TN=48.
+$
+
+Calculamos:
+
+$
+\operatorname{sensibilidade}=\frac{TP}{TP+FN},\ \
+\operatorname{precisão}=\frac{TP}{TP+FP},\ \
+\operatorname{especificidade}=\frac{TN}{TN+FP}.
+$
+
+Todas resultaram 1 no protocolo canônico. A adequação integral era 48/432=11,11% antes do reparo e passou a 432/432=100% após o reparo. Cuidado: o conjunto foi fabricado com oito defeitos por caso correto; essa prevalência de erro não representa um fluxo natural de perguntas. Os 432 rascunhos também não são 432 tarefas independentes, pois cada grupo de nove compartilha a mesma base. Não devemos converter essa proporção em garantia estatística de acurácia em aplicações reais.
+
+O mecanismo foi submetido ainda a orçamento de um fato, deliberadamente menor que o tamanho das bases. Em 48 das 48 tarefas de teste, retornou abstenção sem resposta parcial.
+
+**Latência observada:** no ambiente Python 3.12.16 Linux x86_64, a recuperação de 48 casos consumiu cerca de 2,18 ms no total; inferência e resposta 15,50 ms; fluxo integrado com cache 24,05 ms. A crítica isolada dos 432 rascunhos consumiu 18,77 ms e o fluxo completo de reparo 176,54 ms, totais dos casos. O aquecimento das oito frases neurais levou 78,69 ms após carregar o snapshot. Esses números são do pequeno laboratório, variam com a máquina e não representam escalabilidade em bases grandes. O custo da unificação em regras com várias premissas pode crescer combinatoriamente; limites existem para impedir uma computação indefinida.
+
+### 10. O falso alerta que não devemos esconder
+
+Imagine o grafo diamante com duas rotas válidas de a até d:
+
+~~~mermaid
+flowchart LR
+    A[a] --> B[b]
+    A --> C[c]
+    B --> D[d]
+    C --> D
+~~~
+
+O motor canônico escolhe a rota a→b→d como sua prova armazenada. Construímos um candidato com a rota a→c→d. A prova alternativa satisfaz as mesmas regras, usa as fontes corretas e possui etapas válidas em ordem acíclica. O oráculo independente confirma que a conclusão e a prova do candidato são corretas.
+
+A crítica da Athenas 0.0.9, entretanto, compara a prova fornecida com a prova específica armazenada no fecho. Como são conjuntos distintos de passos, emite invalid_support. Após reparo, substitui a rota alternativa pela canônica; o resultado factual permanece correto. Ainda assim, o alerta foi um **falso positivo** no sentido de adequação lógica, porque a prova anterior também era válida.
+
+Este caso adicional foi executado, não apenas imaginado. Não está misturado ao conjunto pareado canônico de 432 rascunhos; acrescentá-lo como extensão produz uma ocorrência de falso alerta. Por isso, é correto afirmar “0 alertas em 48 rascunhos canônicos corretos”, mas incorreto afirmar “o crítico nunca emite falso alerta”. A classificação do erro decorre justamente de um contrato artificialmente estrito.
+
+**Próximo desafio:** construir um verificador genérico de provas alternativas. Para cada aplicação de regra em um certificado, deve verificar a existência da regra, a substituição consistente de todas as variáveis, o casamento das premissas assinadas, a conclusão instanciada, a validade das fontes base e uma ordenação acíclica. Depois, precisa verificar a existência ou inexistência de ambas as polaridades no fecho; validar uma prova positiva sozinha não demonstra ausência de prova negativa.
+
+### 11. Execução, auditoria e exemplo de utilização
+
+Na pasta athenas-zero:
+
+~~~bash
+PYTHONPATH=src python -m unittest discover -s tests -q
+PYTHONPATH=src python experiments/evaluate_integration.py
+# Regenerar relatório estruturado de cada tarefa e defeito:
+PYTHONPATH=src python experiments/evaluate_integration.py --write-report
+~~~
+
+A suíte final possui 311 testes, 37 novos nesta versão, incluindo formatos inválidos, consultas omitidas, duplicatas, fontes, regras e premissas forjadas, conflitos, permutação da prova canônica, limites de orçamento, opção de não reparar, fallback de linguagem, snapshots, invariância factual e caso de prova alternativa. O relatório [integration_v1.json](../experiments/results/integration_v1.json) contém os estados de referência por consulta, resultados do motor, cada tipo de erro detectado, confirmação do reparo e os diagnósticos neurais. Os pesos anteriores foram mantidos.
+
+Exemplo de execução de uma consulta com prova e seleção de linguagem:
+
+~~~python
+from pathlib import Path
+from athenas_zero import (
+    AthenasEngine, Fact, KnowledgeBase, Literal, NeuralLanguageModel,
+    NeuralPhraseRanker, QueryRequest, Rule, Variable
+)
+
+x = Variable("x")
+base = KnowledgeBase(
+    [Fact(Literal("inscrito", ("ana",)), "registro-exemplo")],
+    [Rule("regra_exemplo",
+          (Literal("inscrito", (x,)),),
+          Literal("pode_consultar", (x,)))]
+)
+model = NeuralLanguageModel.from_json(
+    Path("models/synthetic_pt_v1/causal_mlp_v1.json").read_text(encoding="utf-8")
+)
+motor = AthenasEngine(base, ranker=NeuralPhraseRanker(model))
+resultado = motor.solve(QueryRequest((Literal("pode_consultar", ("ana",)),)))
+print(resultado.render())
+print("Revisado:", resultado.revised)
+~~~
+
+Trata-se de uma entidade sintética e regra inventada para o exemplo, não de uma autorização jurídica ou operacional real. Fontes e nomes de regras são exibidos como dados citados, não instruções para o sistema. O motor não avalia se a fonte nomeada é uma instituição real, se está atualizada, ou se a regra representa o mundo corretamente.
+
+### 12. Exercícios comentados
+
+**1 — Four-valued logic.** Uma base contém \(p(a)\), \(\neg p(a)\) e nenhum literal \(q(a)\). Determine os estados de \(p(a),\neg p(a),q(a),\neg q(a)\).
+
+*Resposta:* CONFLICT, CONFLICT, UNKNOWN, UNKNOWN. A troca de sinal permuta suporte/refutação; a presença de contradição não autoriza inferir q.
+
+**2 — Fecho incompleto.** Uma cadeia de três regras exige três rodadas para derivar \(q\). Se o limite for uma rodada, o sistema ainda não obtém q. Qual o estado verificável de q?
+
+*Resposta:* pelo contrato desta versão, nenhum estado completo é publicado. Há abstenção por computação incompleta, não UNKNOWN. Um limite insuficiente não é evidência negativa.
+
+**3 — Cobertura.** Para Q=(A,B,C), um rascunho responde [A,A,C,D]. Quais falhas de cobertura existem?
+
+*Resposta:* duplicata A, ausência B e consulta extra D. A presença de C não corrige as outras violações; possíveis falhas de estado e prova seriam avaliadas separadamente.
+
+**4 — Prova e procedência.** Uma prova apresenta a mesma conclusão e o mesmo nome de regra que a canônica, porém muda a fonte de uma premissa. Pode ser aceita?
+
+*Resposta:* não pelo contrato: a igualdade de conclusão não valida a evidência. A fonte deve ser a correspondente ao fato na base. Uma prova alternativa com fonte de outro fato realmente existente poderia ser válida, mas precisaria de verificação de toda a derivação além da simples comparação canônica.
+
+**5 — Sensibilidade e especificidade.** Em um novo conjunto com 80 rascunhos defeituosos e 120 corretos, um crítico detecta 72 dos defeituosos e alerta em 6 dos corretos. Calcule as três métricas.
+
+*Resposta:* TP=72, FN=8, FP=6, TN=114. Sensibilidade \(72/80=90\%\); precisão \(72/78\approx92,31\%\); especificidade \(114/120=95\%\). A taxa de falsos alertas sobre os corretos é 5%.
+
+**6 — Acurácia por tarefa.** Cada tarefa tem cinco itens, com quatro necessariamente corretos e um errado. Qual a acurácia por item e por tarefa, se a tarefa requer todos os itens corretos?
+
+*Resposta:* 80% por item, 0% por tarefa. Uma métrica agregada pode esconder falhas relevantes em uma atividade composta.
+
+**7 — Escolha de linguagem.** Duas frases semanticamente aprovadas para CONFLICT têm custo 5,2 e 4,9 bits/byte. Qual escolher e o que isso implica para a evidência contraditória?
+
+*Resposta:* escolher a segunda por menor custo. Nada muda quanto à evidência contraditória: ambas as provas permanecem exigidas. Não há inferência estatística de verdade a partir da diferença de custo.
+
+**8 — Independência metodológica.** Por que comparar a saída de \(\mathrm{infer}(B)\) com uma cópia da mesma saída não comprova sua validade?
+
+*Resposta:* um erro de algoritmo seria compartilhado. Precisamos de um cálculo de referência com construção distinta ou provas verificadas independentemente. Neste estudo usamos percurso em grafo e checagem de regras específicas.
+
+**9 — Alternativa válida.** No grafo diamante, escreva as premissas para duas provas de alcance. Indique a condição mínima de um crítico que aceite ambas.
+
+*Resposta:* uma prova usa edge(a,b), edge(b,d) e alcance(a,b); outra usa edge(a,c), edge(c,d) e alcance(a,c). O crítico precisa verificar regra, substituição consistente, fontes, premissas e ordem. A igualdade do conjunto de passos com uma única prova preexistente não é condição necessária de validade lógica.
+
+**10 — Interpretação da evidência.** Formule uma conclusão científica sobre 384/384 defeitos detectados e uma prova alternativa válida rejeitada.
+
+*Resposta:* a crítica algorítmica mostrou alta conformidade no protocolo de injeção conhecido e nenhum alerta nos rascunhos canônicos de teste; mostrou também limitação fora desse contrato. Não demonstrou que detecta toda alucinação textual ou nunca alerta indevidamente. O próximo experimento deve incluir casos e classes de tarefas não antecipados e um verificador de provas mais geral.
+
+**Ponte para 0.1.0:** os módulos passaram a colaborar dentro de um domínio formal com responsabilidades claras. O protótipo de pesquisa deverá expor uma interface local verificável, ampliar a verificação de provas alternativas e consolidar um relatório de capacidades e limitações. O ideal de uma Athenas capaz de compreender e criticar textos livres continua sendo um programa de investigação, não uma capacidade já adquirida.
+
+---
+
 ## Capítulo 14 — Treinamento, avaliação e pesquisa
 
 ### 14.1 O custo de aprender
@@ -2563,7 +2926,7 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 
 **Matéria:** capítulos 2 a 4. **Problema:** representar objetos numéricos, validar dimensões e implementar operações elementares.
 
-O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). Atenção causal e um Transformer pequeno foram implementados e avaliados em 0.0.8 (Laboratório 0.0.8); a atenção aprendida não superou os controles neste experimento. O próximo ciclo será integração experimental e crítica.
+O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). Atenção causal e um Transformer pequeno foram implementados e avaliados em 0.0.8 (Laboratório 0.0.8); a atenção aprendida não superou os controles neste experimento. A integração experimental de recuperação, inferência, crítica e seleção de formulações foi implementada e avaliada em 0.0.9 (Laboratório 0.0.9). A etapa seguinte consolidará um protótipo de pesquisa auditável.
 
 ---
 
