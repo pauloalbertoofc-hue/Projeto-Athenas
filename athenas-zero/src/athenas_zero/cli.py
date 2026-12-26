@@ -18,6 +18,7 @@ from .factored_events import ConditionalEvents
 from .modality import ModalEvents
 from .scope_modality import ScopeEvents
 from .structured_scope import StructuredProposer
+from .completeness import CompletenessGuard
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -147,6 +148,8 @@ def parser():
     context.add_argument("--grammar",required=True);context.add_argument("--contract",required=True);context.add_argument("--checkpoint",required=True);context.add_argument("--text",required=True)
     review=subs.add_parser("review-scope-set",help="Revisar conjuntos de árvores do envelope lexical; não emite estado")
     review.add_argument("--grammar",required=True);review.add_argument("--contract",required=True);review.add_argument("--generator",required=True);review.add_argument("--checkpoint",required=True);review.add_argument("--text",required=True)
+    guard=subs.add_parser("guard-scope-set",help="Avaliar completude de conjunto sem emitir estado")
+    for flag in ("grammar","contract","generator","reviewer","checkpoint","text"):guard.add_argument("--"+flag,required=True)
     v=subs.add_parser("verify-proof",help="Verificar certificado de uma polaridade (não verifica ausência da oposta)")
     v.add_argument("--base",required=True);v.add_argument("--certificate",required=True)
     v.add_argument("--max-steps",type=int,default=10000)
@@ -243,6 +246,15 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="guard-scope-set":
+            grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
+            contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
+            generator=ContextProposer.from_object(parse_json(read_bounded(args.generator)))
+            reviewer=StructuredProposer.from_object(parse_json(read_bounded(args.reviewer)))
+            guard=CompletenessGuard.from_object(parse_json(read_bounded(args.checkpoint)))
+            result=guard.propose(grammar,contract,generator,reviewer,args.text)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="proposed" else 4
         if args.command=="review-scope-set":
             grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))

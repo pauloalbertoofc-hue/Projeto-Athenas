@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.4 — revisão listwise de conjuntos fechados por análise lexical.** E-024 usa pesos próprios E-023 congelados apenas para gerar um envelope expandido; propõe fusões report + event e grupa árvores de fronteiras/papéis idênticos. Um revisor próprio avalia todos os subconjuntos de grupos (até sete) e rejeição, sem escolher uma anexação isolada no grupo. As duas variantes passam metas no corpus sintético: aditiva 152/183 conjuntos, risco 3/155, 0/85 falsa unicidade; estruturada 146/183, risco 12/158. Nenhuma previsão produz estado. Não havia rejeições competitivas no treino: desempenho não certifica detecção de conjuntos incompletos arbitrários.
+**Versão 0.2.5 — guardião de completude com negativos competitivos.** E-025 aprende a aceitar ou rejeitar a proposta inteira de E-024 congelado, sem adicionar árvores. No novo teste sintético, mantém 125/146 conjuntos válidos exatos, reduz risco de 48/173 (27,75%) para 2/127 (1,57%) e aceitação OOD de 45/60 para 0/60. No teste de contraste, aceita 186/186 positivos e 2/387 negativos. A alternativa treinada só com propostas naturais não passa a calibração de contraste e é desativada para rotas aprendidas. Não recupera informação ausente, nem produz estado.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Guardião E-025](src/athenas_zero/completeness.py) · [corpus](data/completeness_pt_v1/README.md) · [pesos competitivos](models/completeness_pt_v1/competitive_guard_v1.json) · [relatório](experiments/results/completeness_v1.json)
 - [Revisão estruturada E-024](src/athenas_zero/structured_scope.py) · [corpus](data/structured_scope_pt_v1/README.md) · [pesos aditivos](models/structured_scope_pt_v1/additive_review_v1.json) · [relatório](experiments/results/structured_scope_v1.json)
 - [Lattice contextual E-023](src/athenas_zero/context_scope.py) · [corpus](data/context_scope_pt_v1/README.md) · [checkpoint contextual multi](models/context_scope_pt_v1/context_multi_v1.json) · [relatório](experiments/results/context_scope_v1.json)
 - [Escopo plano E-022](src/athenas_zero/implicit_scope.py) · [corpus](data/implicit_pt_v1/README.md) · [pesos subword](models/implicit_pt_v1/subword_spans_v1.json) · [relatório](experiments/results/implicit_scope_v1.json)
@@ -58,6 +59,8 @@ A prévia de `ask` não executa inferência (código 4). Repita o comando com `-
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
 
 **Experimento 0.2.4:** 869 testes, 10/10 CLI, 716 sentenças. Teste 231 (183 válidos, 85 ambíguos, 48 OOD). E-023 diagnóstico congelado 126/183, 12/85 falsas unicidades; envelope bruto 86/183 e inclui 155/183 golds, oráculo de seleção 155/183. Revisor aditivo 152/183, 3/155 risco, 0/85 falsa unicidade, 0/48 OOD; estruturado 146/183, 12/158 risco, 0/85 falsa unicidade. Conjuntos ausentes da lista não podem ser recuperados pelo revisor, e rejeição competitiva não foi observada no treino.
+
+**Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.3:** 819 testes, 12/12 CLI, 768 sentenças. Teste 255 casos: 207 válidos (98 únicos, 109 ambíguos), 48 OOD; 36 topologias reservadas ao teste. Oráculo 207/207, E-022 congelado 11/207, quatro políticas calibradas somente declarado 3/207. Não confundir zero falsas unicidades por recusa com capacidade aprendida. Diagnóstico de maior cobertura é separado e não publicado como política.
 
@@ -343,3 +346,16 @@ python -m athenas_zero review-scope-set --grammar examples/operators/grammar.jso
 O comando preserva rota declarada se houver parse completo com aliases conhecidos. Caso contrário, gera o envelope, enumera todos os subconjuntos de grupos sintáticos e a alternativa rejeição; retorna um conjunto somente se a política da revisão aprovar. Os grupos mantêm todas as anexações com os mesmos spans e papéis. A saída expõe envelope_trees, lexical_groups, review_confidence e source. O score é condicional às hipóteses enumeradas, não probabilidade de verdade ou garantia de unicidade. Limites: 40 palavras, 24 árvores/célula, 60.000 adições, sete grupos, 128 opções incluindo rejeição; estouro recusa integralmente.
 
 Pesos E-023 permanecem congelados e sua própria política não muda. O modo E-024 vincula hash ao gerador, gramática e contrato. Não aceita aridade, estado, confirmação ou base. 0 = proposta unitária, 4 = ambiguidade/recusa, 2 = erro. Aditivo é a referência experimental de menor risco observado; ambos passaram apenas as metas do corpus sintético. Reproduzir: `python data/structured_scope_pt_v1/build_corpus.py`, `python experiments/train_structured_scope.py`, `python -m unittest discover -s tests` com PYTHONPATH=src. O treinador verifica dois checkpoints e dois relatórios; `--write-report` regenera só E-024.
+
+
+## Guardião de completude (0.2.5)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero guard-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --reviewer models/structured_scope_pt_v1/additive_review_v1.json --checkpoint models/completeness_pt_v1/competitive_guard_v1.json --text 'simulou a passagem no portão'
+python data/completeness_pt_v1/build_corpus.py
+python experiments/train_completeness.py
+python -m unittest discover -s tests
+```
+
+O modo E-025 mantém aliases declarados prioritários e recusas anteriores. O modelo logístico avalia somente uma proposta não vazia aprovada por E-024. Sua política calibrada pode conservar o conjunto inteiro ou recusá-lo; não há correção parcial, execução, aridade ou estado. Os hashes vinculam gramática, gerador e revisor. `guard_score` não é certeza de verdade. Os contrastes de treinamento incluem remoção/adição/substituição de grupos e OOD com envelope competitivo. Intervenções são somente offline; no uso normal referência e envelope apresentado são idênticos. O modelo natural permanece desativado para hipóteses aprendidas. A execução do treinador sem flag verifica os artefatos byte a byte; `--write-report` regenera apenas E-025.

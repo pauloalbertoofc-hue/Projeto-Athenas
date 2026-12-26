@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.4 — Manual de operação local
+# Athenas Zero 0.2.5 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -517,3 +517,25 @@ python experiments/train_structured_scope.py
 python -m unittest discover -s tests
 ~~~
 A execução normal verifica os dois checkpoints e relatórios E-024 byte a byte; --write-report regenera exclusivamente E-024. O gerador anterior é somente lido.
+
+
+## 21. Guarda de completude (0.2.5)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero guard-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --reviewer models/structured_scope_pt_v1/additive_review_v1.json --checkpoint models/completeness_pt_v1/competitive_guard_v1.json --text 'simulou a passagem no portão'
+~~~
+
+O novo comando recebe a mesma gramática e contrato, o gerador E-023 e o revisor aditivo E-024 congelados e um checkpoint `completeness_guard`. Valida os hashes canônicos e o vínculo do gerador/gramática. Não intercambiar checkpoints. Em caso de erro de entrada, retorna 2 sem JSON parcial; proposta única 0; ambiguidade/recusa 4. Nenhuma opção de injetar um envelope, label, aridade, hipótese inicial ou confirmação existe na CLI.
+
+Fluxo: parse declarado prioritário → envelope/revisão E-024 → classificação binária de exatidão da proposta → conservar inteiro ou recusar inteiro. Se a política anterior não emitir proposta, não tenta substituí-la. Em recusa do guarda, status abstained, reason completeness_rejected, signatures e candidates vazios. Saída preserva source, envelope_trees, lexical_groups, review_confidence, tokens e adiciona upstream_status, guard_score e scope experimental_completeness_guard_proposal_only. guard_score nulo significa que a proposta não passou pela classificação (rota declarada ou ausência de candidato). Natural_guard_v1.json é ablação com disabled=true: bloqueia a rota aprendida; competitive_guard_v1.json tem limiar .5 selecionado antes do teste. Não modificar o checkpoint para contornar a política.
+
+No teste de 206 superfícies artificiais, a guarda competitiva preservou 125 dos 125 conjuntos exatos de E-024 (146 válidos), 2 erros em 127 propostas versus 48 em 173; 0/60 OOD versus 45/60. Corrige a recusa, não a geração; três casos stress com gold originalmente ausente tiveram dois falsos aceites. A classificação é relativa ao contrato artificial, não certifica verdade, unicidade, língua livre nem ações. Os testes contrafactuais usam referência intacta comparável a envelope apresentado modificado; não são uma garantia contra perda invisível do próprio gerador.
+
+Reprodução:
+~~~bash
+python data/completeness_pt_v1/build_corpus.py
+python experiments/train_completeness.py
+python -m unittest discover -s tests
+~~~
+A execução sem flag verifica dois checkpoints e dois relatórios E-025; --write-report regenera somente E-025. Nenhum componente histórico é retreinado.

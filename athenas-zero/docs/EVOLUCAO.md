@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.14 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.4, revisão listwise de conjuntos fechados por análise lexical; dois revisores passam metas sintéticas, aditivo de menor risco; envelope incompleto e rejeição competitiva não testada no treino; interpretação declarada E-021 preservada; sem promoção a língua livre; crítico recorrente optativo preservado sem promoção; proponente neural isolado, português controlado, composição, contexto, confirmação, CLI e certificados  
+**Edição:** 2.15 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.5, guardião de completude competitivo aprovado em corpus sintético; revisor E-024 congelado; ablação natural desativada; ainda existem conjuntos errados com gold ausente; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -95,7 +95,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.2 | Proposta de fronteiras e anexação sem delimitadores completos | Aprender spans e conjuntos de árvores; comparar oráculo e baseline | Concluído: 777 testes; subword 128/210 conjuntos; falsa unicidade 1/84; contexto exterior e novas topologias ainda não testados |
 | 0.2.3 | Lattice lexical contextual e ambiguidade sob incerteza | Contexto, alvos distribuídos e múltiplos papéis; oráculos de fronteiras e tipos | Engenharia concluída: 819 testes; calibração aprendida falhou; diagnóstico contextual multi 154/207, 11/109 falsas unicidades |
 | 0.2.4 | Revisão estruturada e cobertura de hipóteses lexicais | Envelope expandido, grupos de anexação inseparáveis, softmax listwise sobre conjuntos e rejeição | Concluído: 869 testes; aditivo 152/183 válidos, 3/155 risco e 0/85 falsa unicidade; rejeição competitiva ausente no treino |
-| 0.2.5 (proposto) | Crítica sob envelope incompleto e adversarial | Gerar e avaliar envelopes competitivos sem gold, OOD com análises espúrias e calibração de recusa | Pendente |
+| 0.2.5 | Crítica sob envelope incompleto e adversarial | Guarda binária, negativos competitivos e intervenções por grupo | Concluído: 894 testes, 125/146 exatos, 2/127 risco, 0/60 OOD, 2/387 negativos de contraste aceitos |
+| 0.2.6 (proposto) | Recuperação independente de papéis ausentes | Gerador alternativo e exame de desacordo, com novos contrastes onde referência também é incompleta | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -308,12 +309,20 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - [x] Comparar gerador, envelope, oráculos, risco de conjunto, falsa unicidade e OOD. Ambos revisores passaram metas sintéticas; aditivo menor risco observado.
 - [ ] Avaliar recusa quando há envelope competitivo mas gold ausente: não houve alvos de rejeição com conjuntos não vazios em treino/validação. Transferido prioritariamente.
 
-### Próxima fase proposta: 0.2.5 — Crítica sob envelope incompleto e adversarial
+### Trabalho realizado: 0.2.5 — Crítica sob envelope incompleto e adversarial
 
 - Construir famílias independentes de E-024, com envelopes que contenham candidatos plausíveis, mas nenhum conjunto gold representável ou todos fora do domínio. Em treino/calibração, criar intervenções controladas que removam o grupo correto, adicionem grupos espúrios, ou alterem papéis mantendo cobertura superficial. Separar treino/validação/calibração/teste por texto e família; não contaminar teste histórico.
 - Treinar revisor de completude/recusa com negativos competitivos, comparar E-024 congelado e oráculo de seleção; isolar recusa por inexistência de candidato, por lista incompleta e por política de confiança.
 - Medir falsa aceitação com envelope não vazio, falsa unicidade, cobertura válida, risco e custo; avaliar mudanças de distribuição e topologias. Quando não há leitura completa confiável, recusar ou solicitar clarificação, não inventar gold.
 - Não promover propostas a estados. Não alterar E-024 retroativamente; aprovar nova fase somente por critérios pré-definidos.
+
+### Próxima fase proposta: 0.2.6 — Recuperação independente de papéis ausentes
+
+- Separar geração de hipóteses de decisão de aceite. Investigar pares de operadores confundidos (report/negate), ampliar geração com um segundo modelo próprio treinado em novas famílias, medir inclusão representável e desacordo.
+- Testar perdas do gerador que afetam tanto envelope de referência quanto apresentado, sem depender da disponibilidade do grupo removido. Incluir negativos lexicais de outras superfícies, outras topologias e desconhecidos difíceis, sem calibrar nos testes históricos.
+- Comparar gerador congelado, alternativo e união, guardião congelado e novo guardião calibrado; medir teto oracular, risco, OOD, falsa unicidade, cobertura e custo. Não tratar um envelope expandido como conjunto de verdades.
+- Considerar recusa explícita ou pedido de esclarecimento se o desacordo não for resolvido. Preservar todos os checkpoints publicados. Não executar ações ou estados derivados de proposta aprendida.
+
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -443,7 +452,11 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-092 | 26/12/2026 | Grupos por assinatura de intervalos/papéis; enumerar todas as uniões até 7 grupos e rejeição | Preservar anexação sintática fechada, sem escolher uma árvore do mesmo grupo | Implementada em 0.2.4 |
 | D-093 | 26/12/2026 | Softmax listwise sobre conjuntos por sentença, comparar aditivo e interações | Aprender critério de conjunto, não somente papéis locais | Implementada em 0.2.4 |
 | D-094 | 26/12/2026 | Aprovar os dois revisores apenas como propostas sintéticas; destacar ausência de negativos competitivos | Zero OOD/falsa unicidade na amostra não prova rejeição sob candidatos espúrios | Implementada em 0.2.4 |
-| D-095 | 26/12/2026 | Avaliar envelope incorreto não vazio e treinar recusa com negativos competitivos | Três conjuntos errados cujo gold não estava no envelope; 28 válidos não representáveis | Proposta 0.2.5 |
+| D-095 | 26/12/2026 | Avaliar envelope incorreto não vazio e treinar recusa com negativos competitivos | Três conjuntos errados cujo gold não estava no envelope; 28 válidos não representáveis | Implementada em 0.2.5 |
+| D-096 | 26/12/2026 | Congelar E-023 e E-024; treinar guarda binária de igualdade exata | Isolar efeito da recusa sem alterar seleção ou geração | Implementada em 0.2.5 |
+| D-097 | 26/12/2026 | Intervir sobre grupos completos, comparar treino natural versus competitivo; peso total unitário por sentença | Expor falsos positivos por falta/excesso de hipóteses sem contar derivados como sentenças independentes | Implementada em 0.2.5 |
+| D-098 | 26/12/2026 | Selecionar política por calibração de risco natural e aceites negativos; desativar ablação natural | Evitar falsa segurança por recusa vazia ou confiança condicional | Implementada em 0.2.5 |
+| D-099 | 26/12/2026 | Investigar geração alternativa e referência também incompleta | Dois falsos aceites com gold ausente, report confundido com negate | Proposta 0.2.6 |
 
 ### 7.2 Diário de atualizações
 
@@ -474,6 +487,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.2 | Chart plano, classificador de spans e conjunto exato de alternativas | 777 testes, 10/10 CLI; oráculo 210/210; subword 128/210, 50/84 ambíguas, 0/80 OOD, risco 10/138, falsa unicidade 1/84; word falha risco | Lattice contextual 0.2.3 |
 | 26/12/2026 | 0.2.3 | Contexto exterior, soft targets e lattice multirótulo; análise de risco | 819 testes, 12/12 CLI; oráculo 207/207; quatro políticas só declarado 3/207; diagnóstico contextual multi 154/207 e 24/24 dual, 29/183 risco e 11/109 falsa unicidade | Revisão estruturada 0.2.4 |
 | 26/12/2026 | 0.2.4 | Envelope expandido, fechamento por grupos lexicais, revisor listwise | 869 testes, 10/10 CLI; aditivo 152/183 (3/155 risco), estruturado 146/183 (12/158), 0/85 falsas unicidades e 0/48 OOD ambos; oráculo limitado 155/183 | Crítica de envelope incompleto 0.2.5 |
+| 26/12/2026 | 0.2.5 | Guarda de exatidão e negativos competitivos por grupo | 894 testes, 10/10 CLI; 125/146 exatos, risco 2/127 versus 48/173 E-024; 0/60 OOD versus 45/60; 186/186 positivos e 2/387 negativos stress aceitos | Recuperação independente 0.2.6 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1573,6 +1587,44 @@ python -m unittest discover -s tests
 
 **Decisão:** promover ambos apenas a propostas experimentais calibradas para este domínio sintético; aditivo referencia menor risco observado. E-023 e anteriores intactos; não promover a interpretação de estado, verdade ou língua livre. Resultado positivo limitado por 28 golds fora do envelope e ausência de rejeições competitivas. H-03/H-05 mantêm escopo limitado, H-06 não testada. Próxima fase 0.2.5 crítica de envelope incompleto, negativos competitivos e recusa; avaliar OOD com envelope não vazio e gold ausente sem usar o teste histórico para ajuste.
 
+
+### 7.2.25 Experimento E-025 — Guarda de completude com negativos competitivos
+
+**Data/versão:** 26/12/2026, 0.2.5. **Questão:** dado que o revisor retorna uma proposta não vazia, um guardião treinado a partir de contrastes pode detectar que o conjunto não é exatamente o gold do domínio operacional? Hipótese: treinamento com omissões, excessos e OOD competitivo reduz risco observado sem sacrificar substancialmente a cobertura, em relação à ablação de propostas naturais. Não se trata de recuperar candidatos que o gerador nunca produziu.
+
+**Implementação:** [completeness.py](../src/athenas_zero/completeness.py), [train_completeness.py](../experiments/train_completeness.py), CLI guard-scope-set e [test_completeness.py](../tests/test_completeness.py). E-023 ContextProposer e E-024 StructuredProposer aditivo apenas lidos, vinculados por hash canônico juntamente com gramática (contrato validado por declared_roles). Rota declarada mantém prioridade; recusa upstream irrevogável; o guarda não recebe gold na inferência, decide preservar todo o conjunto ou devolver conjunto vazio. Rejeição usa completeness_rejected, sem candidato parcial nem estado, upstream_status e guard_score distinguem etapas.
+
+**Dados:** [corpus](../data/completeness_pt_v1/README.md) de 660 superfícies (194/130/130/206 treino/validação/calibração/teste), spans positivos não declarados separados entre partições e de E-022/23/24, 2 controles declarados por divisão, topologia conditional_record reservada ao teste. Ouro anotado pela convenção de tarefa e conferido pela chart com spans/papéis oraculares. Teste 73 únicos, 73 ambíguos, 60 OOD; foils gramaticalmente plausíveis mas fora do vocabulário operacional (simular passagem, consultar cadastro etc.). Não confundir rótulo OOD artificial com erro de português. 45/60 OOD produziram proposta E-024.
+
+**Contrastes:** ordinário é conjunto selecionado por política E-024; stress testa também conjunto completo, omissão de grupo, adição, substituição, remoção de grupo gold do envelope apresentado, remoção de grupo irrelevante (controle positivo), melhor opção não vazia em OOD/validade não representável. Deduplicação stress por envelope e conjunto dentro da mesma sentença; o ordinário permanece distinto. A referência original do gerador pode ser comparada com envelope modificado; no uso real ambos são iguais. Gold define rótulo e intervenções apenas offline. Não há injeção pública de conjuntos, gold, cenário ou rótulo. Características: contagens, padrões de grupos selecionados/omitidos/ausentes e spans, evidência de fonte, palavras/prefixos, escore, margem, ranking e decisão E-024 observáveis. Nenhum modelo externo.
+
+**Método:** regressão logística própria sobre presença de features normalizada por raiz da quantidade ativa, logit = bias + w·x, sigmoid e BCE estável. Peso de cada variante 1/n da sentença em cada ablação, soma unitária por sentença que gera exemplos; vocabulário por frequência ponderada (até 5000). SGD 40 épocas, taxas .6, sementes 17/29, escolha pela menor BCE de validação, época inclusive zero. Natural: 175 amostras (125 positivas, 50 negativas), validação 107 (74/33), 1751 parâmetros, semente 29 época 39. Competitivo: 809 amostras (331/478) de 176 sentenças; validação 511 (202/309) de 114; 3469 parâmetros, semente 29 época 40. Não confundir número de variantes com amostras independentes. Limiar selecionado na calibração entre .3,.4,.5,.6,.7,.8,.85,.9,.95,.98,.99 e disabled: risco natural, OOD, falsa unicidade <=10% e taxa de aceitação de negativos stress <=10%; maximiza exatos naturais, depois positivos stress, minimiza negativos aceitos e prefere limiar maior em empate. Metas adicionais de teste: >=50% cobertura válida e >=50% aceitação positiva stress. Natural disabled, competitivo .5: 86/90 válidos corretos, 0/86 risco, 0/40 OOD, 0/41 falsa unicidade, 142/142 positivos e 6/292 negativos stress. Teste só preparado após seleção dos dois checkpoints.
+
+| Teste natural (206 sentenças) | Exatos válidos | Propostas erradas / emitidas | OOD aceitos / 60 | Falsa unicidade / 73 |
+|---|---:|---:|---:|---:|
+| E-024 congelado | 125/146 | 48/173 | 45 | 0 |
+| Só natural (desativado) | 2/146 | 0/2 | 0 | 0 |
+| Competitivo | 125/146 | 2/127 | 0 | 0 |
+
+| Stress offline (não são sentenças independentes) | Positivos aceitos / 186 | Negativos aceitos / 387 |
+|---|---:|---:|
+| Decisão E-024 no envelope apresentado | 186 | 165 |
+| Guarda natural (desativada) | 0 | 0 |
+| Guarda competitiva isolada sobre propostas stress | 186 | 2 |
+
+O protocolo stress consulta a decisão E-024 para baseline e testa o guarda isoladamente inclusive em opções forçadas que E-024 recusaria; na operação natural, ambos têm de aprovar. A guarda aceita 123/123 golds completos e 63/63 controles sem grupo irrelevante; rejeita 96/96 omissões, 63/63 adições, 63/63 substituições, 117/117 golds removidos da referência apresentada e 45/45 OOD competitivos; aceita erroneamente 2/3 opções onde o gold já era irrepresentável na referência original. Na ablação natural o diagnóstico sem restrição de stress tem 125/146 exatos e 342/387 negativos aceitos; não foi promovido. Competitivo mantém 85,62% cobertura, reduz risco natural de 27,75% para 1,57%, taxa OOD de 75% a 0%; aceita 0,52% de negativos stress. Os dois erros são test_03_report_scope e test_11_report_scope, report "declararias expressamente que" confundido com negate, gold ausente. A guarda não corrige nem cria árvores, e perda invisível na referência permanece problema. Dados compartilham moldes e raízes, e foils usam verbos distintivos: não demonstram generalização lexical arbitrária. O teste de remoção explícita observa referência intacta, portanto não é certificação de completude real. H-06 continua não testada.
+
+**Reprodução/testes:** 894/894 (869+25), 10/10 verificações CLI (4 natural, 6 competitivo). Diferenças finitas de BCE ponderada e bias, saturação estável, determinismo, fecho de grupo, ausência de gold na interface, hash, rota declarada, recusa integral e identidade ao aceitar. Dois checkpoints e dois relatórios verificados em reexecução, corpus regenerado com SHA-256 idêntico. [Pesos competitivos](../models/completeness_pt_v1/competitive_guard_v1.json), [ablação](../models/completeness_pt_v1/natural_guard_v1.json), [relatório](../experiments/results/completeness_v1.json), [casos](../experiments/results/completeness_cases_v1.json).
+~~~bash
+export PYTHONPATH=src
+python data/completeness_pt_v1/build_corpus.py
+python experiments/train_completeness.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** promover apenas guarda competitiva como modo experimental de proposta; ablação natural fica desativada para caminho aprendido. Não substituir comandos antigos nem promover inferência de estado. Próxima fase 0.2.6: gerador independente e união/desacordo para recuperar papéis ausentes, stress onde ambas as referências perdem gold, novos dados e protocolo congelado. Escolhas de método, corpus e critérios feitas pelo desenvolvimento para aprovação científica, não exigências explícitas do estudante.
+
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1607,7 +1659,7 @@ Próxima ação:
 
 ## 8. Organização pretendida
 
-Estrutura existente da versão 0.2.4, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
+Estrutura existente da versão 0.2.5, incluindo proponente neural, política seletiva, interpretação e composição, interface, exemplos, corpus, pesos próprios e relatórios.
 
 ```text
 athenas-zero/
@@ -1647,6 +1699,7 @@ athenas-zero/
       implicit_scope.py
       context_scope.py
       structured_scope.py
+      completeness.py
     scope_modality.py
     modality.py
     factored_events.py
@@ -1677,6 +1730,7 @@ athenas-zero/
     test_implicit_scope.py
     test_context_scope.py
     test_structured_scope.py
+    test_completeness.py
     test_scope_modality.py
     test_modality.py
     test_factored_events.py
@@ -1703,6 +1757,7 @@ athenas-zero/
     train_implicit_scope.py
     train_context_scope.py
     train_structured_scope.py
+    train_completeness.py
     train_scope.py
     train_modality.py
     train_factored_events.py
@@ -1725,6 +1780,8 @@ athenas-zero/
       context_scope_cases_v1.json
       structured_scope_v1.json
       structured_scope_cases_v1.json
+      completeness_v1.json
+      completeness_cases_v1.json
       scope_v1.json
       scope_cases_v1.json
       scope_sequences_cases_v1.json
@@ -1749,6 +1806,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    completeness_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     structured_scope_pt_v1/
       README.md
       build_corpus.py
@@ -1809,6 +1870,9 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    completeness_pt_v1/
+      natural_guard_v1.json
+      competitive_guard_v1.json
     structured_scope_pt_v1/
       additive_review_v1.json
       structured_review_v1.json

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.14 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.15 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -5823,6 +5823,100 @@ Uma próxima experiência deve introduzir negativos competitivos sem contaminar 
 7. **Desafio de projeto:** abra os casos E-024 e encontre os três erros de report como negate. Proponha uma intervenção que recupere o tipo correto sem usar esses exemplos para ajustar checkpoint publicado. Explique qual avaliação nova testaria a intervenção. Se a política não atingir metas, que decisão técnica deve tomar?
 
 **Competência esperada:** compreender uma arquitetura de geração/revisão, derivar a perda sobre um conjunto de candidatos, explicar fechamento por equivalência, provar limites de recuperação e desenhar um experimento que exponha — em vez de ocultar — uma hipótese falsificada. Esta é uma etapa de pesquisa sintática, não uma demonstração de inteligência generalista.
+
+
+## Laboratório 0.2.5 — Aprendizado discriminativo de completude, risco seletivo e contrafactuais
+
+### I. Por que a maior probabilidade do conjunto não prova que ele é correto?
+
+Athenas possui uma pipeline, isto é, uma cadeia de transformações: texto $x$ → envelope $E(x)$ → conjunto selecionado $S(x)$ → decisão de aceitar. O revisor E-024 define uma distribuição softmax sobre as opções enumeradas; essa distribuição soma 1 mesmo se todas as opções não vazias forem erradas. Portanto, normalização probabilística não cria evidência externa à lista. Se o gold $G(x)$ está ausente, a operação de revisão sozinha não pode recuperá-lo.
+
+Denotemos o rótulo binário por $y=\mathbf{1}[S=G]$ para um $S$ não vazio. A igualdade é forte: não basta uma das árvores corretas estar presente. Quando há duas interpretações e a máquina exibe uma única, ela pode aparentar confiança e produzir uma conclusão incompleta. Quando o conjunto contém o gold mais uma leitura espúria, ele também é errado. Uma política de recusa é diferente da escolha da árvore mais provável.
+
+Exemplo: na convenção artificial de E-025, “registraríamos formalmente que autorizou a passagem no portão” admite um evento composto e uma estrutura de relato. Suponha $G=\{a,b\}$. O conjunto $\{a\}$ é negativo, $\{a,b\}$ é positivo, $\{a,b,c\}$ é negativo. Se $E=\{a,c\}$, toda opção não vazia é negativa, apesar de conter a hipótese correta $a$. Um texto como “simulou a passagem no portão” pode ter análise lícita em português, mas está fora da convenção de eventos que nosso experimento aceita; a máquina deve recusar o que está fora desse contrato. Não use essa regra para classificar a língua em geral.
+
+A decisão de engenharia foi congelar E-023 e E-024 e adicionar um classificador binário. Um modelo mais complexo seria possível, mas uma regressão logística fornece um baseline auditável capaz de isolar o valor dos negativos competitivos.
+
+### II. Regressão logística: construir o classificador, não importar uma biblioteca pronta
+
+Se a função $f(x,E,S)$ produz um conjunto de características observáveis $K$, definimos um vetor esparso $v_j=\mathbf{1}[j\in K]/\sqrt{|K|}$. O vocabulário é ajustado só a partir de treino; features não conhecidas são ignoradas, sem renormalizar o denominador. Com pesos $w$ e viés $b$, o logit e a estimativa são
+
+$$
+z=b+\sum_j w_jv_j,\qquad q=\sigma(z)=\frac{1}{1+e^{-z}}.
+$$
+
+A função logística mapeia números reais para o intervalo (0,1). A derivada é $\sigma'(z)=\sigma(z)(1-\sigma(z))$. Seja a perda por amostra $L=-y\log q-(1-y)\log(1-q)$. Substituindo a expressão da sigmoid e simplificando:
+
+$$
+L(z,y)=\log(1+e^z)-yz=\max(z,0)-yz+\log(1+e^{-|z|}).
+$$
+
+A segunda formulação é estável: não precisamos calcular $e^{1000}$ ou $\log(0)$. No código, sigmoid separa $z\ge 0$ de $z\lt 0$ e BCE usa log1p. Para derivar o gradiente:
+
+$$
+\frac{\partial L}{\partial z}=q-y,\qquad
+\frac{\partial L}{\partial w_j}=(q-y)v_j,\qquad
+\frac{\partial L}{\partial b}=q-y.
+$$
+
+Com peso amostral $\alpha$, SGD atualiza $w_j\leftarrow w_j-\eta\alpha(q-y)v_j$ e $b\leftarrow b-\eta\alpha(q-y)$. Exemplo manual: $v=(1/\sqrt2,1/\sqrt2)$, $w=0$, $b=0$, $y=0$, $\alpha=1/4$, $\eta=0{,}6$. Então $q=0{,}5$, $\alpha(q-y)=0{,}125$; cada $w_j$ diminui aproximadamente 0,0530 e $b$ diminui 0,075. Uma amostra negativa faz a previsão diminuir na direção das suas características. Testamos derivadas por diferença central, $[L(w+h)-L(w-h)]/(2h)$, inclusive viés.
+
+O mecanismo real está em [completeness.py](../src/athenas_zero/completeness.py): GuardSample, CompletenessNet, gradient, train_guard, GuardPolicy e CompletenessGuard. Não é rede profunda, mas é um modelo discriminativo com pesos treinados desde zero. O objetivo foi testar a metodologia de dados antes de adicionar arquitetura. Features incluem escore condicional e margem do revisor, posição do candidato, decisão de política, quantidade de grupos, papéis e fronteiras escolhidos e omitidos, palavras/prefixos e descritores da fonte lexical. Não há acesso a gold, rótulo, ID de família ou nome da intervenção durante classificação.
+
+### III. O contrafactual como supervisão e seus limites
+
+Para uma frase de treino, o revisor pode produzir um único conjunto ordinário. Uma maneira de explicitar o que está errado consiste em criar outras opções de conjuntos sobre o mesmo texto. Se $G$ é representável como união de grupos fechados, construímos $S=G$ (controle), $S=G\setminus g$ (omissão de grupo necessário, desde que reste grupo), $S=G\cup h$ (adição de grupo estranho) e $S=h$ (substituição). Esta operação preserva todas as árvores de anexação de cada grupo. Se retirarmos um grupo gold do envelope apresentado e escolhermos a opção não vazia de maior escore restante, sabemos que o conjunto não pode ser exato. Como controle, retiramos também um grupo irrelevante e mantemos o gold. Quando o gold não estava representável ou é vazio para OOD, pontuamos a melhor opção não vazia. São intervenções offline; a interface operacional não aceita uma proposta injetada.
+
+As variantes não são observações independentes. Se uma frase gera oito variantes e outra gera duas, ponderar todas por 1 daria à primeira quatro vezes a influência da segunda. Assim para cada frase $i$ com $n_i$ variantes, $\alpha_{ij}=1/n_i$, e a perda ponderada
+
+$$
+J=\frac{1}{N}\sum_{i=1}^{N}\frac{1}{n_i}\sum_{j=1}^{n_i}L(z_{ij},y_{ij})
+$$
+
+onde $N$ é o número de frases que fornecem amostras. A implementação aplica SGD ponderado; não equivale a uma atualização batch de todo o gradiente de uma vez. O vocabulário de features recebe contagem ponderada pelo mesmo princípio. Distinguir unidade de amostragem e unidade de intervenção é essencial ao interpretar uma métrica.
+
+O experimento retém uma referência original para comparar a lista modificada durante stress. Se o guarda vê um grupo desaparecido nessa referência, dispõe de informação que pode não existir quando o próprio gerador falha. Portanto, os resultados de omissão artificial não provam identificação da informação perdida de modo invisível. Diferente disso, os OOD competitivos naturais são gerados sem a intervenção na lista, mas continuam dependentes do corpus artificial. A próxima etapa investiga dois geradores de origem própria com desacordos e gold ausente de ambas as listas.
+
+### IV. Seleção experimental, calibração e métricas condicionais
+
+Em E-025 o corpus tem 660 sentenças e quatro splits: treino 194, validação 130, calibração 130, teste 206. As formas positivas não declaradas de cada família são diferentes entre divisões e de E-022/23/24; controles declarados são exceção intencional. Há padrão sintético recorrente e vocabulário de foils, de modo que o teste não constitui validação em texto natural. Validação escolhe semente/época (17 e 29, 40 épocas, taxa .6, inclusive época zero); calibração escolhe limiar; teste só executado após as escolhas. A ablação natural usa propostas ordinárias; competitivo usa também as variantes de contraste. Competitivo tem 809 amostras de 176 sentenças, 3469 parâmetros; natural 175 amostras de 175 sentenças, 1751 parâmetros.
+
+O guarda não cria propostas: se declarado, passa sem classificar; se E-024 recusa, não resgata; se há proposta aprendida, aceita quando $q\ge\tau$ e política não está desativada. Calibração restringe risco, OOD, falsa unicidade e taxa de negativos stress a no máximo 10%, maximiza acertos válidos naturais e depois positivos stress, minimiza negativos aceitos e prefere limiar maior em empate. O limiar competitivo selecionado foi .5; o natural precisou disabled. As metas de utilidade no teste (cobertura válida e positivos stress >=50%) impedem confundir recusa total com solução útil. O resultado $q$ é uma estimativa discriminativa dependente da distribuição de treinamento, não uma probabilidade garantidamente calibrada de verdade nem certificado de completude.
+
+| Teste natural | E-024 | E-025 competitivo |
+|---|---:|---:|
+| Exatos dentre 146 válidos | 125 | 125 |
+| Risco entre emitidos | 48/173 = 27,75% | 2/127 = 1,57% |
+| OOD aceitos dentre 60 | 45 | 0 |
+| Falsa unicidade dentre 73 ambíguos | 0 | 0 |
+
+No stress offline, E-024, realizando sua política no envelope apresentado, aceita 186/186 positivos e 165/387 negativos. O guarda competitivo avaliado isoladamente (inclusive opções forçadas recusadas pelo revisor) aceita 186/186 positivos e 2/387 negativos. A operação natural usa interseção de ambas as decisões. A ablação natural desativada aceita zero stress, produz apenas dois controles declarados exatos. Seu diagnóstico de cobertura sem restrição de negativos aceitou 342/387 negativos stress: não promovido. Dentre 117 envelopes modificados retirando gold, o guarda rejeitou todos, e conservou 63/63 controles com grupo irrelevante removido. Entretanto dois dos três stress com gold ausente originalmente permaneceram aceitos: operador report tratado como negate. Esse é o obstáculo científico, não um erro de formatação. Um guardião não pode introduzir uma hipótese que desconhece.
+
+### V. Executar, observar e auditar
+
+Na raiz athenas-zero:
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero guard-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --generator models/context_scope_pt_v1/context_multi_v1.json --reviewer models/structured_scope_pt_v1/additive_review_v1.json --checkpoint models/completeness_pt_v1/competitive_guard_v1.json --text 'simulou a passagem no portão'
+python data/completeness_pt_v1/build_corpus.py
+python experiments/train_completeness.py
+python -m unittest discover -s tests
+~~~
+
+Comparar com review-scope-set e texto idêntico. O revisor retorna um candidato, o guarda recusa todo o conjunto (reason completeness_rejected). Em seguida trocar a frase por “registraríamos formalmente que autorizou a passagem no portão” e observar o conjunto preservado. Não modificar checkpoint para forçar resposta; a rota declarada tem guard_score nulo e permite auditar que o modelo não foi consultado. A saída não emite estado, aridade ou confirmação. Testamos 894 unidades de teste, 10/10 verificações CLI e reproduzimos artefatos. Consulte [relatório](../experiments/results/completeness_v1.json) e [casos](../experiments/results/completeness_cases_v1.json).
+
+### VI. Exercícios de domínio e pesquisa
+
+1. **Cálculo:** derive a forma estável da BCE e o gradiente da sigmoid. Faça dois passos de SGD no exemplo manual, primeiro negativo depois positivo, com a mesma feature; explique por que os passos não se anulam exatamente.
+2. **Probabilidade:** construa um envelope onde todas opções não vazias são erradas e demonstre que a softmax ainda soma 1. Esclareça o significado de $q$ e da confiança anterior.
+3. **Álgebra linear:** prove que, antes de descartar features desconhecidas, a norma euclidiana do vetor de $k$ features presentes é 1. Discuta o efeito de features desconhecidas no teste.
+4. **Estatística:** calcule a redução absoluta e relativa de risco entre 48/173 e 2/127; por que não usar 206 como denominador nesse cálculo? Por que um conjunto de teste com zero OOD aceito não implica taxa populacional zero?
+5. **Computação:** leia variants e guard_features. Prove que nenhuma intervenção divide um grupo de anexações. Identifique onde gold entra e onde deixa de entrar. Compare peso total de uma sentença com uma e outra com dez variantes.
+6. **Desenho experimental:** imagine um gerador que confunde todos os report com negate. Crie um teste que esconda o gold de ambas as referências, sem vazar o rótulo na feature; proponha um baseline de reparação/geração independente, uma divisão por famílias e critérios de promoção.
+7. **Auditoria crítica:** abra os dois casos test_03_report_scope e test_11_report_scope e explique por que são falhas de representação e de recusa. Uma regra de blacklist baseada nesses dois casos seria uma avaliação retrospectiva, não evidência de generalização. Proponha como testar a hipótese de generalização sem reutilizar o teste para seleção.
+
+**Competência esperada:** derivar e implementar classificação logística estável, distinguir confiança condicional de exatidão, construir negativos competitivos com controles positivos, ponderar amostras dependentes e desenhar experiências que revelem insuficiência de geração — e aceitar uma limitação documentada em vez de a ocultar. Athenas ainda é laboratório de português controlado, não interlocutora generalista.
+
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 
