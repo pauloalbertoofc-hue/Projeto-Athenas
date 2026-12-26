@@ -1,0 +1,1823 @@
+{
+  "schema": 1,
+  "origin": "Frases contrastivas sintéticas originais; E-013 preservado; grupos e splits fixados antes de treino.",
+  "task": "relation suggestion; pair identifies positive and contrasting unsupported phrase with shared lexical concepts",
+  "rows": [
+    {
+      "id": "access_cessao_positive",
+      "split": "train",
+      "group": "access_cessao",
+      "pair": "access_cessao",
+      "arity": 2,
+      "phrase": "recebeu credencial para acessar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_cessao_contrast",
+      "split": "train",
+      "group": "access_cessao",
+      "pair": "access_cessao",
+      "arity": 2,
+      "phrase": "devolveu credencial para acessar",
+      "labels": []
+    },
+    {
+      "id": "access_licenca_positive",
+      "split": "train",
+      "group": "access_licenca",
+      "pair": "access_licenca",
+      "arity": 2,
+      "phrase": "tem licença vigente de uso de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_licenca_contrast",
+      "split": "train",
+      "group": "access_licenca",
+      "pair": "access_licenca",
+      "arity": 2,
+      "phrase": "tem licença expirada de uso de",
+      "labels": []
+    },
+    {
+      "id": "access_liberacao_positive",
+      "split": "train",
+      "group": "access_liberacao",
+      "pair": "access_liberacao",
+      "arity": 2,
+      "phrase": "obteve liberação de entrada em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_liberacao_contrast",
+      "split": "train",
+      "group": "access_liberacao",
+      "pair": "access_liberacao",
+      "arity": 2,
+      "phrase": "espera liberação de entrada em",
+      "labels": []
+    },
+    {
+      "id": "access_validade_positive",
+      "split": "train",
+      "group": "access_validade",
+      "pair": "access_validade",
+      "arity": 2,
+      "phrase": "permanece autorizado a utilizar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_validade_contrast",
+      "split": "train",
+      "group": "access_validade",
+      "pair": "access_validade",
+      "arity": 2,
+      "phrase": "deixou de estar autorizado a utilizar",
+      "labels": []
+    },
+    {
+      "id": "access_retorno_positive",
+      "split": "train",
+      "group": "access_retorno",
+      "pair": "access_retorno",
+      "arity": 2,
+      "phrase": "restabeleceu a autorização de uso de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_retorno_contrast",
+      "split": "train",
+      "group": "access_retorno",
+      "pair": "access_retorno",
+      "arity": 2,
+      "phrase": "suspendeu a autorização de uso de",
+      "labels": []
+    },
+    {
+      "id": "access_credencial_positive",
+      "split": "train",
+      "group": "access_credencial",
+      "pair": "access_credencial",
+      "arity": 2,
+      "phrase": "possui credencial ativa para",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_credencial_contrast",
+      "split": "train",
+      "group": "access_credencial",
+      "pair": "access_credencial",
+      "arity": 2,
+      "phrase": "possui credencial bloqueada para",
+      "labels": []
+    },
+    {
+      "id": "access_order_positive",
+      "split": "train",
+      "group": "access_order",
+      "pair": "access_order",
+      "arity": 2,
+      "phrase": "bloqueou e depois liberou o acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_order_contrast",
+      "split": "train",
+      "group": "access_order",
+      "pair": "access_order",
+      "arity": 2,
+      "phrase": "liberou e depois bloqueou o acesso a",
+      "labels": []
+    },
+    {
+      "id": "access_order2_positive",
+      "split": "train",
+      "group": "access_order2",
+      "pair": "access_order2",
+      "arity": 2,
+      "phrase": "suspendeu e depois restabeleceu o acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_order2_contrast",
+      "split": "train",
+      "group": "access_order2",
+      "pair": "access_order2",
+      "arity": 2,
+      "phrase": "restabeleceu e depois suspendeu o acesso a",
+      "labels": []
+    },
+    {
+      "id": "reserve_agenda_positive",
+      "split": "train",
+      "group": "reserve_agenda",
+      "pair": "reserve_agenda",
+      "arity": 2,
+      "phrase": "confirmou a marcação de horário em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_agenda_contrast",
+      "split": "train",
+      "group": "reserve_agenda",
+      "pair": "reserve_agenda",
+      "arity": 2,
+      "phrase": "invalidou a marcação de horário em",
+      "labels": []
+    },
+    {
+      "id": "reserve_vaga_positive",
+      "split": "train",
+      "group": "reserve_vaga",
+      "pair": "reserve_vaga",
+      "arity": 2,
+      "phrase": "tem vaga reservada para uso de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_vaga_contrast",
+      "split": "train",
+      "group": "reserve_vaga",
+      "pair": "reserve_vaga",
+      "arity": 2,
+      "phrase": "tem vaga liberada após cancelar uso de",
+      "labels": []
+    },
+    {
+      "id": "reserve_pendente_positive",
+      "split": "train",
+      "group": "reserve_pendente",
+      "pair": "reserve_pendente",
+      "arity": 2,
+      "phrase": "obteve confirmação de reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_pendente_contrast",
+      "split": "train",
+      "group": "reserve_pendente",
+      "pair": "reserve_pendente",
+      "arity": 2,
+      "phrase": "aguarda confirmação de reserva de",
+      "labels": []
+    },
+    {
+      "id": "reserve_retorno_positive",
+      "split": "train",
+      "group": "reserve_retorno",
+      "pair": "reserve_retorno",
+      "arity": 2,
+      "phrase": "restabeleceu a reserva para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_retorno_contrast",
+      "split": "train",
+      "group": "reserve_retorno",
+      "pair": "reserve_retorno",
+      "arity": 2,
+      "phrase": "suspendeu a reserva para",
+      "labels": []
+    },
+    {
+      "id": "reserve_horario_positive",
+      "split": "train",
+      "group": "reserve_horario",
+      "pair": "reserve_horario",
+      "arity": 2,
+      "phrase": "garantiu horário de utilização em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_horario_contrast",
+      "split": "train",
+      "group": "reserve_horario",
+      "pair": "reserve_horario",
+      "arity": 2,
+      "phrase": "perdeu horário de utilização em",
+      "labels": []
+    },
+    {
+      "id": "reserve_vigencia_positive",
+      "split": "train",
+      "group": "reserve_vigencia",
+      "pair": "reserve_vigencia",
+      "arity": 2,
+      "phrase": "mantém uma reserva válida de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_vigencia_contrast",
+      "split": "train",
+      "group": "reserve_vigencia",
+      "pair": "reserve_vigencia",
+      "arity": 2,
+      "phrase": "mantém uma reserva vencida de",
+      "labels": []
+    },
+    {
+      "id": "reserve_order_positive",
+      "split": "train",
+      "group": "reserve_order",
+      "pair": "reserve_order",
+      "arity": 2,
+      "phrase": "desmarcou e depois marcou o uso de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_order_contrast",
+      "split": "train",
+      "group": "reserve_order",
+      "pair": "reserve_order",
+      "arity": 2,
+      "phrase": "marcou e depois desmarcou o uso de",
+      "labels": []
+    },
+    {
+      "id": "reserve_order2_positive",
+      "split": "train",
+      "group": "reserve_order2",
+      "pair": "reserve_order2",
+      "arity": 2,
+      "phrase": "suspendeu e depois reativou a reserva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_order2_contrast",
+      "split": "train",
+      "group": "reserve_order2",
+      "pair": "reserve_order2",
+      "arity": 2,
+      "phrase": "reativou e depois suspendeu a reserva de",
+      "labels": []
+    },
+    {
+      "id": "ready_material_positive",
+      "split": "train",
+      "group": "ready_material",
+      "pair": "ready_material",
+      "arity": 1,
+      "phrase": "terminou de preparar o material",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_material_contrast",
+      "split": "train",
+      "group": "ready_material",
+      "pair": "ready_material",
+      "arity": 1,
+      "phrase": "começou a preparar o material",
+      "labels": []
+    },
+    {
+      "id": "ready_completo_positive",
+      "split": "train",
+      "group": "ready_completo",
+      "pair": "ready_completo",
+      "arity": 1,
+      "phrase": "está totalmente em condições de operar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_completo_contrast",
+      "split": "train",
+      "group": "ready_completo",
+      "pair": "ready_completo",
+      "arity": 1,
+      "phrase": "está parcialmente em condições de operar",
+      "labels": []
+    },
+    {
+      "id": "ready_reparo_positive",
+      "split": "train",
+      "group": "ready_reparo",
+      "pair": "ready_reparo",
+      "arity": 1,
+      "phrase": "está pronta após manutenção",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_reparo_contrast",
+      "split": "train",
+      "group": "ready_reparo",
+      "pair": "ready_reparo",
+      "arity": 1,
+      "phrase": "está aguardando manutenção para ficar pronta",
+      "labels": []
+    },
+    {
+      "id": "ready_disponivel_positive",
+      "split": "train",
+      "group": "ready_disponivel",
+      "pair": "ready_disponivel",
+      "arity": 1,
+      "phrase": "está disponível para começar agora",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_disponivel_contrast",
+      "split": "train",
+      "group": "ready_disponivel",
+      "pair": "ready_disponivel",
+      "arity": 1,
+      "phrase": "está indisponível para começar agora",
+      "labels": []
+    },
+    {
+      "id": "ready_estado_positive",
+      "split": "train",
+      "group": "ready_estado",
+      "pair": "ready_estado",
+      "arity": 1,
+      "phrase": "atingiu estado de prontidão",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_estado_contrast",
+      "split": "train",
+      "group": "ready_estado",
+      "pair": "ready_estado",
+      "arity": 1,
+      "phrase": "perdeu estado de prontidão",
+      "labels": []
+    },
+    {
+      "id": "ready_etapas_positive",
+      "split": "train",
+      "group": "ready_etapas",
+      "pair": "ready_etapas",
+      "arity": 1,
+      "phrase": "completou todas as etapas de preparação",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_etapas_contrast",
+      "split": "train",
+      "group": "ready_etapas",
+      "pair": "ready_etapas",
+      "arity": 1,
+      "phrase": "completou algumas etapas de preparação",
+      "labels": []
+    },
+    {
+      "id": "ready_order_positive",
+      "split": "train",
+      "group": "ready_order",
+      "pair": "ready_order",
+      "arity": 1,
+      "phrase": "interrompeu e depois concluiu a preparação",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_order_contrast",
+      "split": "train",
+      "group": "ready_order",
+      "pair": "ready_order",
+      "arity": 1,
+      "phrase": "concluiu e depois interrompeu a preparação",
+      "labels": []
+    },
+    {
+      "id": "ready_order2_positive",
+      "split": "train",
+      "group": "ready_order2",
+      "pair": "ready_order2",
+      "arity": 1,
+      "phrase": "perdeu e depois recuperou a prontidão",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_order2_contrast",
+      "split": "train",
+      "group": "ready_order2",
+      "pair": "ready_order2",
+      "arity": 1,
+      "phrase": "recuperou e depois perdeu a prontidão",
+      "labels": []
+    },
+    {
+      "id": "trained_cert_positive",
+      "split": "train",
+      "group": "trained_cert",
+      "pair": "trained_cert",
+      "arity": 1,
+      "phrase": "recebeu certificado de formação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_cert_contrast",
+      "split": "train",
+      "group": "trained_cert",
+      "pair": "trained_cert",
+      "arity": 1,
+      "phrase": "aguarda certificado de formação",
+      "labels": []
+    },
+    {
+      "id": "trained_final_positive",
+      "split": "train",
+      "group": "trained_final",
+      "pair": "trained_final",
+      "arity": 1,
+      "phrase": "encerrou com êxito a capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_final_contrast",
+      "split": "train",
+      "group": "trained_final",
+      "pair": "trained_final",
+      "arity": 1,
+      "phrase": "abandonou antes do fim a capacitação",
+      "labels": []
+    },
+    {
+      "id": "trained_cred_positive",
+      "split": "train",
+      "group": "trained_cred",
+      "pair": "trained_cred",
+      "arity": 1,
+      "phrase": "possui qualificação técnica concluída",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_cred_contrast",
+      "split": "train",
+      "group": "trained_cred",
+      "pair": "trained_cred",
+      "arity": 1,
+      "phrase": "possui qualificação técnica em andamento",
+      "labels": []
+    },
+    {
+      "id": "trained_instrucao_positive",
+      "split": "train",
+      "group": "trained_instrucao",
+      "pair": "trained_instrucao",
+      "arity": 1,
+      "phrase": "terminou de receber instrução",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_instrucao_contrast",
+      "split": "train",
+      "group": "trained_instrucao",
+      "pair": "trained_instrucao",
+      "arity": 1,
+      "phrase": "começou a receber instrução",
+      "labels": []
+    },
+    {
+      "id": "trained_completo_positive",
+      "split": "train",
+      "group": "trained_completo",
+      "pair": "trained_completo",
+      "arity": 1,
+      "phrase": "concluiu todas as aulas do treinamento",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_completo_contrast",
+      "split": "train",
+      "group": "trained_completo",
+      "pair": "trained_completo",
+      "arity": 1,
+      "phrase": "concluiu parte das aulas do treinamento",
+      "labels": []
+    },
+    {
+      "id": "trained_aprovacao_positive",
+      "split": "train",
+      "group": "trained_aprovacao",
+      "pair": "trained_aprovacao",
+      "arity": 1,
+      "phrase": "foi aprovado na capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_aprovacao_contrast",
+      "split": "train",
+      "group": "trained_aprovacao",
+      "pair": "trained_aprovacao",
+      "arity": 1,
+      "phrase": "foi reprovado na capacitação",
+      "labels": []
+    },
+    {
+      "id": "trained_order_positive",
+      "split": "train",
+      "group": "trained_order",
+      "pair": "trained_order",
+      "arity": 1,
+      "phrase": "invalidou e depois revalidou a formação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_order_contrast",
+      "split": "train",
+      "group": "trained_order",
+      "pair": "trained_order",
+      "arity": 1,
+      "phrase": "revalidou e depois invalidou a formação",
+      "labels": []
+    },
+    {
+      "id": "trained_order2_positive",
+      "split": "train",
+      "group": "trained_order2",
+      "pair": "trained_order2",
+      "arity": 1,
+      "phrase": "anulou e depois confirmou a qualificação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_order2_contrast",
+      "split": "train",
+      "group": "trained_order2",
+      "pair": "trained_order2",
+      "arity": 1,
+      "phrase": "confirmou e depois anulou a qualificação",
+      "labels": []
+    },
+    {
+      "id": "train_extra_0",
+      "split": "train",
+      "group": "train_extra_0",
+      "pair": null,
+      "arity": 2,
+      "phrase": "tem direito e horário de utilização de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "train_extra_1",
+      "split": "train",
+      "group": "train_extra_1",
+      "pair": null,
+      "arity": 2,
+      "phrase": "possui liberação para uso reservado de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "train_extra_2",
+      "split": "train",
+      "group": "train_extra_2",
+      "pair": null,
+      "arity": 1,
+      "phrase": "está plenamente apta à função",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "train_extra_3",
+      "split": "train",
+      "group": "train_extra_3",
+      "pair": null,
+      "arity": 1,
+      "phrase": "tem habilitação operacional",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "train_extra_4",
+      "split": "train",
+      "group": "train_extra_4",
+      "pair": null,
+      "arity": 2,
+      "phrase": "folheou o manual de",
+      "labels": []
+    },
+    {
+      "id": "train_extra_5",
+      "split": "train",
+      "group": "train_extra_5",
+      "pair": null,
+      "arity": 1,
+      "phrase": "está admirando a paisagem",
+      "labels": []
+    },
+    {
+      "id": "access_renovacao_positive",
+      "split": "validation",
+      "group": "access_renovacao",
+      "pair": "access_renovacao",
+      "arity": 2,
+      "phrase": "renovou a permissão de entrada em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_renovacao_contrast",
+      "split": "validation",
+      "group": "access_renovacao",
+      "pair": "access_renovacao",
+      "arity": 2,
+      "phrase": "encerrou a permissão de entrada em",
+      "labels": []
+    },
+    {
+      "id": "access_concessao_positive",
+      "split": "validation",
+      "group": "access_concessao",
+      "pair": "access_concessao",
+      "arity": 2,
+      "phrase": "conseguiu concessão para acessar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_concessao_contrast",
+      "split": "validation",
+      "group": "access_concessao",
+      "pair": "access_concessao",
+      "arity": 2,
+      "phrase": "perdeu concessão para acessar",
+      "labels": []
+    },
+    {
+      "id": "access_pedido_positive",
+      "split": "validation",
+      "group": "access_pedido",
+      "pair": "access_pedido",
+      "arity": 2,
+      "phrase": "teve aprovada a permissão de uso de",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_pedido_contrast",
+      "split": "validation",
+      "group": "access_pedido",
+      "pair": "access_pedido",
+      "arity": 2,
+      "phrase": "teve negada a permissão de uso de",
+      "labels": []
+    },
+    {
+      "id": "access_status_positive",
+      "split": "validation",
+      "group": "access_status",
+      "pair": "access_status",
+      "arity": 2,
+      "phrase": "tem credencial liberada de acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_status_contrast",
+      "split": "validation",
+      "group": "access_status",
+      "pair": "access_status",
+      "arity": 2,
+      "phrase": "tem credencial vencida de acesso a",
+      "labels": []
+    },
+    {
+      "id": "access_order_val_positive",
+      "split": "validation",
+      "group": "access_order_val",
+      "pair": "access_order_val",
+      "arity": 2,
+      "phrase": "revogou depois concedeu a autorização de acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_order_val_contrast",
+      "split": "validation",
+      "group": "access_order_val",
+      "pair": "access_order_val",
+      "arity": 2,
+      "phrase": "concedeu depois revogou a autorização de acesso a",
+      "labels": []
+    },
+    {
+      "id": "reserve_atual_positive",
+      "split": "validation",
+      "group": "reserve_atual",
+      "pair": "reserve_atual",
+      "arity": 2,
+      "phrase": "possui agendamento vigente para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_atual_contrast",
+      "split": "validation",
+      "group": "reserve_atual",
+      "pair": "reserve_atual",
+      "arity": 2,
+      "phrase": "possui agendamento cancelado para",
+      "labels": []
+    },
+    {
+      "id": "reserve_confirm_positive",
+      "split": "validation",
+      "group": "reserve_confirm",
+      "pair": "reserve_confirm",
+      "arity": 2,
+      "phrase": "recebeu confirmação de horário para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_confirm_contrast",
+      "split": "validation",
+      "group": "reserve_confirm",
+      "pair": "reserve_confirm",
+      "arity": 2,
+      "phrase": "aguarda confirmação de horário para",
+      "labels": []
+    },
+    {
+      "id": "reserve_disponivel_positive",
+      "split": "validation",
+      "group": "reserve_disponivel",
+      "pair": "reserve_disponivel",
+      "arity": 2,
+      "phrase": "conservou a vaga reservada em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_disponivel_contrast",
+      "split": "validation",
+      "group": "reserve_disponivel",
+      "pair": "reserve_disponivel",
+      "arity": 2,
+      "phrase": "devolveu a vaga reservada em",
+      "labels": []
+    },
+    {
+      "id": "reserve_valid_positive",
+      "split": "validation",
+      "group": "reserve_valid",
+      "pair": "reserve_valid",
+      "arity": 2,
+      "phrase": "efetivou o agendamento de uso de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_valid_contrast",
+      "split": "validation",
+      "group": "reserve_valid",
+      "pair": "reserve_valid",
+      "arity": 2,
+      "phrase": "desfez o agendamento de uso de",
+      "labels": []
+    },
+    {
+      "id": "reserve_order_val_positive",
+      "split": "validation",
+      "group": "reserve_order_val",
+      "pair": "reserve_order_val",
+      "arity": 2,
+      "phrase": "cancelou depois renovou o agendamento de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_order_val_contrast",
+      "split": "validation",
+      "group": "reserve_order_val",
+      "pair": "reserve_order_val",
+      "arity": 2,
+      "phrase": "renovou depois cancelou o agendamento de",
+      "labels": []
+    },
+    {
+      "id": "ready_verificacao_positive",
+      "split": "validation",
+      "group": "ready_verificacao",
+      "pair": "ready_verificacao",
+      "arity": 1,
+      "phrase": "já finalizou a preparação",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_verificacao_contrast",
+      "split": "validation",
+      "group": "ready_verificacao",
+      "pair": "ready_verificacao",
+      "arity": 1,
+      "phrase": "ainda finaliza a preparação",
+      "labels": []
+    },
+    {
+      "id": "ready_operacional_positive",
+      "split": "validation",
+      "group": "ready_operacional",
+      "pair": "ready_operacional",
+      "arity": 1,
+      "phrase": "encontra-se em pleno funcionamento",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_operacional_contrast",
+      "split": "validation",
+      "group": "ready_operacional",
+      "pair": "ready_operacional",
+      "arity": 1,
+      "phrase": "encontra-se fora de funcionamento",
+      "labels": []
+    },
+    {
+      "id": "ready_pronto_positive",
+      "split": "validation",
+      "group": "ready_pronto",
+      "pair": "ready_pronto",
+      "arity": 1,
+      "phrase": "recuperou condições imediatas para iniciar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pronto_contrast",
+      "split": "validation",
+      "group": "ready_pronto",
+      "pair": "ready_pronto",
+      "arity": 1,
+      "phrase": "perdeu condições imediatas para iniciar",
+      "labels": []
+    },
+    {
+      "id": "ready_recuperacao_positive",
+      "split": "validation",
+      "group": "ready_recuperacao",
+      "pair": "ready_recuperacao",
+      "arity": 1,
+      "phrase": "está liberada após o preparo",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_recuperacao_contrast",
+      "split": "validation",
+      "group": "ready_recuperacao",
+      "pair": "ready_recuperacao",
+      "arity": 1,
+      "phrase": "está bloqueada durante o preparo",
+      "labels": []
+    },
+    {
+      "id": "ready_order_val_positive",
+      "split": "validation",
+      "group": "ready_order_val",
+      "pair": "ready_order_val",
+      "arity": 1,
+      "phrase": "suspendeu depois recuperou a prontidão",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_order_val_contrast",
+      "split": "validation",
+      "group": "ready_order_val",
+      "pair": "ready_order_val",
+      "arity": 1,
+      "phrase": "recuperou depois suspendeu a prontidão",
+      "labels": []
+    },
+    {
+      "id": "trained_etapa_positive",
+      "split": "validation",
+      "group": "trained_etapa",
+      "pair": "trained_etapa",
+      "arity": 1,
+      "phrase": "encerrou a formação profissional",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_etapa_contrast",
+      "split": "validation",
+      "group": "trained_etapa",
+      "pair": "trained_etapa",
+      "arity": 1,
+      "phrase": "iniciou a formação profissional",
+      "labels": []
+    },
+    {
+      "id": "trained_certval_positive",
+      "split": "validation",
+      "group": "trained_certval",
+      "pair": "trained_certval",
+      "arity": 1,
+      "phrase": "obteve certificado de capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_certval_contrast",
+      "split": "validation",
+      "group": "trained_certval",
+      "pair": "trained_certval",
+      "arity": 1,
+      "phrase": "solicitou certificado de capacitação",
+      "labels": []
+    },
+    {
+      "id": "trained_finalval_positive",
+      "split": "validation",
+      "group": "trained_finalval",
+      "pair": "trained_finalval",
+      "arity": 1,
+      "phrase": "concluiu a instrução prevista",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_finalval_contrast",
+      "split": "validation",
+      "group": "trained_finalval",
+      "pair": "trained_finalval",
+      "arity": 1,
+      "phrase": "faltou à instrução prevista",
+      "labels": []
+    },
+    {
+      "id": "trained_result_positive",
+      "split": "validation",
+      "group": "trained_result",
+      "pair": "trained_result",
+      "arity": 1,
+      "phrase": "foi habilitado pelo curso concluído",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_result_contrast",
+      "split": "validation",
+      "group": "trained_result",
+      "pair": "trained_result",
+      "arity": 1,
+      "phrase": "foi excluído do curso inconcluso",
+      "labels": []
+    },
+    {
+      "id": "trained_order_val_positive",
+      "split": "validation",
+      "group": "trained_order_val",
+      "pair": "trained_order_val",
+      "arity": 1,
+      "phrase": "invalidou depois confirmou a certificação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_order_val_contrast",
+      "split": "validation",
+      "group": "trained_order_val",
+      "pair": "trained_order_val",
+      "arity": 1,
+      "phrase": "confirmou depois invalidou a certificação",
+      "labels": []
+    },
+    {
+      "id": "validation_extra_0",
+      "split": "validation",
+      "group": "validation_extra_0",
+      "pair": null,
+      "arity": 2,
+      "phrase": "está autorizada para uso com marcação de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "validation_extra_1",
+      "split": "validation",
+      "group": "validation_extra_1",
+      "pair": null,
+      "arity": 2,
+      "phrase": "tem permissão com utilização acertada de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "validation_extra_2",
+      "split": "validation",
+      "group": "validation_extra_2",
+      "pair": null,
+      "arity": 1,
+      "phrase": "está apta a exercer a atividade",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "validation_extra_3",
+      "split": "validation",
+      "group": "validation_extra_3",
+      "pair": null,
+      "arity": 1,
+      "phrase": "possui condições técnicas para atuar",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "validation_extra_4",
+      "split": "validation",
+      "group": "validation_extra_4",
+      "pair": null,
+      "arity": 2,
+      "phrase": "quebrou a moldura de",
+      "labels": []
+    },
+    {
+      "id": "validation_extra_5",
+      "split": "validation",
+      "group": "validation_extra_5",
+      "pair": null,
+      "arity": 1,
+      "phrase": "está contando uma história",
+      "labels": []
+    },
+    {
+      "id": "access_autorizacao_positive",
+      "split": "test",
+      "group": "access_autorizacao",
+      "pair": "access_autorizacao",
+      "arity": 2,
+      "phrase": "tem autorização de acesso confirmada para",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_autorizacao_contrast",
+      "split": "test",
+      "group": "access_autorizacao",
+      "pair": "access_autorizacao",
+      "arity": 2,
+      "phrase": "tem autorização de acesso revogada para",
+      "labels": []
+    },
+    {
+      "id": "access_cartao_positive",
+      "split": "test",
+      "group": "access_cartao",
+      "pair": "access_cartao",
+      "arity": 2,
+      "phrase": "possui cartão de entrada válido para",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_cartao_contrast",
+      "split": "test",
+      "group": "access_cartao",
+      "pair": "access_cartao",
+      "arity": 2,
+      "phrase": "possui cartão de entrada inválido para",
+      "labels": []
+    },
+    {
+      "id": "access_prazo_positive",
+      "split": "test",
+      "group": "access_prazo",
+      "pair": "access_prazo",
+      "arity": 2,
+      "phrase": "recebeu autorização definitiva para usar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_prazo_contrast",
+      "split": "test",
+      "group": "access_prazo",
+      "pair": "access_prazo",
+      "arity": 2,
+      "phrase": "recebeu autorização provisoriamente suspensa para usar",
+      "labels": []
+    },
+    {
+      "id": "access_situa_positive",
+      "split": "test",
+      "group": "access_situa",
+      "pair": "access_situa",
+      "arity": 2,
+      "phrase": "teve a permissão de entrada restituída em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_situa_contrast",
+      "split": "test",
+      "group": "access_situa",
+      "pair": "access_situa",
+      "arity": 2,
+      "phrase": "teve a permissão de entrada retirada em",
+      "labels": []
+    },
+    {
+      "id": "access_registro_positive",
+      "split": "test",
+      "group": "access_registro",
+      "pair": "access_registro",
+      "arity": 2,
+      "phrase": "está com registro de acesso ativo em",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_registro_contrast",
+      "split": "test",
+      "group": "access_registro",
+      "pair": "access_registro",
+      "arity": 2,
+      "phrase": "está com registro de acesso inativo em",
+      "labels": []
+    },
+    {
+      "id": "access_aprov_positive",
+      "split": "test",
+      "group": "access_aprov",
+      "pair": "access_aprov",
+      "arity": 2,
+      "phrase": "conseguiu aprovação para utilizar",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_aprov_contrast",
+      "split": "test",
+      "group": "access_aprov",
+      "pair": "access_aprov",
+      "arity": 2,
+      "phrase": "teve recusada aprovação para utilizar",
+      "labels": []
+    },
+    {
+      "id": "access_order_test_positive",
+      "split": "test",
+      "group": "access_order_test",
+      "pair": "access_order_test",
+      "arity": 2,
+      "phrase": "anulou em seguida revalidou a credencial de acesso a",
+      "labels": [
+        "access"
+      ]
+    },
+    {
+      "id": "access_order_test_contrast",
+      "split": "test",
+      "group": "access_order_test",
+      "pair": "access_order_test",
+      "arity": 2,
+      "phrase": "revalidou em seguida anulou a credencial de acesso a",
+      "labels": []
+    },
+    {
+      "id": "reserve_confirma_positive",
+      "split": "test",
+      "group": "reserve_confirma",
+      "pair": "reserve_confirma",
+      "arity": 2,
+      "phrase": "ficou com horário de uso confirmado em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_confirma_contrast",
+      "split": "test",
+      "group": "reserve_confirma",
+      "pair": "reserve_confirma",
+      "arity": 2,
+      "phrase": "ficou com horário de uso desfeito em",
+      "labels": []
+    },
+    {
+      "id": "reserve_vaga2_positive",
+      "split": "test",
+      "group": "reserve_vaga2",
+      "pair": "reserve_vaga2",
+      "arity": 2,
+      "phrase": "continua com reserva vigente de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_vaga2_contrast",
+      "split": "test",
+      "group": "reserve_vaga2",
+      "pair": "reserve_vaga2",
+      "arity": 2,
+      "phrase": "continua com reserva revogada de",
+      "labels": []
+    },
+    {
+      "id": "reserve_entrada_positive",
+      "split": "test",
+      "group": "reserve_entrada",
+      "pair": "reserve_entrada",
+      "arity": 2,
+      "phrase": "obteve a marcação definitiva de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_entrada_contrast",
+      "split": "test",
+      "group": "reserve_entrada",
+      "pair": "reserve_entrada",
+      "arity": 2,
+      "phrase": "espera a marcação definitiva de",
+      "labels": []
+    },
+    {
+      "id": "reserve_status2_positive",
+      "split": "test",
+      "group": "reserve_status2",
+      "pair": "reserve_status2",
+      "arity": 2,
+      "phrase": "está com reserva efetivada para",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_status2_contrast",
+      "split": "test",
+      "group": "reserve_status2",
+      "pair": "reserve_status2",
+      "arity": 2,
+      "phrase": "está com reserva expirada para",
+      "labels": []
+    },
+    {
+      "id": "reserve_sinal_positive",
+      "split": "test",
+      "group": "reserve_sinal",
+      "pair": "reserve_sinal",
+      "arity": 2,
+      "phrase": "garantiu a disponibilidade reservada de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_sinal_contrast",
+      "split": "test",
+      "group": "reserve_sinal",
+      "pair": "reserve_sinal",
+      "arity": 2,
+      "phrase": "renunciou à disponibilidade reservada de",
+      "labels": []
+    },
+    {
+      "id": "reserve_data_positive",
+      "split": "test",
+      "group": "reserve_data",
+      "pair": "reserve_data",
+      "arity": 2,
+      "phrase": "possui horário previamente marcado em",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_data_contrast",
+      "split": "test",
+      "group": "reserve_data",
+      "pair": "reserve_data",
+      "arity": 2,
+      "phrase": "possui horário anteriormente desmarcado em",
+      "labels": []
+    },
+    {
+      "id": "reserve_order_test_positive",
+      "split": "test",
+      "group": "reserve_order_test",
+      "pair": "reserve_order_test",
+      "arity": 2,
+      "phrase": "desfez em seguida confirmou a marcação de",
+      "labels": [
+        "reserve"
+      ]
+    },
+    {
+      "id": "reserve_order_test_contrast",
+      "split": "test",
+      "group": "reserve_order_test",
+      "pair": "reserve_order_test",
+      "arity": 2,
+      "phrase": "confirmou em seguida desfez a marcação de",
+      "labels": []
+    },
+    {
+      "id": "ready_progress_positive",
+      "split": "test",
+      "group": "ready_progress",
+      "pair": "ready_progress",
+      "arity": 1,
+      "phrase": "completou a preparação requerida",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_progress_contrast",
+      "split": "test",
+      "group": "ready_progress",
+      "pair": "ready_progress",
+      "arity": 1,
+      "phrase": "segue em preparação requerida",
+      "labels": []
+    },
+    {
+      "id": "ready_funciona_positive",
+      "split": "test",
+      "group": "ready_funciona",
+      "pair": "ready_funciona",
+      "arity": 1,
+      "phrase": "está em estado operacional pleno",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_funciona_contrast",
+      "split": "test",
+      "group": "ready_funciona",
+      "pair": "ready_funciona",
+      "arity": 1,
+      "phrase": "está em estado operacional comprometido",
+      "labels": []
+    },
+    {
+      "id": "ready_inicio_positive",
+      "split": "test",
+      "group": "ready_inicio",
+      "pair": "ready_inicio",
+      "arity": 1,
+      "phrase": "já tem condições para começar",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_inicio_contrast",
+      "split": "test",
+      "group": "ready_inicio",
+      "pair": "ready_inicio",
+      "arity": 1,
+      "phrase": "ainda busca condições para começar",
+      "labels": []
+    },
+    {
+      "id": "ready_habil_positive",
+      "split": "test",
+      "group": "ready_habil",
+      "pair": "ready_habil",
+      "arity": 1,
+      "phrase": "finalizou o preparo necessário",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_habil_contrast",
+      "split": "test",
+      "group": "ready_habil",
+      "pair": "ready_habil",
+      "arity": 1,
+      "phrase": "deixou incompleto o preparo necessário",
+      "labels": []
+    },
+    {
+      "id": "ready_pront_positive",
+      "split": "test",
+      "group": "ready_pront",
+      "pair": "ready_pront",
+      "arity": 1,
+      "phrase": "alcançou condições de prontidão",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_pront_contrast",
+      "split": "test",
+      "group": "ready_pront",
+      "pair": "ready_pront",
+      "arity": 1,
+      "phrase": "deixou de ter condições de prontidão",
+      "labels": []
+    },
+    {
+      "id": "ready_dispon_positive",
+      "split": "test",
+      "group": "ready_dispon",
+      "pair": "ready_dispon",
+      "arity": 1,
+      "phrase": "está livre para iniciar de imediato",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_dispon_contrast",
+      "split": "test",
+      "group": "ready_dispon",
+      "pair": "ready_dispon",
+      "arity": 1,
+      "phrase": "está impedida de iniciar de imediato",
+      "labels": []
+    },
+    {
+      "id": "ready_order_test_positive",
+      "split": "test",
+      "group": "ready_order_test",
+      "pair": "ready_order_test",
+      "arity": 1,
+      "phrase": "interrompeu em seguida restabeleceu a condição de prontidão",
+      "labels": [
+        "ready"
+      ]
+    },
+    {
+      "id": "ready_order_test_contrast",
+      "split": "test",
+      "group": "ready_order_test",
+      "pair": "ready_order_test",
+      "arity": 1,
+      "phrase": "restabeleceu em seguida interrompeu a condição de prontidão",
+      "labels": []
+    },
+    {
+      "id": "trained_comprov_positive",
+      "split": "test",
+      "group": "trained_comprov",
+      "pair": "trained_comprov",
+      "arity": 1,
+      "phrase": "obteve comprovação de curso concluído",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_comprov_contrast",
+      "split": "test",
+      "group": "trained_comprov",
+      "pair": "trained_comprov",
+      "arity": 1,
+      "phrase": "aguarda comprovação de curso concluído",
+      "labels": []
+    },
+    {
+      "id": "trained_situacao_positive",
+      "split": "test",
+      "group": "trained_situacao",
+      "pair": "trained_situacao",
+      "arity": 1,
+      "phrase": "encerrou integralmente o período de instrução",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_situacao_contrast",
+      "split": "test",
+      "group": "trained_situacao",
+      "pair": "trained_situacao",
+      "arity": 1,
+      "phrase": "interrompeu o período de instrução",
+      "labels": []
+    },
+    {
+      "id": "trained_capac_positive",
+      "split": "test",
+      "group": "trained_capac",
+      "pair": "trained_capac",
+      "arity": 1,
+      "phrase": "finalizou o ciclo de capacitação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_capac_contrast",
+      "split": "test",
+      "group": "trained_capac",
+      "pair": "trained_capac",
+      "arity": 1,
+      "phrase": "deixou incompleto o ciclo de capacitação",
+      "labels": []
+    },
+    {
+      "id": "trained_compet_positive",
+      "split": "test",
+      "group": "trained_compet",
+      "pair": "trained_compet",
+      "arity": 1,
+      "phrase": "possui formação profissional finalizada",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_compet_contrast",
+      "split": "test",
+      "group": "trained_compet",
+      "pair": "trained_compet",
+      "arity": 1,
+      "phrase": "possui formação profissional interrompida",
+      "labels": []
+    },
+    {
+      "id": "trained_aulas_positive",
+      "split": "test",
+      "group": "trained_aulas",
+      "pair": "trained_aulas",
+      "arity": 1,
+      "phrase": "terminou todas as aulas de qualificação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_aulas_contrast",
+      "split": "test",
+      "group": "trained_aulas",
+      "pair": "trained_aulas",
+      "arity": 1,
+      "phrase": "assiste às primeiras aulas de qualificação",
+      "labels": []
+    },
+    {
+      "id": "trained_status_positive",
+      "split": "test",
+      "group": "trained_status",
+      "pair": "trained_status",
+      "arity": 1,
+      "phrase": "foi certificado após avaliação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_status_contrast",
+      "split": "test",
+      "group": "trained_status",
+      "pair": "trained_status",
+      "arity": 1,
+      "phrase": "foi eliminado antes da avaliação",
+      "labels": []
+    },
+    {
+      "id": "trained_order_test_positive",
+      "split": "test",
+      "group": "trained_order_test",
+      "pair": "trained_order_test",
+      "arity": 1,
+      "phrase": "invalidou em seguida revalidou a certificação de formação",
+      "labels": [
+        "trained"
+      ]
+    },
+    {
+      "id": "trained_order_test_contrast",
+      "split": "test",
+      "group": "trained_order_test",
+      "pair": "trained_order_test",
+      "arity": 1,
+      "phrase": "revalidou em seguida invalidou a certificação de formação",
+      "labels": []
+    },
+    {
+      "id": "test_extra_0",
+      "split": "test",
+      "group": "test_extra_0",
+      "pair": null,
+      "arity": 2,
+      "phrase": "dispõe de liberação com horário acertado de",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_extra_1",
+      "split": "test",
+      "group": "test_extra_1",
+      "pair": null,
+      "arity": 2,
+      "phrase": "possui uso autorizado com vaga marcada em",
+      "labels": [
+        "access",
+        "reserve"
+      ]
+    },
+    {
+      "id": "test_extra_2",
+      "split": "test",
+      "group": "test_extra_2",
+      "pair": null,
+      "arity": 1,
+      "phrase": "reúne habilitação para exercer a atividade",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "test_extra_3",
+      "split": "test",
+      "group": "test_extra_3",
+      "pair": null,
+      "arity": 1,
+      "phrase": "possui aptidão técnica e operacional",
+      "labels": [
+        "ready",
+        "trained"
+      ]
+    },
+    {
+      "id": "test_extra_4",
+      "split": "test",
+      "group": "test_extra_4",
+      "pair": null,
+      "arity": 2,
+      "phrase": "contornou a parte externa de",
+      "labels": []
+    },
+    {
+      "id": "test_extra_5",
+      "split": "test",
+      "group": "test_extra_5",
+      "pair": null,
+      "arity": 2,
+      "phrase": "inventariou as peças de",
+      "labels": []
+    },
+    {
+      "id": "test_extra_6",
+      "split": "test",
+      "group": "test_extra_6",
+      "pair": null,
+      "arity": 1,
+      "phrase": "escolheu a cor da parede",
+      "labels": []
+    },
+    {
+      "id": "test_extra_7",
+      "split": "test",
+      "group": "test_extra_7",
+      "pair": null,
+      "arity": 1,
+      "phrase": "está passeando no parque",
+      "labels": []
+    }
+  ]
+}

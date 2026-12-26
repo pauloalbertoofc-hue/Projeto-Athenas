@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.1.3 — primeiro proponente semântico neural próprio.** A Athenas mantém gramática controlada, composição, confirmação, inferência e verificação. Novo MLP de 7.408 parâmetros aprende sugestões de quatro relações a partir de frases sintéticas, com slots explícitos de sujeito, objeto e polaridade. Sugestões não verificadas não são consultas executáveis ou provas; não há compreensão geral, reconhecimento autônomo de entidades ou treinamento externo.
+**Versão 0.1.4 — robustez semântica experimental.** Mantém gramática controlada, composição, confirmação, inferência e verificação. Novo corpus contrastivo, representação de palavras sensível à ordem e política de recusa por faixa de scores, com seis treinamentos próprios. O modelo escolhido na validação não transferiu as metas de risco ao teste; permanece restrito a sugestões não verificadas, sem execução automática.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Política seletiva E-014](src/athenas_zero/robust_semantic.py) · [corpus contrastivo](data/semantic_pt_v2/README.md) · [checkpoint experimental](models/semantic_pt_v2/selective_relation_v2.json) · [relatório](experiments/results/robust_semantic_v2.json)
 - [Proponente semântico](src/athenas_zero/semantic.py) · [corpus E-013](data/semantic_pt_v1/README.md) · [checkpoint](models/semantic_pt_v1/relation_mlp_v1.json) · [relatório](experiments/results/semantic_v1.json)
 - [Composição e contexto explícito](src/athenas_zero/composition.py) · [Relatório E-012](experiments/results/composition_v1.json)
 - [Interpretador de português controlado](src/athenas_zero/portuguese.py) · [Relatório E-011](experiments/results/portuguese_v1.json)
@@ -46,7 +47,9 @@ A prévia de `ask` não executa inferência (código 4). Repita o comando com `-
 
 Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `--base examples/diamond/base.json` e `--confirm ID`. Cada cláusula é uma pergunta independente; repetições são deduplicadas somente na execução, preservando o mapa cláusula→consulta.
 
-**Experimento 0.1.3:** 461 testes aprovados. E-013 (54 frases de teste por famílias): alias exato 22/54, vizinho de Jaccard 33/54, MLP escolhido por validação 43/54 (79,63%). Sementes 17/29/43: 41/44/43 acertos. O modelo selecionado aceitou indevidamente 9/22 casos fora do domínio e preservou 6/8 ambiguidades completas. **Não está apto a decidir consultas sozinho.** A proposta neural não acessa a base e não emite IDs de confirmação; o experimento é investigação, não liberação de interpretação irrestrita.
+**Experimento 0.1.4:** 494 testes e 8/8 cenários CLI. Novo teste sintético de 64 frases: checkpoint v1 33/64 conjuntos corretos, 21/32 falsos aceites OOD, 22/32 suportados exatos; v2 escolhido pela validação 37/64, 13/32 falsos aceites, 18/32 suportados exatos. O risco entre aceitos foi 16/34 (47,06%), contra 1/19 (5,26%) na validação. **Falhou a transferência das metas de 10%.** Não trocar pelo modelo com melhor teste retrospectivamente; nenhum checkpoint é ativado automaticamente.
+
+**Experimento histórico 0.1.3:** 461 testes aprovados. E-013 (54 frases de teste por famílias): alias exato 22/54, vizinho de Jaccard 33/54, MLP escolhido por validação 43/54 (79,63%). Sementes 17/29/43: 41/44/43 acertos. O modelo selecionado aceitou indevidamente 9/22 casos fora do domínio e preservou 6/8 ambiguidades completas. **Não está apto a decidir consultas sozinho.** A proposta neural não acessa a base e não emite IDs de confirmação; o experimento é investigação, não liberação de interpretação irrestrita.
 
 **Aceitação histórica 0.1.2:** 432 testes aprovados; E-012: 90/90 conjuntos de planos exatos (36 únicos, 18 ambíguos, 36 recusados), 120/120 planos confirmados corretos, 270/270 posições de cláusula corretamente associadas às 216 consultas deduplicadas somadas ao longo dos planos, 17/17 cenários CLI. Não houve treino neural novo e os dados são sintéticos.
 
@@ -70,6 +73,7 @@ PYTHONPATH=src python experiments/evaluate_prototype.py
 PYTHONPATH=src python experiments/evaluate_portuguese.py
 PYTHONPATH=src python experiments/evaluate_composition.py
 PYTHONPATH=src python experiments/train_semantic.py
+PYTHONPATH=src python experiments/train_robust_semantic.py
 PYTHONPATH=src python experiments/infer_knowledge.py
 PYTHONPATH=src python experiments/train_xor.py
 PYTHONPATH=src python experiments/train_regression.py
@@ -95,6 +99,16 @@ python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkp
 O checkpoint sugere access(ana,room_a), apesar de a expressão não ser alias exato da relação no léxico. Essa sugestão tem escopo unverified_neural_suggestions_only. O modelo não lê uma base, não verifica evidência e não emite ID aceito por ask ou ask-many. Nenhuma passagem automática da saída neural à inferência foi implementada. O comando query estruturado permanece independente.
 
 O corpus reúne 184 frases de 36 grupos (98 treino, 32 validação, 54 teste). O vocabulário de 612 features binárias é ajustado no treino; a MLP usa 12 unidades tanh, quatro logits sigmoid, BCE e SGD próprios. O script treina três sementes do zero e escolhe época, limiar e semente por validação. Para regenerar checkpoint e relatório, use python experiments/train_semantic.py --write-report com PYTHONPATH=src. Consulte o manual para limites e falhas observadas.
+
+## Robustez de propostas (0.1.4)
+
+~~~bash
+python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkpoint models/semantic_pt_v2/selective_relation_v2.json --subject 'Ana Lúcia' --phrase 'tem acesso a' --object 'Sala Azul'
+~~~
+
+A versão v2 acrescenta bigramas de palavras e marcadores de primeira/última palavra ao vocabulário de indicadores. A comparação controlada usa os mesmos 168 exemplos de treino (98 de v1 e 70 novos), 46 de validação e 64 de teste novo, 3 sementes por modo. O checkpoint experimental publicado foi escolhido por validação (modo ordered, semente 43, 16.036 parâmetros, época 27, limiar 0,50 sem faixa intermediária). O mecanismo também permite recusar o conjunto inteiro se uma etiqueta elegível tiver score na faixa de incerteza. A faixa é comparada, mas não foi a política selecionada. As metas empíricas falharam no teste. Não é um modelo aprovado de produção.
+
+O comando propose permanece isolado de ask e query; saída JSON de sugestões não contém provas ou IDs de confirmação. Para reproduzir, execute experiments/train_robust_semantic.py; --write-report regenera somente os artefatos experimentais v2. O relatório guarda todas as sementes e grades de validação, resultados de teste e a falha explícita transfer_limits_passed=false.
 
 ## Primeiro modelo de linguagem probabilístico
 
@@ -198,4 +212,4 @@ Para reproduzir os resultados: `PYTHONPATH=src python experiments/evaluate_integ
 
 ## Próxima etapa
 
-Proposta para 0.1.4: reduzir falsos aceites da proposta aprendida mediante contrastes semânticos difíceis, política de recusa calibrada em validação independente e novos grupos de teste, antes de ampliar a interpretação de frases inteiras. Em paralelo, investigar atenção e crítica aprendida, sem tratar texto gerado como prova. O resultado de E-009 e os checkpoints anteriores são preservados; E-009 reproduz o modo de prova canônica histórico, enquanto o CLI desde 0.1.0 usa revisão geral por padrão.
+Proposta para 0.1.5: investigar um verificador semântico independente e representações de sequência para distinguir estado atual, mudança e reversão; separar validação de arquitetura e calibração de limiares em novos grupos, medir incerteza e transferência antes de ampliar o parsing de frases inteiras. Em paralelo, investigar atenção e crítica aprendida, sem tratar texto gerado como prova. O resultado de E-009 e os checkpoints anteriores são preservados; E-009 reproduz o modo de prova canônica histórico, enquanto o CLI desde 0.1.0 usa revisão geral por padrão.

@@ -1,4 +1,4 @@
-# Athenas Zero 0.1.3 — Manual de operação local
+# Athenas Zero 0.1.4 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -120,7 +120,7 @@ O certificado isolado ([certificate.json](../examples/diamond/certificate.json))
 
 ### Resposta
 
-O JSON é versionado por `schema: 1` e `version: "0.1.3"`. Contém:
+O JSON é versionado por `schema: 1` e `version: "0.1.4"`. Contém:
 
 - `status`: `verified` ou `abstained`. O primeiro indica conformidade lógica e estrutural dentro da base, não verdade externa.
 - `scope`: `supplied_knowledge_base_only`.
@@ -164,6 +164,7 @@ python experiments/evaluate_prototype.py
 python experiments/evaluate_portuguese.py
 python experiments/evaluate_composition.py
 python experiments/train_semantic.py
+python experiments/train_robust_semantic.py
 # Regenerar o relatório E-010
 python experiments/evaluate_prototype.py --write-report
 # Regenerar o relatório E-011
@@ -172,6 +173,8 @@ python experiments/evaluate_portuguese.py --write-report
 python experiments/evaluate_composition.py --write-report
 # Regenerar modelo e relatório E-013 (treina todas as sementes)
 python experiments/train_semantic.py --write-report
+# Regenerar exclusivamente checkpoint e relatório v2
+python experiments/train_robust_semantic.py --write-report
 ~~~
 
 [Relatório por caso](../experiments/results/prototype_v1.json). A suíte histórica E-009 preserva explicitamente o modo canônico, para reproduzir o resultado negativo de 0.0.9; o protótipo 0.1.0 usa validação geral por padrão.
@@ -284,7 +287,21 @@ Limites: frase de até 160 caracteres e 16 palavras; aliases de entidade até 51
 
 [Relatório E-013](../experiments/results/semantic_v1.json) · [corpus](../data/semantic_pt_v1/README.md) · [checkpoint](../models/semantic_pt_v1/relation_mlp_v1.json).
 
-## 10. Capacidade e fronteiras
+## 10. Proposta seletiva e contraste semântico (0.1.4)
+
+A CLI propose aceita o formato legado semantic_relation_mlp (schema 1, e schema 2 para features ordenadas), ou o envelope selective_semantic_relation (schema 1) contendo model e policy. Os checkpoints v1 continuam funcionando; nenhum modelo novo é escolhido automaticamente pelo sistema. Use explicitamente:
+
+~~~bash
+python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkpoint models/semantic_pt_v2/selective_relation_v2.json --subject "Ana Lúcia" --phrase "tem acesso a" --object "Sala Azul"
+~~~
+
+O envelope policy contém low, high e always_abstain. Para cada score elegível, abaixo de low exclui a etiqueta; a partir de high inclui; na faixa [low,high) recusa todas as sugestões. Quando low=high, a faixa é vazia e temos limiar simples. always_abstain true recusa tudo, inclusive score 1. Não existe resposta parcial em faixa de dúvida e a filtragem por aridade, tipo, alias e orçamento permanece. A ausência de features léxicas também força recusa; a saída inclui policy, feature_mode e reason (uncertain_score_band, below_policy_threshold, policy_always_abstain ou outras razões já existentes). Sem acesso à base; nenhum ID de confirmação.
+
+O modelo experimental fornecido usa low=high=0,50 (modo ordered, semente 43). Foi escolhido pela validação de 46 frases, com 18/24 suportados exatos, 1/22 falsos aceites OOD e risco 1/19. No teste de 64 frases, 18/32 suportados exatos, 13/32 falsos aceites OOD e risco 16/34. A meta empírica de 10% para cada risco não transferiu. A política alternativa de faixa, também selecionada pela validação dessa semente (0,5–0,6), obteve 9/32 falsos aceites e 11/29 risco no teste, igualmente acima das metas. Não a substituímos retrospectivamente.
+
+**Atenção:** apenas pesquisa. Os scores sigmoid continuam não calibrados como probabilidade de significado. A seleção de limiar foi empírica e não dá limite estatístico garantido. O checkpoint v2 registra a arquitetura/política, enquanto o relatório registra transfer_limits_passed=false. Não use sugestões sem revisão humana para decidir fatos ou intenção; o motor auditável anterior é separado. O script retorna sucesso de execução/reprodução, não certificação da hipótese de transferência. Artefatos: [corpus contrastivo](../data/semantic_pt_v2/README.md), [relatório E-014](../experiments/results/robust_semantic_v2.json), [checkpoint](../models/semantic_pt_v2/selective_relation_v2.json).
+
+## 11. Capacidade e fronteiras
 
 - Entrada estruturada e raciocínio finito, com prova/fonte e tratamento de conflitos.
 - Verificação de certificados de regras assinadas, substituições e dependências, inclusive derivações alternativas.

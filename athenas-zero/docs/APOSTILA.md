@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.3 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.4 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -10,7 +10,7 @@ O estudo da inteligência artificial não deve começar pela aparência de um ch
 
 Esta apostila é um curso progressivo de matemática, ciência da computação e engenharia de IA, escrito para quem pretende compreender e construir modelos próprios. O projeto Athenas Zero é seu laboratório. Nenhum modelo existente ou pré-treinado será incorporado ao sistema. Estudar arquiteturas conhecidas, entretanto, é uma exigência científica, não uma violação do princípio de independência.
 
-O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.3 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita. A etapa 0.1.2 acrescenta composição ordenada e contexto referencial declarado. A etapa 0.1.3 investiga uma primeira proposta semântica neural treinada do zero, com gabaritos multirrótulo e análise explícita de falhas fora do domínio.
+O método consiste em passar do conceito à definição, da definição à expressão matemática, da expressão ao algoritmo e do algoritmo à demonstração experimental. Não confunda o exemplo didático com um sistema completo. Os trechos dos capítulos gerais são exercícios ilustrativos, com resultados calculados ou previstos, salvo quando explicitamente vinculados a um experimento versionado e executado. Os laboratórios 0.0.1 a 0.1.4 apresentam a implementação efetiva do núcleo numérico, aprendizado neural próprio, memória simbólica, primeiros baselines probabilísticos e primeiro modelo neural de linguagem, primeiro Transformer treinados do zero e integração delimitada de memória, inferência, revisão e linguagem, incluindo resultados negativos e controles experimentais. A etapa 0.1.0 consolida o primeiro protótipo executável local, com verificação genérica de certificados e protocolo JSON. A etapa 0.1.1 investiga a interface semântica com português controlado e confirmação explícita. A etapa 0.1.2 acrescenta composição ordenada e contexto referencial declarado. A etapa 0.1.3 investiga uma primeira proposta semântica neural treinada do zero, com gabaritos multirrótulo e análise explícita de falhas fora do domínio. A etapa 0.1.4 testa contrastes semânticos e recusa seletiva, registrando a falha de transferência de limites empíricos.
 
 O curso tem nível progressivamente universitário: poderá exigir revisão dos fundamentos e, depois, demonstrações, cálculo, análise de erros e leitura de literatura técnica em inglês. Não é necessário terminar todos os capítulos antes de iniciar o código: devemos estudar e experimentar em paralelo, respeitando pré-requisitos.
 
@@ -43,6 +43,7 @@ O curso tem nível progressivamente universitário: poderá exigir revisão dos 
 - [Laboratório 0.1.1 — Interpretação de português controlado](#laboratório-011--interpretação-de-português-controlado)
 - [Laboratório 0.1.2 — Composição de consultas e contexto referencial](#laboratório-012--composição-de-consultas-e-contexto-referencial)
 - [Laboratório 0.1.3 — Proposta semântica neural multirrótulo](#laboratório-013--proposta-semântica-neural-multirrótulo)
+- [Laboratório 0.1.4 — Contrastes semânticos e risco seletivo](#laboratório-014--contrastes-semânticos-e-risco-seletivo)
 - [Capítulo 15 — Trilha avançada e formação profissional](#capítulo-15--trilha-avançada-e-formação-profissional)
 - [Apêndice — Gabarito, glossário e bibliografia](#apêndice--gabarito-glossário-e-bibliografia)
 
@@ -3786,6 +3787,206 @@ O script usa somente treino e validação no ajuste do modelo e compara o hash d
 10. **Projeto científico.** Proponha um experimento para revogação e cancelamento. **Resposta orientativa:** elaborar novos pares contrastivos positivos/negativos com léxico semelhante e grupos disjuntos; congelar treino/validação/teste; comparar features sem ordem, features de n-gramas de palavras e modelo de sequência, mantendo orçamento; medir falsos aceites e cobertura por família e semente. Não selecionar pelo resultado final.
 
 **Ponte para 0.1.4:** embora a exatidão de paráfrases tenha aumentado, os falsos aceites e as ambiguidades omitidas impedem execução autônoma. A próxima pesquisa proposta é robustez semântica, exemplos contrastivos, representação sensível à ordem e política de recusa medida em grupos inéditos. E-013 passa a ser um conjunto já observado e não será descrito como teste novo. A autonomia futura da Athenas exige demonstração empírica, e não apenas um score alto ou um texto convincente.
+
+---
+
+## Laboratório 0.1.4 — Contrastes semânticos e risco seletivo
+
+**Objetivos de formação:** estudar perda de informação na representação, construir pares contrastivos, distinguir um limiar de uma medida calibrada de confiança, formular decisão seletiva sob restrições de risco, comparar ablações e interpretar resultados negativos de transferência. Consulte [semantic.py](../src/athenas_zero/semantic.py), [robust_semantic.py](../src/athenas_zero/robust_semantic.py), [corpus v2](../data/semantic_pt_v2/README.md) e [E-014](../experiments/results/robust_semantic_v2.json).
+
+### 1. A incapacidade de distinguir aquilo que parece semelhante
+
+O E-013 ensinou nossa rede a propor quatro relações, mas revelou um problema: reconhecer vocabulário associativo é mais fácil do que interpretar a mudança de estado que uma frase descreve. A expressão “revogou a autorização de acesso” inclui quase todas as palavras que costumam sustentar o rótulo access; contudo, em nosso contrato, a revogação não satisfaz a relação de acesso atual. O modelo pode acertar o tema e errar o significado.
+
+É indispensável examinar o problema com pares contrastivos. Um par reúne exemplos lexicalmente próximos, mas com gabaritos diferentes. Por exemplo: “tem autorização de acesso confirmada para” e “tem autorização de acesso revogada para”. A palavra alterada não constitui ruído: modifica a condição expressa. No experimento, a primeira recebe access; a segunda recebe conjunto vazio. Isso não significa que a segunda constitua automaticamente prova de ¬access. O rótulo vazio indica que a frase não satisfaz os predicados-alvo na tarefa de proposta, não uma conclusão lógica sobre o mundo.
+
+Os contrastes incluem cancelamento de reserva, suspensão de acesso, preparo incompleto, invalidação ou interrupção de formação, além de mudanças de ordem temporal. O conhecimento dos fatos, a escolha de intenção e a interpretação de uma mudança de estado são problemas diferentes. Nosso novo corpus concentra o estudo na segunda e terceira questões, sem ensinar o sistema a decidir autorizações.
+
+### 2. A matemática da perda de informação
+
+Sejam dois textos a e b, e φ a função que transforma texto em features. Um classificador determinístico f opera sobre φ(a), não sobre o texto original. Temos a implicação:
+
+\[
+\phi(a)=\phi(b)\implies f(\phi(a))=f(\phi(b)).
+\]
+
+Se os conjuntos corretos Y(a) e Y(b) são distintos, é impossível que o mesmo conjunto previsto coincida com ambos. Essa afirmação independe da profundidade da rede, do número de épocas ou da taxa de aprendizado. O erro é consequência da representação, não apenas da otimização.
+
+Considere “anulou em seguida revalidou a credencial de acesso a” e “revalidou em seguida anulou a credencial de acesso a”. No primeiro, a última mudança restabelece a validade; no segundo, encerra-a. Os indicadores binários de palavras e trigramas internos de cada palavra são iguais, mas os rótulos de referência são diferentes. No conjunto de teste construímos quatro pares dessa espécie, um para cada relação. Na validação também há quatro. O modelo sem ordem não pode acertar perfeitamente ambos os membros de um par, ainda que escolha a resposta por uma política de recusa mais cuidadosa.
+
+Essa propriedade nos informa o limite do método, antes de rodar qualquer treinamento. O próximo problema consiste em construir uma representação que não elimine a informação de que necessitamos — e depois demonstrar que o modelo aprendeu a utilizá-la.
+
+### 3. A ablação de representação: bigramas e bordas
+
+Na etapa 0.1.4 acrescentamos uma representação ordered à representação unordered de 0.1.3. Dada uma sequência de palavras (w₁,…,wₙ), o conjunto de bigramas é
+
+\[
+B=\{(w_i,w_{i+1}):1\le i<n\}.
+\]
+
+Acrescentamos também os indicadores de primeira e última palavra. Em vez de retirar os indicadores anteriores, formamos a união das features de palavras, trigramas internos, aridade, bigramas e bordas. Assim mantemos a informação lexical já observada e introduzimos uma noção local de ordem. Ainda não é uma codificação completa da sequência: repetições e posições de longo alcance podem coincidir. Duas frases diferentes ainda podem ter o mesmo multiconjunto — ou, neste caso, conjunto — de bigramas.
+
+A ablação mantém arquitetura MLP, largura 12, taxa de aprendizado 0,1, dados e sementes. O vocabulário é ajustado somente no treino de cada representação. A quantidade de parâmetros, porém, muda:
+
+| Representação | Features | Parâmetros |
+|---|---:|---:|
+| Congelado v1 (histórico) | 612 | 7.408 |
+| Unordered (novo treino) | 857 | 10.348 |
+| Ordered (novo treino) | 1.331 | 16.036 |
+
+A fórmula \(H(D+1)+K(H+1)\) do laboratório anterior continua válida. O modo ordered tem capacidade paramétrica maior; não é possível atribuir a uma única causa a diferença de desempenho entre os modos. Para controlar estritamente capacidade, seria necessário equiparar parâmetros, por exemplo, variando a largura ou usando um orçamento fixo, e relatar dimensões e custos. Fazer uma comparação honesta é explicar exatamente quais variáveis permanecem iguais e quais mudam.
+
+Permanecem a mesma BCE, os deltas, SGD e seleção por menor BCE de validação. O novo modo é registrado no schema 2 de SemanticMLP, enquanto o schema 1 legado preserva a serialização e os scores anteriores. Nenhum checkpoint anterior é alterado ou usado como inicialização dos seis modelos novos.
+
+### 4. Classificação seletiva: recusar é uma decisão, não uma etiqueta factual
+
+Na fase anterior o limiar τ transformava scores sigmoid em conjunto de etiquetas propostas. Entretanto, imagine que dois predicados são elegíveis, com scores 0,93 e 0,49. Usando τ=0,50, o sistema sugere o primeiro e omite o segundo. Se a frase for realmente ambígua, a inclusão de apenas um pode distorcer a intenção do usuário.
+
+Introduzimos dois limiares a e b, com 0≤a≤b≤1. Para cada score s:
+
+- s<a: a etiqueta é excluída;
+- a≤s<b: a etiqueta é incerta;
+- s≥b: a etiqueta é incluída.
+
+Se qualquer etiqueta elegível estiver na faixa incerta, recusamos o conjunto inteiro. Não mostramos um subconjunto como se fosse a interpretação completa. Se não houver nenhuma etiqueta acima de b ou se não houver feature lexical conhecida, também nos abstemos. Quando a=b, a faixa de incerteza é vazia e a regra equivale ao limiar simples. O caso always_abstain é uma política adicional que nunca sugere, mesmo se um score for 1.
+
+O objeto RejectBand implementa exatamente essa fronteira, inclusive igualdade nos limiares. SelectiveSemanticModel combina modelo e política. A etapa de grounding preserva alias, predicado declarado, aridade, tipo, polaridade e limites anteriores. A regra atua apenas em scores de etiquetas elegíveis à aridade. Não altera o conhecimento, não inventa relações nem executa consultas.
+
+### 5. Funções de risco, cobertura e escolha sob restrições
+
+Suponha que temos N entradas rotuladas, com conjunto esperado Yᵢ e predição Ŷᵢ. Definimos Aᵢ=1 se Ŷᵢ não é vazio, e Aᵢ=0 caso contrário. Definimos Eᵢ=1 se Ŷᵢ≠Yᵢ. A cobertura das propostas corresponde à fração de entradas em que o sistema aceitou sugerir:
+
+\[
+\widehat C=\frac{\sum_i A_i}{N}.
+\]
+
+O risco seletivo empírico é a proporção de erros entre as entradas aceitas:
+
+\[
+\widehat R=\frac{\sum_i A_i E_i}{\sum_i A_i},
+\]
+
+desde que o denominador seja positivo. O risco não é definido quando nada é aceito, e o relatório utiliza null, não zero. Entre entradas fora do domínio, com Yᵢ=∅, define-se a taxa empírica de falso aceite
+
+\[
+\widehat F_{OOD}=\frac{\sum_{i:Y_i=\varnothing} A_i}{|\{i:Y_i=\varnothing\}|}.
+\]
+
+Entre entradas suportadas, mede-se a cobertura exata:
+
+\[
+\widehat C_{exata,sup}=\frac{\sum_{i:Y_i\ne\varnothing}\mathbf 1[\widehat Y_i=Y_i]}{|\{i:Y_i\ne\varnothing\}|}.
+\]
+
+A cobertura exata não é cobertura bruta: aceitar com o conjunto errado não conta como sucesso. A acurácia de conjunto geral também não substitui essas medidas, porque recusar todos os casos fora do domínio pode esconder a perda de toda utilidade nas entradas suportadas.
+
+Na validação de E-014 impusemos metas empíricas de 10% para F_OOD e R, maximizando o número de suportados exatos. Se várias políticas têm o mesmo número de suportados exatos, aperfeiçoamos cobertura e desempates relacionados a erros, definidos no script. O fallback de recusa integral sempre é considerado: satisfaz as restrições escritas como desigualdades de contagens, mas tem cobertura zero e risco condicional indefinido. Isso torna o problema de otimização sempre solucionável, mas não garante uma solução útil.
+
+A grade usa onze valores de limiar: 0,05; 0,10; 0,20; 0,30; 0,40; 0,50; 0,60; 0,70; 0,80; 0,90; 0,95. Avaliamos todos os limiares simples e todos os pares a<b, junto com o fallback. Selecionamos somente na validação. O resultado de cada grade é registrado, não apenas o ponto mais favorável.
+
+Uma curva de risco-cobertura é uma forma de representar o compromisso entre utilidade e erro seletivo. Um limiar mais conservador pode recusar mais, mas não devemos presumir monotonicidade do risco observado: ao retirar casos corretos e errados em proporções diferentes, o denominador também muda. Uma faixa intermediária pode impedir um erro por conjunto incompleto, mas também pode recusar uma interpretação completamente correta.
+
+### 6. Seleção empírica não é garantia estatística
+
+Observe a diferença entre “obtivemos no máximo 10% de erros nos casos desta validação” e “a probabilidade de erro em todas as futuras demandas é no máximo 10%”. A primeira sentença é verificável no conjunto observado; a segunda exige hipóteses sobre a distribuição, independência, tamanho da amostra e procedimento de calibração. O fato de uma rede usar sigmoid não certifica que seus scores estejam calibrados.
+
+Em um experimento idealizado de n ensaios de Bernoulli independentes, com parâmetro de erro p, a probabilidade de observar nenhum erro é (1−p)ⁿ. Se n=22 e queremos um limite unilateral com 95% de confiança, resolvemos
+
+\[
+(1-p)^{22}=0{,}05,\qquad p=1-0{,}05^{1/22}\approx 0{,}127.
+\]
+
+Mesmo zero erros em 22 tentativas independentes não permitiria, por esse procedimento, certificar 10%. O exemplo é um exercício de estatística, **não** um intervalo válido do experimento E-014: os nossos casos são sintéticos, incluem pares relacionados, compartilham vocabulário e a mesma amostra de validação é usada para selecionar entre várias alternativas. Essas condições invalidam a aplicação automática daquele modelo binomial. E-014 mede contagens observadas e não reivindica uma garantia populacional.
+
+A multiplicidade de escolhas de modelos e limiares aumenta o risco de encontrar uma política aparentemente boa por particularidades da amostra. Uma fase futura deve separar três conjuntos além do treino: validação de arquitetura/hiperparâmetros, calibração de limiar e teste fechado, com grupos novos e medidas de incerteza que respeitem a dependência dos pares. Nenhuma mudança de limiar baseada no teste deve ser apresentada como desempenho cego.
+
+### 7. Protocolo experimental E-014
+
+O corpus novo contém 180 frases originais (100 grupos), com pares de significado contrastante e entradas adicionais ambíguas ou fora do domínio. A autoria e a separação estão documentadas. Os 98 exemplos de treino de E-013 são reutilizados, mas seus exemplos de validação/teste não entram no novo ajuste. Os conjuntos já observados são históricos, não teste novo.
+
+| Split | Frases novas | Pares | Grupos |
+|---|---:|---:|---:|
+| Treino | 70 | 32 | 38 |
+| Validação | 46 | 20 | 26 |
+| Teste | 64 | 28 | 36 |
+
+Treinamos com 168 exemplos totais e testamos exclusivamente nos novos 64. O teste contém 32 suportados (4 ambíguos) e 32 OOD. Ambos os membros de um par estão no mesmo split. O carregador verifica duplicatas normalizadas contra todo o corpus antigo, separação por grupo, aridade dos rótulos e integridade de pares. A divisão foi definida antes das execuções.
+
+Para controlar alternativas, usamos o modelo v1 congelado com seu limiar histórico e recalibramos uma política em validação nova sem retreinar seus pesos. Treinamos 3 sementes por modo de representação (6 modelos). Para cada modelo, escolhemos a época de menor BCE de validação, uma política simples e uma com faixa; entre elas selecionamos a utilidade superior de validação. A seleção final entre modelos também utiliza validação, com desempate por menos parâmetros, menor BCE e semente. Todo resultado do teste vem depois da escolha. O script não usa os resultados do teste para modificar corpus ou hiperparâmetros nesta edição.
+
+### 8. Resultados: melhoria parcial não é aprovação
+
+| Modelo/política | Exatos (64) | Suportados exatos (32) | Falsos aceites OOD (32) | Erros entre aceitos |
+|---|---:|---:|---:|---:|
+| V1 congelado, limiar original | 33 | 22 | 21 | 23/45 |
+| V1 congelado, seletivo | 32 | 0 | 0 | 0/0 (indef.) |
+| Unordered 17 | 35 | 4 | 1 | 1/5 |
+| Unordered 29 | 38 | 16 | 10 | 11/27 |
+| Unordered 43 | 36 | 5 | 1 | 2/7 |
+| Ordered 17 | 33 | 3 | 2 | 2/5 |
+| Ordered 29 | 40 | 11 | 3 | 4/15 |
+| Ordered 43, limiar simples selecionado | 37 | 18 | 13 | 16/34 |
+| Ordered 43, faixa alternativa | 41 | 18 | 9 | 11/29 |
+
+O checkpoint escolhido foi ordered 43, época 27, limiar low=high=0,50. A BCE validação inicial 0,684162 diminuiu a 0,167213 e depois subiu a 0,176907 na época 60. A BCE treino caiu de 0,706977 até 0,007064 na época 27 e 0,002592 no fim. A faixa 0,50–0,60 da mesma semente tinha 17/24 suportados corretos na validação e o limiar simples tinha 18/24. Por esse critério o método simples foi selecionado.
+
+Na validação do selecionado, as 19 propostas incluem 18 exatas e uma indevida: risco 1/19≈5,26%. Das 22 OOD, uma foi aceita, 4,55%. As metas de 10% foram cumpridas naquele conjunto.
+
+No teste, entretanto:
+
+\[
+\widehat R_{teste}=16/34\approx47{,}06\%,\qquad
+\widehat F_{OOD,teste}=13/32\approx40{,}63\%.
+\]
+
+A cobertura bruta é 34/64=53,125%, e a cobertura exata dos suportados é 18/32=56,25%. O v1 congelado tinha falso aceite 21/32=65,625%, e cobertura exata dos suportados 22/32=68,75%. Assim o novo selecionado reduziu falsos aceites mas também abriu mão de quatro interpretações suportadas corretas. A meta de transferência foi refutada no conjunto avaliado. A política de faixa alternativa obteve no teste 9/32 falsos aceites e risco 11/29=37,93%, ainda acima do alvo. Não promovemos essa política a selecionada apenas porque teve melhor resultado final observado.
+
+A representação ordered pode em princípio resolver colisões de features unordered. Empiricamente, o v1 acertou ambos os membros de somente 1/28 pares; o selecionado acertou 5/28. Nos quatro pares de teste em que as features unordered coincidem, o modelo selecionado acertou 0/4 pares (apesar de 2/4 na validação). Um modelo ordered de outra semente, com limiar bruto, acertou 1/4, insuficiente para sustentar melhora consistente. Acrescentar ordem local não garantiu o entendimento da ordem temporal.
+
+Não se deve concluir que “redes neurais falharam” em sentido universal, nem que basta aumentar o número de pares. Este experimento testa modelos pequenos e uma representação específica. O resultado fornece evidência contra a suficiência do método e ajuda a escolher o próximo passo.
+
+### 9. Engenharia, reprodução e responsabilidade científica
+
+O núcleo seletivo está disponível exclusivamente como experimento na CLI. O checkpoint escolhido é transparente, e o relatório possui o campo transfer_limits_passed=false. O sistema não o usa implicitamente para interpretar ask ou ask-many; nenhuma sugestão neural vira fato, certificado ou comando.
+
+~~~bash
+python -m athenas_zero propose --lexicon examples/semantic/lexicon.json --checkpoint models/semantic_pt_v2/selective_relation_v2.json --subject "Ana Lúcia" --phrase "tem acesso a" --object "Sala Azul"
+~~~
+
+O comando anterior utiliza o modelo v2 explicitamente. Pode retornar sugestões ou abstenção; não lê a base. O JSON inclui feature_mode e política. Com a política de faixa, apenas scores fora da região de incerteza permitem a formação de um conjunto. O retorno completo passa pela checagem de aliases, aridade, tipos e polaridade já implementada. O limite de candidatos e combinações permanece.
+
+Para reproduzir, na pasta athenas-zero e com PYTHONPATH=src:
+
+~~~bash
+python -m unittest discover -s tests -q
+python experiments/train_robust_semantic.py
+# Regenerar artefatos de E-014
+python experiments/train_robust_semantic.py --write-report
+~~~
+
+Foram aprovados 494 testes (33 novos), inclusive validação de faixas, recusa integral, gradiente de uma feature de ordem, compatibilidade dos checkpoints, corpus, seleção de modelo, reprodução do relatório, grounding e 8 cenários CLI. O comando de reprodução confirmou o hash do checkpoint e os resultados locais. Os resultados científicos negativos não constituem falha de execução do script: o teste de regressão verifica que registramos corretamente a falha de transferência, não que todo modelo atinja o desempenho desejado.
+
+### 10. Exercícios resolvidos
+
+1. **Impossibilidade.** Um par de textos tem a mesma representação e gabaritos {p} e ∅. Pode a MLP acertar ambos com qualquer limiar determinístico? **Resposta:** não. A função de decisão recebe a mesma entrada; uma saída única não coincide com dois conjuntos diferentes.
+2. **Contagem de parâmetros.** D=1331, H=12, K=4. Calcule o total. **Resposta:** 12(1331+1)+4(12+1)=15.984+52=16.036.
+3. **Faixa.** Com a=0,4 e b=0,8, scores (0,82;0,4), qual o conjunto proposto? **Resposta:** vazio por incerteza, pois o segundo score pertence à faixa [0,4,0,8).
+4. **Fronteira da faixa.** E se os scores forem (0,8;0,39)? **Resposta:** apenas primeira etiqueta, pois o limite alto é inclusivo e o segundo está abaixo do limite baixo.
+5. **Cobertura e risco.** 64 casos, 34 aceitos e 16 errados entre aceitos. **Resposta:** cobertura 34/64=53,125%; risco seletivo 16/34≈47,06%. A acurácia geral depende também das entradas recusadas.
+6. **Recusa total.** Um classificador recusa tudo e metade dos casos é OOD. Qual sua acurácia geral segundo a igualdade de conjuntos? **Resposta:** 50%. Falso aceite OOD zero, cobertura zero, risco seletivo indefinido. É por isso que acurácia sozinha não informa utilidade.
+7. **Comparação de metas.** Com 22 OOD de validação, no máximo quantos falsos aceites satisfazem a meta de 10%? **Resposta:** floor(2,2)=2. No teste com 32 OOD, seriam no máximo 3; 13 não satisfaz.
+8. **Seleção.** Um método tem resultado de teste melhor, mas perdeu na validação. Pode alterar a escolha agora e chamar o teste de inédito? **Resposta:** não. Registre a observação e planeje novo teste fechado.
+9. **Causalidade.** Por que não atribuir todo ganho ao bigrama? **Resposta:** o vocabulário e número de parâmetros mudaram; treinamento e validação também diferem do modelo v1. Isolar efeitos exige controles adicionais.
+10. **Incerteza.** Em 22 ensaios independentes, zero erros asseguram taxa real ≤10% com confiança unilateral de 95% pela fórmula ilustrada? **Resposta:** não. O limite é aproximadamente 12,7%; sem independência e amostragem adequada nem esse cálculo vale para o experimento.
+11. **Projeto de expansão.** Como investigar frases que descrevem estado atual após várias mudanças? **Resposta orientativa:** criar novos grupos com eventos ordenados, mudança e reversão, comparar arquitetura de sequência e baseline; um crítico treinado separadamente pode avaliar compatibilidade entre frase e predicado proposto. Medir risco do pipeline completo, rejeições indevidas e cobertura em novos domínios, sem confundir acordo entre modelos com verdade.
+
+### 11. Próximo caminho: crítico semântico e sequência
+
+A Athenas deve se tornar crítica sem ser simplesmente obstinada. O problema demonstrado neste laboratório é que uma função de pontuação pode ser confiante em hipóteses erradas. A resposta não é apenas elevar o limiar. Precisamos distinguir a proposição de um candidato semântico da avaliação desse candidato, criar dados que contrastem estados e eventos, e investigar modelos que preservem mais ordem e dependências contextuais.
+
+Na próxima edição, propomos desenvolver um verificador condicionado ao par (expressão, predicado proposto), separadamente do proponente, com treinamento próprio. Um crítico só é útil se detectar falhas verdadeiras sem rejeitar excessivamente interpretações corretas; não queremos substituir um score por outro sem avaliação. A divisão experimental deverá separar seleção de arquitetura, calibração de política e teste. E-013 e E-014 serão tratados como dados observados. Nunca consideraremos uma sugestão aprovada como prova dos fatos.
+
+**Ponte para 0.1.5:** testar crítica semântica independente e representação de sequência; criar novo protocolo de generalização e recusa com grupos inéditos. O resultado negativo de agora é conhecimento científico útil: demonstrou a distância entre desempenho de validação e confiabilidade efetiva.
 
 ---
 

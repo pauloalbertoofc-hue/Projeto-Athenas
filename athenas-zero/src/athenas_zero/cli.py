@@ -10,6 +10,7 @@ from . import __version__
 from .certificate import verify_certificate
 from .composition import PortugueseComposition, ReferenceContext, batch_to_object
 from .semantic import SemanticMLP, propose
+from .robust_semantic import SelectiveSemanticModel
 from .demo import demo_fixture
 from .integration import AthenasEngine, NeuralPhraseRanker, RunStatus
 from .knowledge import InferenceLimits, KnowledgeBase
@@ -194,8 +195,13 @@ def main(argv=None):
     try:
         if args.command=="propose":
             lexicon=PortugueseLexicon.from_object(parse_json(read_bounded(args.lexicon)))
-            semantic=SemanticMLP.from_object(parse_json(read_bounded(args.checkpoint)))
-            suggested=propose(semantic,lexicon,args.subject,args.phrase,args.object_,negative=args.negative)
+            obj=parse_json(read_bounded(args.checkpoint))
+            if isinstance(obj,dict) and obj.get("kind")=="selective_semantic_relation":
+                selective=SelectiveSemanticModel.from_object(obj)
+                suggested=selective.propose(lexicon,args.subject,args.phrase,args.object_,negative=args.negative)
+            else:
+                semantic=SemanticMLP.from_object(obj)
+                suggested=propose(semantic,lexicon,args.subject,args.phrase,args.object_,negative=args.negative)
             _json({"schema":SCHEMA,"version":__version__,**suggested})
             return 0 if suggested["status"]=="proposed" else 4
         if args.command in ("interpret","ask","interpret-many","ask-many"):
