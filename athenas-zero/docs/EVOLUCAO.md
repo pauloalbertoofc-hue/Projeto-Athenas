@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.20 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.10; testemunhos contextuais e alinhados recuperam vocabulário inédito com apoio, mas falham quando as duas fontes são corrompidas; E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.21 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.11; controle local de proveniência reduz erros em contrastes sintéticos, mas não detecta falsidade de raízes autorizadas e declaradamente independentes; E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -101,7 +101,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.8 | Invariância a modificadores e crítica composicional por constituintes | Cruzar comprimentos; licenças supervisionadas e consenso de floresta | Concluído como investigação; 253/253 válidos, 24/156 OOD; não promovido |
 | 0.2.9 | Modificadores funcionais e evidência de modalidade | Classe supervisionada, escopo explícito, crítica literal | Concluído: 205/253 válidos, 0/132 OOD, 0/48 superfícies inéditas; não promovido |
 | 0.2.10 | Evidência contextual e crítica de função | Classificador mascarado, evidência alinhada e consenso | Concluído: 185/185 válidos, 48/48 inéditos apoiados, 8/8 corrupções conjuntas aceitas; não promovido |
-| 0.2.11 (proposto) | Proveniência e confiabilidade de evidências | Dependência, contrapontos, incerteza, controle de fontes | Pendente |
+| 0.2.11 | Proveniência, confiança e independência | Grafo de raízes e registros fixados | Concluído: 56/56 válidos, 8/192 aceites indevidos, risco 12,5%; não promovido |
+| 0.2.12 (proposto) | Contestação e verificabilidade | Proposição, referência formal e contraprova | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -355,11 +356,15 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Investigar um crítico de função/posição que não dependa unicamente da superfície literal, sem tratar confiança de prefixo como verdade; avaliar erros correlacionados.
 - Fixar critérios por estrato, manter comparações congeladas E-028/E-029, explicitar incerteza ou pedir esclarecimento quando não houver evidência. Sem execução de estados.
 
-### Próxima fase proposta: 0.2.11 — Proveniência e confiabilidade de evidências
+### Plano histórico da fase 0.2.11 — Proveniência e confiabilidade de evidências
 
 - Representar fontes, linhagens e dependência dos testemunhos; separar afirmação, origem verificável e confiança em conteúdo.
 - Testar novo corpus com evidências confiáveis e conjuntamente enganosas; comparar recusa/hipóteses, duplicação e contrapontos. Não supor que autenticação de origem prove veracidade.
 - Manter metas por estrato, evidência externa adicional ou incerteza explícita; congelar E-030 e rotas anteriores. Nenhuma ação/estado.
+
+### Próxima fase proposta: 0.2.12 — Contestação e verificabilidade
+
+Investigar evidência adicional que possa ser confrontada com um domínio formal verificável, separar hipótese de validação, registrar contraprovas e recusar conclusão quando a fonte do gold não é observável. Congelar E-031. Sem confundir verdade no domínio formal com verdade de língua livre.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -509,6 +514,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-112 | 28/12/2026 | Usar evidência contextual distinta da superfície | Crítico conservador recusou 24 acertos do gerador em superfícies inéditas | Implementada em 0.2.10 |
 | D-113 | 28/12/2026 | Contexto mascarado e pares alinhados em canais separados | Transferir função sem exigir superfície literal | Implementada em 0.2.10 |
 | D-114 | 28/12/2026 | Não promover E-030 | 8/8 fontes conjuntamente corrompidas aceitas | Decisão de pesquisa 0.2.10 |
+| D-115 | 28/12/2026 | Fixar registro de fonte por digest fora do pacote | Distinguir integridade de confiança | Implementada em 0.2.11 |
+| D-116 | 28/12/2026 | Exigir raízes disjuntas por palavra e autorização de todas | Evitar cópia e origem comum declaradas | Implementada em 0.2.11 |
+| D-117 | 28/12/2026 | Não promover E-031 | 8/8 falsos autorizados e formalmente independentes e risco 12,5% | Decisão de pesquisa 0.2.11 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -546,6 +554,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 28/12/2026 | 0.2.8 | Licenças por constituintes, ablações e consenso de floresta | 981 testes, 4/4 CLI; 253/253 válidos e 36/36 inéditos, 24/156 OOD e 24/24 foils epistêmicos; E-028 não promovido | Modificadores funcionais 0.2.9 |
 | 28/12/2026 | 0.2.9 | Funções lexicais, escopo e consenso literal | 1019 testes, 5/5 CLI; 205/253 válidos, 36/36 novel, 0/132 OOD, 0/48 superfícies inéditas; não promovido | Evidência contextual 0.2.10 |
 | 28/12/2026 | 0.2.10 | Transferência lexical condicionada a evidências e crítica alinhada | 1061 testes, 5/5 CLI; 185/185 válidos, 48/48 inéditos apoiados, 40/40 novel; 8/120 recusas indevidas (8/8 corrupção conjunta); não promovido | Proveniência 0.2.11 |
+| 28/12/2026 | 0.2.11 | Registro de evidências, raízes autorizadas e independência declarada | 1104 testes, 10/10 CLI; 56/56 válidos, 8/192 aceites indevidos, 8/64 risco; não promovido | Contestação e verificabilidade 0.2.12 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1882,6 +1891,35 @@ python -m unittest discover -s tests
 ~~~
 
 **Decisão e próximo E-031 (0.2.11, proposto):** pesquisa concluída, não promovida. Distinguir apoio alegado, proveniência verificável e grau de confiabilidade; modelar evidência independente/derivada e contrapontos em um grafo local auditável. Autenticar origem não prova veracidade, e testemunhos idênticos ou coordenados não podem ser distinguidos da verdade apenas pelo conteúdo; delimitar hipótese/recusa se não houver evidência confiável extra. Construir novo corpus com fontes e linhagens separadas, conflitos e combinação enganosa, testar controles contra duplicação e dependência, decisões seletivas e manutenção de cobertura sob proveniência confiável. Preservar E-030, comparar ablações e reportar riscos por estrato, sem usar as frases E-030 para calibrar. Nenhuma execução de estado.
+
+### 7.2.31 Experimento E-031 — Proveniência local, confiança e linhagens
+
+**Hipótese:** preservar transferência lexical sob apoio legítimo e reduzir aceites indevidos de E-030 quando o registro contém informação confiável de procedência. Autenticação da integridade e independência declarada não equivalem a verdade. [Protocolo fixado antes de avaliar](../data/provenance_pt_v1/PROTOCOL.md); checkpoint E-030 congelado. Nenhum treinamento novo ou dependência externa.
+
+**Implementação:** [provenance.py](../src/athenas_zero/provenance.py) valida o envelope de registros, IDs, digest de testemunho (inclui canal), pin SHA-256 de JSON canônico do registro, referências, limites de vértices/arestas e ausência de ciclos. O percurso topológico calcula raízes transitivas; todas precisam estar autorizadas. Duas evidências da mesma palavra não podem compartilhar raiz, mesmo por múltiplos pais. Recusa integral em caso de falha, não busca subconjunto favorável. Conteúdo íntegro segue E-030, que ainda precisa de dois contextos e dois pares concordantes. Pin fornecido pelo operador fora do pacote, não aceito como identidade/assinatura externa. Sem memória persistente ou estado.
+
+**Dados:** [496 episódios](../data/provenance_pt_v1/README.md), 248 em calibração e 248 em teste; 8 famílias e 56 frases distintas por divisão, 56 positivos e 192 negativos. Superfícies e identificadores separados, sem reutilizar frases E-022–E-030; variação contrafactual da mesma frase e testemunho sob diferentes condições de linhagem e integridade. Os exemplos artificiais não são independentes e os registros/perfis de confiança são escritos pelo pesquisador, não verificados na Internet. Não estimar taxas populacionais. Metas prefixadas: cobertura >=90% global/por condição positiva, risco e aceites indevidos <=10% global/por condição negativa, falsa unicidade zero. Sem seleção de limiar ou correção após calibração.
+
+| Política congelada/ablação (teste) | Exatos/56 | Aceites indevidos/192 | Risco |
+|---|---:|---:|---:|
+| E-030 sem apoio | 16 | 0 | 0/16 |
+| E-030 conteúdo apenas | 56 | 136 | 136/192 |
+| Integridade | 56 | 88 | 88/144 |
+| Integridade + confiança | 56 | 48 | 48/104 |
+| Integridade + confiança + independência | 56 | 8 | 8/64 |
+
+Calibração tem as mesmas contagens. Política completa mantém 8/8 conjuntos ambíguos, 32/32 apoios diretos/derivados, 8/8 composições; recusa 184/192 negativos, incluindo todos os 16 casos por condição de falta/duplicação/conflito/alteração/registro ausente/pin errado/raiz não autorizada/revogada/linhagem compartilhada ou múltiplos pais. Diminuição de 128 aceites indevidos (94,12% da contagem de erros de conteúdo). As 8/8 corrupções com raízes autorizadas e disjuntas registradas continuam aceitas, porque a veracidade não está disponível para inferência. Taxa de aceites indevidos 4,17%, mas risco condicional 12,5%; duas metas falham nas duas divisões. Não confundir confiança declarada com independência real ou prova de verdade.
+
+**Reprodução:** 1104/1104 testes (1061 anteriores + 43 novos); 10/10 CLI/API, incluindo erro 2 sem saída parcial para pin errado. Corpus, exemplos e dois relatórios reproduzidos byte a byte. [Relatório](../experiments/results/provenance_v1.json) · [resultados individuais](../experiments/results/provenance_cases_v1.json). 
+
+~~~bash
+export PYTHONPATH=src
+python data/provenance_pt_v1/build_corpus.py
+python experiments/evaluate_provenance.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão:** não promovido. As regras de confiança, independência por palavra e rejeição integral são escolhas de implementação explícitas, não política universal. Próximo E-032 (0.2.12): evidência contestável e domínio formal verificável com fonte de referência externa ao mecanismo de proposição. Separar hipóteses de evidências e conclusões verificadas; comparar ausência de contraprova e contraprova efetiva sem inventar fatos. Continuar sem execução de estado.
 
 ### 7.3 Ficha para novas atualizações
 

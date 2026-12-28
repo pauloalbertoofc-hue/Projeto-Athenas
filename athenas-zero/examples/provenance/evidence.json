@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "contexts": [
+    {
+      "record": "test_0_n_derived_e0",
+      "witness": {
+        "word": "gentilmente",
+        "text": "o verbete registrava gentilmente junto das noções de modo e cuidado"
+      }
+    },
+    {
+      "record": "test_0_n_derived_e1",
+      "witness": {
+        "word": "gentilmente",
+        "text": "na descrição de gentilmente apareciam ritmo e execução"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "record": "test_0_n_derived_e2",
+      "witness": {
+        "word": "gentilmente",
+        "source": "o cronista transcreveu gentilmente a sentença",
+        "reference": "o cronista transcreveu atentamente a sentença"
+      }
+    },
+    {
+      "record": "test_0_n_derived_e3",
+      "witness": {
+        "word": "gentilmente",
+        "source": "a analista resumiu gentilmente o informe",
+        "reference": "a analista resumiu atenciosamente o informe"
+      }
+    }
+  ]
+}

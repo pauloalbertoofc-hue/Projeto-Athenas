@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.20 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.21 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6355,6 +6355,46 @@ Não se exige que o estudante escreva todo o código. Exige-se que possa explica
 O núcleo numérico foi criado e testado na versão 0.0.1; consulte o Laboratório 0.0.1 desta apostila. O estudante deverá justificar o produto interno, calcular uma multiplicação manual e descrever como detectar uma incompatibilidade dimensional. As funções de ativação e as derivadas do primeiro neurônio estão implementadas na versão 0.0.2 (Laboratório 0.0.2). A regressão e o gradiente da perda foram implementados em 0.0.3; a rede multicamadas e sua retropropagação foram validadas em 0.0.4. Consulte os respectivos laboratórios. A memória e inferência simbólica foram implementadas em 0.0.5 (Laboratório 0.0.5); a representação linguística com tokenizador próprio e baselines probabilísticos foi concluída em 0.0.6 (Laboratório 0.0.6). O modelo neural de linguagem foi treinado do zero em 0.0.7 (Laboratório 0.0.7). Atenção causal e um Transformer pequeno foram implementados e avaliados em 0.0.8 (Laboratório 0.0.8); a atenção aprendida não superou os controles neste experimento. A integração experimental de recuperação, inferência, crítica e seleção de formulações foi implementada e avaliada em 0.0.9 (Laboratório 0.0.9). O protótipo de pesquisa auditável foi consolidado em 0.1.0 (Laboratório 0.1.0 e manual OPERACAO.md). A próxima etapa proposta é interpretação controlada de enunciados em português.
 
 ---
+
+## Laboratório 0.2.11 — Proveniência, confiança e contestabilidade
+
+### 1. Problema epistemológico
+
+Quatro depoimentos podem descrever o mesmo fenômeno e ainda repetir uma única notícia. Contar depoimentos não conta observações independentes. A contraprova E-030 demonstrou que dois canais de análise podem concordar incorretamente. Em E-031 acrescentamos metadados sobre a fonte; não introduzimos um detector de mentiras. Uma alegação contém dados; a procedência descreve a história desses dados; a verificação de verdade requer confronto com evidência adequada.
+
+### 2. Modelo matemático de linhagem
+
+Seja G um grafo dirigido acíclico, com uma aresta de um documento à fonte da qual deriva. Para um vértice v sem pais, R(v) = {v}. Caso contrário, R(v) é a união dos conjuntos R(p) de todos os pais p. Calculamos R pela ordem topológica dos vértices, rejeitando ciclos, pais ausentes e IDs duplicados. Uma raiz recebe autorização por decisão do operador, não pela própria fonte derivada. Um documento de múltiplos pais herda todas as raízes, inclusive as revogadas.
+
+Para testemunhos i e j sobre a mesma palavra, exigimos R(i) ∩ R(j) = ∅ e autorização de cada raiz de cada conjunto. Exemplo: R(A)={x,y}, R(B)={z}, R(C)={y,w}; A e B passam o contraste de linhagem; A e C não. Isso é uma condição suficiente para separação **no grafo fornecido**, não para independência estatística ou causal no mundo. A implementação conservadora rejeita o pacote inteiro ao encontrar falha; não procura a combinação mais conveniente.
+
+### 3. Integridade e limites
+
+SHA-256 transforma uma representação canônica em digest de 256 bits. O digest do testemunho inclui seu canal, evitando reutilizar livremente um registro de contexto como paráfrase. O hash esperado do registro precisa vir de uma referência controlada pelo operador. Se o mesmo remetente puder trocar conteúdo e hash, comparar os dois nada afirma sobre procedência. O pin não é assinatura digital; os identificadores não são identidades autenticadas externamente. Mesmo um registro congelado pode documentar uma afirmação falsa. Confira o código [provenance.py](../src/athenas_zero/provenance.py).
+
+### 4. Avaliação científica
+
+O checkpoint de E-030 foi congelado. Compare cinco rotas no mesmo novo teste contrafactual (248 episódios, 56 distintos textos, 8 famílias):
+
+| Rota | Acertos/56 | Aceites indevidos/192 |
+|---|---:|---:|
+| Sem apoio | 16 | 0 |
+| Conteúdo, sem controle | 56 | 136 |
+| Integridade | 56 | 88 |
+| Confiança adicional | 56 | 48 |
+| Independência adicional | 56 | 8 |
+
+A política completa conservou 56/56 acertos, recusou 184/192 negativos e manteve 8/8 conjuntos ambíguos. Em 8/8 corrupções por fontes autorizadas e formalmente independentes, continua emitindo proposta indevida. O risco condicional é 8/(56+8)=12,5%, não 4,17% (esta última é a taxa de aceites entre negativos). O alvo de risco e a meta por estrato falham. O corpus inclui as condições artificiais de falha deliberadamente e as observações compartilham famílias: as proporções são descritivas, não probabilidade de erro no mundo. Não houve promoção.
+
+### 5. Exercícios
+
+1. Desenhe um DAG de quatro testemunhos e dois ancestrais comuns. Calcule os conjuntos de raízes; analise o efeito de revogar um ancestral.
+2. Troque um caractere de um testemunho do exemplo em examples/provenance; não altere o registro ou pin. Reexecute a CLI e examine o diagnóstico.
+3. Explique por que trocar o registro e fornecer seu novo hash pelo mesmo canal de uma fonte não garante procedência. Como um operador manteria o pin independente?
+4. Calcule as duas taxas de erro, 8/192 e 8/64. Explique por que cobertura perfeita e 1104 testes unitários aprovados não implicam validade da hipótese.
+5. Proponha um teste que possa refutar uma afirmação mesmo se quatro fontes independentes aparentes a sustentarem. Separe proposição, prova, contraprova e fatos observados.
+
+**Laboratório reproduzível:** execute os comandos da seção 27 do [manual](OPERACAO.md). O [protocolo](../data/provenance_pt_v1/PROTOCOL.md) fixou metas antes da avaliação; os dois relatórios são artefatos reprodutíveis, incluindo a contraprova. 
 
 ## Apêndice — Gabarito, glossário e bibliografia
 

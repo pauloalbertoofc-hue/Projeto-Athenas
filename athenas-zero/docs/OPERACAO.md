@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.10 — Manual de operação local
+# Athenas Zero 0.2.11 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -648,3 +648,25 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag, verifica checkpoint e relatórios byte a byte; `--write-report` regenera exclusivamente E-030. E-028/E-029 são apenas lidos na comparação. 1061 testes, 5/5 CLI/API.
+
+
+## 27. Proveniência de evidências (0.2.11, pesquisa não promovida)
+
+Usar modelo E-030 congelado, pacote com `schema=1`, `contexts` e `pairs`, cada item com `record` e `witness` (o testemunho E-030 original). Registro separado `schema=1`, `sources`: itens com `id`, `parents` (lista de IDs), `trust` (authorized/unverified/revoked para raízes; derived para fontes com pais); `records`: itens com `id`, `source`, `sha256` (digest do JSON canônico de objeto com channel e witness). Máximo 512 fontes, 16 pais/fonte, 1024 registros e 64 testemunhos. IDs ASCII alfanuméricos, hífen e sublinhado, 1–96 caracteres. Use uma referência do SHA-256 canônico controlada separadamente pelo operador, não um pin recebido com alegações não confiáveis. O exemplo inclui os três arquivos apenas para fins didáticos.
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero provenance-function-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/contextual_function_pt_v1/contextual_function_v1.json --text 'autorizara gentilmente a passagem no pântanoprateado' --evidence examples/provenance/evidence.json --registry examples/provenance/registry.json --registry-sha256 "$(cat examples/provenance/registry.sha256)"
+~~~
+
+PowerShell: substitua a leitura final por `--registry-sha256 (Get-Content examples/provenance/registry.sha256).Trim()`. O comando público sempre usa independência completa. Campos de saída E-030 mais `scope=experimental_provenance_proposal_only` e `provenance`: passed, mode, registry_sha256, records (raízes, canal, origem, autorização), issues, truth_verified=false. Recusa `provenance_rejected` se testemunhos desconhecidos, alterados, duplicados, com raiz não autorizada ou comum. Auditoria aprovada ainda pode resultar em recusa/ambiguidade pelo modelo. 0 = proposta única; 4 = ambiguidade/recusa; 2 = entrada inválida (incluindo pin incompatível, grafo cíclico ou malformado), sem JSON parcial. Não há estado, ação, acesso a fontes externas ou autorização persistente.
+
+**Limite:** quatro raízes formalmente distintas e autorizadas podem mentir ou omitir uma dependência. 8/8 falsos independentes aceitos no teste, 8/192 total, risco 8/64; não promovido. Um pin apenas confirma que o registro coincide com o arquivo esperado, não a sua veracidade.
+
+~~~bash
+python data/provenance_pt_v1/build_corpus.py
+python experiments/evaluate_provenance.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag, verifica ambos os relatórios byte a byte. `--write-report` regenera exclusivamente E-031. 1104 testes e 10/10 CLI/API; corpus e exemplos reproduzidos.

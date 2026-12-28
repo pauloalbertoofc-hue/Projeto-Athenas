@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.10 — transferência contextual condicionada e crítica alinhada (experimento não promovido).** E-030 aprende função a partir de descrições mascaradas e alegações de paráfrase alinhada em canais separados. Novo teste 305: E-029 congelado 137/185, E-030 sem apoio 137/185, consenso 185/185, incluindo 48/48 inéditos apoiados e 40/40 topologias novas. 8/120 recusas indevidas, todas de corrupção conjunta (8/8), demonstram limite de corroboração sem evidência extra confiável. Não prova compreensão geral de língua nem executa estados.
+**Versão 0.2.11 — proveniência local e independência declarada (experimento não promovido).** E-031 mantém E-030 congelado e verifica registros por digest fixado pelo operador, autorização de raízes e interseções de linhagens. Novo teste pareado de 248 episódios: 56/56 válidos; aceites indevidos 136/192 sem controle, 8/192 com controle completo. Os 8/8 falsos com quatro raízes autorizadas e disjuntas continuam aceitos; risco 8/64 (12,5%), meta falha. Não prova verdade, não verifica fontes externas e não executa estados.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Proveniência E-031 (pesquisa)](src/athenas_zero/provenance.py) · [protocolo e corpus](data/provenance_pt_v1/README.md) · [relatório](experiments/results/provenance_v1.json) · [casos](experiments/results/provenance_cases_v1.json)
 - [Transferência contextual E-030 (pesquisa)](src/athenas_zero/contextual_function.py) · [corpus](data/contextual_function_pt_v1/README.md) · [checkpoint](models/contextual_function_pt_v1/contextual_function_v1.json) · [relatório](experiments/results/contextual_function_v1.json)
 - [Função lexical E-029 (pesquisa)](src/athenas_zero/functional_scope.py) · [corpus](data/functional_scope_pt_v1/README.md) · [checkpoint](models/functional_scope_pt_v1/functional_scope_v1.json) · [relatório](experiments/results/functional_scope_v1.json)
 - [Constituintes E-028 (pesquisa)](src/athenas_zero/constituent_scope.py) · [corpus](data/constituent_scope_pt_v1/README.md) · [checkpoint](models/constituent_scope_pt_v1/constituent_scope_v1.json) · [relatório](experiments/results/constituent_scope_v1.json)
@@ -68,6 +69,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
+
+**Experimento 0.2.11:** 1104 testes, 10/10 CLI; 496 episódios pareados, 248 por divisão. Teste 56 positivos/192 recusas; E-030 sem apoio 16/56, 0/192; conteúdo 56/56, 136/192 aceites indevidos; integridade 56, 88; confiança 56, 48; independência 56, 8. Risco 12,5%, 8/8 falsos independentes, não promovido.
 
 **Experimento 0.2.10:** 1061 testes, 5/5 CLI, 1.454 frases-alvo, 96 descrições rotuladas. Teste 305: 185 válidos/120 recusas; E-028 81/185 e 64/120 aceites indevidos, E-029 e E-030 sem apoio 137/185 e 0/120, contexto ou pares isolados 185/185 e 24/120, consenso 185/185 e 8/120. Inéditos apoiados 48/48, novel 40/40; corrupção conjunta 8/8, não promovido.
 
@@ -439,3 +442,15 @@ python -m unittest discover -s tests
 ```
 
 Aprendizagem condicionada por dois testemunhos de contexto e dois pares com âncoras distintas; não há atualização persistente nem estado. Contexto aprende função via pista mascarada, crítica deriva outra floresta com evidência alinhada. A concordância não garante verdade das fontes; todos os oito foils conjuntamente corrompidos foram aceitos. `--write-report` regenera somente E-030.
+
+
+## Proveniência de evidências (0.2.11, pesquisa não promovida)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero provenance-function-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/contextual_function_pt_v1/contextual_function_v1.json --text 'autorizara gentilmente a passagem no pântanoprateado' --evidence examples/provenance/evidence.json --registry examples/provenance/registry.json --registry-sha256 "$(cat examples/provenance/registry.sha256)"
+python data/provenance_pt_v1/build_corpus.py
+python experiments/evaluate_provenance.py
+```
+
+Exemplo sintético; em operação controle o pin por canal separado. A correspondência do hash e a independência formal não certificam verdade. Consulte o manual.
