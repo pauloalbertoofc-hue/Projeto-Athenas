@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "contexts": [
+    {"word": "suavemente", "text": "o comentário com suavemente descrevia maneira e modo"},
+    {"word": "suavemente", "text": "a explicação de suavemente salientava ritmo e detalhe"}
+  ],
+  "pairs": [
+    {"word": "suavemente", "source": "o operador anotou suavemente a informação", "reference": "o operador anotou atentamente a informação"},
+    {"word": "suavemente", "source": "a resposta foi escrita suavemente na sala", "reference": "a resposta foi escrita cuidadosamente na sala"}
+  ]
+}

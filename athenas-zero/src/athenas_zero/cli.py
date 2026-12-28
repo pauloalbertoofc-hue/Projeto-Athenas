@@ -23,6 +23,7 @@ from .recovery import RecoveryProposer
 from .factor_scope import FactorScopeProposer
 from .constituent_scope import ConstituentProposer
 from .functional_scope import FunctionalScopeProposer
+from .contextual_function import ContextualFunctionProposer
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -152,6 +153,8 @@ def parser():
     context.add_argument("--grammar",required=True);context.add_argument("--contract",required=True);context.add_argument("--checkpoint",required=True);context.add_argument("--text",required=True)
     review=subs.add_parser("review-scope-set",help="Revisar conjuntos de árvores do envelope lexical; não emite estado")
     review.add_argument("--grammar",required=True);review.add_argument("--contract",required=True);review.add_argument("--generator",required=True);review.add_argument("--checkpoint",required=True);review.add_argument("--text",required=True)
+    cfun=subs.add_parser("contextual-function-set",help="Aprendizado contextual por evidencias locais; sem estado")
+    for flag in ("grammar","contract","checkpoint","text","evidence"):cfun.add_argument("--"+flag,required=True)
     functional=subs.add_parser("functional-scope-set",help="Função de modificadores e crítica literal independente; sem estado")
     for flag in ("grammar","contract","checkpoint","text"):functional.add_argument("--"+flag,required=True)
     constituent=subs.add_parser("constituent-scope-set",help="Licenças de constituintes e revisão independente; sem estado")
@@ -258,6 +261,14 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="contextual-function-set":
+            grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
+            contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
+            model=ContextualFunctionProposer.from_object(parse_json(read_bounded(args.checkpoint)))
+            evidence=parse_json(read_bounded(args.evidence))
+            result=model.propose(grammar,contract,args.text,evidence)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="proposed" else 4
         if args.command=="functional-scope-set":
             grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))

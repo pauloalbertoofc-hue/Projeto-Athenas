@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.9 — Manual de operação local
+# Athenas Zero 0.2.10 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -625,3 +625,26 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag, verifica checkpoint e dois relatórios byte a byte. `--write-report` regenera somente E-029; E-028 é lido, nunca modificado. 1019 testes e 5/5 checagens CLI/API no ambiente avaliado.
+
+
+## 26. Transferência contextual com evidências locais (0.2.10, pesquisa não promovida)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero contextual-function-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/contextual_function_pt_v1/contextual_function_v1.json --evidence examples/contextual_function/evidence.json --text 'autorizara suavemente a passagem no jardim'
+~~~
+
+O [arquivo de exemplo](../examples/contextual_function/evidence.json) é uma demonstração local, não uma fonte de veracidade. A entrada exige o envelope JSON `{"schema":1,"contexts":[{"word":"...","text":"..."}],"pairs":[{"word":"...","source":"...","reference":"..."}]}`. Cada texto contém a palavra normalizada uma única vez, e cada referência deve diferir em apenas sua substituição. Há limite de 64 testemunhos, textos e chart bounded; evidência malformada é erro de entrada. Exigem-se dois contextos distintos e dois pares com esqueletos e âncoras distintos para licenciar função nova. Nenhum rótulo de classe/gold é aceito no envelope. Para ausência de apoio, use `{"schema":1,"contexts":[],"pairs":[]}` em arquivo JSON; a mesma frase inédita será recusada. Os testemunhos deste exemplo são autorais, não verificações independentes do português. A classificação temporária não altera o checkpoint nem é acumulada entre chamadas.
+
+Saída `scope=experimental_contextual_function_proposal_only`, `status` (proposed/ambiguous/abstained), `reason`, `signatures`, `candidates`, `source`, `tokens`, `context_evidence`, `pair_evidence`, `needs_evidence`, `critic_agrees`, `generator_operations`, `critic_operations`, campos comuns de proposta. `needs_evidence` enumera candidatos reconhecíveis de modificador sem apoio em uma rota, não todos os vocábulos desconhecidos. Índices e scores não representam verdade nem autorização para agir. Proposta unitária código 0, ambiguidade ou recusa 4, erro de entrada 2. Somente pesquisa, sem estado/ação.
+
+Teste: 185/185 válidos com apoio requerido e 48/48 válidos de superfície inédita, 40/40 topologias inéditas; 112/120 recusas corretas. **8/8 corrupções conjuntas aceitas; experimento não promovido.** A segunda fonte só verifica alinhamento e classe da âncora; não autentica sua veracidade. Não confie em alegações fornecidas por fontes desconhecidas, nem utilize esta rota para texto livre.
+
+Reproduzir (PYTHONPATH=src):
+~~~bash
+python data/contextual_function_pt_v1/build_corpus.py
+python experiments/train_contextual_function.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag, verifica checkpoint e relatórios byte a byte; `--write-report` regenera exclusivamente E-030. E-028/E-029 são apenas lidos na comparação. 1061 testes, 5/5 CLI/API.

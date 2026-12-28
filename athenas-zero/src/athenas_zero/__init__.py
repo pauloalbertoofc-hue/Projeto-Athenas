@@ -54,8 +54,11 @@ from .constituent_scope import LicenseTable, ConstituentProposer, constituent_ke
 
 from .functional_scope import ModifierLexicon, FunctionalScopeProposer, functional_key
 
-__version__ = "0.2.9"
+from .contextual_function import ContextModel, ContextualFunctionProposer
+
+__version__ = "0.2.10"
 __all__ = [
+    "ContextModel", "ContextualFunctionProposer",
     "ModifierLexicon", "FunctionalScopeProposer", "functional_key",
     "LicenseTable", "ConstituentProposer", "constituent_key",
     "FrameGate", "FactorScopeProposer", "local_features", "frame_key",

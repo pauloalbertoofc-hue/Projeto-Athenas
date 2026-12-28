@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.19 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.9; funções lexicais e crítica literal eliminam os falsos aceites OOD observados no novo corpus, mas recusam vocabulário inédito; E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.20 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.10; testemunhos contextuais e alinhados recuperam vocabulário inédito com apoio, mas falham quando as duas fontes são corrompidas; E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -100,7 +100,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.7 | Generalização composicional e léxico fatorado | Cabeças locais/contextuais pareadas, escore e suporte de quadro, métricas estratificadas | Executado: 951 testes; 181/265 exatos, 0/108 OOD; nova topologia 12/36 abaixo de 50%, não promovido |
 | 0.2.8 | Invariância a modificadores e crítica composicional por constituintes | Cruzar comprimentos; licenças supervisionadas e consenso de floresta | Concluído como investigação; 253/253 válidos, 24/156 OOD; não promovido |
 | 0.2.9 | Modificadores funcionais e evidência de modalidade | Classe supervisionada, escopo explícito, crítica literal | Concluído: 205/253 válidos, 0/132 OOD, 0/48 superfícies inéditas; não promovido |
-| 0.2.10 (proposto) | Evidência contextual e crítica de função | Aprender contrastes e testar novas famílias lexicais/contextuais, recusa seletiva | Pendente |
+| 0.2.10 | Evidência contextual e crítica de função | Classificador mascarado, evidência alinhada e consenso | Concluído: 185/185 válidos, 48/48 inéditos apoiados, 8/8 corrupções conjuntas aceitas; não promovido |
+| 0.2.11 (proposto) | Proveniência e confiabilidade de evidências | Dependência, contrapontos, incerteza, controle de fontes | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -348,11 +349,17 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Reservar novas famílias e superfícies, reportar risco e aceitação OOD por classe e preservar cobertura de intenções e topologias inéditas. Não retocar o teste E-028.
 - Usar evidência alternativa para o crítico, explicitando dependência dos erros; sem ações ou estados.
 
-### Próxima fase proposta: 0.2.10 — Evidência contextual e crítica de função
+### Plano histórico da fase 0.2.10 — Evidência contextual e crítica de função
 
 - Aprender função de modificadores por contrastes e paráfrases supervisionados, com contexto e separação de famílias lexicais novas.
 - Investigar um crítico de função/posição que não dependa unicamente da superfície literal, sem tratar confiança de prefixo como verdade; avaliar erros correlacionados.
 - Fixar critérios por estrato, manter comparações congeladas E-028/E-029, explicitar incerteza ou pedir esclarecimento quando não houver evidência. Sem execução de estados.
+
+### Próxima fase proposta: 0.2.11 — Proveniência e confiabilidade de evidências
+
+- Representar fontes, linhagens e dependência dos testemunhos; separar afirmação, origem verificável e confiança em conteúdo.
+- Testar novo corpus com evidências confiáveis e conjuntamente enganosas; comparar recusa/hipóteses, duplicação e contrapontos. Não supor que autenticação de origem prove veracidade.
+- Manter metas por estrato, evidência externa adicional ou incerteza explícita; congelar E-030 e rotas anteriores. Nenhuma ação/estado.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -499,7 +506,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-109 | 28/12/2026 | Distinguir função do modificador e diversificar crítica | Erro comum das duas tabelas normalizadas | Implementada em 0.2.9 |
 | D-110 | 28/12/2026 | Tabela funcional supervisionada, sondagem de prefixo e guarda literal | Separar neutralização e possível/negação explícita | Implementada em 0.2.9 |
 | D-111 | 28/12/2026 | Não promover E-029 | 0/132 OOD, porém 0/48 válidos com superfícies novas | Decisão de pesquisa 0.2.9 |
-| D-112 | 28/12/2026 | Usar evidência contextual distinta da superfície | Crítico conservador recusou 24 acertos do gerador em superfícies inéditas | Proposta 0.2.10 |
+| D-112 | 28/12/2026 | Usar evidência contextual distinta da superfície | Crítico conservador recusou 24 acertos do gerador em superfícies inéditas | Implementada em 0.2.10 |
+| D-113 | 28/12/2026 | Contexto mascarado e pares alinhados em canais separados | Transferir função sem exigir superfície literal | Implementada em 0.2.10 |
+| D-114 | 28/12/2026 | Não promover E-030 | 8/8 fontes conjuntamente corrompidas aceitas | Decisão de pesquisa 0.2.10 |
+| D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
 
@@ -535,6 +545,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.7 | Invariância local, gate de quadro e teste por topologia/objeto | 951 testes, 5/5 CLI; 181/265 exatos, 0/181 risco, 0/108 OOD, mas 12/36 novos <50%; E-027 não promovido | Modificadores e guarda composicional 0.2.8 |
 | 28/12/2026 | 0.2.8 | Licenças por constituintes, ablações e consenso de floresta | 981 testes, 4/4 CLI; 253/253 válidos e 36/36 inéditos, 24/156 OOD e 24/24 foils epistêmicos; E-028 não promovido | Modificadores funcionais 0.2.9 |
 | 28/12/2026 | 0.2.9 | Funções lexicais, escopo e consenso literal | 1019 testes, 5/5 CLI; 205/253 válidos, 36/36 novel, 0/132 OOD, 0/48 superfícies inéditas; não promovido | Evidência contextual 0.2.10 |
+| 28/12/2026 | 0.2.10 | Transferência lexical condicionada a evidências e crítica alinhada | 1061 testes, 5/5 CLI; 185/185 válidos, 48/48 inéditos apoiados, 40/40 novel; 8/120 recusas indevidas (8/8 corrupção conjunta); não promovido | Proveniência 0.2.11 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1838,6 +1849,40 @@ python -m unittest discover -s tests
 
 **Decisão e próximo E-030 (0.2.10, proposto):** investigação concluída, sem promoção. O próximo passo deve separar reconhecimento de forma, evidência contextual e validação composicional: propor um aprendizado supervisionado de significado funcional a partir de contrastes/paráfrases controladas, com reserva de famílias lexicais e de contextos, capaz de expressar dúvida quando não há evidência. Testar um crítico que examine compatibilidade de função e posição com sinais contextuais diferentes, sem exigir a palavra literal em todos os casos, e uma política conservadora de esclarecimento para classe desconhecida. Comparar congelados E-028/E-029, ablações e oráculo em corpus novo; manter cobertura inédita >=50% e critérios por foil. Não converter avaliações do teste E-029 em novas regras específicas. Não executar estado.
 
+### 7.2.30 Experimento E-030 — Transferência de função por evidência contextual e alinhada
+
+**Data:** 28/12/2026. **Hipótese:** uma função lexical inédita pode ser aprendida localmente a partir de descrições contextuais supervisionadas e corroborada por uma segunda forma de evidência, sem exigir que a superfície literal tenha aparecido no ajuste. Contrastamos falta de evidência, duplicações, uma única fonte, desacordo explícito e duas alegações conjuntamente enviesadas. Não é possível identificar com segurança o significado real de uma palavra arbitrária somente pela posição, nem garantir veracidade de duas fontes internamente coerentes.
+
+**Implementação e decisão arquitetural:** [contextual_function.py](../src/athenas_zero/contextual_function.py), [treinador](../experiments/train_contextual_function.py), [testes](../tests/test_contextual_function.py), [exemplo de apoio](../examples/contextual_function/evidence.json). Em vez de outra regra de prefixo ou rede neural de alto custo, ajustamos um classificador multinomial de contagens sobre descrições com a palavra-alvo mascarada. Cada descrição distinta por classe contabiliza palavras de contexto uma vez; conservam-se somente palavras de contagem não uniforme entre classes. Log-score usa frequência suavizada (+1) e prior uniforme; o resultado relativo normalizado não é calibrado como probabilidade verdadeira. Exige duas pistas aprendidas e limiar escolhido em validação. Para uma nova expressão, pelo menos dois contextos mascarados distintos devem concordar; duplicação não soma apoio. Uma fonte separada valida pares de paráfrase alegada, com uma única substituição, duas superfícies-âncora diferentes já aprendidas, dois esqueletos distintos e função consensual; reutilização do texto-alvo, desalinhamento, ausência, âncoras desconhecidas ou desacordo impedem licença. A função nova é adicionada apenas à lexicon temporária daquela chamada. As duas lexicons e tabelas de papéis do gerador/crítico são ajustadas nos respectivos gen_train/guard_train. O gerador só recebe contextos, a segunda derivação só pares, e as duas chart devem concordar no conjunto completo. Os modelos compartilham gramática, normalização funcional e convenção lexical; independência operacional de entrada e partição não implica independência estatística. A crítica não confere equivalência semântica real das paráfrases: valida alinhamento e classe da âncora. Não modifica conhecimento anterior, não mantém memória de aprendizados temporários ou executa estado; prioridade e limites declarados preservados. `needs_evidence` indica candidatos a modificadores carecendo de evidência, não um dicionário de todas as palavras desconhecidas.
+
+**Dados:** [corpus](../data/contextual_function_pt_v1/README.md), 1.454 frases-alvo em seis divisões: dois ajustes de 161, duas validações de 265, calibração 297 e teste 305. Há oito famílias de quatro núcleos cruzados com dois pares de adverbiais conhecidos, mais controle por divisão. O teste contém 185 válidas (145 únicas, 40 ambíguas), 120 recusas operacionais (72 não representáveis e 48 estruturalmente possíveis mas indevidas sem evidência suficiente/concordante); 48 válidos com superfície nova (24 neutral, 24 possible), 40 topologias novas (24 conhecidas lexicalmente, 16 também novas lexicalmente). Os contextos têm 96 descrições de ajuste rotuladas (24 por classe), palavra-alvo mascarada, 24 pistas discriminativas repetidas de propósito; os moldes frasais e superfícies de avaliação são reservados e as combinações de pistas de apoio não usam o mesmo emparelhamento da fase de ajuste. Os pares usam esqueletos próprios por divisão. As seis palavras reservadas por divisão são disjuntas das de ajuste E-030 e das outras divisões, embora algumas existam no histórico antigo. O apoio artificial é fornecido em arquivo separado, sem rótulos/gold ao modelo; cada superfície é testada em várias frases com apoio compartilhado. A unidade de novidade é superfície, não as 48 ocorrências independentes. O gold estrutural é chart sobre papéis autorais e alvo operacional vazio quando a evidência é inadequada; não é anotação independente de português livre, nem OOD equivale a erro gramatical. Nenhum dado externo ou modelo pré-treinado.
+
+**Protocolo:** thresholds de escore contextual .55/.75/.90/.95/.98; na validação 6 superfícies com testemunhos concordantes, as quatro primeiras identificam 6/6, .98 abstém 6/6; seleciona .95 pelo maior limiar empatado. Isso não é calibração estatística robusta. Licenças mínimas 1–3 avaliadas separadamente com testemunhos confiáveis e foils estruturais; mínimo 2 em ambos, 38 chaves cada. Apoio da lexicon 2 grupos. Mínimos de dois contextos mascarados, dois esqueletos e duas âncoras distintas fixados previamente. Metas >=50% cobertura global, por estrato lexical/topológico e stress positivo, <=10% risco condicional, OOD agregado/por foil, falsa unicidade, negativos de stress e remoções cegas. Na calibração 177/177 válidos, 8/120 recusas indevidamente emitidas (todos 8 corrupção conjunta); alvo por estrato falha. Preservamos parâmetros fixados e rodamos teste diagnóstico sem corrigir a contraprova. Baselines E-028/E-029 congelados recebem só frase-alvo, pois não possuem interface de evidência contextual; comparação mede melhoria de capacidade sob informação adicional, não prova eficiência de arquitetura em tarefa de informação igual. Ablações E-030 separam ausência de apoio, contexto, pares e consenso.
+
+| Variante no mesmo teste | Exatos / 185 | Aceites indevidos / 120 | Risco entre emitidos |
+|---|---:|---:|---:|
+| Declarado | 1 | 0 | 0/1 |
+| E-028 congelado | 81 | 64 | 64/145 |
+| E-029 congelado | 137 | 0 | 0/137 |
+| E-030 sem apoio | 137 | 0 | 0/137 |
+| E-030 só contexto | 185 | 24 | 24/209 |
+| E-030 só pares | 185 | 24 | 24/209 |
+| E-030 consenso | 185 | 8 | 8/193 |
+| Oráculo operacional | 185 | 0 | 0/185 |
+
+**Estratos e interpretação:** 137/137 conhecidos (incluindo controle), 48/48 válidos com superfícies inéditas e apoio adequado (24/24 neutral, 24/24 possible; sem apoio 0/48), 40/40 recombinações inéditas e 40/40 conjuntos ambíguos, 0/40 falsas unicidades. Contexto isolado emite 8 de evidência só contextual, 8 de conflito entre canais e 8 de corrupção conjunta; pares isolados emitem 8 de evidência só alinhada, 8 de conflito interno no contexto e 8 de corrupção conjunta. Consenso recusa integralmente ausência, fontes únicas, conflito, testemunhos duplicados, conflito contextual e foils estruturais genuinamente apoiados. Aceita incorretamente **8/8 corrupções conjuntas**, que são as únicas falhas; 112/120 recusas corretas, OOD 6,67% agregado e risco 8/193 =4,15%. Se excluirmos o estrato de corrupção conjunta, 0/112 recusas indevidas nesta amostra, não garantia populacional. Não remover a contraprova para aprovar a política. Stress por nova derivação de pares aceita 184/184 conjuntos completos (sem controle) e recusa 112/112 conjuntos com uma assinatura retirada, mas aceita 8/8 negativos naturais conjuntamente corrompidos; 8/120 negativos totais. A métrica não testa todos os tipos de corrupção de floresta. Operações observadas das chart 888/872, não tempo de execução. **target_pass=false** por corrupção conjunta, tanto na calibração como no teste. O sistema aprende função condicionada a exemplos fornecidos, não infere sem evidência nem verifica a sinceridade das fontes.
+
+**Testes e reprodução:** 1061/1061 (1019 históricos + 42 novos), 5/5 CLI/API, corpus regenerado SHA-256 idêntico, checkpoint e dois relatórios reproduzidos byte a byte. Testes incluem máscara, duplicação, desacordo, alinhamento, evidência insuficiente, limites, recusa de sobrescrita de função conhecida, ausência de aprendizagem persistente e falha de corrupção conjunta caracterizada. [Checkpoint](../models/contextual_function_pt_v1/contextual_function_v1.json), [relatório](../experiments/results/contextual_function_v1.json), [casos](../experiments/results/contextual_function_cases_v1.json). As versões anteriores permanecem intactas. H-06 não testada.
+
+~~~bash
+export PYTHONPATH=src
+python data/contextual_function_pt_v1/build_corpus.py
+python experiments/train_contextual_function.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão e próximo E-031 (0.2.11, proposto):** pesquisa concluída, não promovida. Distinguir apoio alegado, proveniência verificável e grau de confiabilidade; modelar evidência independente/derivada e contrapontos em um grafo local auditável. Autenticar origem não prova veracidade, e testemunhos idênticos ou coordenados não podem ser distinguidos da verdade apenas pelo conteúdo; delimitar hipótese/recusa se não houver evidência confiável extra. Construir novo corpus com fontes e linhagens separadas, conflitos e combinação enganosa, testar controles contra duplicação e dependência, decisões seletivas e manutenção de cobertura sob proveniência confiável. Preservar E-030, comparar ablações e reportar riscos por estrato, sem usar as frases E-030 para calibrar. Nenhuma execução de estado.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1914,6 +1959,7 @@ athenas-zero/
       structured_scope.py
       completeness.py
       recovery.py
+      contextual_function.py
       functional_scope.py
       constituent_scope.py
       factor_scope.py
@@ -1949,6 +1995,7 @@ athenas-zero/
     test_structured_scope.py
     test_completeness.py
     test_recovery.py
+    test_contextual_function.py
     test_functional_scope.py
     test_constituent_scope.py
     test_factor_scope.py
@@ -1980,6 +2027,7 @@ athenas-zero/
     train_structured_scope.py
     train_completeness.py
     train_recovery.py
+    train_contextual_function.py
     train_functional_scope.py
     train_constituent_scope.py
     train_factor_scope.py
@@ -2009,6 +2057,8 @@ athenas-zero/
       completeness_cases_v1.json
       recovery_v1.json
       recovery_cases_v1.json
+      contextual_function_v1.json
+      contextual_function_cases_v1.json
       functional_scope_v1.json
       functional_scope_cases_v1.json
       constituent_scope_v1.json
@@ -2039,6 +2089,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    contextual_function_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     functional_scope_pt_v1/
       README.md
       build_corpus.py
@@ -2119,6 +2173,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    contextual_function_pt_v1/
+      contextual_function_v1.json
     functional_scope_pt_v1/
       functional_scope_v1.json
     constituent_scope_pt_v1/

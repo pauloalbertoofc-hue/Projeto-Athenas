@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.19 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.20 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6256,6 +6256,55 @@ A crítica preserva 36/36 recombinações inéditas (vocabulário conhecido) e 4
 5. Reproduza o relatório e a suíte unitária; explique por que 1019 testes de software aprovados e `target_pass=false` são resultados compatíveis.
 
 **Competência esperada:** diferenciar conhecimento lexical fechado, generalização seletiva, composição de escopo e calibração por estrato; raciocinar sobre evidência dependente, abstinência e limites de uma hipótese morfológica. E-029 não interpreta linguagem livre nem executa ações.
+
+
+## Laboratório 0.2.10 — Aprendizagem contextual condicionada e limites da corroboração
+
+### I. O que é possível aprender sem conhecer a palavra?
+
+Em E-029 identificamos que uma regra morfológica conseguia produzir algumas hipóteses inéditas, mas a crítica exigia suporte literal. Nesta etapa distinguimos duas tarefas: identificar a função de uma palavra sem informação alguma e identificá-la com exemplos de apoio. A primeira não é identificável em geral: uma sentença isolada com palavra inventada poderia ter diferentes interpretações, todas consistentes com a mesma superfície. A segunda admite aprendizagem condicionada. Recebemos descrições locais e alegações de paráfrase para o modificador; não consultamos a internet e não persistimos a hipótese como fato.
+
+### II. Classificação a partir de contexto mascarado
+
+Suponha a descrição `a nota com suavemente descrevia maneira e modo`. Remova a palavra a inferir e construa um conjunto de palavras-pista. Para classe $k$, seja $n_{kw}$ o número de descrições distintas rotuladas que contêm $w$; conservamos o vocabulário discriminativo $V$ com contagens diferentes entre classes. Para um conjunto de pistas conhecidas $D$ de tamanho pelo menos 2, calcule o log-score
+
+$$
+\ell_k(D)=\sum_{w\in D}\log\frac{n_{kw}+1}{\sum_{u\in V} n_{ku}+|V|},\qquad
+s_k(D)=\frac{e^{\ell_k(D)}}{\sum_j e^{\ell_j(D)}}.
+$$
+
+A suavização evita logaritmo de zero; o prior é uniforme. O score $s$ é normalizado, mas não é necessariamente a probabilidade verdadeira de uma classe. No experimento, exigimos dois contextos mascarados distintos com mesma classe e score individual acima do limiar 0,95 escolhido na validação. A máscara impede que a palavra-alvo seja a pista direta; não impede que as descrições contenham vocabulário fortemente discriminativo por construção. Neste corpus todas as 24 pistas já foram observadas no ajuste. Logo o experimento testa transferência para novas superfícies em descrições controladas, não compreensão de vocabulário totalmente novo em texto livre.
+
+### III. Corroboração por alinhamento
+
+A segunda derivação recebe somente dois pares de frases alegadamente equivalentes: `ele anotou suavemente a informação` e `ele anotou atentamente a informação`; outro par usa âncora distinta e outro esqueleto. Verificamos igualdade de tokens fora de uma única substituição e classe conhecida da âncora. Dois esqueletos e duas âncoras reduzem a repetição trivial. Isso não demonstra que as frases tenham de fato o mesmo significado. O gerador recebe os contextos; o crítico recebe os pares; cada um tem sua lexicon e tabela de papéis supervisionadas em famílias próprias. Duas árvores completas são comparadas como conjuntos de assinaturas (não escolher arbitrariamente uma alternativa). A adequação dos testemunhos é condição de aprendizagem, não fonte de certeza objetiva.
+
+### IV. Evidência, ambiguidade e contraexemplo
+
+O novo corpus tem 1.454 frases-alvo, dividido em seis partes. No teste, 185 válidas segundo o protocolo (48 com palavras novas e evidência adequada) e 120 que exigem recusa, das quais 48 seriam estruturalmente possíveis, mas carecem de apoio concordante. O gold operacional é diferente do gold estrutural; OOD não é sinônimo de agramaticalidade. Os modelos históricos recebem somente frase-alvo; compare também as ablações da arquitetura nova. Resultados:
+
+| Método | Exatos / 185 | Aceites indevidos / 120 |
+|---|---:|---:|
+| E-029 congelado | 137 | 0 |
+| E-030 sem apoio | 137 | 0 |
+| Contexto isolado | 185 | 24 |
+| Pares isolados | 185 | 24 |
+| Consenso | 185 | 8 |
+
+O contexto combinado com uma paráfrase alinhada recupera 48/48 válidos inéditos, contra 0/48 sem apoio. O consenso preserva 40/40 topologias inéditas e 40/40 ambiguidades. Mas todos os oito foils de corrupção conjunta são aceitos: o conjunto de descrições induz a classe neutral e os pares mentem coerentemente sobre a equivalência, embora o modificador não seja neutro na convenção. Um observador que recebe exatamente os mesmos dados em dois mundos em que a verdade é diferente não tem uma função determinística capaz de distingui-los. Se $X$ é o conteúdo observável e $Y$ a verdadeira classe, não há como garantir $\widehat Y(X)=Y$ para ambos os mundos se $X$ é igual e $Y$ difere. Precisaríamos de evidência extra, uma hipótese de confiança ou uma resposta de incerteza.
+
+Taxas: 8/120 =6,67% de aceites indevidos em todo o conjunto, 8/193 =4,15% de risco condicional; 8/8 =100% de falha no grupo conjuntamente corrompido. Mesmo que as médias passem, o estrato falha; pesquisa não promovida. A calibração já revelou a limitação, sem retocar a hipótese e o teste. O próximo problema não é aumentar cegamente a confiança, mas diferenciar evidência alegada, procedência, dependência e credibilidade.
+
+### V. Exercícios de pesquisa
+
+1. Calcule os scores de duas classes para três palavras-pista usando contagens hipotéticas e suavização +1. Mostre o efeito de uma palavra recorrente em ambas as classes e por que o score não é uma garantia de semântica.
+2. Crie dois contextos distintos sobre uma palavra inventada e dois pares alinhados com âncoras conhecidas. Faça uma cópia supervisionada do exemplo de evidência e observe o que ocorre ao repetir exatamente o mesmo testemunho. Não altere o corpus de teste publicado.
+3. Execute o [manual](OPERACAO.md) com o exemplo `suavemente`; depois use o objeto vazio com `contexts` e `pairs` vazios. Compare `status`, `needs_evidence` e `critic_agrees`. Explique por que o checkpoint não aprende de forma persistente com a primeira chamada.
+4. Demonstre o argumento de dois mundos indistinguíveis e proponha um protocolo de procedência e evidência independente. Por que assinar uma afirmação digitalmente não garante que ela seja verdadeira? Como confrontar fontes dependentes sem simplesmente contar testemunhos?
+5. Reproduza o relatório; diferencie 1061 testes unitários aprovados e a contraprova que impede a promoção. Calcule os indicadores por estrato e explique por que 185/185 válidos não é compreensão geral do idioma.
+
+**Competência esperada:** implementar e auditar um modelo probabilístico simples, entender aprendizagem condicionada, diferença entre rótulo e testemunho, alinhamento versus equivalência, dependência de erros e limites epistêmicos;
+formular critérios de confiança e experimentos com fontes sem confundir corroboração interna com verdade externa.
 
 
 ## Capítulo 15 — Trilha avançada e formação profissional
