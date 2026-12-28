@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.21 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.22 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6395,6 +6395,47 @@ A política completa conservou 56/56 acertos, recusou 184/192 negativos e mantev
 5. Proponha um teste que possa refutar uma afirmação mesmo se quatro fontes independentes aparentes a sustentarem. Separe proposição, prova, contraprova e fatos observados.
 
 **Laboratório reproduzível:** execute os comandos da seção 27 do [manual](OPERACAO.md). O [protocolo](../data/provenance_pt_v1/PROTOCOL.md) fixou metas antes da avaliação; os dois relatórios são artefatos reprodutíveis, incluindo a contraprova. 
+
+## Laboratório 0.2.12 — Contraexemplos, identificação e verificação finita
+
+### 1. Falsificabilidade em um universo controlado
+
+A proveniência diz de onde veio a informação; uma contestação pergunta como ela se comporta sob uma experiência. Não encontrar erro não equivale a certificar o enunciado. Se o domínio é finito, uma enumeração completa pode estabelecer igualdade de duas funções naquele domínio, condicionada à confiabilidade das observações.
+
+Neste laboratório escolhemos D={(0,0),(0,1),(1,0),(1,1)}. Cada função recebe dois bits a,b. As quatro hipóteses foram estipuladas como análogos de funções lexicais, não como definição geral de palavras ou modalidades.
+
+| (a,b) | neutral = a | possible = a OR b | negate = NOT a | other = a AND b |
+|---|---:|---:|---:|---:|
+| 0,0 | 0 | 0 | 1 | 0 |
+| 0,1 | 0 | 1 | 1 | 0 |
+| 1,0 | 1 | 1 | 0 | 0 |
+| 1,1 | 1 | 1 | 0 | 1 |
+
+### 2. Eliminação de hipóteses
+
+Se O é um conjunto de triplas (a,b,resultado), o conjunto compatível H(O) contém as funções que coincidem com todas as observações. Uma contraprova é uma entrada em que o valor previsto não coincide com o observado. H vazio indica que nenhuma função da família explica os dados (ou que os dados são inconsistentes). H unitário distingue uma hipótese da família, mas não exclui uma função fora da família quando o domínio ainda está incompleto.
+
+Por exemplo, observar neutral(0,1)=0 e neutral(1,0)=1 identifica neutral entre as quatro hipóteses. Uma quinta função g(a,b)=a AND NOT b também coincide nessas entradas e diverge em (1,1). Logo, identificação entre candidatos não implica verificação exaustiva. Duplicar uma observação não acrescenta entrada distinta. Duas saídas conflitantes para a mesma entrada violam a hipótese determinística e exigem recusa.
+
+### 3. Integração com Athenas
+
+E-031 ainda verifica procedência. E-032 recebe as hipóteses de função dos canais e as confronta com observações vinculadas à frase por digest de tokens e referência com pin separado. A política pública exige as quatro entradas e classe compatível única, igual à hipótese proposta, para cada palavra contestada. Não substitui automaticamente uma classe refutada nem ignora evidência inconsistente. Nenhum estado ou evento factual é executado. Propostas previamente conhecidas sem evidência nova permanecem não verificadas formalmente.
+
+O gerador de casos usa máscaras de bits, não o algoritmo de contestação; os rótulos e máscaras latentes ficam no corpus de avaliação e nunca na API de inferência. Mesmo assim, a microsemântica e os dados têm autoria compartilhada. A prova de igualdade relativa à tabela recebida é válida no domínio estipulado; se a tabela é falsificada e o operador a aceita como referência, a verdade real não é recuperável por coerência interna. A referência completa fortalece o teste sem eliminar a necessidade de observação independente.
+
+### 4. Evidência experimental
+
+Em 288 episódios de teste (48 frases distintas, 8 famílias), E-031 aceitou indevidamente 208/248 casos negativos. A política de ausência de refutação aceitou 104, identificação única 56 e verificação completa 16. As quatro mantiveram 40/40 casos válidos. As últimas 16 falsidades têm tabelas completas coerentes e pins correspondentes; passam na validação relativa, mas não na referência latente da simulação. Risco condicional 16/(40+16)=28,57%, e taxa entre negativos 16/248=6,45%. O protocolo falhou nas metas de risco e estrato de referência falsa; não houve promoção. O aumento da taxa de risco em relação ao experimento anterior não é comparável diretamente porque o novo corpus e critérios operacionais diferem.
+
+### 5. Exercícios
+
+1. Calcule H(O) para O={(0,0,0)} e para O={(0,1,0),(1,0,1)}. Identifique uma quinta função que concorda parcialmente.
+2. Altere uma observação no exemplo, preservando o pin original. Compare o erro de entrada com um pin atualizado que autentica integridade (mas não verdade).
+3. Demonstre que há 2^4=16 funções binárias distintas D→{0,1}. Por que o conjunto inicial de quatro hipóteses não é exaustivo no espaço de funções?
+4. Distinga os erros de aceitar uma referência incompleta correta e aceitar uma referência completa falsa. Como desenharia uma fonte observacional separada?
+5. Reproduza os relatórios e explique por que 1142 testes aprovados não demonstram compreensão geral ou validação de eventos.
+
+[Protocolo e corpus](../data/formal_challenge_pt_v1/README.md) · [implementação](../src/athenas_zero/formal_challenge.py) · [manual seção 28](OPERACAO.md).
 
 ## Apêndice — Gabarito, glossário e bibliografia
 

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.21 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.11; controle local de proveniência reduz erros em contrastes sintéticos, mas não detecta falsidade de raízes autorizadas e declaradamente independentes; E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.22 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.12; contestação finita distingue não refutação de verificação completa relativa à referência, mas falha se a referência íntegra é falsa; E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -102,7 +102,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.9 | Modificadores funcionais e evidência de modalidade | Classe supervisionada, escopo explícito, crítica literal | Concluído: 205/253 válidos, 0/132 OOD, 0/48 superfícies inéditas; não promovido |
 | 0.2.10 | Evidência contextual e crítica de função | Classificador mascarado, evidência alinhada e consenso | Concluído: 185/185 válidos, 48/48 inéditos apoiados, 8/8 corrupções conjuntas aceitas; não promovido |
 | 0.2.11 | Proveniência, confiança e independência | Grafo de raízes e registros fixados | Concluído: 56/56 válidos, 8/192 aceites indevidos, risco 12,5%; não promovido |
-| 0.2.12 (proposto) | Contestação e verificabilidade | Proposição, referência formal e contraprova | Pendente |
+| 0.2.12 | Contestação e verificabilidade | Proposição, referência formal, identificação e verificação exaustiva | Concluído: 40/40 válidos, 16/248 aceites indevidos, risco 28,57%; não promovido |
+| 0.2.13 (proposto) | Observações formalmente reproduzíveis | Verificador de observações em vez de confiar em resultados declarados | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -362,9 +363,13 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Testar novo corpus com evidências confiáveis e conjuntamente enganosas; comparar recusa/hipóteses, duplicação e contrapontos. Não supor que autenticação de origem prove veracidade.
 - Manter metas por estrato, evidência externa adicional ou incerteza explícita; congelar E-030 e rotas anteriores. Nenhuma ação/estado.
 
-### Próxima fase proposta: 0.2.12 — Contestação e verificabilidade
+### Plano histórico da fase 0.2.12 — Contestação e verificabilidade
 
 Investigar evidência adicional que possa ser confrontada com um domínio formal verificável, separar hipótese de validação, registrar contraprovas e recusar conclusão quando a fonte do gold não é observável. Congelar E-031. Sem confundir verdade no domínio formal com verdade de língua livre.
+
+### Próxima fase proposta: 0.2.13 — Observações reproduzíveis
+
+Investigar a reprodução de observações por mecanismos formais separados do proponente e da tabela alegada. Testar divergência entre resultados declarados e reproduzidos, entrada errada, incompletude e dependência da referência de execução; não confundir modelo de referência controlado com observação empírica do mundo. Congelar E-032, manter ausência de execução de estado.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -517,6 +522,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-115 | 28/12/2026 | Fixar registro de fonte por digest fora do pacote | Distinguir integridade de confiança | Implementada em 0.2.11 |
 | D-116 | 28/12/2026 | Exigir raízes disjuntas por palavra e autorização de todas | Evitar cópia e origem comum declaradas | Implementada em 0.2.11 |
 | D-117 | 28/12/2026 | Não promover E-031 | 8/8 falsos autorizados e formalmente independentes e risco 12,5% | Decisão de pesquisa 0.2.11 |
+| D-118 | 28/12/2026 | Usar quatro funções abstratas e observações sem classe gold | Contrastar hipótese com comportamento finito | Implementada em 0.2.12 |
+| D-119 | 28/12/2026 | Exigir todas as quatro entradas e classe compatível única | Identificação parcial pode ocultar exceção | Implementada em 0.2.12 |
+| D-120 | 28/12/2026 | Não promover E-032 | 16/16 referências completas falsas aceitas e risco 28,57% | Decisão de pesquisa 0.2.12 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -555,6 +563,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 28/12/2026 | 0.2.9 | Funções lexicais, escopo e consenso literal | 1019 testes, 5/5 CLI; 205/253 válidos, 36/36 novel, 0/132 OOD, 0/48 superfícies inéditas; não promovido | Evidência contextual 0.2.10 |
 | 28/12/2026 | 0.2.10 | Transferência lexical condicionada a evidências e crítica alinhada | 1061 testes, 5/5 CLI; 185/185 válidos, 48/48 inéditos apoiados, 40/40 novel; 8/120 recusas indevidas (8/8 corrupção conjunta); não promovido | Proveniência 0.2.11 |
 | 28/12/2026 | 0.2.11 | Registro de evidências, raízes autorizadas e independência declarada | 1104 testes, 10/10 CLI; 56/56 válidos, 8/192 aceites indevidos, 8/64 risco; não promovido | Contestação e verificabilidade 0.2.12 |
+| 28/12/2026 | 0.2.12 | Contestação em tabela booleana, pin e alvo, verificação exaustiva | 1142 testes, 19/19 CLI; 40/40 válidos, 16/248 aceites indevidos, 16/56 risco; não promovido | Observações reproduzíveis 0.2.13 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1920,6 +1929,35 @@ python -m unittest discover -s tests
 ~~~
 
 **Decisão:** não promovido. As regras de confiança, independência por palavra e rejeição integral são escolhas de implementação explícitas, não política universal. Próximo E-032 (0.2.12): evidência contestável e domínio formal verificável com fonte de referência externa ao mecanismo de proposição. Separar hipóteses de evidências e conclusões verificadas; comparar ausência de contraprova e contraprova efetiva sem inventar fatos. Continuar sem execução de estado.
+
+### 7.2.32 Experimento E-032 — Contestação formal em domínio finito
+
+**Hipótese e protocolo:** eliminar hipóteses incompatíveis por comparação com observações de uma microsemântica de quatro funções booleanas, sem ajustar E-030/E-031. [Protocolo prefixado](../data/formal_challenge_pt_v1/PROTOCOL.md). Não refutação (nenhum contraexemplo observado) é diferente de identificação parcial e verificação exaustiva, que exige todas as quatro entradas. A referência é uma tabela separada fornecida pelo operador. Sua veracidade não decorre de SHA-256, da completude ou de fontes linguísticas autorizadas.
+
+**Implementação:** [formal_challenge.py](../src/athenas_zero/formal_challenge.py). Funções estipuladas neutral=a, possible=a OR b, negate=NOT a, other=a AND b; análogos pedagógicos, não definições semânticas universais. O digest vincula a referência aos tokens normalizados do alvo, o pin vem de canal separado, observações contêm palavra/entrada/saída binária e não rótulo/gold. Enumeração de hipóteses compatíveis, conflitos e contraexemplos; repetições não aumentam cobertura. A política pública exige concordância dos canais, conjunto único igual à proposta e quatro entradas distintas para cada palavra contestada. Recusa sem reparar automaticamente quando alguma falha; E-031 permanece antecedente. Sem evidência nova, propostas conhecidas podem ser apresentadas, explicitamente não verificadas. Valida função relativa ao conjunto fornecido, não árvore completa, evento, identidade externa ou verdade da referência; campos respectivos permanecem falsos.
+
+**Dados:** [corpus controlado](../data/formal_challenge_pt_v1/README.md), 576 episódios em duas divisões de 288 (8 famílias e 48 frases distintas cada; 40 positivos, 248 negativos). Oito superfícies novas para E-030/E-031, sem sobreposição entre divisões; frases verificadas contra E-022–E-031. Contrafactuais reutilizam texto/apoio e variam observação, pin, alvo ou procedência; não são amostras independentes de linguagem. Máscaras latentes geram observações e não entram no verificador. Autoria compartilhada da microsemântica e fixtures limita independência; não há medição externa empírica. Positivos: 16 propostas conhecidas (8 ambíguas), 16 com função nova e 8 com duas funções novas. Negativos por exigência operacional: referência parcial mesmo identificável, duplicação, ausência, conflito, contraexemplo, fora da família, alvo/pin incorreto, proveniência inadequada e contraprova de referência completa falsa. Metas prefixadas >=90% cobertura global/por positivo, <=10% aceites indevidos global/por negativo e risco condicional, falsa unicidade zero. Sem ajuste após calibração.
+
+| Política/ablação no mesmo teste | Exatos/40 | Aceites indevidos/248 | Risco |
+|---|---:|---:|---:|
+| E-030 sem apoio | 16 | 0 | 0/16 |
+| E-031 proveniência | 40 | 208 | 208/248 |
+| Não refutação | 40 | 104 | 104/144 |
+| Identificação única | 40 | 56 | 56/96 |
+| Verificação exaustiva | 40 | 16 | 16/56 |
+
+Calibração repete as contagens. A política completa recusa 232/248, conserva 8/8 ambíguos e 24/24 episódios positivos de transferência com referência completa; nenhum conjunto válido incompleto. A ablação de identificação única aceita casos parciais que ocultam desvio da família; exaustiva recusa todos. Registra 40 propostas com funções verificadas relativamente à referência (24 legítimas + 16 falsamente referenciadas), 16 propostas anteriores sem confirmação formal. Os 16 casos de referência íntegra mas intencionalmente falsa são aceitos, pois não existe observação independente da referência para distinguir os mundos possíveis. Redução de 192/208 aceites indevidos (92,31%) sob o novo protocolo versus E-031, não comparável diretamente às taxas de E-031 em outro corpus. Risco 28,57%, aceites entre negativos 6,45%; falha em risco e estrato falso. Não promover.
+
+**Verificação:** 1142/1142 testes (1104 anteriores + 38 novos), 19/19 CLI/API, corpus/exemplos e dois relatórios reproduzidos byte a byte. [Relatório](../experiments/results/formal_challenge_v1.json) · [casos](../experiments/results/formal_challenge_cases_v1.json).
+
+~~~bash
+export PYTHONPATH=src
+python data/formal_challenge_pt_v1/build_corpus.py
+python experiments/evaluate_formal_challenge.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão e próximo E-033 (0.2.13):** experimento não promovido. Exigir domínio completo, pin separado, ausência de reparo e exibir propostas anteriores não verificadas são decisões explícitas desta implementação. Investigar mecanismo de observação reproduzível por referência formal independente da tabela alegada. Confrontar observações declaradas com resultados calculáveis sem aceitar um rótulo gold como entrada; distinguir erro de referência, falta de cobertura, contraprova e dependência do modelo externo. Nenhuma execução de estado.
 
 ### 7.3 Ficha para novas atualizações
 

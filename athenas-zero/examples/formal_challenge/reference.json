@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "boolean_modifier_probe",
+  "target_sha256": "bbd6de1181fc918f8f9ca9d6869c43c3d869abcd7de6173353a3fc0f407f4af3",
+  "observations": [
+    {
+      "word": "amavelmente",
+      "a": 0,
+      "b": 0,
+      "observed": 0
+    },
+    {
+      "word": "amavelmente",
+      "a": 0,
+      "b": 1,
+      "observed": 0
+    },
+    {
+      "word": "amavelmente",
+      "a": 1,
+      "b": 0,
+      "observed": 1
+    },
+    {
+      "word": "amavelmente",
+      "a": 1,
+      "b": 1,
+      "observed": 1
+    }
+  ]
+}

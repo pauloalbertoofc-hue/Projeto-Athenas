@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "contexts": [
+    {
+      "record": "test_0_amavelmente_direct_e0",
+      "witness": {
+        "word": "amavelmente",
+        "text": "a anotação referente a amavelmente apontava modo e cuidado"
+      }
+    },
+    {
+      "record": "test_0_amavelmente_direct_e1",
+      "witness": {
+        "word": "amavelmente",
+        "text": "o ensaio comentava amavelmente relacionando ritmo e execução"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "record": "test_0_amavelmente_direct_e2",
+      "witness": {
+        "word": "amavelmente",
+        "source": "a secretária descreveu amavelmente o apontamento",
+        "reference": "a secretária descreveu atentamente o apontamento"
+      }
+    },
+    {
+      "record": "test_0_amavelmente_direct_e3",
+      "witness": {
+        "word": "amavelmente",
+        "source": "o perito redigiu amavelmente o registro",
+        "reference": "o perito redigiu atenciosamente o registro"
+      }
+    }
+  ]
+}

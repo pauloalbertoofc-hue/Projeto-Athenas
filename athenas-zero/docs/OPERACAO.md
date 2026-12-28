@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.11 — Manual de operação local
+# Athenas Zero 0.2.12 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -670,3 +670,25 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag, verifica ambos os relatórios byte a byte. `--write-report` regenera exclusivamente E-031. 1104 testes e 10/10 CLI/API; corpus e exemplos reproduzidos.
+
+
+## 28. Contestação formal de função (0.2.12, pesquisa não promovida)
+
+Preserva gramática, contrato, modelo E-030 e pacote/registro/pin E-031. Acrescenta um arquivo de referência JSON com schema=1, kind="boolean_modifier_probe", target_sha256 (SHA-256 canônico da lista de tokens normalizados da frase), observations (lista até 256, itens com word, a, b, observed, três últimos inteiros 0/1; booleano JSON não é aceito). A palavra deve estar no alvo e ser normalizada. As quatro entradas possíveis são (0,0),(0,1),(1,0),(1,1). Pin da referência deve ser obtido de modo controlado separadamente das alegações; o exemplo mantém pins em arquivos por reprodutibilidade didática.
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero formal-challenge-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/contextual_function_pt_v1/contextual_function_v1.json --text 'autorizara amavelmente a passagem no colinacobre' --evidence examples/formal_challenge/evidence.json --registry examples/formal_challenge/registry.json --registry-sha256 "$(cat examples/formal_challenge/registry.sha256)" --reference examples/formal_challenge/reference.json --reference-sha256 "$(cat examples/formal_challenge/reference.sha256)"
+~~~
+
+No PowerShell, substitua os dois usos de cat por (Get-Content caminho).Trim(). O comando sempre usa política exaustiva. Campos E-031 mais scope=experimental_formal_challenge_proposal_only e formal_challenge: domínio, digest, status, modo, checks (hipótese, classes compatíveis, entradas distintas, completude, contraexemplos), verified_challenged_functions (somente função relativamente à tabela), reference_truth_verified=false, tree_verified=false, event_truth_verified=false. Status de função: no_observations, underdetermined, identified_partial, inconsistent_reference, outside_function_family, refuted, verified_finite_function. Propostas anteriores sem confirmação formal são marcadas prior_proposal_not_formally_verified. Saída 0 proposta única, 4 ambiguidade/recusa, 2 entrada inválida (pin/target incompatível etc., sem JSON parcial). Não há modo público que ignore contraprova ou permita resultado parcial.
+
+**Limitação:** a verificação completa aceita 16/16 referências falsas íntegras no teste; não certifica veracidade da tabela, da interpretação geral nem estado. Sempre interpretar como resultado relativo à referência estipulada, apenas pesquisa.
+
+~~~bash
+python data/formal_challenge_pt_v1/build_corpus.py
+python experiments/evaluate_formal_challenge.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag, verifica dois relatórios byte a byte. --write-report regenera apenas E-032. 1142 testes, 19/19 CLI/API, dados e cinco exemplos reproduzidos. Protocolo com meta de risco 10% falhou (16/56=28,57%); não promovido.

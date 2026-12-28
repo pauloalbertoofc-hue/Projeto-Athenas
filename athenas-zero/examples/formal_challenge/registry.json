@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "id": "test_0_amavelmente_direct_r0",
+      "parents": [],
+      "trust": "authorized"
+    },
+    {
+      "id": "test_0_amavelmente_direct_r1",
+      "parents": [],
+      "trust": "authorized"
+    },
+    {
+      "id": "test_0_amavelmente_direct_r2",
+      "parents": [],
+      "trust": "authorized"
+    },
+    {
+      "id": "test_0_amavelmente_direct_r3",
+      "parents": [],
+      "trust": "authorized"
+    }
+  ],
+  "records": [
+    {
+      "id": "test_0_amavelmente_direct_e0",
+      "source": "test_0_amavelmente_direct_r0",
+      "sha256": "5cdf1534fa62701102450606938879d977c4fb09a4c137791552549d9d10f69f"
+    },
+    {
+      "id": "test_0_amavelmente_direct_e1",
+      "source": "test_0_amavelmente_direct_r1",
+      "sha256": "6ce4854e3e30335caa6fd4c3a57e49e36b68dfb76d4048b5f5e297439150e54c"
+    },
+    {
+      "id": "test_0_amavelmente_direct_e2",
+      "source": "test_0_amavelmente_direct_r2",
+      "sha256": "3889af12b944402cc6ee919325787dbabd3e9e5bad46eb35af30fb419056ee91"
+    },
+    {
+      "id": "test_0_amavelmente_direct_e3",
+      "source": "test_0_amavelmente_direct_r3",
+      "sha256": "48026896ee4ba6e12a6645999d4726abc28c77673bb0149a638032d04826ec8e"
+    }
+  ]
+}

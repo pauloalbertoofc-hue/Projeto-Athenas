@@ -25,6 +25,7 @@ from .constituent_scope import ConstituentProposer
 from .functional_scope import FunctionalScopeProposer
 from .contextual_function import ContextualFunctionProposer
 from .provenance import propose as propose_provenance
+from .formal_challenge import propose as propose_challenge
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -156,6 +157,8 @@ def parser():
     review.add_argument("--grammar",required=True);review.add_argument("--contract",required=True);review.add_argument("--generator",required=True);review.add_argument("--checkpoint",required=True);review.add_argument("--text",required=True)
     cfun=subs.add_parser("contextual-function-set",help="Aprendizado contextual por evidencias locais; sem estado")
     for flag in ("grammar","contract","checkpoint","text","evidence"):cfun.add_argument("--"+flag,required=True)
+    challenge=subs.add_parser("formal-challenge-set",help="Contestação de função em domínio booleano finito; sem estado")
+    for flag in ("grammar","contract","checkpoint","text","evidence","registry","registry-sha256","reference","reference-sha256"):challenge.add_argument("--"+flag,required=True)
     proven=subs.add_parser("provenance-function-set",help="Evidência com registro fixado e linhagens; sem estado")
     for flag in ("grammar","contract","checkpoint","text","evidence","registry","registry-sha256"):proven.add_argument("--"+flag,required=True)
     functional=subs.add_parser("functional-scope-set",help="Função de modificadores e crítica literal independente; sem estado")
@@ -264,6 +267,13 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="formal-challenge-set":
+            grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
+            contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
+            model=ContextualFunctionProposer.from_object(parse_json(read_bounded(args.checkpoint)))
+            result=propose_challenge(model,grammar,contract,args.text,parse_json(read_bounded(args.evidence)),parse_json(read_bounded(args.registry)),args.registry_sha256,parse_json(read_bounded(args.reference)),args.reference_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="proposed" else 4
         if args.command=="provenance-function-set":
             grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
