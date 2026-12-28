@@ -50,8 +50,11 @@ from .recovery import RoleExample, RoleNet, RecoveryProposer, train_roles, role_
 
 from .factor_scope import FrameGate, FactorScopeProposer, local_features, frame_key
 
-__version__ = "0.2.7"
+from .constituent_scope import LicenseTable, ConstituentProposer, constituent_key
+
+__version__ = "0.2.8"
 __all__ = [
+    "LicenseTable", "ConstituentProposer", "constituent_key",
     "FrameGate", "FactorScopeProposer", "local_features", "frame_key",
     "RoleExample", "RoleNet", "RecoveryProposer", "train_roles", "role_gradient",
     "SetExample", "SetNet", "SetPolicy", "StructuredProposer", "lexical_signature", "group_trees", "set_loss_gradient", "train_sets",

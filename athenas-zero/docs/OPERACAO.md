@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.7 — Manual de operação local
+# Athenas Zero 0.2.8 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -583,3 +583,24 @@ python experiments/train_factor_scope.py
 python -m unittest discover -s tests
 ~~~
 Sem flag, o treinador verifica checkpoint e dois relatórios. --write-report regenera somente E-027.
+
+
+## 24. Licenças por constituintes e crítica independente (0.2.8, pesquisa não promovida)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero constituent-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/constituent_scope_pt_v1/constituent_scope_v1.json --text 'registrara atentamente que autorizara a passagem no jardim'
+~~~
+
+O comando experimental usa duas tabelas de licenças com suporte mínimo 3 em famílias diferentes, derivação limitada e igualdade de assinaturas completas. Retorna `scope=experimental_constituent_scope_proposal_only`, `status`, `reason`, `tokens`, `signatures`, `candidates`, `source`, `envelope_trees`, `lexical_groups`, `review_confidence` (nulo nesse método), `generator_operations`, `critic_operations`, `critic_trees` e `critic_agrees` (nulos quando a rota não os usa). `proposed` unitário: código 0; `ambiguous` ou `abstained`: código 4; erro de entrada/checkpoint: código 2. O exemplo é ambíguo (registro composto e relato sobre evento). Para autoavaliação, compare com `autorizara a remessa no jardim`, que recusa o par não licenciado. Não há estado, ação ou execução de inferência temporal nesta rota.
+
+A tabela não é uma rede neural nem uma certificação semântica. O sufixo `-mente` em slot elegível é tratado como hipótese de adorno e pode mudar significado (por exemplo, postura epistêmica). 24/24 foils dessa classe foram aceitos incorretamente: 24/156 OOD no teste, embora 253/253 válidos e 36/36 composições inéditas estejam corretos. **Não usar este checkpoint como política promovida**, nem para texto livre. As rotas experimentais anteriores permanecem disponíveis com seus checkpoints.
+
+Reproduzir (PYTHONPATH=src):
+~~~bash
+python data/constituent_scope_pt_v1/build_corpus.py
+python experiments/train_constituent_scope.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag, o treinador verifica checkpoint e os dois relatórios E-028 byte a byte; `--write-report` regenera apenas E-028. O checkpoint E-027 é lido, mas nunca alterado. Ambiente avaliado: Python local, 981 testes e 4/4 verificações CLI/API.

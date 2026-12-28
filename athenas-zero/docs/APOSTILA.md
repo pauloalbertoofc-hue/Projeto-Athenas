@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.17 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.18 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6153,6 +6153,64 @@ Consulte [relatório](../experiments/results/factor_scope_v1.json) e [casos](../
 7. **Ética metodológica:** explique por que baixar o limiar de .9 depois de observar .785961 no teste transformaria o teste em ajuste. Como propõe uma nova experiência e como registra uma não promoção?
 
 **Competência esperada:** formular invariância como propriedade matemática, construir modelos de características fatoradas e ablações, distinguir restrição operacional de semântica aberta, medir generalização por estratos, identificar confundimentos e preservar uma falha experimental em vez de ocultá-la.
+
+## Laboratório 0.2.8 — Invariâncias condicionais, aprendizado de licenças e consenso composicional
+
+### I. Invariância não é equivalência de sentido
+
+Em E-027, a localidade garantia que um span idêntico deslocado na frase produzisse as mesmas características; não protegia contra a mudança de adverbiais internos. E-028 contrasta três abstrações da sequência lexical no domínio fechado da chart. A hipótese é mais forte, e por isso mais arriscada: um operador reconhecível deveria continuar reconhecível quando um adorno permitido é deslocado ou acrescentado dentro do seu constituinte. Não supomos que qualquer alteração em português preserve significado. O sufixo `-mente` é somente um detector de superfície; "supostamente" pode afetar a força epistêmica do evento. Esta distinção será a causa de nossa refutação experimental.
+
+### II. Estimar licenças por suporte em famílias distintas
+
+Seja $s=x_{i:j}$ o span, $r$ um rótulo em event, report, negate, intend ou possible, e $\phi_m(s,r)$ a chave na modalidade $m$. Para eventos, a chave invariante conserva os núcleos e a cauda artigo/objeto/relação, abstrai o local quando possui uma palavra e retira até dois advérbios de superfície em slots elegíveis. Para operadores, preserva a sequência restante; o modelo literal mantém o adverbial, e a ablação head_only ignora o quadro do evento. A tabela não lista manualmente pares de verbo e objeto: aprende-os dos dados rotulados.
+
+Se $F$ é o conjunto de famílias de treinamento, a frequência de suporte é
+
+$$
+n_m(r,k)=\sum_{f\in F}\mathbf 1[\exists\,(s,r)\text{ anotado em } f:\phi_m(s,r)=k].
+$$
+
+O estimador de licença é $L_m(s,r;h)=\mathbf 1[n_m(r,\phi_m(s,r))\geq h]$, condicionado à forma válida e ao limite de span. Observe que duplicar cem vezes a mesma anotação na mesma família não aumenta esse suporte. Isto não é probabilidade calibrada: um limiar de três famílias não implica 75%, 95% ou confiança estatística. É uma decisão discreta de aprendizagem supervisionada por contagem, sem descida de gradiente. Regras de forma são viés indutivo explícito; não são aprendidas. Um núcleo realmente desconhecido, ou um evento com objeto novo, pode ficar de fora.
+
+Exemplo: `autorizara a passagem no jardim` e `autorizara calmamente atentamente a passagem no pomar` têm chave invariante (autorizara, a, passagem, no, @place). `autorizara a remessa no jardim` tem chave diferente. Na ablação head_only as duas primeiras relações podem colidir com a terceira. O contraste mede se preservar o objeto ajuda a recusar relações fora do domínio; não generaliza a sinônimos.
+
+### III. A segunda floresta como crítica de completude
+
+Para um texto $x$, a chart acíclica e limitada calcula $\mathcal C(x,L)$, o conjunto de assinaturas completas permitido pelo lattice de papéis. Treinamos as licenças $L_g$ e $L_c$ em famílias separadas e usamos a regra
+
+$$
+\widehat Y(x)=\begin{cases}
+\mathcal C(x,L_g), & \mathcal C(x,L_g)=\mathcal C(x,L_c)\ne\varnothing,\\
+\varnothing, & \text{caso contrário}.
+\end{cases}
+$$
+
+A função `critique` recebe texto, aliases declarados e assinaturas candidatas; rederiva a floresta via licenças próprias, preservando ambiguidades. Ela não recebe o conjunto gold ou uma referência de árvore antes da remoção. Se $G=\{a,b\}$ e a proposta é $\{a\}$ enquanto o crítico reconstitui $G$, recusa o candidato inteiro. Se ambos omitem $b$, a igualdade não detecta o erro. Mais profundamente, se a transformação $\phi_m$ colide para uma expressão válida e um foil, e os dois modelos compartilham essa transformação, diversificar as famílias de treino não resolve a colisão. Independência do conjunto de ajuste não é independência dos erros. O algoritmo não avalia a verdade da proposição, só compara conjuntos de análise.
+
+### IV. Planejamento experimental e resultado
+
+Foram construídas 2.178 frases autorais em seis partições. Cada partição cruza quatro flexões/raízes de referência com 0/1/2 modificadores; adverbiais e locais separam famílias, embora núcleos e quadros se repitam. A topologia inédita é uma recombinação da gramática existente. O gold é a floresta de papéis autorais fechada pela própria chart: não é avaliação independente do português. Os limiares (1–4) são escolhidos em validações separadas, resultando em 1 para literal, 3 para invariante e head_only, 3 para crítico. A calibração anterior ao teste verifica cobertura, risco, OOD por estrato e stress; todas as suas metas passaram. Nenhum peso, tabela ou limiar foi corrigido após medir o teste. Consulte [relatório](../experiments/results/constituent_scope_v1.json) e [casos](../experiments/results/constituent_scope_cases_v1.json).
+
+| Método | Exatos / 253 | Falsos aceites OOD / 156 |
+|---|---:|---:|
+| E-027 congelado | 36 | 0 |
+| Literal | 81 | 0 |
+| Invariante | 253 | 24 |
+| Só núcleo | 253 | 120 |
+| Invariante e consenso | 253 | 24 |
+
+O modelo recupera 48/48 papéis de intenção contra 0/48 na referência congelada; 36/36 topologias novas e 84/84 conjuntos ambíguos. Contudo, a análise por categoria é determinante. Todos os 24 foils de postura epistêmica foram erroneamente aceitos; 24/156 = 15,38% OOD, acima da meta de 10%. O risco condicional aos emitidos é 24/277 = 8,66%; passar nesse índice e no de cobertura não autoriza ignorar o erro OOD. O teste de remoção cega rejeitou 240/240 negativos por supressão de assinatura, mas o crítico aceitou 24/24 negativos naturais de postura. Logo, a crítica não melhorou a qualidade natural em relação à tabela invariante. O resultado é **não promovido**, embora o software esteja completo como investigação.
+
+### V. Exercícios de engenharia e raciocínio científico
+
+1. Demonstre por que $n_m$ não muda ao repetir uma frase no mesmo grupo, mas pode crescer ao observá-la em outro. Explique por que isso não estabelece independência estatística.
+2. Calcule manualmente as taxas de risco e de OOD do modelo head_only (120/373 e 120/156) e compare com invariante. Qual comparação testa a contribuição do quadro? Por que a ablação não demonstra compreensão semântica de todos os objetos?
+3. Rode o comando `constituent-scope-set` do [manual](OPERACAO.md), com `registrara atentamente que autorizara a passagem no jardim`. Inspecione todas as assinaturas, a diferença entre ambiguidade e recusa e os campos de operações. O CLI devolve código 4 em ambos os casos de ambiguidade/recusa; o campo `status` distingue-os.
+4. Sem alterar E-028, proponha um novo desenho experimental com adverbiais neutros e modais em todas as divisões, novas famílias de teste, e duas formas de crítica com evidência diferente. Fixe critérios de risco por classe antes de medir. Discuta a tensão entre abster-se diante de modificadores desconhecidos e preservar capacidade útil.
+5. Reproduza corpus, checkpoint e relatórios, depois execute a suíte de testes. Explique por que testes unitários aprovados (981/981) e falha da hipótese (target_pass=false) podem coexistir.
+
+**Competência esperada:** distinguir invariância de equivalência semântica, contagem supervisionada de estimação probabilística, consenso estrutural de certificação semântica; desenhar ablações, detectar colisões de representação e respeitar critérios de promoção previamente definidos.
+
 
 ## Capítulo 15 — Trilha avançada e formação profissional
 

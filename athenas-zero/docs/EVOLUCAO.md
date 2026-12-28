@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.17 · **Data de abertura:** 25/12/2026 · **Última atualização:** 26/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.7, experimento de invariância local e quadros lexicais; ganhos sintéticos de recusa e cobertura, mas meta de topologias inéditas não atingida; E-027 não promovido como substituto de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.18 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.8; licenças por constituintes recuperam estruturas inéditas, mas falham em foils de postura epistêmica; E-028 e E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -98,7 +98,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.5 | Crítica sob envelope incompleto e adversarial | Guarda binária, negativos competitivos e intervenções por grupo | Concluído: 894 testes, 125/146 exatos, 2/127 risco, 0/60 OOD, 2/387 negativos de contraste aceitos |
 | 0.2.6 | Recuperação independente de papéis ausentes | Cabeças sigmoid, união de lattices, revisão e guarda cegos a referência intacta, famílias por componente | Concluído: 922 testes, teto 190/205 em união versus 157/205 antigo, 187/205 exatos, 2/189 risco |
 | 0.2.7 | Generalização composicional e léxico fatorado | Cabeças locais/contextuais pareadas, escore e suporte de quadro, métricas estratificadas | Executado: 951 testes; 181/265 exatos, 0/108 OOD; nova topologia 12/36 abaixo de 50%, não promovido |
-| 0.2.8 (proposto) | Invariância a modificadores e crítica composicional por constituintes | Cruzar comprimentos e adverbiais; fatorar papel/fronteira; guarda por subárvores e metas específicas | Pendente |
+| 0.2.8 | Invariância a modificadores e crítica composicional por constituintes | Cruzar comprimentos; licenças supervisionadas e consenso de floresta | Concluído como investigação; 253/253 válidos, 24/156 OOD; não promovido |
+| 0.2.9 (proposto) | Modificadores funcionais e evidência de modalidade | Separar adornos neutros e epistêmicos, diversificar crítica, novo teste estratificado | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -333,12 +334,18 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Comparar fatoração de evidência de núcleo verbal, objeto e limite de span, invariância a contexto irrelevante, e modelo atual congelado. Medir tanto recuperação lexical e oráculo de conjunto quanto decisão de emissão. Definir metas para estratos difíceis separadas da média; recusa total não conta como resolução.
 - Preservar limites computacionais e todos os checkpoints; testar formas de esclarecimento sem executar estados. Nenhum modelo externo.
 
-### Próxima fase proposta: 0.2.8 — Invariância a modificadores e crítica composicional por constituintes
+### Plano histórico da fase 0.2.8 — Invariância a modificadores e crítica composicional por constituintes
 
 - Construir novo corpus cruzando quantidade de modificadores (zero, um, dois), raízes e posição com papéis de intenção; separar objeto de marcador, comprimento de rótulo e contexto exterior. Reservar recombinações efetivamente inéditas no teste e evitar que um comprimento identifique uma partição.
 - Comparar features de núcleo e frame invariantes a modificadores, classificação local E-027 congelada e modelos fatorados por constituintes. Medir recall de spans intent/event por comprimento e combinação, teto do chart e custo. Preservar gate e ablação de suporte; não presumir que uma chave licenciada certifica sentido.
 - Treinar guarda composicional que avalie subárvores ou grupos (não somente características globais de texto) para reduzir recusa de estruturas nested_right completas. Separar stress sem gold, falsos aceites por objetos incompatíveis e falsos negativos em estruturas completas.
 - Manter meta de >=50% em topologias inéditas (além de metas agregadas e por estratos) e avaliar em corpus novo. Não alterar limiares do experimento histórico. E-026 e E-027 continuam disponíveis para pesquisa; não executar estado.
+
+### Próxima fase proposta: 0.2.9 — Modificadores funcionais e crítica diversa
+
+- Modelar a diferença entre modificador neutro e operador de postura no domínio controlado; comparar recusa por ausência de evidência, licenças supervisionadas e representação modal explícita.
+- Reservar novas famílias e superfícies, reportar risco e aceitação OOD por classe e preservar cobertura de intenções e topologias inéditas. Não retocar o teste E-028.
+- Usar evidência alternativa para o crítico, explicitando dependência dos erros; sem ações ou estados.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -479,7 +486,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-103 | 26/12/2026 | Priorizar topologias inéditas e discriminação objeto/raiz; métricas estratificadas | 15 golds irrepresentáveis condicionais, três cruzados recusados e dois OOD de verbo conhecido aceitos | Implementada em 0.2.7 |
 | D-104 | 26/12/2026 | Comparar classificação contextual e local pareadas, fatorar escore e suporte de quadro | Isolar contexto externo e avaliar objeto incompatível sem decorar localidade | Implementada em 0.2.7 |
 | D-105 | 26/12/2026 | Não promover E-027 apesar dos ganhos agregados | 12/36 estruturas novas corretas, meta 50%; 12 golds completos recusados | Decisão de pesquisa 0.2.7 |
-| D-106 | 26/12/2026 | Cruzar comprimentos/modificadores e avaliar guarda por constituintes | 72 golds perdidos em moldes com intenção e 12 nested_right recusados; comprimento confunde partição | Proposta 0.2.8 |
+| D-106 | 26/12/2026 | Cruzar comprimentos/modificadores e avaliar guarda por constituintes | 72 golds perdidos em moldes com intenção e 12 nested_right recusados; comprimento confunde partição | Implementada em 0.2.8 |
+| D-107 | 28/12/2026 | Tabelas supervisionadas por família e crítica por nova derivação | Recuperar estrutura sem outro classificador global; ablar vínculo objeto | Implementada em 0.2.8 |
+| D-108 | 28/12/2026 | Não promover E-028 | 24/24 foils epistêmicos aceitos; OOD 15,38% >10% | Decisão de pesquisa 0.2.8 |
+| D-109 | 28/12/2026 | Distinguir função do modificador e diversificar crítica | Erro comum das duas tabelas normalizadas | Proposta 0.2.9 |
 
 ### 7.2 Diário de atualizações
 
@@ -513,6 +523,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.5 | Guarda de exatidão e negativos competitivos por grupo | 894 testes, 10/10 CLI; 125/146 exatos, risco 2/127 versus 48/173 E-024; 0/60 OOD versus 45/60; 186/186 positivos e 2/387 negativos stress aceitos | Recuperação independente 0.2.6 |
 | 26/12/2026 | 0.2.6 | Gerador multi-rótulo independente, união antes do chart e guarda sem referência intacta | 922 testes, 5/5 CLI; 190/205 oráculo união versus 157/205 antigo, 187/205 exatos, 2/189 risco, 2/60 OOD; stress 14/510 negativos aceitos | Generalização composicional e lexical 0.2.7 |
 | 26/12/2026 | 0.2.7 | Invariância local, gate de quadro e teste por topologia/objeto | 951 testes, 5/5 CLI; 181/265 exatos, 0/181 risco, 0/108 OOD, mas 12/36 novos <50%; E-027 não promovido | Modificadores e guarda composicional 0.2.8 |
+| 28/12/2026 | 0.2.8 | Licenças por constituintes, ablações e consenso de floresta | 981 testes, 4/4 CLI; 253/253 válidos e 36/36 inéditos, 24/156 OOD e 24/24 foils epistêmicos; E-028 não promovido | Modificadores funcionais 0.2.9 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1746,6 +1757,41 @@ python -m unittest discover -s tests
 
 **Decisão:** engenharia e experiência concluídas, promoção negada em razão de meta pré-definida não cumprida. Preservar histórico e rotas anteriores, não alterar pesos com base no teste. E-028 vai cruzar modificadores/comprimentos, investigar papel e frame independentes de adornos internos e guarda que reconheça estruturas compostas por constituintes, com novas famílias e métricas específicas.
 
+### 7.2.28 Experimento E-028 — Licenciamento por constituintes e consenso de floresta
+
+**Data:** 28/12/2026. **Hipótese:** preservar núcleo, objeto e relação enquanto se abstrai local e até dois modificadores de superfície pode recuperar papéis e combinações que E-027 perdeu; uma segunda derivação, ajustada em famílias separadas, pode detectar conjuntos incompletos sem referência original. Contraprova planejada: advérbios de postura que modificam o significado, embora terminem em `-mente`. A experiência não afirma que esses advérbios sejam semanticamente neutros.
+
+**Implementação e decisão de engenharia:** foram recuperados os arquivos locais da tentativa interrompida, verificados contra os arquivos publicados da v0.2.7 e concluídos com [constituent_scope.py](../src/athenas_zero/constituent_scope.py), [treinador](../experiments/train_constituent_scope.py), [testes](../tests/test_constituent_scope.py) e CLI `constituent-scope-set`. Em vez de outro classificador neural global, adotamos uma tabela supervisionada de contagem de famílias distintas por (papel, chave) como hipótese de baixa complexidade. `literal` mantém adverbiais; `invariant` retira os elegíveis e mantém o quadro artigo–objeto–relação; `head_only` remove também esse quadro para testar a necessidade do vínculo. Todas abstraem o local de uma palavra. A extração segue a forma finita da convenção, conserva núcleos completos (não apenas prefixos), aceita zero a dois modificadores alfabéticos de sufixo `mente` em posições elegíveis e preserva os aliases declarados. Não há conhecimento de semântica de advérbios nem treino de pesos neurais nesta etapa. O segundo conjunto de licenças é ajustado em guard_train e reconstitui a árvore por chart; emite-se a floresta do gerador apenas se as duas assinaturas completas coincidirem e não forem vazias. A concordância é operacional, não independência estatística nem certificado de verdade semântica. As duas tabelas compartilham normalização, chart, raízes e relações; podem errar de modo correlacionado. Limites históricos, recusa atômica e gramática vinculada ao contrato/hash são mantidos. Nenhuma rota de estado é alterada.
+
+**Dados:** [corpus](../data/constituent_scope_pt_v1/README.md), 2.178 frases. Seis divisões: gen_train/guard_train/gen_validation/guard_validation 349 cada, calibração 373, teste 409 (253 válidos, 156 OOD). São 12 famílias por divisão (quatro flexões/núcleos em cada uma das três contagens 0/1/2), mais controle declarado. Os adverbiais e eventos completos são novos entre divisões, mas verbos, relações, moldes compartilhados e marcadores sem modificadores não são inéditos. Gold é o fecho chart sobre papéis autorais; não anotação independente de linguagem livre. Há 36 recombinações estruturais de teste e 24 de calibração diferentes; 48 pares objeto/núcleo incompatíveis, 48 objetos não licenciados, 36 foils de posição/quantidade de modificadores e 24 de postura epistêmica exclusivos do teste. Avaliação por contagem usa os metadados do desenho, não a contagem efetiva de todos os constituintes de uma frase.
+
+**Protocolo e metas fixadas no treinador antes do teste:** contagem mínima candidata 1–4, selecionada por exatidão, erros emitidos, OOD e maior suporte em validação própria; geradores literal/invariant/head_only escolhem 1/3/3 e critic 3. Tabelas 123/49/49 e 49 chaves, respectivamente. Calibração natural e stress: cobertura, challenge/novel e cada estrato intent >=50%; risco entre emitidos, OOD agregado e cada família de foil, falsa unicidade, aceitação de negativos de stress e remoções cegas <=10%; retenção de positivos stress >=50%. Calibração passa (241/241, 0/132 OOD, 240/240 stress positivos, 0/192 remoções). E-027 congelado é baseline no mesmo teste, não comparado por métricas de corpus antigo. Sem ajuste de limiares, corpus ou modelo depois de medir teste.
+
+| Variante no mesmo teste | Exatos / 253 | OOD aceitos / 156 | Risco entre emitidos |
+|---|---:|---:|---:|
+| Declarado | 1 | 0 | 0/1 |
+| E-027 congelado | 36 | 0 | 0/36 |
+| Licença literal | 81 | 0 | 0/81 |
+| Invariante, núcleo e quadro | 253 | 24 | 24/277 |
+| Só núcleo (ablação quadro) | 253 | 120 | 120/373 |
+| Invariante + crítico | 253 | 24 | 24/277 |
+| Oráculo de papéis | 253 | 0 | 0/253 |
+
+Na ablação pareada com suporte fixo 1, os números exatos/OOD são idênticos aos acima (81/0, 253/24, 253/120). Recall por ocorrência anotada (excluindo controle e OOD): 744/744 E-028 vs 388/744 E-027; intent 48/48 vs 0/48, 16/16 em cada contagem; event 456/456 vs 248/456. Para 0/1/2 modificadores, E-028 resolve 84/84 em cada nível, intent 24/24 em cada nível. O critério de novel passa (36/36), além de 84/84 conjuntos ambíguos exatos e 0/84 falsas unicidades. A auditoria de custo da chart soma 1.200 operações no gerador invariante e 1.188 no crítico, sem recusa por limite; não é tempo total nem medida comparável de custo completo do baseline E-027. O crítico rejeita 240/240 candidatos com assinatura gold retirada, aceita 252/252 golds completos, mas aceita os 24/24 negativos naturais de postura; agregado de stress 24/264 (9,09%, dependente por família). Não houve melhoria de exatidão/risco natural em relação ao gerador sozinho. O crítico não recebe gold, referência intacta, rótulo ou ID; offline o stress usa gold para construir e rotular contrastes. A remoção de assinatura não modela todas as falhas reais de geração.
+
+**Falha decisiva:** as palavras `supostamente` e `hipoteticamente` foram apagadas pelo mesmo mecanismo que abstrai os modificadores neutros da convenção. 24/24 foils epistêmicos foram aceitos; total 24/156 OOD = 15,38%, acima de 10%. Risco entre emitidos 24/277 = 8,66% passa, mas não compensa o estrato OOD. **target_pass=false; E-028 não promovido.** Cobertura completa neste domínio não implica compreensão de português nem de modalidade. Mesmo a crítica independente em dados reproduziu a falha comum de arquitetura. H-06 permanece não testada.
+
+**Testes e reprodução:** 981/981 (951 históricos + 30 novos), 4/4 comparações CLI/API, corpus regenerado com SHA-256 idêntico, checkpoint e dois relatórios reproduzidos byte a byte. [Checkpoint](../models/constituent_scope_pt_v1/constituent_scope_v1.json), [relatório](../experiments/results/constituent_scope_v1.json), [casos](../experiments/results/constituent_scope_cases_v1.json). Os testes incluem normalização, preservação de objeto, suporte por famílias, aliases, ambiguidade, desacordo, limites, ausência de estado e falha semântica caracterizada. A rota experimental é explicitamente selecionada e não substitui E-026 nem E-027.
+
+~~~bash
+export PYTHONPATH=src
+python data/constituent_scope_pt_v1/build_corpus.py
+python experiments/train_constituent_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Próximo experimento E-029 (proposto, não iniciado):** modelar classe funcional/escopo do modificador, sem tratar sufixo como prova de neutralidade; comparar recusa conservadora de modificadores sem evidência, inventário supervisionado separado e arquitetura que conserva o papel modal. Construir novas famílias balanceadas de modificadores neutros, epistemicidade/negação/intenção e composições, com teste novo e reserva por superfície e classe funcional; fixar antes os gates de risco por estrato. Avaliar recuperação e recusa sem alterar o corpus, pesos ou resultados E-028. Diversificar a evidência do crítico para reduzir erros comuns. Não executar estado.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1822,6 +1868,7 @@ athenas-zero/
       structured_scope.py
       completeness.py
       recovery.py
+      constituent_scope.py
       factor_scope.py
     scope_modality.py
     modality.py
@@ -1855,6 +1902,7 @@ athenas-zero/
     test_structured_scope.py
     test_completeness.py
     test_recovery.py
+    test_constituent_scope.py
     test_factor_scope.py
     test_scope_modality.py
     test_modality.py
@@ -1884,6 +1932,7 @@ athenas-zero/
     train_structured_scope.py
     train_completeness.py
     train_recovery.py
+    train_constituent_scope.py
     train_factor_scope.py
     train_scope.py
     train_modality.py
@@ -1911,6 +1960,8 @@ athenas-zero/
       completeness_cases_v1.json
       recovery_v1.json
       recovery_cases_v1.json
+      constituent_scope_v1.json
+      constituent_scope_cases_v1.json
       factor_scope_v1.json
       factor_scope_cases_v1.json
       scope_v1.json
@@ -1937,6 +1988,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    constituent_scope_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     factor_scope_pt_v1/
       README.md
       build_corpus.py
@@ -2009,6 +2064,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    constituent_scope_pt_v1/
+      constituent_scope_v1.json
     factor_scope_pt_v1/
       factor_scope_v1.json
     recovery_pt_v1/
