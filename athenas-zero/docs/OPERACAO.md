@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.8 — Manual de operação local
+# Athenas Zero 0.2.9 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -604,3 +604,24 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag, o treinador verifica checkpoint e os dois relatórios E-028 byte a byte; `--write-report` regenera apenas E-028. O checkpoint E-027 é lido, mas nunca alterado. Ambiente avaliado: Python local, 981 testes e 4/4 verificações CLI/API.
+
+
+## 25. Modificadores funcionais e crítica literal (0.2.9, pesquisa não promovida)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero functional-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/functional_scope_pt_v1/functional_scope_v1.json --text 'supostamente autorizara a passagem no jardim'
+~~~
+
+A proposta de possibilidade explícita retorna árvore `possible(event)` na convenção finita. Compare `autorizara supostamente a passagem no jardim` (posição interna não licenciada, recusa) e `autorizara atentivamente a passagem no jardim` (sondagem de prefixo estima neutral, mas o crítico literal não licencia a nova superfície, recusa). `modifier_evidence` indica índice, classe e origem de evidência (`exact`, `prefix`, `no_evidence` ou recusa por conflito/apoio); palavras desconhecidas sem sufixo mente podem ficar sem marcação e não recebem licença. `critic_agrees`, `critic_trees`, `generator_operations` e `critic_operations` descrevem a comparação; campos de rota não executada são nulos. Demais campos `scope`, `status`, `reason`, `tokens`, `signatures`, `candidates`, `source`, `envelope_trees`, `lexical_groups`, `review_confidence`: o escopo é `experimental_functional_scope_proposal_only`; proposta unitária código 0, ambiguidade ou recusa código 4, erro de entrada código 2. Sem estado, ação ou execução temporal.
+
+O checkpoint contém 12 formas supervisionadas, apoio funcional 2, licenças funcionais com mínimo 3 e críticas literais com mínimo 1, selecionadas na validação. O teste novo teve 205/253 válidos, 0/132 OOD e 36/36 topologias inéditas, mas 0/48 frases válidas com superfície inédita após crítica. O checkpoint **não foi promovido** e não serve para língua livre. A sondagem isolada não é a política operacional.
+
+Reproduzir (PYTHONPATH=src):
+~~~bash
+python data/functional_scope_pt_v1/build_corpus.py
+python experiments/train_functional_scope.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag, verifica checkpoint e dois relatórios byte a byte. `--write-report` regenera somente E-029; E-028 é lido, nunca modificado. 1019 testes e 5/5 checagens CLI/API no ambiente avaliado.

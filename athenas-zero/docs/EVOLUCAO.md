@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.18 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.8; licenças por constituintes recuperam estruturas inéditas, mas falham em foils de postura epistêmica; E-028 e E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.19 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.9; funções lexicais e crítica literal eliminam os falsos aceites OOD observados no novo corpus, mas recusam vocabulário inédito; E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -99,7 +99,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.6 | Recuperação independente de papéis ausentes | Cabeças sigmoid, união de lattices, revisão e guarda cegos a referência intacta, famílias por componente | Concluído: 922 testes, teto 190/205 em união versus 157/205 antigo, 187/205 exatos, 2/189 risco |
 | 0.2.7 | Generalização composicional e léxico fatorado | Cabeças locais/contextuais pareadas, escore e suporte de quadro, métricas estratificadas | Executado: 951 testes; 181/265 exatos, 0/108 OOD; nova topologia 12/36 abaixo de 50%, não promovido |
 | 0.2.8 | Invariância a modificadores e crítica composicional por constituintes | Cruzar comprimentos; licenças supervisionadas e consenso de floresta | Concluído como investigação; 253/253 válidos, 24/156 OOD; não promovido |
-| 0.2.9 (proposto) | Modificadores funcionais e evidência de modalidade | Separar adornos neutros e epistêmicos, diversificar crítica, novo teste estratificado | Pendente |
+| 0.2.9 | Modificadores funcionais e evidência de modalidade | Classe supervisionada, escopo explícito, crítica literal | Concluído: 205/253 válidos, 0/132 OOD, 0/48 superfícies inéditas; não promovido |
+| 0.2.10 (proposto) | Evidência contextual e crítica de função | Aprender contrastes e testar novas famílias lexicais/contextuais, recusa seletiva | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -341,11 +342,17 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 - Treinar guarda composicional que avalie subárvores ou grupos (não somente características globais de texto) para reduzir recusa de estruturas nested_right completas. Separar stress sem gold, falsos aceites por objetos incompatíveis e falsos negativos em estruturas completas.
 - Manter meta de >=50% em topologias inéditas (além de metas agregadas e por estratos) e avaliar em corpus novo. Não alterar limiares do experimento histórico. E-026 e E-027 continuam disponíveis para pesquisa; não executar estado.
 
-### Próxima fase proposta: 0.2.9 — Modificadores funcionais e crítica diversa
+### Plano histórico da fase 0.2.9 — Modificadores funcionais e crítica diversa
 
 - Modelar a diferença entre modificador neutro e operador de postura no domínio controlado; comparar recusa por ausência de evidência, licenças supervisionadas e representação modal explícita.
 - Reservar novas famílias e superfícies, reportar risco e aceitação OOD por classe e preservar cobertura de intenções e topologias inéditas. Não retocar o teste E-028.
 - Usar evidência alternativa para o crítico, explicitando dependência dos erros; sem ações ou estados.
+
+### Próxima fase proposta: 0.2.10 — Evidência contextual e crítica de função
+
+- Aprender função de modificadores por contrastes e paráfrases supervisionados, com contexto e separação de famílias lexicais novas.
+- Investigar um crítico de função/posição que não dependa unicamente da superfície literal, sem tratar confiança de prefixo como verdade; avaliar erros correlacionados.
+- Fixar critérios por estrato, manter comparações congeladas E-028/E-029, explicitar incerteza ou pedir esclarecimento quando não houver evidência. Sem execução de estados.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -489,7 +496,10 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-106 | 26/12/2026 | Cruzar comprimentos/modificadores e avaliar guarda por constituintes | 72 golds perdidos em moldes com intenção e 12 nested_right recusados; comprimento confunde partição | Implementada em 0.2.8 |
 | D-107 | 28/12/2026 | Tabelas supervisionadas por família e crítica por nova derivação | Recuperar estrutura sem outro classificador global; ablar vínculo objeto | Implementada em 0.2.8 |
 | D-108 | 28/12/2026 | Não promover E-028 | 24/24 foils epistêmicos aceitos; OOD 15,38% >10% | Decisão de pesquisa 0.2.8 |
-| D-109 | 28/12/2026 | Distinguir função do modificador e diversificar crítica | Erro comum das duas tabelas normalizadas | Proposta 0.2.9 |
+| D-109 | 28/12/2026 | Distinguir função do modificador e diversificar crítica | Erro comum das duas tabelas normalizadas | Implementada em 0.2.9 |
+| D-110 | 28/12/2026 | Tabela funcional supervisionada, sondagem de prefixo e guarda literal | Separar neutralização e possível/negação explícita | Implementada em 0.2.9 |
+| D-111 | 28/12/2026 | Não promover E-029 | 0/132 OOD, porém 0/48 válidos com superfícies novas | Decisão de pesquisa 0.2.9 |
+| D-112 | 28/12/2026 | Usar evidência contextual distinta da superfície | Crítico conservador recusou 24 acertos do gerador em superfícies inéditas | Proposta 0.2.10 |
 
 ### 7.2 Diário de atualizações
 
@@ -524,6 +534,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 26/12/2026 | 0.2.6 | Gerador multi-rótulo independente, união antes do chart e guarda sem referência intacta | 922 testes, 5/5 CLI; 190/205 oráculo união versus 157/205 antigo, 187/205 exatos, 2/189 risco, 2/60 OOD; stress 14/510 negativos aceitos | Generalização composicional e lexical 0.2.7 |
 | 26/12/2026 | 0.2.7 | Invariância local, gate de quadro e teste por topologia/objeto | 951 testes, 5/5 CLI; 181/265 exatos, 0/181 risco, 0/108 OOD, mas 12/36 novos <50%; E-027 não promovido | Modificadores e guarda composicional 0.2.8 |
 | 28/12/2026 | 0.2.8 | Licenças por constituintes, ablações e consenso de floresta | 981 testes, 4/4 CLI; 253/253 válidos e 36/36 inéditos, 24/156 OOD e 24/24 foils epistêmicos; E-028 não promovido | Modificadores funcionais 0.2.9 |
+| 28/12/2026 | 0.2.9 | Funções lexicais, escopo e consenso literal | 1019 testes, 5/5 CLI; 205/253 válidos, 36/36 novel, 0/132 OOD, 0/48 superfícies inéditas; não promovido | Evidência contextual 0.2.10 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1792,6 +1803,41 @@ python -m unittest discover -s tests
 
 **Próximo experimento E-029 (proposto, não iniciado):** modelar classe funcional/escopo do modificador, sem tratar sufixo como prova de neutralidade; comparar recusa conservadora de modificadores sem evidência, inventário supervisionado separado e arquitetura que conserva o papel modal. Construir novas famílias balanceadas de modificadores neutros, epistemicidade/negação/intenção e composições, com teste novo e reserva por superfície e classe funcional; fixar antes os gates de risco por estrato. Avaliar recuperação e recusa sem alterar o corpus, pesos ou resultados E-028. Diversificar a evidência do crítico para reduzir erros comuns. Não executar estado.
 
+### 7.2.29 Experimento E-029 — Função aprendida do modificador e crítico de superfície
+
+**Data:** 28/12/2026. **Hipótese:** separar função lexical de forma (`-mente`) pode impedir o apagamento de postura epistêmica observado em E-028. Se a função de uma expressão é aprendida e o marcador explícito conserva uma árvore de escopo, o gerador deve distinguir adorno permitido de modal/negativo; uma crítica com evidência literal distinta pode detectar extrapolação sem licença. O teste mede também a perda de cobertura com superfícies realmente novas ao ajuste E-029.
+
+**Implementação e decisão de engenharia:** [functional_scope.py](../src/athenas_zero/functional_scope.py), [treinador](../experiments/train_functional_scope.py), [testes](../tests/test_functional_scope.py). Tabela supervisionada de 12 formas rotuladas por família distinta no gen_train, classes neutral/possible/negate/other. Mínimo de apoio funcional 2 grupos; se uma superfície exata tem evidência contraditória, recusa. A política `exact` não extrapola; `prefix` é uma sondagem morfológica: para desconhecido de sufixo mente, testa prefixos de 6/5/4 caracteres do núcleo, exige pelo menos duas superfícies observadas, classe unânime e suporte mínimo em cada uma; recusa conflito ou ausência. Funções não identificadas por essa regra (inclusive palavras desconhecidas sem mente) não adquirem licença. Não há embedding semântico, rede neural adicional nem sinonímia garantida. Apenas a classe neutral reconhecida em posição permitida autoriza remover até dois modificadores contíguos; demais classes nunca são apagadas. Um marcador possível/negativo simples no início de seu constituinte tem chave funcional e papel explícito de possible/negate. Eventos mantêm vínculo núcleo–artigo–objeto–relação e abstraem local de uma palavra. O crítico ajusta **chaves literais de papel** no guard_train, mantém os modificadores e o marcador explícito e não recebe as anotações de classe nem a lexicon do gerador; rederiva toda a floresta e compara exatidão de conjuntos. O gerador e crítico ainda compartilham a chart, raízes e construção de dados; erros podem ser correlacionados. Aliases declarados preservam prioridade, gramática/contrato são verificados e os limites permanecem. Nenhuma ação/estado é executada.
+
+**Dados:** [corpus](../data/functional_scope_pt_v1/README.md), 2.010 frases, seis divisões independentes por família de sentença: gen_train/guard_train 277 cada, gen_validation/guard_validation 349 cada, calibração 373, teste 385 (253 válidos/132 OOD). Formas e núcleos conhecidos se repetem de propósito; seis superfícies adicionais são reservadas para cada divisão de validação, calibração ou teste, sem cruzar com os ajustes E-029. Há 48 positivos de modificador inédito no teste (24 neutral, 24 possible), 205 demais válidos e 36 recombinações inéditas de topologia (não novos operadores). OOD por família separa posição interna de possível, negativo, outro conhecido, objeto/quadro, slot/quantidade e possível/other novos. Rótulo possible é aproximação na gramática controlada, não equivalência de todos os advérbios epistêmicos; estruturas internas não suportadas não significam erro de português. Gold é fecho chart sobre papéis autorais; não anotação independente de língua livre. Contagens de ocorrências são dependentes por família e superfície.
+
+**Protocolo fixado antes do teste:** escolha de apoio da licença 1–3 em validação própria, maximizando conjuntos exatos, penalizando erros e OOD, desempate por maior suporte; `exact` e `prefix` escolhem 3; a sondagem de prefixo vence na validação do gerador; crítico literal escolhe 1. 38 chaves do gerador, 66 do crítico. Mínimo global de cobertura 50%, e >=50% por classe positiva conhecida, desconhecida neutral/possible e topologia nova; risco entre emitidos, OOD agregado e por foil, falsa unicidade e negativos de stress <=10%; positivos stress >=50%. Calibração: 193/241 válidos, 0/132 OOD, 192/240 positivos stress e 0/84 negativos. Falha já nos dois estratos de superfícies novas; fixamos checkpoint e preservamos o teste diagnóstico em vez de ajustar às falhas. E-028 congelado no mesmo corpus de teste (não usar percentuais antigos como comparação causal); modelos diferem também nos dados de ajuste.
+
+| Variante no mesmo teste | Exatos / 253 | Aceites OOD / 132 | Risco entre emitidos |
+|---|---:|---:|---:|
+| Declarado | 1 | 0 | 0/1 |
+| E-028 congelado | 121 | 48 | 48/169 |
+| Licenças e função exata | 205 | 0 | 0/205 |
+| Sondagem de prefixo, sem crítico | 229 | 0 | 0/229 |
+| Crítico literal isolado | 205 | 0 | 0/205 |
+| Prefixo + consenso literal | 205 | 0 | 0/205 |
+| Oráculo | 253 | 0 | 0/253 |
+
+**Estratos:** consenso 205/205 válidos com vocabulário conhecido (inclui controle), 36/36 topologias novas, 48/48 ambíguos e 0/48 falsas unicidades; 0/24 neutral inédito e 0/24 prefixo possível inédito. A sondagem de prefixo sozinha recupera 12/24 em cada estrato inédito, mas a nova derivação literal recusa todos os 24 acertos extras. No reconhecimento funcional por ocorrência (672 anotações, incluindo foils): 600/600 conhecidas corretas em ambas as políticas. Das 72 ocorrências de superfícies inéditas: exata 0/72, prefixo 30/72 corretas (12/24 neutral, 18/36 possible, 0/12 other), 42/72 abstidas, nenhuma classe errada nesta amostra pequena. As 30 ocorrências podem repetir duas superfícies reconhecidas; não inferir generalização estatística ampla. O prefixo não basta como garantia de sentido.
+
+**Contraprova e stress:** E-028 aceitou 48 OOD, todos possíveis/other internos conhecidos ou novos. E-029 com ou sem crítico aceita 0/132 OOD, incluindo todos os subgrupos, na distribuição artificial. A crítica literal aceita 204/252 golds completos (exclui controle) e recusa 144/144 conjuntos com uma assinatura retirada; sem falsos candidatos naturais do gerador nesse teste, o stress não comprova detecção de outros erros de geração. A chart observada teve 984 operações no gerador e 894 no crítico, não é tempo de execução total nem comparativo de custo com E-028. Risco amostral zero não é garantia populacional. **target_pass=false:** taxa de cobertura de cada estrato de vocabulário novo é 0%, abaixo da meta de 50%. O crítico distinto foi excessivamente conservador; o ganho de prefixo permanece hipótese diagnóstica, não autorização para emitir sem crítica. Preservar os experimentos e rotas E-026/E-027/E-028. H-06 não testada.
+
+**Testes e reprodução:** 1019/1019 (981 históricos + 38 novos), 5/5 CLI/API. Corpus regenerado com SHA-256 idêntico; checkpoint e dois relatórios reproduzidos byte a byte. [Checkpoint](../models/functional_scope_pt_v1/functional_scope_v1.json), [relatório](../experiments/results/functional_scope_v1.json), [casos](../experiments/results/functional_scope_cases_v1.json).
+
+~~~bash
+export PYTHONPATH=src
+python data/functional_scope_pt_v1/build_corpus.py
+python experiments/train_functional_scope.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão e próximo E-030 (0.2.10, proposto):** investigação concluída, sem promoção. O próximo passo deve separar reconhecimento de forma, evidência contextual e validação composicional: propor um aprendizado supervisionado de significado funcional a partir de contrastes/paráfrases controladas, com reserva de famílias lexicais e de contextos, capaz de expressar dúvida quando não há evidência. Testar um crítico que examine compatibilidade de função e posição com sinais contextuais diferentes, sem exigir a palavra literal em todos os casos, e uma política conservadora de esclarecimento para classe desconhecida. Comparar congelados E-028/E-029, ablações e oráculo em corpus novo; manter cobertura inédita >=50% e critérios por foil. Não converter avaliações do teste E-029 em novas regras específicas. Não executar estado.
+
 ### 7.3 Ficha para novas atualizações
 
 Copiar e preencher a cada mudança relevante, preservando entradas anteriores.
@@ -1868,6 +1914,7 @@ athenas-zero/
       structured_scope.py
       completeness.py
       recovery.py
+      functional_scope.py
       constituent_scope.py
       factor_scope.py
     scope_modality.py
@@ -1902,6 +1949,7 @@ athenas-zero/
     test_structured_scope.py
     test_completeness.py
     test_recovery.py
+    test_functional_scope.py
     test_constituent_scope.py
     test_factor_scope.py
     test_scope_modality.py
@@ -1932,6 +1980,7 @@ athenas-zero/
     train_structured_scope.py
     train_completeness.py
     train_recovery.py
+    train_functional_scope.py
     train_constituent_scope.py
     train_factor_scope.py
     train_scope.py
@@ -1960,6 +2009,8 @@ athenas-zero/
       completeness_cases_v1.json
       recovery_v1.json
       recovery_cases_v1.json
+      functional_scope_v1.json
+      functional_scope_cases_v1.json
       constituent_scope_v1.json
       constituent_scope_cases_v1.json
       factor_scope_v1.json
@@ -1988,6 +2039,10 @@ athenas-zero/
     semantic/
       lexicon.json
   data/
+    functional_scope_pt_v1/
+      README.md
+      build_corpus.py
+      sentences.json
     constituent_scope_pt_v1/
       README.md
       build_corpus.py
@@ -2064,6 +2119,8 @@ athenas-zero/
       test.jsonl
       tokenizer_bpe64.json
   models/
+    functional_scope_pt_v1/
+      functional_scope_v1.json
     constituent_scope_pt_v1/
       constituent_scope_v1.json
     factor_scope_pt_v1/

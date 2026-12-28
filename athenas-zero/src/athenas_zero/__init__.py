@@ -52,8 +52,11 @@ from .factor_scope import FrameGate, FactorScopeProposer, local_features, frame_
 
 from .constituent_scope import LicenseTable, ConstituentProposer, constituent_key
 
-__version__ = "0.2.8"
+from .functional_scope import ModifierLexicon, FunctionalScopeProposer, functional_key
+
+__version__ = "0.2.9"
 __all__ = [
+    "ModifierLexicon", "FunctionalScopeProposer", "functional_key",
     "LicenseTable", "ConstituentProposer", "constituent_key",
     "FrameGate", "FactorScopeProposer", "local_features", "frame_key",
     "RoleExample", "RoleNet", "RecoveryProposer", "train_roles", "role_gradient",

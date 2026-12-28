@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.18 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.19 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6210,6 +6210,52 @@ O modelo recupera 48/48 papéis de intenção contra 0/48 na referência congela
 5. Reproduza corpus, checkpoint e relatórios, depois execute a suíte de testes. Explique por que testes unitários aprovados (981/981) e falha da hipótese (target_pass=false) podem coexistir.
 
 **Competência esperada:** distinguir invariância de equivalência semântica, contagem supervisionada de estimação probabilística, consenso estrutural de certificação semântica; desenhar ablações, detectar colisões de representação e respeitar critérios de promoção previamente definidos.
+
+
+## Laboratório 0.2.9 — Função lexical, modalidade explícita e generalização seletiva
+
+### I. Uma transformação que apaga informação não sabe o que perdeu
+
+E-028 aceitava `autorizara supostamente a passagem no jardim` na mesma classe que um evento sem postura epistêmica. O sufixo `-mente` não diz se a palavra especifica maneira, possibilidade, necessidade, negação ou outra relação. Nossa nova hipótese é separar forma, papel e posição; um marcador que altera a modalidade precisa ser representado, ou recusado quando sua posição não está modelada. Na convenção finita deste experimento, `supostamente autorizara a passagem no jardim` recebe uma árvore possible(event), ao passo que o marcador epistêmico interno é OOD. Isso não afirma que `supostamente` seja sempre sinônimo de possibilidade em português, nem que a frase interna seja agramatical.
+
+### II. Evidência lexical supervisionada e abstinência
+
+Para função $k\in\{neutral,possible,negate,other\}$, palavra $w$ e famílias $F$, conte
+
+$$
+n(w,k)=\sum_{f\in F}\mathbf1[\text{há uma ocorrência anotada de }(w,k)\text{ em }f].
+$$
+
+A política exata atribui função quando a palavra possui uma única classe observada e $n(w,k)\ge2$. Se houver conflito ou contagem insuficiente, não classifica. Duplicar anotações de uma mesma família não aumenta suporte. Para desconhecidos com sufixo `mente`, a sondagem `prefix` remove esse sufixo, compara prefixos do núcleo de tamanhos 6, 5 e 4 e exige unanimidade de pelo menos duas superfícies observadas, cada uma com o suporte mínimo. Por exemplo, `atentamente` e `atenciosamente` compartilham `aten`; isso fornece uma hipótese de classe para uma nova palavra com esse prefixo. Mas prefixos podem ser iguais em palavras com sentidos opostos. A regra não é compreensão morfológica ou semântica geral. Desconhecidos não recebem uma classe automaticamente, e o experimento não aprende com o próprio teste.
+
+A chave funcional de um evento preserva sua relação núcleo–objeto, só remove modificador reconhecido como neutral nos slots permitidos, e nunca remove possible/negate/other. Marcador simples possible/negate em prefixo recebe licenciamento de papel explícito. Assim o modelo não confunde, por construção, o evento proposto com um evento sob modalidade. Os papéis da chart são análises estruturais, não verdades sobre o mundo.
+
+### III. Por que pedir duas evidências diferentes?
+
+Em E-028 ambos os modelos apagavam advérbios pelo mesmo sufixo. A probabilidade de dois erros não se multiplica automaticamente: $P(A\cap B)=P(A)P(B\mid A)$, igual a $P(A)P(B)$ somente sob independência. Na versão nova, o gerador usa rótulos funcionais do seu conjunto de ajuste e a crítica aprende a superfície literal das anotações de papel em outras famílias, sem receber os rótulos de função. A crítica rederiva árvores pela chart. Mesmo assim há dependência: mesma gramática, núcleos, convenção e desenho sintético. O preço da estratégia é que o crítico pode rejeitar uma análise correta por não conhecer a superfície. A igualdade de florestas é critério operacional, não prova de compreensão ou verdade.
+
+### IV. Avaliação por estrato: o erro muda de natureza
+
+O corpus E-029 tem 2.010 frases, 6 divisões e 385 elementos de teste; separa 253 válidos (48 com superfícies novas) e 132 OOD. Os núcleos e 12 superfícies conhecidas se repetem intencionalmente e as superfícies de novidade são disjuntas do ajuste, da validação e da calibração. O gold deriva dos papéis autorais pela chart. Limiares foram escolhidos antes do teste, com calibração separada. A comparação é no mesmo corpus novo:
+
+| Método | Exatos / 253 | OOD emitidos / 132 | Exatos com superfície nova / 48 |
+|---|---:|---:|---:|
+| E-028 congelado | 121 | 48 | 12 |
+| Função exata | 205 | 0 | 0 |
+| Sondagem prefixal | 229 | 0 | 24 |
+| Prefixo + crítico literal | 205 | 0 | 0 |
+
+A crítica preserva 36/36 recombinações inéditas (vocabulário conhecido) e 48/48 conjuntos ambíguos; não confundir novidade topológica com lexical. A sondagem por prefixo classifica corretamente 30/72 ocorrências inéditas, e abstém 42/72. Em nível de frase, ela recupera 24/48 válidos novos; o crítico recusa as 24 recuperadas por ausência de evidência literal e as restantes também não são emitidas. O consenso tem cobertura global 205/253=81,03% e OOD 0/132, mas cobertura inédita 0/48. A meta de >=50% para cada estrato inédito falha, ainda que o risco empírico dos 205 emitidos seja zero. Não promover. Um intervalo de confiança binomial simples também seria inadequado como prova abrangente, pois as observações são correlacionadas por superfícies e famílias.
+
+### V. Exercícios de investigação
+
+1. Explique por que reconhecer exatamente 600/600 ocorrências conhecidas não demonstra generalização lexical. Como mudaria o experimento se as palavras de treino e teste fossem todas disjuntas?
+2. Use a regra de dois núcleos de superfície e a equação de apoio familiar para construir manualmente uma classificação de modificador. Crie um caso hipotético de conflito e mostre por que a política deve abster-se. 
+3. Execute `functional-scope-set` do [manual](OPERACAO.md). Compare `supostamente autorizara a passagem no jardim`, `autorizara supostamente a passagem no jardim` e `autorizara atentivamente a passagem no jardim`. Inspecione os campos `modifier_evidence`, `critic_agrees` e `status`. Por que o terceiro pode ter função estimada pelo prefixo e mesmo assim ser recusado?
+4. Calcule o ganho da sondagem prefixal isolada (24/253 de cobertura adicional (9,49 pontos percentuais)) e a perda introduzida pela crítica. Proponha uma fonte de evidência contextual que o crítico possa aprender sem memorizar toda a superfície. Como testar os erros conjuntos sem reaproveitar as frases de teste?
+5. Reproduza o relatório e a suíte unitária; explique por que 1019 testes de software aprovados e `target_pass=false` são resultados compatíveis.
+
+**Competência esperada:** diferenciar conhecimento lexical fechado, generalização seletiva, composição de escopo e calibração por estrato; raciocinar sobre evidência dependente, abstinência e limites de uma hipótese morfológica. E-029 não interpreta linguagem livre nem executa ações.
 
 
 ## Capítulo 15 — Trilha avançada e formação profissional

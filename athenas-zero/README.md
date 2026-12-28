@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.8 — licenças por constituintes e consenso de floresta (experimento não promovido).** E-028 aprende contagens de suporte e compara derivações em famílias distintas; no novo teste sintético de 409 casos, E-027 congelado resolve 36/253 válidos e E-028 resolve 253/253, inclusive 36/36 topologias inéditas e 84/84 ambiguidades. Contudo, o modelo aceitou 24/156 OOD (todos os 24 foils epistêmicos), acima da meta de 10%. Crítica não melhora o erro natural do gerador. Preservado como investigação, não substituto de E-026 nem prova de compreensão de linguagem livre.
+**Versão 0.2.9 — função aprendida de modificadores e crítica literal (experimento não promovido).** E-029 distingue adorno licenciado de marcador modal/negativo explícito em gramática controlada. No novo teste de 385 casos, E-028 congelado resolve 121/253 válidos e aceita 48/132 OOD; consenso E-029 resolve 205/253, 0/132 OOD e 36/36 topologias novas. A sondagem prefixal isolada resolve 229/253, mas o crítico literal recusa os 24 acertos extras; cobertura inédita 0/48, meta não atingida. Nenhuma rota de estado muda e não se prova compreensão de português livre.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Função lexical E-029 (pesquisa)](src/athenas_zero/functional_scope.py) · [corpus](data/functional_scope_pt_v1/README.md) · [checkpoint](models/functional_scope_pt_v1/functional_scope_v1.json) · [relatório](experiments/results/functional_scope_v1.json)
 - [Constituintes E-028 (pesquisa)](src/athenas_zero/constituent_scope.py) · [corpus](data/constituent_scope_pt_v1/README.md) · [checkpoint](models/constituent_scope_pt_v1/constituent_scope_v1.json) · [relatório](experiments/results/constituent_scope_v1.json)
 - [Fatoração E-027 (pesquisa)](src/athenas_zero/factor_scope.py) · [corpus](data/factor_scope_pt_v1/README.md) · [checkpoint](models/factor_scope_pt_v1/factor_scope_v1.json) · [relatório](experiments/results/factor_scope_v1.json)
 - [Recuperação E-026](src/athenas_zero/recovery.py) · [corpus](data/recovery_pt_v1/README.md) · [checkpoint](models/recovery_pt_v1/recovery_v1.json) · [relatório](experiments/results/recovery_v1.json)
@@ -66,6 +67,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
+
+**Experimento 0.2.9:** 1019 testes, 5/5 CLI, 2.010 frases. Teste 385 (253 válidas, 132 OOD); E-028 congelado 121/253, 48/132 OOD; função exata 205, prefixo 229, crítico literal 205, consenso 205; 0/132 OOD para E-029, 36/36 topologias novas e 48/48 ambíguos. Consenso 0/48 superfície inédita, contra 24/48 na sondagem isolada. Meta inédita falhou, não promovido.
 
 **Experimento 0.2.8:** 981 testes, 4/4 CLI; 2.178 frases. Teste 409: 253 válidas e 156 OOD; exatos E-027 congelado 36, literal 81, invariante 253, só núcleo 253, consenso 253. Risco 24/277, 0/84 falsa unicidade, 36/36 novel, 24/156 OOD, 24/24 postura epistêmica. Corpus e relatórios reproduzidos, metas OOD falharam; não promovido.
 
@@ -407,3 +410,16 @@ python -m unittest discover -s tests
 ```
 
 Duas tabelas aprendidas em famílias separadas licenciam quadros e papéis; o crítico rederiva as árvores completas sem referência gold e exige igualdade. A ablação literal conserva advérbios; a só núcleo elimina vínculo objeto–relação. A invariância morfológica é apenas hipótese de superfície, e erra adverbiais epistêmicos (24/24 aceitos). Não usar para texto livre ou executar estado. Sem flag, o treinador verifica checkpoint e dois relatórios; `--write-report` regenera somente E-028.
+
+
+## Função lexical e crítica literal (0.2.9, pesquisa não promovida)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero functional-scope-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/functional_scope_pt_v1/functional_scope_v1.json --text 'supostamente autorizara a passagem no jardim'
+python data/functional_scope_pt_v1/build_corpus.py
+python experiments/train_functional_scope.py
+python -m unittest discover -s tests
+```
+
+O checkpoint aprende função lexical por apoio familiar; só neutral reconhecido habilita abstração, explicitando possíveis/negativos prefixais. Sondagem de prefixo requer duas superfícies com classe unânime e suporte, não garante significado. O crítico independente aprende chaves de papel literais; rejeita desacordo, inclusive análises novas corretas. Nenhuma ação ou estado. Reproduzir sem flag verifica checkpoint e relatórios; `--write-report` apenas E-029.
