@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.24 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.25 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6518,6 +6518,45 @@ O histórico precisa ser íntegro, mas uma sequência falsa de respostas pode co
 5. Proponha uma estratégia para responder a uma fonte que pode errar uma vez. Como o limite de erros e a separação entre vetores de previsões afetam a identificação?
 
 [Implementação](../src/athenas_zero/active_probe.py) · [protocolo](../data/active_probe_v1/PROTOCOL.md) · [manual, seção 30](OPERACAO.md).
+
+## Laboratório 0.2.15 — Distância de Hamming e planejamento sob erros
+
+### 1. O que muda quando uma fonte pode errar
+
+E-034 pressupõe resposta exata. Uma observação contrária elimina imediatamente a hipótese. Se admitirmos até e respostas erradas no histórico, cada hipótese prevista produz um vetor binário. Defina d_h como o número de posições observadas que divergem da sua previsão. A hipótese é compatível quando d_h <= e; sua folga é r_h=e-d_h. O algoritmo não sabe qual resposta foi errada: apenas verifica quantos erros seriam necessários caso cada hipótese fosse verdadeira.
+
+### 2. Códigos e separação
+
+Dois vetores de previsões (000 e 111) diferem em três posições. Se até um bit for errado, as esferas de raio 1 não se intersectam: nenhuma sequência está a distância <=1 dos dois simultaneamente. Já 00 e 11 diferem em duas posições; 01 está a distância 1 de ambos, então a garantia de identificar falta, embora 00 observado seja identificável.
+
+Em sondas remanescentes, os candidatos i,j possuem folgas r_i,r_j e distância d. Há resposta futura compatível com ambos se, e somente se, d <= r_i+r_j: nas d posições distintas, divida as divergências entre os dois respeitando as folgas; nas iguais não é necessário divergir. Se existir par sobreposto, nem a observação de todas as sondas garante unicidade. Se todos pares forem separados, observar todas garante unicidade, dadas as premissas. Para e global inicialmente igual, distância mínima maior que 2e garante correção no modelo de erros. Isto explica redundância de medições com previsões iguais: IDs distintos podem aumentar a distância, mas cada observação custa e não se assume independência.
+
+### 3. Árvores com ramos sobrepostos
+
+A transição em resposta y diminui r_h se y difere da previsão de h. Ramos 0 e 1 podem conter os mesmos candidatos com folgas diferentes. Portanto, a chave da programação dinâmica inclui todo vetor de folgas, testes remanescentes e orçamento. Para estado s, conjunto remanescente T, orçamento b, a recorrência V minimiza entre parar com número de sobreviventes e consultar cada teste acessível cujo custo cabe, tomando máximo dos resíduos dos ramos admissíveis. T diminui estritamente, logo termina. Calcular também custo mínimo garantido e pares sobrepostos. O desempate guloso usa volume (contagem) de sequências binárias compatíveis: para n posições e folga r, soma dos binomiais C(n,k), k de 0 até min(n,r). Não é uma estimativa probabilística de verdade.
+
+### 4. Experimento E-035
+
+28 contratos e 1064 episódios de teste por política. Enumeramos cada hipótese verdadeira e todos os subconjuntos de até e sondas acessíveis como inversões. As trajetórias compartilham matrizes, hipóteses e erros não solicitados; são contrafactuais artificiais. O oráculo enumera árvores e recalcula discrepâncias diretamente a partir de histórico.
+
+| Política | Corretas | Erradas | Não resolvidas |
+|---|---:|---:|---:|
+| E-034 | 628 | 420 | 16 |
+| Robusto fixo | 397 | 0 | 667 |
+| Robusto guloso | 442 | 0 | 622 |
+| Robusto ótimo | 433 | 0 | 631 |
+
+Ótimo iguala o oráculo em 28/28 e preserva a verdade em 1064/1064, com 240/240 identificações onde o custo de garantia cabe. A política gulosa tem mais acertos médios neste teste (442 contra 433), o ótimo tem menor pior resíduo em dois contratos e nunca pior nesse objetivo. Não confunda os objetivos. Zero erros condicionados ao limite não quer dizer zero erros reais: 6/6 contraprovas de respostas coerentes fora do limite selecionam a hipótese falsa. A hipótese verdadeira pode não estar entre os candidatos ou o limite ser inválido. O sistema sempre explicita que não o verificou.
+
+### 5. Exercícios
+
+1. Enumere as oito sequências binárias de comprimento 3 e as bolas de raio 1 centradas em 000 e 111.
+2. Para 00 e 11 com e=1, liste as sequências ambíguas. Por que não há garantia de unicidade?
+3. Observe 1,0,0 para a família {000,111}; calcule as folgas após cada resposta. Compare com E-034.
+4. Reproduza o histórico explicitamente simulado do manual, observando que h00 permanece apesar de uma divergência. Não trate simulação como evidência real.
+5. Proponha duas origens com limites diferentes de erros. Que pressupostos precisaria justificar antes de interpretar uma identificação?
+
+[Implementação](../src/athenas_zero/noisy_probe.py) · [protocolo](../data/noisy_probe_v1/PROTOCOL.md) · [manual seção 31](OPERACAO.md).
 
 ## Apêndice — Gabarito, glossário e bibliografia
 

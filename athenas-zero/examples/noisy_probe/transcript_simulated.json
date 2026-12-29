@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "contract_sha256": "52a5cf10aa10359c705f8c57c470e9bfecd8ed505996f783a7f624672d46ea20",
+  "observations": [
+    {
+      "probe": "p00",
+      "observed": 0
+    }
+  ]
+}

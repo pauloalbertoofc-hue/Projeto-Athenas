@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.14 — aquisição ativa de evidência (planejamento finito aprovado em laboratório).** E-034 mantém E-033 e anteriores congelados e recomenda testes binários adaptativos de menor pior resíduo sob orçamento, sem adquirir resultados. Teste 54 contratos/549 episódios por política: fixo 158 identificações corretas, guloso 170, ótimo 174, igualdade com oráculo 54/54; ganho estrito em 9/54 e 2/54. 12/12 respostas coerentemente falsas induzem identificação errada; módulo experimental consultivo, não verifica verdade nem substitui as rotas anteriores.
+**Versão 0.2.15 — inferência sob observações falíveis (metas finitas atingidas).** E-035 conserva hipóteses compatíveis com limite explícito de erros, planeja sondas por minimax robusto e mantém E-034 congelado. Teste exaustivo 1064 cenários por política: E-034 628 corretas/420 erradas; ótimo robusto 433 corretas/0 erradas, verdade preservada em 1064/1064; 28/28 contratos iguais ao oráculo. 6/6 falsos coerentes fora do limite induzem erro; módulo consultivo, não certifica fatos nem assume que o limite é verdadeiro.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Planejamento com erros E-035 (pesquisa)](src/athenas_zero/noisy_probe.py) · [protocolo e corpus](data/noisy_probe_v1/README.md) · [relatório](experiments/results/noisy_probe_v1.json) · [casos de teste](experiments/results/noisy_probe_cases_test_optimal_v1.json)
 - [Planejamento E-034 (pesquisa)](src/athenas_zero/active_probe.py) · [protocolo e corpus](data/active_probe_v1/README.md) · [relatório](experiments/results/active_probe_v1.json) · [casos de teste](experiments/results/active_probe_cases_test_v1.json)
 - [Replay E-033 (pesquisa)](src/athenas_zero/replay.py) · [protocolo e corpus](data/replay_pt_v1/README.md) · [relatório](experiments/results/replay_v1.json) · [casos](experiments/results/replay_cases_v1.json)
 - [Contestação E-032 (pesquisa)](src/athenas_zero/formal_challenge.py) · [protocolo e corpus](data/formal_challenge_pt_v1/README.md) · [relatório](experiments/results/formal_challenge_v1.json) · [casos](experiments/results/formal_challenge_cases_v1.json)
@@ -72,6 +73,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
+
+**Experimento 0.2.15:** 1288 testes, 7/7 CLI; 56 contratos, 2128 episódios por política (8.512 trajetórias). Teste 1064: E-034 628 corretas/420 erradas; robusto fixo 397/0, guloso 442/0, ótimo 433/0. Ótimo igual ao oráculo 28/28, 240/240 garantidos, 1064/1064 verdade preservada; 6/6 erros fora do limite, sem promoção factual.
 
 **Experimento 0.2.14:** 1241 testes, 7/7 CLI; 108 contratos, 1098 episódios por política (3.294 trajetórias ideais). Teste 549: fixo 158, guloso 170, ótimo 174 identificações corretas; ótimo igual ao oráculo em 54/54, 155/155 casos garantidos, zero erros ideais; 12/12 falsos coerentes induzem erro, sem promoção factual.
 
@@ -499,3 +502,15 @@ python experiments/evaluate_active_probe.py
 ```
 
 Recomenda a próxima observação e prevê hipóteses sobreviventes para cada resposta; não executa o teste. O segundo histórico de exemplo é explicitamente simulado, não informação adquirida. Consulte a seção 30 do manual.
+
+
+## Planejamento sob observações falíveis (0.2.15, pesquisa consultiva)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero plan-noisy-probe --probe-contract examples/noisy_probe/contract.json --probe-contract-sha256 "$(cat examples/noisy_probe/contract.sha256)" --transcript examples/noisy_probe/transcript.json --transcript-sha256 "$(cat examples/noisy_probe/transcript.sha256)"
+python data/noisy_probe_v1/build_corpus.py
+python experiments/evaluate_noisy_probe.py
+```
+
+Limite e=1 no exemplo; a resposta simulada no segundo histórico diverge de h00, mas h00 permanece. Não executar observações nem certificar limite ou verdade. Consulte seção 31 do manual.

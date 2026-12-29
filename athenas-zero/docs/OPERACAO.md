@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.14 — Manual de operação local
+# Athenas Zero 0.2.15 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -738,3 +738,27 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag verifica três relatórios byte a byte; --write-report regenera apenas E-034. 1241 testes, 7/7 CLI/API, corpus e seis exemplos reproduzidos.
+
+
+## 31. Planejamento sob observações falíveis (0.2.15, pesquisa consultiva)
+
+Comando isolado de E-034 e rotas linguísticas. Contrato tem os campos da seção 30, mas kind="finite_noisy_binary_probe" e max_errors inteiro 0–2 (limite global de respostas divergentes da hipótese verdadeira); histórico vinculado ao digest do novo contrato e pinado conforme E-034. Cada sonda tem ID único e é consumida uma vez; previsões redundantes em sondas distintas são permitidas e cobram custo. O limite e a família são pressupostos do operador, não estimados nem validados pelo mecanismo.
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero plan-noisy-probe --probe-contract examples/noisy_probe/contract.json --probe-contract-sha256 "$(cat examples/noisy_probe/contract.sha256)" --transcript examples/noisy_probe/transcript.json --transcript-sha256 "$(cat examples/noisy_probe/transcript.sha256)"
+~~~
+
+Exemplo e=1, quatro hipóteses, garantia 8 unidades de custo, primeira sonda p00. O histórico transcript_simulated.json com digest transcript_simulated.sha256 registra resposta explicitamente simulada contrária a h00; quatro candidatos permanecem e h00 tem folga zero. Substitua os dois argumentos de histórico para o exercício. Em uso real, observações devem vir de fonte própria separada, nunca do planejador. PowerShell: substitua cat por (Get-Content caminho).Trim().
+
+Saída scope=experimental_advisory_bounded_error_planning_only; status, survivors, max_errors, discrepancies_by_hypothesis, remaining_error_allowances, spent, remaining_budget, minimum_guaranteed_identification_cost (null se impossível), guaranteed_identification_within_budget, optimal_worst_residual, accessible_response_equivalence_classes, overlapping_response_pairs (distância e soma das folgas), remaining_accessible_probes, two_answer_probes, recommendation com ramos 0 e 1, sobreviventes e folgas condicionais. Status request_observation/identified_under_error_bound código 0; budget_limited/indistinguishable_under_error_bound/inconsistent_under_error_bound código 4; erro de entrada 2 sem JSON parcial. Flags error_bound_verified, hypothesis_truth_verified, observations_acquired sempre falsas. CLI usa ótimo; API possui baselines de laboratório.
+
+**Limitação:** zero identificação errada sob pressupostos no corpus, mas 6/6 contraprovas de falsidade coerente além do limite induzem erro. Nenhuma certificação factual, aquisição automática, estado ou ação. O ótimo minimiza pior resíduo, não custo médio ou número médio de acertos.
+
+~~~bash
+python data/noisy_probe_v1/build_corpus.py
+python experiments/evaluate_noisy_probe.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag verifica nove relatórios byte a byte; --write-report regenera somente E-035. 1288 testes, 7/7 CLI/API e corpus/seis exemplos reproduzidos.

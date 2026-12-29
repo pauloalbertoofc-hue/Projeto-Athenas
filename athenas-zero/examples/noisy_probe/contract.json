@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "kind": "finite_noisy_binary_probe",
+  "budget": 11,
+  "max_errors": 1,
+  "probes": [
+    {
+      "id": "p00",
+      "cost": 1,
+      "available": true
+    },
+    {
+      "id": "p01",
+      "cost": 3,
+      "available": true
+    },
+    {
+      "id": "p02",
+      "cost": 2,
+      "available": true
+    },
+    {
+      "id": "p03",
+      "cost": 2,
+      "available": true
+    },
+    {
+      "id": "p04",
+      "cost": 2,
+      "available": true
+    },
+    {
+      "id": "p05",
+      "cost": 1,
+      "available": true
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h00",
+      "predictions": {
+        "p00": 1,
+        "p01": 0,
+        "p02": 0,
+        "p03": 0,
+        "p04": 1,
+        "p05": 1
+      }
+    },
+    {
+      "id": "h01",
+      "predictions": {
+        "p00": 1,
+        "p01": 1,
+        "p02": 1,
+        "p03": 1,
+        "p04": 1,
+        "p05": 1
+      }
+    },
+    {
+      "id": "h02",
+      "predictions": {
+        "p00": 0,
+        "p01": 0,
+        "p02": 0,
+        "p03": 0,
+        "p04": 0,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h03",
+      "predictions": {
+        "p00": 0,
+        "p01": 1,
+        "p02": 1,
+        "p03": 1,
+        "p04": 0,
+        "p05": 0
+      }
+    }
+  ]
+}

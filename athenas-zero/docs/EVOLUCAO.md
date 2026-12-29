@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.24 · **Data de abertura:** 25/12/2026 · **Última atualização:** 29/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.14; planejador adaptativo minimax atinge metas finitas de seleção e orçamento, mas identificações são relativas ao contrato; E-034 consultivo isolado, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.25 · **Data de abertura:** 25/12/2026 · **Última atualização:** 29/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.15; planejamento robusto a limite explícito de erros atinge metas finitas condicionais, não verifica o limite nem a verdade; E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -105,7 +105,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.12 | Contestação e verificabilidade | Proposição, referência formal, identificação e verificação exaustiva | Concluído: 40/40 válidos, 16/248 aceites indevidos, risco 28,57%; não promovido |
 | 0.2.13 | Observações formalmente reproduzíveis | Circuitos limitados, cálculo exaustivo e reconciliação | Concluído: 96/96 válidos, 16/264 aceites indevidos, risco 14,29%; não promovido |
 | 0.2.14 | Aquisição ativa de evidência | Planejamento adaptativo minimax sob orçamento | Concluído: 54/54 igualdade ao oráculo teste, 174/549 identificações corretas, 12/12 falsos coerentes induzem erro; consultivo |
-| 0.2.15 (proposto) | Inferência sob observações falíveis | Hipóteses, tolerância limitada a erros e aquisição discriminante robusta | Pendente |
+| 0.2.15 | Inferência sob observações falíveis | Folga de erro, distância de Hamming e minimax robusto | Concluído: 28/28 oráculo, 433/1064 corretas, 0 erros dentro do limite; 6/6 fora do limite erradas; consultivo |
+| 0.2.16 (proposto) | Fontes heterogêneas e pressupostos de erro | Limites por grupos de origem, dependência e análise de sensibilidade | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -377,9 +378,13 @@ Investigar a reprodução de observações por mecanismos formais separados do p
 
 Investigar seleção de experimentos por redução de ambiguidade e custo: dado conjunto de hipóteses, escolher observação que possa distingui-las, explicitar quando não há acesso a observação discriminante e registrar a informação que falta. Não tentar resolver contraprova com os mesmos dados indistinguíveis, nem executar ações externas. Congelar E-033.
 
-### Próxima fase proposta: 0.2.15 — Observações falíveis
+### Plano histórico da fase 0.2.15 — Observações falíveis
 
 Investigar contrato explícito de ruído ou número limitado de respostas erradas, conjuntos de hipóteses compatíveis com esse limite, seleção de observações discriminantes robustas e recusa quando a separação não basta. Comparar com E-034 ideal congelado. A garantia depende da hipótese verdadeira pertencer à família e do limite de erros, não vale contra falsidade coordenada sem limite. Não executar ações externas.
+
+### Próxima fase proposta: 0.2.16 — Fontes heterogêneas e limites de erro
+
+Investigar contratos com grupos de origem, limites locais e global de erros, dependências declaradas, conjuntos de hipóteses sob premissas alternativas e análise de sensibilidade a limites. Testar fontes ruidosas e coordenadas sem estimar confiabilidade real a partir de concordância apenas. Comparar com E-035 congelado e manter a distinção entre garantia condicionada e veracidade. Sem ação externa.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -541,6 +546,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-124 | 29/12/2026 | Definir experimentos binários limitados com custo e contrato/histórico pinados | Planejar busca de informação sem executar observações | Implementada em 0.2.14 |
 | D-125 | 29/12/2026 | Otimizar pior resíduo por programação dinâmica e calcular garantia separada | Evitar adivinhação e distinguir orçamento de equivalência | Implementada em 0.2.14 |
 | D-126 | 29/12/2026 | Aceitar metas de planejamento finito, manter isolamento consultivo | 108/108 contratos igualam oráculo, mas 24/24 falsos coerentes induzem erro | Decisão de pesquisa 0.2.14 |
+| D-127 | 29/12/2026 | Manter folga de erro por hipótese sob limite global e explícito | Evitar eliminação prematura por resposta errada | Implementada em 0.2.15 |
+| D-128 | 29/12/2026 | Planejar minimax de ramos sobrepostos e calcular separação por distância | Verificar possibilidade de identificação sob erro limitado | Implementada em 0.2.15 |
+| D-129 | 29/12/2026 | Aprovar metas finitas condicionais, não promover a verdade | 56/56 contratos iguais ao oráculo, 0 falsas identificações dentro do limite, 12/12 fora do limite erradas | Decisão de pesquisa 0.2.15 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -582,6 +590,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 28/12/2026 | 0.2.12 | Contestação em tabela booleana, pin e alvo, verificação exaustiva | 1142 testes, 19/19 CLI; 40/40 válidos, 16/248 aceites indevidos, 16/56 risco; não promovido | Observações reproduzíveis 0.2.13 |
 | 29/12/2026 | 0.2.13 | Circuitos booleanos limitados, reprodução e reconciliação | 1190 testes, 24/24 CLI; 96/96 válidos, 16/264 aceites indevidos, 16/112 risco; não promovido | Aquisição ativa 0.2.14 |
 | 29/12/2026 | 0.2.14 | Planejamento minimax adaptativo sob orçamento, equivalência e consulta | 1241 testes, 7/7 CLI; 54/54 oráculo no teste, 174/549 identificações ideais; 12/12 falsos coerentes induzem erro; consultivo finito | Observações falíveis 0.2.15 |
+| 29/12/2026 | 0.2.15 | Inferência por discrepâncias, separação de Hamming e minimax robusto | 1288 testes, 7/7 CLI; 28/28 oráculo, 433/1064 corretas e 0 erradas dentro do limite; 6/6 fora do limite erradas | Fontes heterogêneas 0.2.16 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2034,6 +2043,36 @@ python -m unittest discover -s tests
 ~~~
 
 **Decisão e próximo E-035 (0.2.15):** critérios de planejamento ideal aprovados, CLI isolada de pesquisa consultiva, sem substituir modelos anteriores ou promover identificação a verdade. Tratar observações falíveis por orçamento de erros explícito, conjuntos compatíveis sob esse limite e planejamento discriminante robusto; analisar separação quando há fontes conflitantes e quando nenhuma garantia é matematicamente possível. Congelar E-034. A garantia será condicional ao modelo e limite de erros.
+
+### 7.2.35 Experimento E-035 — Inferência sob observações falíveis (29/12/2026)
+
+**Hipótese e protocolo:** quando a hipótese verdadeira pertence à família finita e há no máximo e respostas diferentes de suas previsões determinísticas, conservar candidatos por distância de Hamming evita eliminações prematuras. Planejar sob erros pode exigir mais observações e reduzir identificações imediatas. [Protocolo fixado](../data/noisy_probe_v1/PROTOCOL.md). E-034 congelado. Não aprender confiabilidade real, executar sondas ou certificar verdade.
+
+**Implementação:** [noisy_probe.py](../src/athenas_zero/noisy_probe.py), contrato/histórico pinados, até 16 hipóteses, 8 sondas, orçamento 64, e inteiro 0–2. Cada hipótese inicia folga e; uma resposta diferente diminui a folga daquela hipótese, elimina abaixo de zero. Ao contrário de E-034, uma mesma resposta pode preservar hipóteses que preveem bits contrários. Estado inclui vetor de folgas, máscara de sondas ainda acessíveis e orçamento; transição em ambos os resultados compatíveis. Memoização para minimizar pior resíduo adaptativo, calcular menor custo garantido separadamente. Não reutiliza sonda; sondas de previsões redundantes representam medições distintas protocoladas, sem hipótese de independência estatística. Ramos inadmissíveis não são possíveis no modelo. Testes com só uma resposta admissível não informam e são ignorados. Desempate local por redução de volume de sequências de resposta por custo, custo e ID; volume é contagem combinatória, não probabilidade. Sondas remanescentes dão distância d entre pares; se d<=r_i+r_j, existe sequência compatível com ambos e garantia de unicidade impossível; se todos os pares têm d>r_i+r_j, usar todas sondas acessíveis garante univocidade no modelo. Mesmo sem garantia, pode existir teste útil; só encerra por unicidade, inconsistência, equivalência de conjuntos futuros ou orçamento. Mantém error_bound_verified, hypothesis_truth_verified, observations_acquired falsos.
+
+**Dados:** [56 contratos](../data/noisy_probe_v1/README.md) (28/28, 14 matrizes-base e sete famílias por divisão, dois orçamentos, sementes distintas). Código triplo, distância cinco e e=2, curta distância, bloqueio, código de Hamming com custos assimétricos, aleatório e controle e=0. Para cada hipótese verdadeira enumera todos subconjuntos de sondas acessíveis de tamanho <=e a inverter (inclui zero). Qualquer trajetória adaptativa admissível está coberta por pelo menos um subconjunto; posições não visitadas podem repetir trajetórias. 1064 episódios por divisão/política, 2128 por política, 8512 trajetórias ideais sob limite nas quatro políticas. Contrastes agrupados e sintéticos, não taxa factual. Oráculo independente enumera árvores e recalcula distâncias pelo histórico, sem transição do planejador. Compara E-034 sem tolerância (não comparar resíduo errado a resíduo robusto), fixo e guloso robustos e ótimo. Metas fixadas: igualdade minimax/custo garantido ao oráculo, zero perda/identificação falsa robusta sob limite, zero violações de orçamento/acesso/repetição, identificação quando garantida e igualdade de valores E-034 quando e=0.
+
+| Método (teste 1064) | Identificações corretas | Erradas | Não resolvidas | Custo agregado |
+|---|---:|---:|---:|---:|
+| E-034 sem tolerância | 628 | 420 | 16 | 4714 |
+| Robusto fixo | 397 | 0 | 667 | 12238 |
+| Robusto guloso | 442 | 0 | 622 | 10166 |
+| Robusto ótimo | 433 | 0 | 631 | 10290 |
+
+Ótimo preserva verdade 1064/1064 (E-034 perde verdade em 424), identifica 240/240 episódios dos nove contratos com garantia no orçamento, não identifica falsamente. 12 contratos sem separação garantida mesmo sem orçamento. Igualdade ao oráculo 28/28 teste e 28/28 calibração; melhora estritamente pior resíduo em 4/28 vs fixo e 2/28 vs guloso (5 contratos frente a cada baseline na calibração), nunca pior. Guloso obtém 9 identificações corretas a mais e custo menor no teste; ótimo melhora objetivo minimax, não cobertura média. Calibração: E-034 616 corretas/444 erradas; robusto ótimo 438/0. Critérios finitos satisfeitos em ambas divisões. Controle e=0 compatível com E-034 nos valores de garantia e pior resíduo.
+
+**Contraprova:** quando respostas simuladas representam outra hipótese e excedem e, 6/6 casos teste e 6/6 calibração terminam com identificação errada. Limite não é detectável/verificável por coerência interna; hipótese verdadeira pode estar fora da família. Conjunto incompatível com todo modelo é diagnosticado em controle separado. Não promover a verificador factual; capacidade consultiva condicional isolada.
+
+**Reprodução:** 1288/1288 testes (1241 anteriores + 47), 7/7 CLI/API (cinco estados e dois erros de pin), corpus, seis arquivos de exemplo e nove relatórios reproduzidos byte a byte. [Relatório](../experiments/results/noisy_probe_v1.json) · [trajetórias teste ótimo](../experiments/results/noisy_probe_cases_test_optimal_v1.json) · [controle E-034](../experiments/results/noisy_probe_cases_test_E034_v1.json).
+
+~~~bash
+export PYTHONPATH=src
+python data/noisy_probe_v1/build_corpus.py
+python experiments/evaluate_noisy_probe.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão e próximo E-036 (0.2.16):** aprovação condicional do planejador matemático, sem promoção factual ou integração à operação linguística. A escolha de limite global até dois e sondas binárias únicas restringe a generalização; não inferir que fontes reais respeitam e. Investigar limites de erro por grupo de origem e global, dependência e análise comparativa de hipóteses sob pressupostos alternativos; medir sensibilidade sem assumir confiabilidade por consenso. Manter E-035 congelado.
 
 ### 7.3 Ficha para novas atualizações
 
