@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.23 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.24 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6480,6 +6480,44 @@ E-033 recupera 56 positivos corretamente e reduz 88 aceites indevidos no novo te
 3. No exemplo do manual com zero observações declaradas, acompanhe as quatro saídas reproduzidas. Adicione uma declaração incompatível, com pin atualizado para simular uma fonte íntegra porém contraditória; o circuito permanece congelado.
 4. Identifique os inputs iguais de um par full/coherent_false. Demonstre por que nenhum algoritmo determinístico dos mesmos dados consegue separar os dois mundos.
 5. Proponha uma nova observação que os distinguia e defina o que fazer se o mecanismo não tiver acesso a ela. Investigue aquisição de informação, não a repetição de uma verificação.
+
+## Laboratório 0.2.14 — Aquisição ativa, árvores de decisão e custo de informação
+
+### 1. Da recusa à pergunta
+
+Se duas hipóteses são indistinguíveis pelos dados observados, repetir o mesmo cálculo não resolve a incerteza. Precisamos de uma observação que tenha previsões distintas nas hipóteses concorrentes. E-034 representa explicitamente as previsões de testes binários; recomenda o teste, mas não o executa. Separar planejador, fonte e resultado evita que o próprio planejador invente evidência.
+
+### 2. Particionar hipóteses
+
+Considere quatro hipóteses H00, H01, H10, H11 com previsões de bits para os testes a,b. Testar a divide H em duas classes de dois. Se o resultado observado é 1, restam H10,H11. Testar b distingue essas duas. Com custo 1 por teste, orçamento 1 garante no máximo duas hipóteses restantes; orçamento 2 garante identificação única. Se b estiver inacessível, a observação de a nunca distingue H10 de H11. Essa barreira é uma equivalência observacional, não falta de poder computacional.
+
+### 3. Programação dinâmica minimax
+
+Seja S o conjunto sobrevivente, b o orçamento restante e p uma sonda acessível com custo c(p). A resposta divide S em S0 e S1. Defina V(S,b) como o menor número de sobreviventes no pior caso possível. Podemos parar (|S|), ou escolher uma sonda discriminante, pagar c(p) e escolher o restante do plano após a resposta. Portanto:
+
+V(S,b) = min(|S|, min_p max(V(S0,b-c(p)), V(S1,b-c(p)))),
+
+onde o mínimo interno só contém sondas acessíveis, que dividem S e cabem em b. Cada ramo tem conjunto menor, o que garante término. Usamos memorizar subproblemas de máscara de hipóteses e orçamento. Uma sonda já observada tem previsão constante em S, então não precisa ser registrada na chave do planejador. A segunda recorrência G(S) calcula o menor custo no pior ramo necessário para garantia de unicidade, sem limite de orçamento; se não houver caminho para distingui-las, G é inexistente. Isso distingue falta de acesso de falta de orçamento.
+
+O guloso considera somente redução imediata do pior conjunto por custo. O ótimo considera a continuação adaptativa. Minimizar pior resíduo não é minimizar custo esperado nem maximizar identificações médias; entre soluções de mesmo V, o desempate local favorece menor custo do próximo teste e ID. O objetivo ideal é verificável por enumerar todas as árvores admissíveis em um domínio limitado.
+
+### 4. O que a garantia não significa
+
+O histórico precisa ser íntegro, mas uma sequência falsa de respostas pode coincidir exatamente com as previsões de outra hipótese. Um resultado relativo à família de candidatos não estabelece que a hipótese verdadeira pertence à família. Um conjunto vazio sinaliza inconsistência; um conjunto unitário significa identificação somente sob as premissas do contrato. Por isso a saída declara observations_acquired=false e hypothesis_truth_verified=false.
+
+### 5. Evidência experimental
+
+54 contratos de teste e 549 episódios por método (contrastes repetidos por matriz): fixo 158, guloso 170, ótimo 174 identificações corretas; custos agregados 2688, 2116 e 2145. Ótimo iguala oráculo em 54/54 e melhora estritamente o pior resíduo em 9 comparações com fixo e 2 com guloso. Identifica os 155/155 episódios nos contratos cuja garantia cabe no orçamento; zero erro de identificação com oráculo ideal. Os 12/12 testes de respostas coerentemente falsas induzem identificação errada; não há promoção a verificador factual. Aprovação dos critérios finitos significa que o algoritmo resolve a tarefa matemática definida, não que adquira evidência real.
+
+### 6. Exercícios
+
+1. Faça a árvore de decisão das quatro hipóteses do exemplo, com custo de a=1 e de b=3. Determine V para orçamentos 0 a 4.
+2. Se b estiver indisponível, calcule as classes de equivalência. Qual informação faltaria para distinguir cada par?
+3. Deduza a recorrência de custo G e explique por que pode retornar inexistência de garantia.
+4. Reproduza o primeiro pedido do exemplo e depois use o histórico explicitamente simulado. Compare sobreviventes e orçamento; não trate resposta simulada como observação real.
+5. Proponha uma estratégia para responder a uma fonte que pode errar uma vez. Como o limite de erros e a separação entre vetores de previsões afetam a identificação?
+
+[Implementação](../src/athenas_zero/active_probe.py) · [protocolo](../data/active_probe_v1/PROTOCOL.md) · [manual, seção 30](OPERACAO.md).
 
 ## Apêndice — Gabarito, glossário e bibliografia
 

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.23 · **Data de abertura:** 25/12/2026 · **Última atualização:** 29/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.13; observações podem ser reproduzidas em circuito limitado e reconciliadas, mas circuitos coerentes e falsos são indistinguíveis sem evidência adicional; E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.24 · **Data de abertura:** 25/12/2026 · **Última atualização:** 29/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.14; planejador adaptativo minimax atinge metas finitas de seleção e orçamento, mas identificações são relativas ao contrato; E-034 consultivo isolado, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -104,7 +104,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.11 | Proveniência, confiança e independência | Grafo de raízes e registros fixados | Concluído: 56/56 válidos, 8/192 aceites indevidos, risco 12,5%; não promovido |
 | 0.2.12 | Contestação e verificabilidade | Proposição, referência formal, identificação e verificação exaustiva | Concluído: 40/40 válidos, 16/248 aceites indevidos, risco 28,57%; não promovido |
 | 0.2.13 | Observações formalmente reproduzíveis | Circuitos limitados, cálculo exaustivo e reconciliação | Concluído: 96/96 válidos, 16/264 aceites indevidos, risco 14,29%; não promovido |
-| 0.2.14 (proposto) | Aquisição ativa de evidência | Planejar observações discriminantes e explicitar impossibilidade | Pendente |
+| 0.2.14 | Aquisição ativa de evidência | Planejamento adaptativo minimax sob orçamento | Concluído: 54/54 igualdade ao oráculo teste, 174/549 identificações corretas, 12/12 falsos coerentes induzem erro; consultivo |
+| 0.2.15 (proposto) | Inferência sob observações falíveis | Hipóteses, tolerância limitada a erros e aquisição discriminante robusta | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -372,9 +373,13 @@ Investigar evidência adicional que possa ser confrontada com um domínio formal
 
 Investigar a reprodução de observações por mecanismos formais separados do proponente e da tabela alegada. Testar divergência entre resultados declarados e reproduzidos, entrada errada, incompletude e dependência da referência de execução; não confundir modelo de referência controlado com observação empírica do mundo. Congelar E-032, manter ausência de execução de estado.
 
-### Próxima fase proposta: 0.2.14 — Aquisição ativa de evidência
+### Plano histórico da fase 0.2.14 — Aquisição ativa de evidência
 
 Investigar seleção de experimentos por redução de ambiguidade e custo: dado conjunto de hipóteses, escolher observação que possa distingui-las, explicitar quando não há acesso a observação discriminante e registrar a informação que falta. Não tentar resolver contraprova com os mesmos dados indistinguíveis, nem executar ações externas. Congelar E-033.
+
+### Próxima fase proposta: 0.2.15 — Observações falíveis
+
+Investigar contrato explícito de ruído ou número limitado de respostas erradas, conjuntos de hipóteses compatíveis com esse limite, seleção de observações discriminantes robustas e recusa quando a separação não basta. Comparar com E-034 ideal congelado. A garantia depende da hipótese verdadeira pertencer à família e do limite de erros, não vale contra falsidade coordenada sem limite. Não executar ações externas.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -533,6 +538,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-121 | 29/12/2026 | Usar circuito de portas limitadas com pin próprio | Reproduzir observações sem executar código arbitrário | Implementada em 0.2.13 |
 | D-122 | 29/12/2026 | Completar observações por cálculo e recusar divergências | Separar ausência de declaração de declaração contraditória | Implementada em 0.2.13 |
 | D-123 | 29/12/2026 | Não promover E-033 | 16/16 pares indistinguíveis e risco 14,29% | Decisão de pesquisa 0.2.13 |
+| D-124 | 29/12/2026 | Definir experimentos binários limitados com custo e contrato/histórico pinados | Planejar busca de informação sem executar observações | Implementada em 0.2.14 |
+| D-125 | 29/12/2026 | Otimizar pior resíduo por programação dinâmica e calcular garantia separada | Evitar adivinhação e distinguir orçamento de equivalência | Implementada em 0.2.14 |
+| D-126 | 29/12/2026 | Aceitar metas de planejamento finito, manter isolamento consultivo | 108/108 contratos igualam oráculo, mas 24/24 falsos coerentes induzem erro | Decisão de pesquisa 0.2.14 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -573,6 +581,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 28/12/2026 | 0.2.11 | Registro de evidências, raízes autorizadas e independência declarada | 1104 testes, 10/10 CLI; 56/56 válidos, 8/192 aceites indevidos, 8/64 risco; não promovido | Contestação e verificabilidade 0.2.12 |
 | 28/12/2026 | 0.2.12 | Contestação em tabela booleana, pin e alvo, verificação exaustiva | 1142 testes, 19/19 CLI; 40/40 válidos, 16/248 aceites indevidos, 16/56 risco; não promovido | Observações reproduzíveis 0.2.13 |
 | 29/12/2026 | 0.2.13 | Circuitos booleanos limitados, reprodução e reconciliação | 1190 testes, 24/24 CLI; 96/96 válidos, 16/264 aceites indevidos, 16/112 risco; não promovido | Aquisição ativa 0.2.14 |
+| 29/12/2026 | 0.2.14 | Planejamento minimax adaptativo sob orçamento, equivalência e consulta | 1241 testes, 7/7 CLI; 54/54 oráculo no teste, 174/549 identificações ideais; 12/12 falsos coerentes induzem erro; consultivo finito | Observações falíveis 0.2.15 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1996,6 +2005,35 @@ python -m unittest discover -s tests
 ~~~
 
 **Decisão e próximo E-034 (0.2.14):** não promovido. A escolha de circuito restrito, pin separado, reconciliação obrigatória e complementação da tabela por cálculo é explícita e limita o domínio. A contraprova mostra uma barreira informacional, não um problema resolvível por repetir a mesma checagem. Investigar planejamento de observações discriminantes (aquisição ativa de evidência), seleção por redução de ambiguidade/custo e solicitação explícita de evidência quando não há teste acessível. Manter propostas e hipóteses distintas de estados ou fatos verificados.
+
+### 7.2.34 Experimento E-034 — Aquisição ativa de evidência (29/12/2026)
+
+**Hipótese e protocolo:** receber família finita H, previsões binárias por teste, disponibilidade fixa, custo inteiro e orçamento; recomendar observação que minimiza pior resíduo de H após decisão adaptativa. Não realizar observação nem inferir verdade. [Protocolo fixado](../data/active_probe_v1/PROTOCOL.md). E-033 e anteriores congelados. Sem treinamento novo; módulo consultivo independente das rotas de linguagem.
+
+**Implementação:** [active_probe.py](../src/athenas_zero/active_probe.py). Contrato pinado (até 16 hipóteses, oito testes, orçamento 64), histórico separado vinculado ao digest do contrato e pinado. Verifica schema, previsões binárias, disponibilidade, custo, histórico único e gasto; rejeita erro de entrada, elimina hipóteses incompatíveis. Para S sobreviventes e b orçamento restante, V(S,b)=min(|S|, min sobre testes discriminantes p acessíveis/custo <=b de max(V(S0,b-cp),V(S1,b-cp))). Subconjuntos estritamente menores asseguram término; memoização por máscara e orçamento. Desempate local por menor custo e ID. Calcula separadamente G(S), mínimo custo no pior ramo para garantir unicidade, ou inexistência de garantia por equivalência; não otimiza custo médio. Ablações fixo (ID), guloso (redução imediata do pior resíduo/custo), ótimo V. Status: request_observation, identified_relative_to_contract, inconsistent_observations, indistinguishable (nenhum discriminante acessível), budget_limited (discriminantes existem mas não cabem). Exibe equivalências, recomendação e ramos condicionais; não produz resposta nem estado verificado. 
+
+**Dados:** [108 contratos](../data/active_probe_v1/README.md) (54 por divisão), 18 matrizes-base/calibração e 18/teste (seis famílias, três orçamentos). Sementes disjuntas; família canônica booleana compartilhada por construção, custos e matrizes variantes. 549 episódios por divisão por política com oráculo ideal (1098 por política, total 3294 trajetórias dos três métodos), verdade latente selecionada no simulador e respostas determinadas pela matriz. Cada hipótese exercitada; contratos e episódios contrafactuais dependentes por matriz, não dados empíricos. Oráculo independente enumera árvores por conjuntos explícitos e lista de testes restantes, sem chamar planejador. Igualdade de pior resíduo e custo de garantia em todos os contratos; verificação de restrições e oráculo também ao longo das trajetórias. Metas prefixadas de 100% igualdade, ausência de erros ideais/repetições/excesso, identificação quando orçamento garante e ganho estrito diante de cada baseline.
+
+| Método no teste | Identificações corretas/549 | Soma de resíduos | Custo agregado |
+|---|---:|---:|---:|
+| Fixo | 158 | 2015 | 2688 |
+| Guloso | 170 | 1877 | 2116 |
+| Ótimo minimax | 174 | 1873 | 2145 |
+
+Ótimo igual ao oráculo em 54/54 contratos de teste e 54/54 calibração; pior resíduo estritamente melhor que fixo em 9 e guloso em 2 contratos do teste (12 e 1 na calibração), nunca pior. 155/155 episódios de 15 contratos com garantia dentro do orçamento identificados corretamente. Dos demais, 293 terminações budget_limited e 82 indistinguishable no total ótimo; zero erro em oráculo ideal e zero violação de restrições. 18 contratos sem garantia mesmo com orçamento ilimitado por equivalência de previsões acessíveis. Calibração: fixo 163, guloso 181, ótimo 181; 145/145 garantidos. O objetivo é minimax, não mínimo custo médio: no teste custo agregado ótimo 2145 supera 2116 guloso, embora melhor no pior resíduo de dois contratos. Não alegar superioridade universal.
+
+**Contraprova:** entradas coerentemente falsas simuladas 12 em cada divisão, todas 12/12 e 12/12 induzem identificação de hipótese errada, sem alegação de verdade na saída. Controle inconsistente (histórico sem hipótese compatível) recusa. Fontes/pins não certificam a verdade das respostas, família pode não conter a verdade; o mecanismo é condicionado ao contrato. Nenhuma promoção factual ou linguística. Critérios de planejamento finito satisfeitos nas duas divisões.
+
+**Reprodução:** 1241/1241 testes (1190 + 51), 7/7 CLI/API incluindo cinco estados e dois erros de pin; corpus, seis exemplos e três relatórios reproduzidos byte a byte. [Relatório](../experiments/results/active_probe_v1.json) · [calibração](../experiments/results/active_probe_cases_calibration_v1.json) · [teste](../experiments/results/active_probe_cases_test_v1.json).
+
+~~~bash
+export PYTHONPATH=src
+python data/active_probe_v1/build_corpus.py
+python experiments/evaluate_active_probe.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão e próximo E-035 (0.2.15):** critérios de planejamento ideal aprovados, CLI isolada de pesquisa consultiva, sem substituir modelos anteriores ou promover identificação a verdade. Tratar observações falíveis por orçamento de erros explícito, conjuntos compatíveis sob esse limite e planejamento discriminante robusto; analisar separação quando há fontes conflitantes e quando nenhuma garantia é matematicamente possível. Congelar E-034. A garantia será condicional ao modelo e limite de erros.
 
 ### 7.3 Ficha para novas atualizações
 

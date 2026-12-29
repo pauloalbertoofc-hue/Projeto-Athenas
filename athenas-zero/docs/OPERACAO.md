@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.13 — Manual de operação local
+# Athenas Zero 0.2.14 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -714,3 +714,27 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag, verifica os dois relatórios byte a byte. --write-report regenera somente E-033. 1190 testes, 24/24 CLI/API. Corpus e sete exemplos reproduzidos.
+
+
+## 30. Planejamento adaptativo de observações (0.2.14, pesquisa consultiva)
+
+Comando isolado; não requer modelo linguístico nem o altera. Contrato JSON schema=1, kind="finite_binary_probe", budget (inteiro 0–64), probes (1–8 itens id,cost inteiro 1–64,available booleano), hypotheses (1–16 itens id,predictions mapa de todos os IDs de sonda para 0/1 inteiro). IDs ASCII válidos e únicos. Previsões repetidas são permitidas entre hipóteses diferentes (equivalência). Histórico JSON schema=1, contract_sha256, observations (itens probe,observed inteiro 0/1, sem repetição, só sondas disponíveis, soma de custos <= orçamento). Fixe pin SHA-256 de JSON canônico de cada arquivo em canal controlado pelo operador. Os exemplos são sintéticos; não use respostas simuladas como se fossem observadas.
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero plan-active-probe --probe-contract examples/active_probe/contract.json --probe-contract-sha256 "$(cat examples/active_probe/contract.sha256)" --transcript examples/active_probe/transcript.json --transcript-sha256 "$(cat examples/active_probe/transcript.sha256)"
+~~~
+
+A primeira recomendação é p01 (custo 1, 16 hipóteses divididas em 8/8). Para exercício com resposta simulada 0, substitua o histórico e seu pin por transcript_simulated.json e transcript_simulated.sha256; restam 8 e recomenda p02. Em uso real, anexar somente observação obtida de fonte própria, recalcular pin canônico pelo procedimento controlado do operador (não confiar em pin fornecido pela origem da alegação), reexecutar a CLI. O código não adquire dado nem aciona experimento. No PowerShell, substitua cat por (Get-Content caminho).Trim().
+
+Saída scope=experimental_advisory_probe_planning_only, status, survivors, spent, remaining_budget, minimum_guaranteed_identification_cost (null se inexistente), optimal_worst_residual, guaranteed_identification_within_budget, accessible_equivalence_classes, available_discriminants, inaccessible_discriminants e recommendation com probe, custo, if_0, if_1, pior resíduo imediato e ótimo restante. Estado request_observation/identified_relative_to_contract retorna 0, indistinguishable/budget_limited/inconsistent_observations retorna 4, entrada inválida 2 sem JSON parcial. Identificação é relativa ao contrato; flags observations_acquired e hypothesis_truth_verified sempre falsas. CLI usa ótimo; ablações são apenas experimentais na API. Nenhum estado ou ação.
+
+**Limitação:** respostas falsamente coerentes podem selecionar hipótese errada (12/12 no teste). Não confundir o objetivo minimax com menor custo médio. Metas finitas foram atingidas, mas mantém-se módulo consultivo experimental. 
+
+~~~bash
+python data/active_probe_v1/build_corpus.py
+python experiments/evaluate_active_probe.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag verifica três relatórios byte a byte; --write-report regenera apenas E-034. 1241 testes, 7/7 CLI/API, corpus e seis exemplos reproduzidos.

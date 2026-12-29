@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.13 — reprodução e reconciliação de observações (experimento não promovido).** E-033 mantém E-030–E-032 congelados, executa circuitos booleanos limitados com pin separado e confronta declarações. Novo teste de 360 episódios: E-032 40/96 válidos, 104/264 aceites indevidos; reconciliação 96/96, 16/264. 16/16 circuitos e tabelas coerentes mas falsos ainda aceitos; risco 16/112 (14,29%). Circuitos não comprovam sua correspondência factual, não há código arbitrário nem execução de estado.
+**Versão 0.2.14 — aquisição ativa de evidência (planejamento finito aprovado em laboratório).** E-034 mantém E-033 e anteriores congelados e recomenda testes binários adaptativos de menor pior resíduo sob orçamento, sem adquirir resultados. Teste 54 contratos/549 episódios por política: fixo 158 identificações corretas, guloso 170, ótimo 174, igualdade com oráculo 54/54; ganho estrito em 9/54 e 2/54. 12/12 respostas coerentemente falsas induzem identificação errada; módulo experimental consultivo, não verifica verdade nem substitui as rotas anteriores.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Planejamento E-034 (pesquisa)](src/athenas_zero/active_probe.py) · [protocolo e corpus](data/active_probe_v1/README.md) · [relatório](experiments/results/active_probe_v1.json) · [casos de teste](experiments/results/active_probe_cases_test_v1.json)
 - [Replay E-033 (pesquisa)](src/athenas_zero/replay.py) · [protocolo e corpus](data/replay_pt_v1/README.md) · [relatório](experiments/results/replay_v1.json) · [casos](experiments/results/replay_cases_v1.json)
 - [Contestação E-032 (pesquisa)](src/athenas_zero/formal_challenge.py) · [protocolo e corpus](data/formal_challenge_pt_v1/README.md) · [relatório](experiments/results/formal_challenge_v1.json) · [casos](experiments/results/formal_challenge_cases_v1.json)
 - [Proveniência E-031 (pesquisa)](src/athenas_zero/provenance.py) · [protocolo e corpus](data/provenance_pt_v1/README.md) · [relatório](experiments/results/provenance_v1.json) · [casos](experiments/results/provenance_cases_v1.json)
@@ -71,6 +72,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
+
+**Experimento 0.2.14:** 1241 testes, 7/7 CLI; 108 contratos, 1098 episódios por política (3.294 trajetórias ideais). Teste 549: fixo 158, guloso 170, ótimo 174 identificações corretas; ótimo igual ao oráculo em 54/54, 155/155 casos garantidos, zero erros ideais; 12/12 falsos coerentes induzem erro, sem promoção factual.
 
 **Experimento 0.2.13:** 1190 testes, 24/24 CLI; 720 episódios, 360 por divisão. Teste 96 válidos/264 recusas; sem apoio 16/96, 0/264; E-032 40/96, 104/264; verificar declaração 40, 16; replay isolado 96, 56; reconciliação 96, 16. Risco 14,29%, 16/16 falsidades indistinguíveis por entrada, não promovido.
 
@@ -484,3 +487,15 @@ python experiments/evaluate_replay.py
 ```
 
 O exemplo declara zero observações; o circuito pinado gera quatro. Somente consistência relativa ao circuito; o operador deve controlar os pins separadamente e a validade do modelo não é certificada. Consulte a seção 29 do manual.
+
+
+## Planejamento de observação (0.2.14, pesquisa consultiva)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero plan-active-probe --probe-contract examples/active_probe/contract.json --probe-contract-sha256 "$(cat examples/active_probe/contract.sha256)" --transcript examples/active_probe/transcript.json --transcript-sha256 "$(cat examples/active_probe/transcript.sha256)"
+python data/active_probe_v1/build_corpus.py
+python experiments/evaluate_active_probe.py
+```
+
+Recomenda a próxima observação e prevê hipóteses sobreviventes para cada resposta; não executa o teste. O segundo histórico de exemplo é explicitamente simulado, não informação adquirida. Consulte a seção 30 do manual.

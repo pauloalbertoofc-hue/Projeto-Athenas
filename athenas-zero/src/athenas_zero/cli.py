@@ -27,6 +27,7 @@ from .contextual_function import ContextualFunctionProposer
 from .provenance import propose as propose_provenance
 from .formal_challenge import propose as propose_challenge
 from .replay import propose as propose_replay
+from .active_probe import plan as plan_probe
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -158,6 +159,8 @@ def parser():
     review.add_argument("--grammar",required=True);review.add_argument("--contract",required=True);review.add_argument("--generator",required=True);review.add_argument("--checkpoint",required=True);review.add_argument("--text",required=True)
     cfun=subs.add_parser("contextual-function-set",help="Aprendizado contextual por evidencias locais; sem estado")
     for flag in ("grammar","contract","checkpoint","text","evidence"):cfun.add_argument("--"+flag,required=True)
+    active=subs.add_parser("plan-active-probe",help="Planejar próxima observação binária; não executar ou adquirir")
+    for flag in ("probe-contract","probe-contract-sha256","transcript","transcript-sha256"):active.add_argument("--"+flag,required=True)
     replay=subs.add_parser("replay-function-set",help="Reproduzir observações com circuitos booleanos limitados; sem estado")
     for flag in ("grammar","contract","checkpoint","text","evidence","registry","registry-sha256","reference","reference-sha256","program","program-sha256"):replay.add_argument("--"+flag,required=True)
     challenge=subs.add_parser("formal-challenge-set",help="Contestação de função em domínio booleano finito; sem estado")
@@ -270,6 +273,10 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="plan-active-probe":
+            result=plan_probe(parse_json(read_bounded(args.probe_contract)),args.probe_contract_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"] in ("request_observation","identified_relative_to_contract") else 4
         if args.command=="replay-function-set":
             grammar=OperatorGrammar.from_object(parse_json(read_bounded(args.grammar)))
             contract=TemporalContract.from_object(parse_json(read_bounded(args.contract)))
