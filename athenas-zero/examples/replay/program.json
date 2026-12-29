@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "kind": "boolean_circuit_reference",
+  "target_sha256": "9523aa2684e124ccfc73d319f9c12b8fdfee658e4f07ff6fc95b7b13452b4da3",
+  "circuits": [
+    {
+      "word": "habilmente",
+      "gates": [
+        {
+          "id": "g0",
+          "op": "not",
+          "args": [
+            "a"
+          ]
+        },
+        {
+          "id": "g1",
+          "op": "not",
+          "args": [
+            "g0"
+          ]
+        }
+      ],
+      "output": "g1"
+    }
+  ]
+}

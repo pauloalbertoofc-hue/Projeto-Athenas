@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "contexts": [
+    {
+      "record": "test_0_habilmente_direct_e0",
+      "witness": {
+        "word": "habilmente",
+        "text": "o articulista associou habilmente a modo e cuidado"
+      }
+    },
+    {
+      "record": "test_0_habilmente_direct_e1",
+      "witness": {
+        "word": "habilmente",
+        "text": "o caderno acerca de habilmente mencionava ritmo com execução"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "record": "test_0_habilmente_direct_e2",
+      "witness": {
+        "word": "habilmente",
+        "source": "a editora registrou habilmente a nota",
+        "reference": "a editora registrou atentamente a nota"
+      }
+    },
+    {
+      "record": "test_0_habilmente_direct_e3",
+      "witness": {
+        "word": "habilmente",
+        "source": "o revisor examinou habilmente o texto",
+        "reference": "o revisor examinou atenciosamente o texto"
+      }
+    }
+  ]
+}

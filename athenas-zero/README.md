@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.12 — contestação formal de funções em domínio finito (experimento não promovido).** E-032 mantém E-030/E-031 congelados e confronta hipóteses funcionais com observações booleanas fixadas separadamente. Teste pareado 288 episódios: 40/40 válidos, E-031 208/248 aceites indevidos, exaustivo 16/248. 16/16 referências completas falsas e íntegras ainda aceitas; risco 16/56 (28,57%), meta falha. Validação relativa à microsemântica e referência fornecida; não prova verdade de evento ou árvore nem executa estado.
+**Versão 0.2.13 — reprodução e reconciliação de observações (experimento não promovido).** E-033 mantém E-030–E-032 congelados, executa circuitos booleanos limitados com pin separado e confronta declarações. Novo teste de 360 episódios: E-032 40/96 válidos, 104/264 aceites indevidos; reconciliação 96/96, 16/264. 16/16 circuitos e tabelas coerentes mas falsos ainda aceitos; risco 16/112 (14,29%). Circuitos não comprovam sua correspondência factual, não há código arbitrário nem execução de estado.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Replay E-033 (pesquisa)](src/athenas_zero/replay.py) · [protocolo e corpus](data/replay_pt_v1/README.md) · [relatório](experiments/results/replay_v1.json) · [casos](experiments/results/replay_cases_v1.json)
 - [Contestação E-032 (pesquisa)](src/athenas_zero/formal_challenge.py) · [protocolo e corpus](data/formal_challenge_pt_v1/README.md) · [relatório](experiments/results/formal_challenge_v1.json) · [casos](experiments/results/formal_challenge_cases_v1.json)
 - [Proveniência E-031 (pesquisa)](src/athenas_zero/provenance.py) · [protocolo e corpus](data/provenance_pt_v1/README.md) · [relatório](experiments/results/provenance_v1.json) · [casos](experiments/results/provenance_cases_v1.json)
 - [Transferência contextual E-030 (pesquisa)](src/athenas_zero/contextual_function.py) · [corpus](data/contextual_function_pt_v1/README.md) · [checkpoint](models/contextual_function_pt_v1/contextual_function_v1.json) · [relatório](experiments/results/contextual_function_v1.json)
@@ -70,6 +71,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.5:** 894 testes, 10/10 CLI; 660 sentenças. Teste natural 125/146 válidos, 2/127 risco, 0/60 OOD, 0/73 falsa unicidade. Contrastes: 186/186 positivos aceitos, 2/387 negativos aceitos (ambos entre 3 casos sem gold representável no envelope original). Removeu 46 erros de E-024 sem perder propostas exatas nesta amostra; não demonstra generalização a linguagem livre.
 
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
+
+**Experimento 0.2.13:** 1190 testes, 24/24 CLI; 720 episódios, 360 por divisão. Teste 96 válidos/264 recusas; sem apoio 16/96, 0/264; E-032 40/96, 104/264; verificar declaração 40, 16; replay isolado 96, 56; reconciliação 96, 16. Risco 14,29%, 16/16 falsidades indistinguíveis por entrada, não promovido.
 
 **Experimento 0.2.12:** 1142 testes, 19/19 CLI; 576 episódios pareados, 288 por divisão. Teste 40 válidos/248 recusas; E-030 sem apoio 16/40, 0/248; E-031 40/40, 208/248 aceites indevidos; não refutação 40, 104; identificação única 40, 56; exaustiva 40, 16. Risco 28,57%, referência falsa íntegra 16/16, não promovido.
 
@@ -469,3 +472,15 @@ python experiments/evaluate_formal_challenge.py
 ```
 
 Verificação exaustiva relativa à tabela fornecida. Pins dos exemplos são didáticos; em operação devem vir de referência controlada separadamente. Referências íntegras podem ser falsas. Consulte a seção 28 do manual.
+
+
+## Reprodução e reconciliação (0.2.13, pesquisa não promovida)
+
+```bash
+export PYTHONPATH=src
+python -m athenas_zero replay-function-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/contextual_function_pt_v1/contextual_function_v1.json --text 'autorizara habilmente a passagem no riachorubi' --evidence examples/replay/evidence.json --registry examples/replay/registry.json --registry-sha256 "$(cat examples/replay/registry.sha256)" --reference examples/replay/reference.json --reference-sha256 "$(cat examples/replay/reference.sha256)" --program examples/replay/program.json --program-sha256 "$(cat examples/replay/program.sha256)"
+python data/replay_pt_v1/build_corpus.py
+python experiments/evaluate_replay.py
+```
+
+O exemplo declara zero observações; o circuito pinado gera quatro. Somente consistência relativa ao circuito; o operador deve controlar os pins separadamente e a validade do modelo não é certificada. Consulte a seção 29 do manual.

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.22 · **Data de abertura:** 25/12/2026 · **Última atualização:** 28/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.12; contestação finita distingue não refutação de verificação completa relativa à referência, mas falha se a referência íntegra é falsa; E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
+**Edição:** 2.23 · **Data de abertura:** 25/12/2026 · **Última atualização:** 29/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.13; observações podem ser reproduzidas em circuito limitado e reconciliadas, mas circuitos coerentes e falsos são indistinguíveis sem evidência adicional; E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -103,7 +103,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.10 | Evidência contextual e crítica de função | Classificador mascarado, evidência alinhada e consenso | Concluído: 185/185 válidos, 48/48 inéditos apoiados, 8/8 corrupções conjuntas aceitas; não promovido |
 | 0.2.11 | Proveniência, confiança e independência | Grafo de raízes e registros fixados | Concluído: 56/56 válidos, 8/192 aceites indevidos, risco 12,5%; não promovido |
 | 0.2.12 | Contestação e verificabilidade | Proposição, referência formal, identificação e verificação exaustiva | Concluído: 40/40 válidos, 16/248 aceites indevidos, risco 28,57%; não promovido |
-| 0.2.13 (proposto) | Observações formalmente reproduzíveis | Verificador de observações em vez de confiar em resultados declarados | Pendente |
+| 0.2.13 | Observações formalmente reproduzíveis | Circuitos limitados, cálculo exaustivo e reconciliação | Concluído: 96/96 válidos, 16/264 aceites indevidos, risco 14,29%; não promovido |
+| 0.2.14 (proposto) | Aquisição ativa de evidência | Planejar observações discriminantes e explicitar impossibilidade | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -367,9 +368,13 @@ Sequência proposta; marcos podem ser revistos sem apagar o histórico. O númer
 
 Investigar evidência adicional que possa ser confrontada com um domínio formal verificável, separar hipótese de validação, registrar contraprovas e recusar conclusão quando a fonte do gold não é observável. Congelar E-031. Sem confundir verdade no domínio formal com verdade de língua livre.
 
-### Próxima fase proposta: 0.2.13 — Observações reproduzíveis
+### Plano histórico da fase 0.2.13 — Observações reproduzíveis
 
 Investigar a reprodução de observações por mecanismos formais separados do proponente e da tabela alegada. Testar divergência entre resultados declarados e reproduzidos, entrada errada, incompletude e dependência da referência de execução; não confundir modelo de referência controlado com observação empírica do mundo. Congelar E-032, manter ausência de execução de estado.
+
+### Próxima fase proposta: 0.2.14 — Aquisição ativa de evidência
+
+Investigar seleção de experimentos por redução de ambiguidade e custo: dado conjunto de hipóteses, escolher observação que possa distingui-las, explicitar quando não há acesso a observação discriminante e registrar a informação que falta. Não tentar resolver contraprova com os mesmos dados indistinguíveis, nem executar ações externas. Congelar E-033.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -525,6 +530,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-118 | 28/12/2026 | Usar quatro funções abstratas e observações sem classe gold | Contrastar hipótese com comportamento finito | Implementada em 0.2.12 |
 | D-119 | 28/12/2026 | Exigir todas as quatro entradas e classe compatível única | Identificação parcial pode ocultar exceção | Implementada em 0.2.12 |
 | D-120 | 28/12/2026 | Não promover E-032 | 16/16 referências completas falsas aceitas e risco 28,57% | Decisão de pesquisa 0.2.12 |
+| D-121 | 29/12/2026 | Usar circuito de portas limitadas com pin próprio | Reproduzir observações sem executar código arbitrário | Implementada em 0.2.13 |
+| D-122 | 29/12/2026 | Completar observações por cálculo e recusar divergências | Separar ausência de declaração de declaração contraditória | Implementada em 0.2.13 |
+| D-123 | 29/12/2026 | Não promover E-033 | 16/16 pares indistinguíveis e risco 14,29% | Decisão de pesquisa 0.2.13 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -564,6 +572,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 28/12/2026 | 0.2.10 | Transferência lexical condicionada a evidências e crítica alinhada | 1061 testes, 5/5 CLI; 185/185 válidos, 48/48 inéditos apoiados, 40/40 novel; 8/120 recusas indevidas (8/8 corrupção conjunta); não promovido | Proveniência 0.2.11 |
 | 28/12/2026 | 0.2.11 | Registro de evidências, raízes autorizadas e independência declarada | 1104 testes, 10/10 CLI; 56/56 válidos, 8/192 aceites indevidos, 8/64 risco; não promovido | Contestação e verificabilidade 0.2.12 |
 | 28/12/2026 | 0.2.12 | Contestação em tabela booleana, pin e alvo, verificação exaustiva | 1142 testes, 19/19 CLI; 40/40 válidos, 16/248 aceites indevidos, 16/56 risco; não promovido | Observações reproduzíveis 0.2.13 |
+| 29/12/2026 | 0.2.13 | Circuitos booleanos limitados, reprodução e reconciliação | 1190 testes, 24/24 CLI; 96/96 válidos, 16/264 aceites indevidos, 16/112 risco; não promovido | Aquisição ativa 0.2.14 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -1958,6 +1967,35 @@ python -m unittest discover -s tests
 ~~~
 
 **Decisão e próximo E-033 (0.2.13):** experimento não promovido. Exigir domínio completo, pin separado, ausência de reparo e exibir propostas anteriores não verificadas são decisões explícitas desta implementação. Investigar mecanismo de observação reproduzível por referência formal independente da tabela alegada. Confrontar observações declaradas com resultados calculáveis sem aceitar um rótulo gold como entrada; distinguir erro de referência, falta de cobertura, contraprova e dependência do modelo externo. Nenhuma execução de estado.
+
+### 7.2.33 Experimento E-033 — Reprodução e reconciliação de observações (29/12/2026)
+
+**Hipótese:** uma referência formal executável, fixada separadamente da tabela, permite detectar falsificação dos resultados declarados e completar observações ausentes. [Protocolo prefixado](../data/replay_pt_v1/PROTOCOL.md). E-030/E-031/E-032 congelados; sem treinamento, execução de estado, código externo, acesso a rede ou observação empírica.
+
+**Implementação:** [replay.py](../src/athenas_zero/replay.py) valida grafo ordenado de portas constantes, NOT, AND, OR, XOR e NAND, argumentos anteriores, entrada a,b, saída, limites e pin do programa vinculado ao alvo tokenizado. O grafo é interpretado por regras fixas e determinísticas; não por eval ou execução de script. Calcula tabela completa de quatro entradas por palavra, registra faltas, duplicatas e divergências declaração/cálculo. Reconciliação recusa circuito obrigatório ausente ou divergência; referência válida pode completar declaração parcial ou vazia. A nova tabela calculada é submetida à contestação E-032 e E-031 ainda controla procedência. Nenhuma classe latente/gold é entrada do circuito ou verificador; saída é relativa ao circuito. Propostas conhecidas sem teste continuam não confirmadas. Pins do programa, registro e declaração são premissas fornecidas pelo operador, não prova de identidade nem de validade factual.
+
+**Dados:** [720 episódios](../data/replay_pt_v1/README.md), 360 por divisão (8 famílias, 48 textos distintos cada). Oito superfícies novas em relação aos corpora E-030–E-032; frases verificadas contra E-022–E-032. Circuitos em formas diretas, equivalentes e DNF gerados separadamente do executor a partir de máscaras; cenários são autorais, não fonte empírica independente. 96 positivos: conhecidos 16 (8 ambíguos), 64 de uma função (declaração completa, ausente, parcial ou repetida correta) e 16 de duas funções (completa ou parcial). 264 negativos operacionais: falsidade da declaração/circuito, inconsistência, refutação, fora da família, ausência de apoio/circuito, pin/alvo inválido, compartilhamento, divergência em composição, foil e contraprova de dados idênticos. Contrastes pareados, dependentes; repetição não aumenta diversidade. Novo gold exige execução válida (declaração incompleta correta pode ser completada), logo baseline E-032 é medido sob nova exigência, não reavaliação do teste antigo. Metas fixadas: >=90% de cobertura global/por estrato, <=10% de aceites e risco, inclusive por negativo, zero falsa unicidade.
+
+| Política no mesmo teste | Exatos/96 | Aceites indevidos/264 | Risco |
+|---|---:|---:|---:|
+| E-030 sem apoio | 16 | 0 | 0/16 |
+| E-032 declaração exaustiva | 40 | 104 | 104/144 |
+| Verificar declaração (replay sem completar) | 40 | 16 | 16/56 |
+| Replay completo sem reconciliação | 96 | 56 | 56/152 |
+| Replay completo reconciliado | 96 | 16 | 16/112 |
+
+Calibração idêntica. Reconciliação recupera 56 positivos com declaração não exaustiva, remove 88/104 aceites indevidos frente ao E-032 (84,62%), recusa 248/264 negativos, preserva 8/8 ambiguidades. Os 16 erros em coherent_false são pares construtivamente indistinguíveis dos casos full: mesmos texto, referência, programa, pins e banco de testemunhos; apenas máscara latente e gold diferem. O avaliador verifica igualdade de todos esses inputs. Não existe função determinística desses inputs que separe essas duas classes de caso. Reproduzir o cálculo prova comportamento relativo ao circuito, não correspondência entre circuito e mundo. Risco 14,29%, taxa de aceites negativos 6,06%; risco e estrato coherent_false falham em ambas as divisões, não promovido. Propostas com funções reproduzidas: 80 legítimas + 16 com referência latentemente falsa; 16 propostas conhecidas não receberam confirmação.
+
+**Verificação:** 1190/1190 testes (1142 + 48 novos), inclusive todas as 16 funções booleanas sobre duas entradas, ciclos/dependências ilegais, limites, pins, não mutação; 24/24 CLI/API. Corpus, sete exemplos e dois relatórios reproduzidos byte a byte. [Relatório](../experiments/results/replay_v1.json) · [casos](../experiments/results/replay_cases_v1.json).
+
+~~~bash
+export PYTHONPATH=src
+python data/replay_pt_v1/build_corpus.py
+python experiments/evaluate_replay.py
+python -m unittest discover -s tests
+~~~
+
+**Decisão e próximo E-034 (0.2.14):** não promovido. A escolha de circuito restrito, pin separado, reconciliação obrigatória e complementação da tabela por cálculo é explícita e limita o domínio. A contraprova mostra uma barreira informacional, não um problema resolvível por repetir a mesma checagem. Investigar planejamento de observações discriminantes (aquisição ativa de evidência), seleção por redução de ambiguidade/custo e solicitação explícita de evidência quando não há teste acessível. Manter propostas e hipóteses distintas de estados ou fatos verificados.
 
 ### 7.3 Ficha para novas atualizações
 

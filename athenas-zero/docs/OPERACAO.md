@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.12 — Manual de operação local
+# Athenas Zero 0.2.13 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -692,3 +692,25 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag, verifica dois relatórios byte a byte. --write-report regenera apenas E-032. 1142 testes, 19/19 CLI/API, dados e cinco exemplos reproduzidos. Protocolo com meta de risco 10% falhou (16/56=28,57%); não promovido.
+
+
+## 29. Reprodução de observações por circuito (0.2.13, pesquisa não promovida)
+
+Além do pacote, registro, referência e pins E-032, fornecer program (JSON schema=1, kind="boolean_circuit_reference", target_sha256, circuits). Cada circuito possui word (palavra normalizada no alvo), gates (lista ordenada de até 64 portas), output (ID de a, b ou porta). Até 64 palavras/circuitos. Entradas implícitas a,b. Cada porta tem id (ASCII válido, único, não a/b), op (const0, const1 sem argumentos; not com um; and/or/xor/nand com dois) e args (IDs de entradas/portas anteriores). Sem ciclos, referências futuras, execução de código arbitrário ou I/O. Program-sha256 = digest de JSON canônico (pin controlado separadamente pelo operador). O exemplo usa declaração vazia e circuito de dupla negação da entrada a.
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero replay-function-set --grammar examples/operators/grammar.json --contract examples/temporal/contract.json --checkpoint models/contextual_function_pt_v1/contextual_function_v1.json --text 'autorizara habilmente a passagem no riachorubi' --evidence examples/replay/evidence.json --registry examples/replay/registry.json --registry-sha256 "$(cat examples/replay/registry.sha256)" --reference examples/replay/reference.json --reference-sha256 "$(cat examples/replay/reference.sha256)" --program examples/replay/program.json --program-sha256 "$(cat examples/replay/program.sha256)"
+~~~
+
+PowerShell: substitua os três usos de cat por (Get-Content caminho).Trim(). Política pública = reconcile: executar todas as quatro entradas por palavra, verificar cada declaração, recusar ausência de circuito obrigatório ou divergência e aplicar E-032 à tabela calculada. Ausência de declaração é aceita somente se circuito válido e demais condições passam. Saída inclui scope=experimental_replay_proposal_only e replay: mode, pins, digest da tabela reproduzida, missing_circuits, checks (entradas declaradas distintas, contagem, faltas, divergências, portas), reconciliation_passed, reproduced_observations, verified_reproduced_functions, program_grounding_verified=false, event_truth_verified=false, tree_verified=false. reconciliation_passed indica ausência de divergências e circuitos exigidos presentes, inclusive se não há alegações; não confirma uma observação empírica. Status functions_reproduced_relative_to_program ou prior_proposal_not_reproduced para propostas; replay_rejected ou upstream_or_function_refusal para recusas. Código 0 proposta única, 4 ambiguidade/recusa, 2 erro de entrada (incluindo pin/alvo incompatível e circuito inválido), sem JSON parcial.
+
+**Limitação:** 16/16 circuitos e tabelas falsos porém coerentes aceitos; informações de entrada rigorosamente idênticas às dos 16 positivos correspondentes. Não há garantia de correspondência factual, inferência de estado ou ação. Não promovido.
+
+~~~bash
+python data/replay_pt_v1/build_corpus.py
+python experiments/evaluate_replay.py
+python -m unittest discover -s tests
+~~~
+
+Sem flag, verifica os dois relatórios byte a byte. --write-report regenera somente E-033. 1190 testes, 24/24 CLI/API. Corpus e sete exemplos reproduzidos.

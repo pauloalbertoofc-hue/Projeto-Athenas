@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.22 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.23 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6436,6 +6436,50 @@ Em 288 episódios de teste (48 frases distintas, 8 famílias), E-031 aceitou ind
 5. Reproduza os relatórios e explique por que 1142 testes aprovados não demonstram compreensão geral ou validação de eventos.
 
 [Protocolo e corpus](../data/formal_challenge_pt_v1/README.md) · [implementação](../src/athenas_zero/formal_challenge.py) · [manual seção 28](OPERACAO.md).
+
+## Laboratório 0.2.13 — Circuitos, reprodução e impossibilidade informacional
+
+### 1. Observação declarada e reproduzível
+
+Na etapa anterior, uma tabela exaustiva podia ser falsa. Uma alternativa em um domínio formal é fornecer uma referência que possa ser calculada, em vez de apenas suas saídas alegadas. O circuito não é uma fonte de verdade sobre o mundo; é uma especificação operacional de uma função. Uma divergência entre declaração e cálculo mostra incompatibilidade entre evidências, não automaticamente qual delas é verdadeira.
+
+### 2. Circuitos e forma normal disjuntiva
+
+Um circuito booleano é um DAG cujas entradas são bits e cujos vértices representam portas lógicas. Na ordem topológica, cada nó usa apenas valores já definidos. Exemplo: r = NOT(a), s = NOT(b), t = NAND(r,s). Pela lei de De Morgan, t = a OR b. Em quatro entradas possíveis, ambos têm tabela [0,1,1,1].
+
+Toda função booleana de duas entradas pode ser representada por uma disjunção de termos mintermos: para cada par com saída 1, tome a conjunção de a ou NOT(a) e b ou NOT(b) conforme a entrada. A disjunção desses termos reproduz a tabela; se não há termos, a saída é constante 0. Há 2^4=16 funções distintas. Exatamente quatro compõem a família E-032. O teste unitário de E-033 percorre as 16, sem restringir os circuitos aos quatro candidatos.
+
+### 3. Reconciliação
+
+Dada a função de referência P, percorremos os quatro pares (a,b), produzindo R(a,b) por regras fixas. Para cada declaração (a,b,y), exigir y=R(a,b). Uma declaração ausente não é refutação; a referência executável pode completar as entradas faltantes. Entradas repetidas não criam observações independentes. Quando uma declaração difere, o mecanismo recusa em vez de substituir silenciosamente o dado. Depois aplica E-032 à tabela reproduzida. Não permite scripts arbitrários: portas, IDs, dependências, saída e limites são validados. O digest do programa fixa o artefato esperado, mas a validade do modelo continua uma premissa.
+
+### 4. Limite lógico: entradas indistinguíveis
+
+Seja X o conjunto dos dados de entrada ao mecanismo (frase + fontes + tabela + circuito + pins). Considere dois mundos possíveis, um em que X representa o comportamento verdadeiro, outro em que X é uma fabricação coerente. Para um decisor determinístico f(X), a saída é necessariamente a mesma nos dois mundos. Se as conclusões corretas são diferentes, pelo menos um erro é inevitável ao emitir a mesma conclusão. A abstinência ou a aquisição de nova informação discriminante são alternativas; fazer mais cálculos do mesmo X não resolve a diferença.
+
+E-033 constrói 16 pares exatamente assim em cada divisão. A verificação da igualdade de entradas é feita no avaliador. A classe/máscara latente e o gabarito não entram na inferência. Essa contraprova demonstra a diferença entre reproduzir uma observação e estabelecer sua correspondência empírica.
+
+### 5. Resultado experimental
+
+Teste 360 episódios (48 frases, 8 famílias), 96 positivos e 264 negativos. A exigência operacional mudou desde E-032: uma declaração parcial correta pode agora ser completada pelo circuito.
+
+| Rota | Acertos/96 | Aceites indevidos/264 |
+|---|---:|---:|
+| Sem apoio | 16 | 0 |
+| E-032 | 40 | 104 |
+| Verificar declaração | 40 | 16 |
+| Replay sem reconciliar | 96 | 56 |
+| Replay com reconciliação | 96 | 16 |
+
+E-033 recupera 56 positivos corretamente e reduz 88 aceites indevidos no novo teste. Risco condicional 16/(96+16)=14,29%; 16/16 casos latentemente falsos e de dados indistinguíveis passam. Falham duas metas; não promovemos. Os resultados descrevem o protocolo sintético, não taxas reais do idioma. O código e relatórios são verificáveis em [replay.py](../src/athenas_zero/replay.py), [protocolo](../data/replay_pt_v1/PROTOCOL.md) e [manual](OPERACAO.md).
+
+### 6. Exercícios
+
+1. Desenhe circuitos equivalentes para a OR b usando somente AND e NOT, ou somente NAND. Compare as tabelas.
+2. Construa um circuito XOR pela forma normal disjuntiva e explique por que E-032 precisa recusá-lo como fora das quatro funções.
+3. No exemplo do manual com zero observações declaradas, acompanhe as quatro saídas reproduzidas. Adicione uma declaração incompatível, com pin atualizado para simular uma fonte íntegra porém contraditória; o circuito permanece congelado.
+4. Identifique os inputs iguais de um par full/coherent_false. Demonstre por que nenhum algoritmo determinístico dos mesmos dados consegue separar os dois mundos.
+5. Proponha uma nova observação que os distinguia e defina o que fazer se o mecanismo não tiver acesso a ela. Investigue aquisição de informação, não a repetição de uma verificação.
 
 ## Apêndice — Gabarito, glossário e bibliografia
 
