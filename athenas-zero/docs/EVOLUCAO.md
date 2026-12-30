@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.27 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.17; planejamento sob topologias alternativas e restrições sobrepostas atinge metas finitas condicionais, não verifica origem, independência, limites nem verdade; E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.28 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.18; planejamento conjunto de conteúdo e auditoria atinge metas finitas condicionais, não verifica autenticidade de auditoria, configuração, cotas nem verdade; E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -108,7 +108,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.15 | Inferência sob observações falíveis | Folga de erro, distância de Hamming e minimax robusto | Concluído: 28/28 oráculo, 433/1064 corretas, 0 erros dentro do limite; 6/6 fora do limite erradas; consultivo |
 | 0.2.16 | Fontes heterogêneas e pressupostos de erro | Limites por origem, global e união de perfis | Concluído: 24/24 oráculo, 417/1490 corretas, 0 erradas sob união; 8/12 fora dos perfis erradas; consultivo |
 | 0.2.17 | Incerteza de proveniência | Configurações alternativas e restrições sobrepostas | Concluído: 24/24 oráculo, 406/1256 corretas, 0 erradas sob união, 10/12 fora das configurações erradas; consultivo |
-| 0.2.18 (proposto) | Auditoria ativa de proveniência | Sondas específicas de configuração e aquisição conjunta de evidência | Pendente |
+| 0.2.18 | Auditoria ativa de proveniência | Pares hipótese–configuração e investigação conjunta | Concluído: 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas, 6/8 auditorias adulteradas fora do limite erradas; consultivo |
+| 0.2.19 (proposto) | Contestação de cobertura do contrato | Estados desconhecidos explícitos, sondas de falsificação e política de recusa | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -392,9 +393,13 @@ Investigar contratos com grupos de origem, limites locais e global de erros, dep
 
 Investigar hipóteses alternativas sobre atribuição de origem, grupos de dependência sobrepostos e análise de sensibilidade à topologia de fontes. Comparar com a partição fixa de E-036, mantendo o modelo finito e oráculo independente. Não confundir linhagem declarada, proveniência verificada e independência causal. Manter E-036 congelado.
 
-### Próxima fase proposta: 0.2.18 — Auditoria ativa de proveniência
+### Plano histórico da fase 0.2.18 — Auditoria ativa de proveniência
 
 Investigar sondas de conteúdo e sondas de auditoria de configuração com previsões distintas, preservar pares (hipótese, configuração) e escolher consultas adaptativas sob orçamento comum. Comparar com aquisição somente de conteúdo E-037 e separar identificação da hipótese de identificação da configuração. Resultados de auditoria também são condicionados ao modelo de erro e não autenticação real. Manter E-037 congelado.
+
+### Próxima fase proposta: 0.2.19 — Contestação de cobertura do contrato
+
+Investigar a inclusão de classes explícitas de desconhecido (hipóteses/configurações ausentes), observações de falsificação do conjunto declarado e trade-off entre cobertura e recusa. Comparar com E-038 congelado em cenários dentro e fora de contrato. Não reconstruir hipóteses ausentes como fatos; quando vetores de resposta de mundos distintos são idênticos, caracterizar impossibilidade de separação.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -565,6 +570,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-133 | 30/12/2026 | Representar configurações completas com grupos sobrepostos, sem alternar configuração por resposta | Evitar perda da verdade sob atribuição de origem incerta | Implementada em 0.2.17 |
 | D-134 | 30/12/2026 | Reutilizar recorrência E-036 congelada e expor coassociação condicional, sem inferir independência | Separar modelo de restrições e prova factual | Implementada em 0.2.17 |
 | D-135 | 30/12/2026 | Aprovar metas finitas condicionais, sem promoção | 48/48 oráculo, zero erro sob união; 20/24 contraprovas fora das configurações erradas | Decisão de pesquisa 0.2.17 |
+| D-136 | 30/12/2026 | Manter pares hipótese–configuração e cotas de erro por canal/combinadas | Evitar recombinar pares impossíveis e assumir auditoria infalível | Implementada em 0.2.18 |
+| D-137 | 30/12/2026 | Priorizar pior resíduo de hipótese, desempatar por pares e calcular três garantias separadas | Distinguir identificação de conteúdo, configuração e par | Implementada em 0.2.18 |
+| D-138 | 30/12/2026 | Aprovar metas finitas condicionais, sem promover autenticidade | 48/48 oráculo, zero erros sob contrato; 18/24 contraprovas de conteúdo e 12/16 de configuração sob adulteração de auditoria fora do limite erradas | Decisão de pesquisa 0.2.18 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -609,6 +617,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 29/12/2026 | 0.2.15 | Inferência por discrepâncias, separação de Hamming e minimax robusto | 1288 testes, 7/7 CLI; 28/28 oráculo, 433/1064 corretas e 0 erradas dentro do limite; 6/6 fora do limite erradas | Fontes heterogêneas 0.2.16 |
 | 30/12/2026 | 0.2.16 | Inferência por origem, perfis alternativos e minimax da união | 1340 testes, 7/7 CLI; 24/24 oráculo, 417/1490 corretas e zero erradas sob união; 8/12 contraprovas fora dos perfis erradas | Incerteza de proveniência 0.2.17 |
 | 30/12/2026 | 0.2.17 | Configurações alternativas, restrições sobrepostas e minimax da união | 1397 testes, 7/7 CLI; 24/24 oráculo, 406/1256 corretas e zero erradas sob união; 10/12 contraprovas fora do envelope erradas | Auditoria ativa 0.2.18 |
+| 30/12/2026 | 0.2.18 | Investigação conjunta por pares hipótese–configuração e sondas de auditoria | 1458 testes, 8/8 CLI; 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas; 6/8 auditorias adulteradas induzem configuração errada | Contestação de cobertura 0.2.19 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2484,3 +2493,26 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação e decisão:** 1.397/1.397 testes (1.340 anteriores + 50 novos unitários + 7 CLI); ajuste da expectativa de número de versão no teste CLI anterior, sem alterar semântica E-036. Corpus, seis exemplos e onze relatórios reproduzidos byte a byte, 18 arquivos conferidos. Metas finitas condicionais satisfeitas nas duas divisões, módulo consultivo isolado; nenhuma promoção factual.
 
 **Próximo E-038 (0.2.18):** auditoria ativa: distinguir sondas sobre conteúdo de sondas sobre hipótese de configuração, modelar pares (hipótese,configuração) sob limites de erro explicitados e estudar seleção adaptativa conjunta. Não confundir restrição de configuração com autenticação real.
+
+### 7.2.38 Experimento E-038 — Auditoria ativa de proveniência (30/12/2026)
+
+**Protocolo:** [prefixado](../data/audit_probe_v1/PROTOCOL.md). Pares (hipótese de conteúdo, configuração) mantidos ao longo do episódio; sondas de conteúdo previstas pela hipótese, auditorias pela configuração; grupos sobrepostos no conteúdo, cotas por canal inteiras 0–2 e somada 0–4. No máximo 8 sondas, 16 hipóteses, 4 configurações. Não assumir auditoria verdadeira, independência ou autenticidade. E-037 congelado (blob Git 53721b26a88f697cccc2fd08a3b9cc3747def7fe).
+
+**Implementação e alternativas:** `src/athenas_zero/audit_probe.py` compila vetores de resposta por pares, reutiliza filtro e volume de E-036 congelado e define DP de minimax lexicográfico (n hipóteses, n pares) e três custos garantidos separados. CLI `plan-audit-probe` consultiva, continua após hipótese única enquanto distinção de configuração for possível. E-037 com conteúdo apenas relaxa a cota total, auditoria-primeiro usa prioridade de canal, guloso reduz pior volume de pares-vetores por custo. O ótimo não maximiza isoladamente identificação de configurações. Oráculo independente reconstrói pares por discrepâncias de histórico e enumera árvores, inclusive ramo unitário.
+
+**Dados:** sementes disjuntas 1414213/2449489, 48 contratos (24 por divisão) das seis famílias. 2.290 episódios por divisão/política, 18.320 trajetórias; enumerar par verdadeiro e máscaras admissíveis da configuração verdadeira. Contrafactuais dependentes, nenhum uso real. [Corpus](../data/audit_probe_v1/README.md), [relatório](../experiments/results/audit_probe_v1.json) e oito arquivos de episódio em formato colunar sem perda (campos em columns, pares em duas posições; reconstrução verificada contra registros originais).
+
+| Política | Calibração hip./config./par corretos | Teste hip./config./par corretos | Teste custo | Teste consultas de auditoria |
+|---|---:|---:|---:|---:|
+| E-037 conteúdo | 185/191/17 | 231/152/7 | 20193 | 0 |
+| Auditoria primeiro | 587/1175/471 | 640/1267/514 | 25037 | 5660 |
+| Conjunta gulosa | 623/808/471 | 736/959/546 | 24493 | 4309 |
+| Conjunta ótima | 697/774/533 | 744/903/546 | 24970 | 3732 |
+
+**Metas:** 24/24 contratos nas duas divisões, 2.406 históricos calibração, 2.277 teste, oráculo igual nos pares/projeções/valor lexicográfico/três garantias. Zero perda do par verdadeiro ou falsa identificação de hipótese, configuração e par sob contrato em todas as políticas. 384/384 episódios com garantia de hipótese e par dentro do orçamento em cada divisão (seis contratos em cada alvo); 16/24 contratos sem garantia mesmo sem limite de custo para hipótese e par, 12/24 para configuração. O ótimo melhora estritamente pior resíduo primário frente ao E-037 em 10/24, custo garantido de hipótese em 8/24 (menor ou tornado finito) em cada divisão. Dupla lexicográfica melhor que guloso em 7/24 calibração e 8/24 teste, que auditoria-primeiro em 8/24 e 10/24; nunca pior. Controle de auditoria não informativa 4/4 por divisão coincide com E-037. No teste, ótimo realizou auditorias em 1.741/2.290 episódios, menos que auditoria-primeiro/guloso 2.098/2.290; 1.546 hipóteses e 1.744 pares inconclusivos. Não dominou custo médio, obteve menos configurações corretas que auditoria primeiro, e empatou no número de pares corretos com guloso no teste. A decisão de priorizar hipóteses é arquitetural e não universalmente ótima para outros objetivos.
+
+**Contraprovas:** fora de cotas, vetor coerente com outro par de conteúdo distinto provocou 9/12 falsas hipóteses e 5/12 pares falsos em cada divisão, outras respostas inconclusivas para esses alvos. Adulterando somente auditorias fora das premissas, 6/8 falsas configurações e 5/8 falsos pares em cada divisão; zero falsas hipóteses nas oito contraprovas. Isso não protege conteúdo em todo ataque possível. A validade de previsões/auditoria e cobertura do par verdadeiro são pressupostos não verificados.
+
+**Verificação e decisão:** 1.458/1.458 testes (1.397 anteriores + 53 unitários + 8 CLI); atualização apenas das expectativas da versão em testes CLI anteriores, E-037 sem mudança. Corpus, seis exemplos e nove relatórios reproduzidos byte a byte, 16 arquivos; detalhes compactados sem perda e relatório principal inalterado. Todas as metas finitas condicionais satisfeitas; manter módulo consultivo. Não adquirir evidência automaticamente nem promover a factual/linguagem livre.
+
+**Próximo E-039 (0.2.19):** contestar cobertura de contrato; modelar explicitamente unknown/fora da família, sondas de falsificação e recusa, contrastar dados representáveis e não representáveis. Investigar fronteiras de impossibilidade de separar vetores iguais. Não assumir que desconhecido é uma hipótese concreta verificada.

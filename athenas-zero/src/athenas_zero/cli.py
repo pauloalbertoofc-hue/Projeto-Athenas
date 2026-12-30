@@ -31,6 +31,7 @@ from .active_probe import plan as plan_probe
 from .noisy_probe import plan as plan_noisy
 from .grouped_probe import plan as plan_grouped
 from .topology_probe import plan as plan_topology
+from .audit_probe import plan as plan_audit
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -162,6 +163,8 @@ def parser():
     review.add_argument("--grammar",required=True);review.add_argument("--contract",required=True);review.add_argument("--generator",required=True);review.add_argument("--checkpoint",required=True);review.add_argument("--text",required=True)
     cfun=subs.add_parser("contextual-function-set",help="Aprendizado contextual por evidencias locais; sem estado")
     for flag in ("grammar","contract","checkpoint","text","evidence"):cfun.add_argument("--"+flag,required=True)
+    audit=subs.add_parser("plan-audit-probe",help="Planejar conteúdo e auditoria de configuração conjuntamente; sem aquisição")
+    for flag in ("probe-contract","probe-contract-sha256","transcript","transcript-sha256"):audit.add_argument("--"+flag,required=True)
     topology=subs.add_parser("plan-topology-probe",help="Planejar sob configurações alternativas de dependência; sem aquisição")
     for flag in ("probe-contract","probe-contract-sha256","transcript","transcript-sha256"):topology.add_argument("--"+flag,required=True)
     grouped=subs.add_parser("plan-grouped-probe",help="Planejar sob perfis de erro por origem; sem aquisição")
@@ -282,6 +285,10 @@ def _language(args):
 def main(argv=None):
     args=parser().parse_args(argv)
     try:
+        if args.command=="plan-audit-probe":
+            result=plan_audit(parse_json(read_bounded(args.probe_contract)),args.probe_contract_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"] in ("request_observation","identified_pair_under_joint_contract","identified_hypothesis_only_under_joint_contract") else 4
         if args.command=="plan-topology-probe":
             result=plan_topology(parse_json(read_bounded(args.probe_contract)),args.probe_contract_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})

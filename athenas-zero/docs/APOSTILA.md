@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.27 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.28 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6701,3 +6701,47 @@ A união completa preservou a verdade 1.256/1.256 e identificou os 200/200 epis�
 Fora de todas as configurações admissíveis para a verdade, 10/12 contraprovas coerentes com hipótese distinta em cada divisão induziram identificação falsa; duas ficaram inconclusivas. O módulo não aprende nem autentica a proveniência, nem observa a causalidade, nem garante que algum modelo esteja correto. A garantia é condicional aos limites e à inclusão da hipótese verdadeira. A busca continua exponencial e restrita a oito sondas. Os contrafactuais não são eventos independentes nem amostra populacional.
 
 **Desafio:** modele três sensores que compartilham duas peças em comum, uma delas restrita a a e b, outra a b e c. Suponha duas configurações de montagem alternativas. Construa uma máscara de erro que uma configuração permita e a outra proíba. Depois explique por que uma sonda de auditoria (examinar a montagem) pode ser diferente de repetir a medição. Proponha uma observação que separe configurações e diga quais premissas seriam necessárias para confiar nela. Consulte [protocolo](../data/topology_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/topology_probe_v1.json).
+
+## Laboratório 0.2.18 — Auditoria ativa e planejamento sobre pares
+
+### Problema científico
+
+Repetir uma medição não equivale a investigar de onde ela veio. Imagine dois instrumentos com montagens alternativas que mudam qual leitura está protegida contra erro. Uma sonda de conteúdo mede o objeto do estudo; uma sonda de auditoria pode indicar a montagem. Se o resultado dessa auditoria for confiável dentro de um limite declarado, pode modificar o valor informativo da próxima medição. Porém a própria auditoria também é falível: inferir que uma configuração foi identificada no contrato não prova origem real.
+
+### Formalização dos mundos possíveis
+
+Seja H o conjunto de hipóteses de conteúdo, C o conjunto de configurações alternativas e P o conjunto de sondas, particionado em subconjuntos P_c (conteúdo) e P_a (auditoria). Um mundo possível é um par (h,k) em H × C. A hipótese h prevê cada sonda em P_c. A configuração k prevê as auditorias em P_a e fornece cotas de erro. Para histórico O, definimos F_c(h,O) como conjunto de sondas de conteúdo discrepantes e F_a(k,O) como conjunto de auditorias discrepantes. Um par sobrevive quando simultaneamente:
+
+- |F_c| ≤ e_{k,c}, |F_a| ≤ e_{k,a}, |F_c|+|F_a| ≤ e_{k,total};
+- para cada restrição de conteúdo R da configuração k, |F_c ∩ R| ≤ e_{k,R}.
+
+O limite total pode acoplar erros entre canais. Não se supõe probabilidade ou independência. Preserva-se a relação de pares, em vez de usar produto cartesiano das projeções após cada observação: projetar e recombinar pode inventar pares que jamais foram admissíveis.
+
+**Exemplo manual:** h0 prevê 00, h1 prevê 11 para a,b. Configuração A admite um erro em b e nenhum em a; B admite um em a e nenhum em b. Auditoria x prevê 0 em A e 1 em B, inicialmente sem erro permitido. Após a=0,b=1, sobrevivem exatamente (h0,A) e (h1,B). O produto cartesiano de projeções incluiria (h0,B) e (h1,A), indevidamente. Se x=0, apenas (h0,A) resta, condicional à premissa sobre x. Se x puder falhar, a mesma resposta pode ser insuficiente. Se o limite de erro total for um e já houve uma discrepância de conteúdo, uma discrepância adicional de auditoria não pode ser admitida, ainda que cada limite local isolado permita uma.
+
+### Planejamento lexicográfico e três garantias
+
+Enumerar vetores completos admissíveis por par, em bitsets de até 256 bits, e filtrar pelas observações. Seja o custo de um estado terminal V(S) = (número de hipóteses distintas, número de pares distintos). Entre duas duplas, primeiro comparar a primeira componente; somente em empate comparar a segunda. O planejador calcula o mínimo lexicográfico entre parar e, para cada sonda acessível que caiba no orçamento, o máximo lexicográfico sobre respostas admissíveis do valor futuro. Esse critério prioriza reduzir o pior resíduo de conteúdo; depois busca reduzir pares nos ramos empatados em conteúdo. Não minimiza isoladamente o pior número de configurações, o custo médio nem sequer o pior número de pares se o primeiro componente diferir. Desempate local por redução de volume de pares-vetores por custo/menor custo/ID.
+
+Calcular separadamente custo mínimo garantido para identificar h, k e (h,k). Para um alvo, dois pares com valores diferentes desse alvo e mesmo vetor futuro admissível tornam impossível a separação garantida. Pares que compartilham h podem impedir identificação de k sem impedir identificação de h. Um estado de conteúdo único pode merecer outra consulta de auditoria até o orçamento, se isso separar configurações; a política escolhida não foi desenhada para maximizar acertos de configuração isoladamente.
+
+O E-037 só investiga conteúdo; serve como controle congelado. A alternativa auditoria-primeiro investiga a configuração prioritariamente quando houver sonda acessível, possivelmente consumindo orçamento de conteúdo. O guloso reduz volume local, mas não garante pior valor lexicográfico ótimo. O novo planejador combina ambos canais adaptativamente. O oráculo independente enumera árvores e verifica discrepâncias diretamente por histórico, dispensando os bitsets.
+
+### Resultado executado — E-038 (30/12/2026)
+
+48 contratos, 24 por divisão. 2.290 episódios por divisão/política, enumerando por par verdadeiro as máscaras admissíveis; 18.320 trajetórias dependentes simuladas.
+
+| Política | Hipóteses corretas | Configurações corretas | Pares corretos | Custo total (teste) |
+|---|---:|---:|---:|---:|
+| E-037 apenas conteúdo | 231 | 152 | 7 | 20193 |
+| Auditoria primeiro | 640 | 1267 | 514 | 25037 |
+| Conjunta gulosa | 736 | 959 | 546 | 24493 |
+| Conjunta ótima | 744 | 903 | 546 | 24970 |
+
+Zero perda do par verdadeiro ou identificação falsa de qualquer alvo sob premissas nas quatro políticas. O ótimo identificou 384/384 episódios garantidos de conteúdo e de par no orçamento (seis contratos em cada alvo). 24/24 oráculo, 2.277 históricos distintos no teste; 16 contratos sem garantia de hipótese/par mesmo com orçamento ilimitado, 12 sem garantia de configuração. Pior resíduo primário melhor que E-037 em 10/24; dupla lexicográfica melhor que guloso em 8/24 e auditoria-primeiro em 10/24; custo garantido de hipótese melhor ou tornado finito em 8/24 frente a E-037. 3.732 consultas de auditoria em 1.741 episódios do ótimo, menos que a auditoria prioritária (5.660 em 2.098). A estratégia ótima obteve menos configurações identificadas que auditoria-primeiro e guloso; custo total maior que E-037/guloso. Calibração: ótimo 697 hipóteses/774 configurações/533 pares corretos, zero falsas; 2.406 históricos verificados, 384/384 garantidos. 1.458 testes aprovados.
+
+### Contraprovas de auditoria e desafio
+
+Simular um vetor coerente com outro par, fora das cotas reais, produziu hipótese errada em 9/12 e par errado em 5/12 contraprovas tanto no teste quanto na calibração. Quando apenas as auditorias foram adulteradas fora das cotas, 6/8 configurações e 5/8 pares foram identificados incorretamente em cada divisão; não houve hipótese falsamente identificada nessas oito contraprovas, o que não demonstra proteção universal. A ausência de falsos dentro do contrato é garantia condicional à inclusão do par verdadeiro e validade das cotas, não autenticação da auditoria. O corpus não é real, e o método de enumeração é exponencial e restrito a oito sondas.
+
+**Desafio:** construa um contrato em que a auditoria custe três unidades e cada sonda de conteúdo uma. Compare dois orçamentos e explique por que o ótimo pode mudar o canal da primeira consulta. Em seguida introduza um terceiro par real que não pertença ao contrato. Mostre uma situação em que todas as observações parecem coerentes com um par incorreto e defina que observação adicional poderia contestá-lo. Consulte [protocolo](../data/audit_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/audit_probe_v1.json).

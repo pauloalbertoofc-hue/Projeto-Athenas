@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.17 — Manual de operação local
+# Athenas Zero 0.2.18 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -833,3 +833,29 @@ python -m unittest discover -s tests
 ~~~
 
 1.397 testes aprovados, sete novos CLI incluídos. Sem flag, onze relatórios verificados byte a byte; --write-report regenera somente E-037. As 12.570 trajetórias são simuladas. E-036 permanece congelado.
+
+## 34. Auditoria ativa e investigação conjunta (0.2.18, pesquisa consultiva)
+
+Contrato JSON: schema 1, kind finite_audit_binary_probe, budget inteiro 0–64, probes (2–8: id, cost 1–64 inteiro, available booleano, channel content ou audit; pelo menos uma de cada no contrato, ainda que indisponível). hypotheses (1–16: id e predictions binárias para todo conteúdo, sem previsões de auditoria). configurations (1–4: id, content_max_errors e audit_max_errors inteiros 0–2, total_max_errors inteiro 0–4, groups como seção 33 cobrindo somente sondas de conteúdo, audit_predictions binárias para todas as auditorias). Histórico e pins como seção 32. O limite total restringe a soma das discrepâncias dos canais e pode ser menor que a soma de suas cotas individuais. Não duplicar observações e não observar sondas bloqueadas; grupos de conteúdo podem sobrepor e não contêm sondas de auditoria.
+
+~~~bash
+python -m athenas_zero plan-audit-probe \
+  --probe-contract examples/audit_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/audit_probe/contract.sha256)" \
+  --transcript examples/audit_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/audit_probe/transcript.sha256)"
+~~~
+
+No exemplo vazio há quatro hipóteses, duas configurações e oito pares sobreviventes; custos garantidos adicionais hipótese=9, configuração=1, par=9, pior dupla lexicográfica (1,1); recomenda auditoria p02. Troque os dois últimos arquivos pelos `transcript_simulated.json` e `transcript_simulated.sha256`: observação simulada mantém c00 e as quatro hipóteses (quatro pares), custos adicionais hipótese=8, configuração=0, par=8 e próxima recomendação p00 de conteúdo. Use PowerShell substituindo cat por (Get-Content caminho).Trim(). A observação simulada não constitui fonte real.
+
+**Interpretação:** surviving_pairs e projeções surviving_hypotheses/surviving_configurations, configurations_by_hypothesis preserva a relação admissível. As três flags identified_conditionally indicam unicidade no contrato (não verificação do mundo). minimum_guaranteed_identification_costs informa custos adicionais separados de hypothesis, configuration, pair, null para impossível ou inconsistente; guaranteed_identification_within_budget compara cada alvo ao orçamento. optimal_lexicographic_residual minimiza o máximo lexicográfico (hipóteses, pares). O primeiro alvo tem prioridade, não confunda com cálculo de custo médio ou maximização isolada de configuração. discrepancies_by_pair mostra contagens content, audit, total, grupos de conteúdo violados e cotas excedidas, inclusive pares eliminados. recommendation especifica canal, sonda, custo e ramos condicionais. Os testes audit_first/greedy são opções da API para laboratório; CLI usa ótimo.
+
+Scope experimental_advisory_joint_audit_planning_only. Código 0 request_observation, identified_pair_under_joint_contract ou identified_hypothesis_only_under_joint_contract; 4 budget_limited, indistinguishable_under_joint_contract ou inconsistent_under_joint_contract; 2 entrada inválida (sem JSON parcial). Pode continuar recomendando após hipótese única para distinguir configuração. Flags error_bounds_verified, source_configuration_verified, audit_predictions_verified, observations_acquired, hypothesis_truth_verified sempre falsas. Sondas representam observações que o operador pode fornecer; a Athenas não realiza auditorias, autentica fontes nem verifica previsões. Contraprovas de auditorias adulteradas fora das cotas induziram configuração incorreta em 6/8 teste e calibração.
+
+~~~bash
+python data/audit_probe_v1/build_corpus.py
+python experiments/evaluate_audit_probe.py
+python -m unittest discover -s tests
+~~~
+
+1.458 testes aprovados, oito CLI incluídos; sem flag verifica nove relatórios, --write-report regenera apenas E-038. Detalhes de episódio usam formato colunar descrito em data/audit_probe_v1/README.md (sem perda). 18.320 trajetórias simuladas, E-037 congelado.

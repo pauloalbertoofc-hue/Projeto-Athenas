@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "kind": "finite_audit_binary_probe",
+  "budget": 19,
+  "probes": [
+    {
+      "id": "p00",
+      "cost": 3,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p01",
+      "cost": 2,
+      "available": true,
+      "channel": "audit"
+    },
+    {
+      "id": "p02",
+      "cost": 1,
+      "available": true,
+      "channel": "audit"
+    },
+    {
+      "id": "p03",
+      "cost": 4,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p04",
+      "cost": 4,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p05",
+      "cost": 3,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p06",
+      "cost": 2,
+      "available": true,
+      "channel": "audit"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h00",
+      "predictions": {
+        "p00": 0,
+        "p03": 1,
+        "p04": 0,
+        "p05": 1
+      }
+    },
+    {
+      "id": "h01",
+      "predictions": {
+        "p00": 1,
+        "p03": 1,
+        "p04": 1,
+        "p05": 1
+      }
+    },
+    {
+      "id": "h02",
+      "predictions": {
+        "p00": 0,
+        "p03": 0,
+        "p04": 0,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h03",
+      "predictions": {
+        "p00": 1,
+        "p03": 0,
+        "p04": 1,
+        "p05": 0
+      }
+    }
+  ],
+  "configurations": [
+    {
+      "id": "c00",
+      "content_max_errors": 2,
+      "audit_max_errors": 0,
+      "total_max_errors": 2,
+      "groups": [
+        {
+          "id": "g0",
+          "probes": [
+            "p03",
+            "p04"
+          ],
+          "max_errors": 0
+        },
+        {
+          "id": "g1",
+          "probes": [
+            "p00",
+            "p05"
+          ],
+          "max_errors": 2
+        }
+      ],
+      "audit_predictions": {
+        "p01": 0,
+        "p02": 0,
+        "p06": 0
+      }
+    },
+    {
+      "id": "c01",
+      "content_max_errors": 2,
+      "audit_max_errors": 0,
+      "total_max_errors": 2,
+      "groups": [
+        {
+          "id": "g0",
+          "probes": [
+            "p03",
+            "p04"
+          ],
+          "max_errors": 2
+        },
+        {
+          "id": "g1",
+          "probes": [
+            "p00",
+            "p05"
+          ],
+          "max_errors": 0
+        }
+      ],
+      "audit_predictions": {
+        "p01": 1,
+        "p02": 1,
+        "p06": 1
+      }
+    }
+  ]
+}
