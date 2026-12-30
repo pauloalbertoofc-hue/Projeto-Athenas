@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.29 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.19; contestação de cobertura por alternativas externas declaradas atinge metas finitas condicionais, não verifica completude, identidade do desconhecido nem verdade; E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.30 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.20; expansão finita de hipóteses e validação disjunta atingem metas condicionais de preservação, mas não transferência a verdade; E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -110,7 +110,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.17 | Incerteza de proveniência | Configurações alternativas e restrições sobrepostas | Concluído: 24/24 oráculo, 406/1256 corretas, 0 erradas sob união, 10/12 fora das configurações erradas; consultivo |
 | 0.2.18 | Auditoria ativa de proveniência | Pares hipótese–configuração e investigação conjunta | Concluído: 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas, 6/8 auditorias adulteradas fora do limite erradas; consultivo |
 | 0.2.19 | Contestação de cobertura do contrato | Padrões externos de resposta, minimax e guarda de aceitação | Concluído: 24/24 oráculo, 110/748 internos corretos, 248/494 externos contestados, zero falso aceite declarado; 5/9 desconhecidos não representados errados |
-| 0.2.20 (proposto) | Expansão controlada de hipóteses | Propostas de novos candidatos por discrepância e teste em sondas ainda não observadas | Pendente |
+| 0.2.20 | Expansão controlada de hipóteses | Correções booleanas esparsas e validação disjunta | Concluído como pesquisa: 96/96 oráculo, 64/64 verdade representável, 7 unicidades corretas/10 falsas fora da gramática, sem promoção |
+| 0.2.21 (proposto) | Seleção prospectiva de validação | Consultas discriminantes sob orçamento sem alterar proposta | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -402,9 +403,13 @@ Investigar sondas de conteúdo e sondas de auditoria de configuração com previ
 
 Investigar a inclusão de classes explícitas de desconhecido (hipóteses/configurações ausentes), observações de falsificação do conjunto declarado e trade-off entre cobertura e recusa. Comparar com E-038 congelado em cenários dentro e fora de contrato. Não reconstruir hipóteses ausentes como fatos; quando vetores de resposta de mundos distintos são idênticos, caracterizar impossibilidade de separação.
 
-### Próxima fase proposta: 0.2.20 — Expansão controlada de hipóteses
+### Plano histórico da fase 0.2.20 — Expansão controlada de hipóteses
 
 Investigar geração de candidatos parciais por discrepâncias em família finita e testar previsões em sondas não usadas para propor. Comparar guarda congelada E-039, propostas por memorização e generalização estruturada; distinguir hipótese proposta, evidência disponível e confirmação; manter desconhecidos quando não houver discriminação. Não preencher observações ausentes como fatos ou promover automaticamente novos candidatos.
+
+### Próxima fase proposta: 0.2.21 — Seleção prospectiva de validação
+
+Investigar seleção de sondas que discriminem candidatos comprometidos por descoberta sob orçamento, mantendo conjunto fixo e observações de auditoria cega. Comparar seleção fixa, gulosa e minimax; medir redução de ambiguidade sem eliminar verdade representável, contraprovas fora da família e custo. Não confundir validação eficiente com cobertura da gramática. Congelar E-040 e evitar ajuste após ver respostas.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -581,6 +586,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-139 | 30/12/2026 | Declarar padrões externos de respostas e manter a união com pares internos | Contestar cobertura sem transformar desconhecido em fato | Implementada em 0.2.19 |
 | D-140 | 30/12/2026 | Aceitar par interno apenas se único sem externo; priorizar resolução de cobertura | Proteger contra aceitação fechada sob envelope explícito | Implementada em 0.2.19 |
 | D-141 | 30/12/2026 | Aprovar metas finitas condicionais, não cobertura universal | 48/48 oráculo, zero falsos sob guarda, 10/18 desconhecidos coerentes não representados falsamente aceitos | Decisão de pesquisa 0.2.19 |
+| D-142 | 30/12/2026 | Enumerar correções de grau/esparsidade finitos e deduplicar tabelas completas | Preservar explicações representáveis sob descoberta exata | Implementada em 0.2.20 |
+| D-143 | 30/12/2026 | Fixar proposta inteira antes de validação disjunta e manter pontos cegos | Evitar memorização/cherry-picking e imputação de observação | Implementada em 0.2.20 |
+| D-144 | 30/12/2026 | Aprovar enumeração condicional, não promover hipótese a fato | 192/192 oráculo, 128/128 representáveis preservados; 19 falsas unicidades fora da gramática, sensibilidade a ruído | Decisão de pesquisa 0.2.20 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -627,6 +635,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.17 | Configurações alternativas, restrições sobrepostas e minimax da união | 1397 testes, 7/7 CLI; 24/24 oráculo, 406/1256 corretas e zero erradas sob união; 10/12 contraprovas fora do envelope erradas | Auditoria ativa 0.2.18 |
 | 30/12/2026 | 0.2.18 | Investigação conjunta por pares hipótese–configuração e sondas de auditoria | 1458 testes, 8/8 CLI; 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas; 6/8 auditorias adulteradas induzem configuração errada | Contestação de cobertura 0.2.19 |
 | 30/12/2026 | 0.2.19 | Padrões externos, guarda de cobertura e minimax | 1512 testes, 8/8 CLI; 24/24 oráculo; teste 110/748 internos corretos, 248/494 externos contestados, zero falsos aceites declarados; 5/9 desconhecidos não representados errados | Expansão controlada 0.2.20 |
+| 30/12/2026 | 0.2.20 | Expansão de hipóteses por correção esparsa e validação prospectiva | 1571 testes, 8/8 CLI; 96/96 oráculo, 64/64 verdade representável, 7 corretas/10 falsas fora da gramática; não promovido | Seleção prospectiva de validação 0.2.21 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2548,3 +2557,25 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação e decisão:** 1.512/1.512 testes (1.458 anteriores + 46 novos unitários + 8 CLI); atualização de expectativas de versão nos testes CLI anteriores, E-038 inalterado. Corpus, seis exemplos e nove relatórios reproduzidos byte a byte, 16 arquivos. Metas finitas condicionais satisfeitas nas duas divisões; manter consultivo isolado, sem promoção factual/linguagem livre. Não interpretar 0 falsos aceites declarados como reconhecimento universal.
 
 **Próximo E-040 (0.2.20):** expansão controlada do espaço de hipóteses por discrepância, propostas parciais e previsões testáveis em sondas não usadas para gerar candidatos. Testar critérios de generalização e recusa frente a memorização e guarda E-039 congelada, sem completar dados ausentes como fatos.
+
+### 7.2.40 Experimento E-040 — Expansão controlada de hipóteses (30/12/2026)
+
+**Protocolo:** [prefixado](../data/induction_v1/PROTOCOL.md). Hipóteses candidatas são bases XOR correções com até dois monômios de grau até dois em até quatro atributos binários. Família finita, domínio completo, partições discovery/validation/reserved pinadas. Preservar candidatos compatíveis com observações exatas de descoberta; validação só elimina propostas fixas. Testar generalização em reserved não observado pela API, sem promover unicidade a fato. E-039 congelado (blob Git 4b2f842c771c7d80dfb6be81f2711fc9189db831).
+
+**Implementação:** `src/athenas_zero/induction.py`, CLI propose-correction e validate-correction. Deduplicar tabelas por hash com representações equivalentes; recompilar proposta integralmente somente de contrato/discovery e comparar objeto/pin, impedindo cherry-picking mesmo se pin recomputado. Validação parcial nunca declara unicidade apoiada; reservado excluído; consenso são previsões. Baselines mínimos esparsos e memorização pontual; E-039 com originais e externo irrestrito, não gera candidatos e não aceita par conhecido. Oráculo inverso de Möbius recupera coeficientes da diferença de tabelas e testa grau/esparsidade, comparando conjuntos discovery/validation sem enumerar monômios diretamente.
+
+**Dados:** [corpus](../data/induction_v1/README.md), sementes 2645751/3316624, seis famílias 16 mundos cada, 96 por divisão (64 representáveis/32 fora). Duas bases afins, quatro atributos, 16 pontos; partições 4 discovery/3 validation/9 reserved. As quatro primeiras famílias representáveis por construção, remendo pontual e três inversões fora da gramática por coeficiente de grau quatro. Separar cases.json de references.json; avaliador fixa todas propostas antes de validar, lê referências só após validação. [Relatório](../experiments/results/induction_v1.json) e dois arquivos de episódios. Dados sintéticos dependem de gerador, não são amostra populacional.
+
+| Política | Cal. verdade retida /64 | Cal. unicidades corretas/falsas (96) | Teste verdade retida /64 | Teste unicidades corretas/falsas (96) | Teste consenso reservado corretas/cobertas |
+|---|---:|---:|---:|---:|---:|
+| Memorização | 16 | 29/22 | 16 | 29/19 | 392/452 |
+| Mínimo esparso | 48 | 37/13 | 43 | 35/9 | 409/442 |
+| Família completa | 64 | 23/9 | 64 | 7/10 | 323/361 |
+
+**Metas:** candidato/sobrevivente estruturado e mínimo coincidem 96/96 por divisão com oráculo inverso; 64/64 verdade representável preservada em cada divisão, zero falsas unicidades representáveis do completo. No teste completo: 7 corretas (6 novas), 57 ambíguas nos representáveis; fora da gramática 10 falsas, 11 refutadas, 11 ambíguas. Calibração: 23 corretas (20 novas), 41 ambíguas representáveis; fora nove falsas, dez refutadas, 13 ambíguas. Consenso reservado dentro da família 243/243 teste, 342/342 calibração; fora da família 80/118 teste, 80/124 calibração. Mínimo esparso perde 21 verdades representáveis no teste (quatro falsas unicidades dentro), 16 na calibração (três falsas dentro); memorização preserva 16/64 representáveis e 16/32 fora (remendo). E-039 curinga contesta bases em 76/96 teste, 77/96 calibração, zero aceites. Controle sem viés: 512 tabelas completam sete observações de 16 pontos.
+
+**Resultados negativos e contraprovas:** desempenho de unicidade completa globalmente inferior a ambos baselines no teste; maior preservação não significa maior quantidade de conclusões corretas. Variação 23 para 7 unicidades corretas entre divisões; dez falsas unicidades fora da gramática no teste. Alterar apenas um ponto reserved produz mundo desconhecido coerente em descoberta/validação: falsa unicidade em 1/16 teste e 3/16 calibração; demais ambíguas. Inverter um ponto de validação fora de premissa de exatidão elimina verdade em 16/16 ambas divisões, três falsas unicidades no teste e seis na calibração. Pins não atestam que observações de validação são independentes/autênticas, nem comprovam cronologia de registro. Não generalizar à linguagem ou mundo.
+
+**Verificação e decisão:** 1.571/1.571 testes (1.512 anteriores + 51 unitários + 8 CLI); expectativas de versão atualizadas, E-039 permanece inalterado. Dois arquivos de corpus, oito artefatos de exemplo e três relatórios reproduzidos byte a byte (13 arquivos). Metas matemáticas delimitadas cumpridas; não promover o método para conhecimento factual, transferência universal ou seleção automática de explicação. Preservar método completo consultivo, reportar que escolha de família e quantidade/posição de validação limitam conclusão.
+
+**Próximo E-041 (0.2.21):** seleção prospectiva de pontos de validação sob orçamento, minimax ou guloso, proposta fixa; avaliar redução de ambiguidade por ordem de consulta sem leitura prévia dos valores. Manter auditoria cega e contraprovas fora da gramática, não readequar hipótese ao teste como se fosse confirmatório.

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.19 — contestação de cobertura e desconhecido declarado (metas finitas condicionais atingidas).** E-039 mantém pares internos e padrões externos de resposta e aceita um par apenas se único e nenhum externo compatível. Teste: 748 internos e 494 externos; E-038 fechado 201 internos corretos e 333 falsos aceites externos; guarda ótima 110 internos corretos, 248 externos contestados e zero falsos sob envelope. 24/24 contratos iguais ao oráculo; 5/9 desconhecidos coerentes não representados provocaram erro. Consultivo; sem garantia universal de cobertura ou verdade.
+**Versão 0.2.20 — expansão controlada de hipóteses (metas finitas condicionais atingidas; transferência não promovida).** E-040 enumera correções booleanas esparsas a hipóteses-base, fixa propostas por descoberta e elimina candidatas em validação disjunta. Teste: 64/64 mundos representáveis preservados, zero falsa unicidade dentro da família, 7 corretas e 10 falsas unicidades em 96 mundos (todas falsas fora da gramática), 68 ambíguas; mínimo esparso mais conclusivo mas perde 21 verdades representáveis. Sem promoção factual ou hipótese aprendida universal.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Expansão controlada E-040 (pesquisa)](src/athenas_zero/induction.py) · [protocolo e corpus](data/induction_v1/README.md) · [relatório](experiments/results/induction_v1.json) · [casos de teste](experiments/results/induction_cases_test_v1.json)
 - [Contestação de cobertura E-039 (pesquisa)](src/athenas_zero/open_probe.py) · [protocolo e corpus](data/open_probe_v1/README.md) · [relatório](experiments/results/open_probe_v1.json) · [casos de teste](experiments/results/open_probe_cases_test_optimal_v1.json)
 - [Auditoria ativa E-038 (pesquisa)](src/athenas_zero/audit_probe.py) · [protocolo e corpus](data/audit_probe_v1/README.md) · [relatório](experiments/results/audit_probe_v1.json) · [casos de teste](experiments/results/audit_probe_cases_test_optimal_v1.json)
 - [Planejamento de topologias E-037 (pesquisa)](src/athenas_zero/topology_probe.py) · [protocolo e corpus](data/topology_probe_v1/README.md) · [relatório](experiments/results/topology_probe_v1.json) · [casos de teste](experiments/results/topology_probe_cases_test_optimal_v1.json)
@@ -87,6 +88,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.18:** 1.458 testes (61 novos, 8 CLI); 48 contratos, 4.580 episódios por política, 18.320 trajetórias. Teste E-037 só conteúdo 231 hipóteses/7 pares corretos, auditoria primeiro 640/514, guloso 736/546, ótimo 744/546; todos sem erro sob premissas, 24/24 oráculo, 384/384 garantidos. Contraprovas fora do envelope: 9/12 falsas hipóteses, e 6/8 falsas configurações sob auditoria adulterada. Sem promoção factual.
 
 **Experimento 0.2.19:** 1.512 testes (54 novos, 8 CLI); 48 contratos, 2.658 episódios por política, 10.632 trajetórias. Teste: 748 internos/494 externos; guarda ótima 110 internos corretos, 248 externos contestados, zero falsos sobre externos declarados (E-038 333); 24/24 oráculo, 336/336 cobertura e 60/60 par garantidos. 5/9 desconhecidos coerentes não representados falsamente aceitos. Sem promoção factual.
+
+**Experimento 0.2.20:** 1.571 testes (59 novos, 8 CLI); 192 mundos, 96 por divisão; 96/96 por divisão iguais ao oráculo inverso. Teste completo preserva 64/64 representáveis e zero falsa unicidade dentro da família; fora da família 10 falsas unicidades, 11 refutadas, 11 ambíguas. Validação prospectiva: 7 corretas/10 falsas no total, consenso reservado representável 243/243. Mínimo esparso 35/9, perde 21 verdades representáveis. Sem promoção factual.
 
 **Experimento 0.2.14:** 1241 testes, 7/7 CLI; 108 contratos, 1098 episódios por política (3.294 trajetórias ideais). Teste 549: fixo 158, guloso 170, ótimo 174 identificações corretas; ótimo igual ao oráculo em 54/54, 155/155 casos garantidos, zero erros ideais; 12/12 falsos coerentes induzem erro, sem promoção factual.
 
@@ -579,3 +582,16 @@ python -m athenas_zero plan-open-probe \
 ~~~
 
 Pares internos E-038 preservados; padrões externos explicitamente declaram respostas observáveis parciais (null é curinga). Decisão só aceita par interno único com externos excluídos. Se somente externos sobrevivem, contestação da cobertura interna sob premissas, sem identificar realidade externa. Um desconhecido não representado pode imitar palavra interna: não há proteção universal. Consulte o [manual](docs/OPERACAO.md).
+
+## Expansão controlada de hipóteses (0.2.20, pesquisa consultiva)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero propose-correction \
+  --contract examples/induction/contract.json \
+  --contract-sha256 "$(cat examples/induction/contract.sha256)" \
+  --discovery examples/induction/discovery.json \
+  --discovery-sha256 "$(cat examples/induction/discovery.sha256)"
+~~~
+
+A proposta traz previsões completas como candidatas, não observações. A validação usa apenas os pontos validation, recompila proposta por descoberta e nunca promove a hipótese. Veja [manual, seção 36](docs/OPERACAO.md) para validação com os quatro artefatos pinados. A separação de papéis não autentica as medições, e unicidade na gramática não garante verdade fora dela.

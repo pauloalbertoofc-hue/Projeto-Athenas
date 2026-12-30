@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.19 — Manual de operação local
+# Athenas Zero 0.2.20 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -885,3 +885,52 @@ python -m unittest discover -s tests
 ~~~
 
 1.512 testes aprovados (oito CLI novos); sem flag, verifica nove relatórios byte a byte, --write-report regenera apenas E-039. Detalhes de episódio em formato colunar descrito no README do corpus. 10.632 trajetórias simuladas. E-038 permanece congelado.
+
+## 36. Geração e validação prospectiva de hipóteses (0.2.20, pesquisa consultiva)
+
+Contrato schema 1, kind finite_sparse_correction, features (2–4 IDs únicos), max_degree (1–2 inteiro), max_terms (0–2 inteiro); points (todos os 2^n vetores de atributos distintos, id, values mapa de features a 0/1 inteiros, role discovery/validation/reserved, todos papéis não vazios), bases (1–4 hipóteses, id único e predictions mapa de todos os pontos 0/1). As bases são previsões, não fatos autenticados. Discovery: schema 1, contract_sha256 e observations com point e observed 0/1, todos os pontos discovery exatamente uma vez. Proposal contém contrato/discovery vinculados, modo, lista de candidatos com tabela prevista, representações, bases equivalentes, pontos validation/reserved, pin canônico de todo objeto. Validação: schema 1, contract_sha256, proposal_sha256 e observations apenas de pontos validation (sem duplicação). Observações parciais aceitas, mas não resultam em unicidade confirmada.
+
+**Fase de proposta, Linux/macOS:**
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero propose-correction \
+  --contract examples/induction/contract.json \
+  --contract-sha256 "$(cat examples/induction/contract.sha256)" \
+  --discovery examples/induction/discovery.json \
+  --discovery-sha256 "$(cat examples/induction/discovery.sha256)"
+~~~
+
+A saída contém proposal e proposal_sha256. Para armazenar propostas próprias, redirecione a saída a arquivo temporário `proposta_saida.json` e extraia o objeto proposal (não o wrapper) e seu pin:
+
+~~~bash
+python -c "import json; p=json.load(open('proposta_saida.json',encoding='utf-8')); json.dump(p['proposal'],open('proposal.json','w',encoding='utf-8'),ensure_ascii=False); print(p['proposal_sha256'])"
+~~~
+
+**Fase de validação:** exemplos já têm proposta integral pinada e validação posterior separada. Em uso próprio obtenha observações de validação sem fornecer ao proponente, vincule transcript ao hash de proposta e use pin canônico (seção 32). Não modifique proposal.
+
+~~~bash
+python -m athenas_zero validate-correction \
+  --contract examples/induction/contract.json \
+  --contract-sha256 "$(cat examples/induction/contract.sha256)" \
+  --discovery examples/induction/discovery.json \
+  --discovery-sha256 "$(cat examples/induction/discovery.sha256)" \
+  --proposal examples/induction/proposal.json \
+  --proposal-sha256 "$(cat examples/induction/proposal.sha256)" \
+  --validation examples/induction/validation.json \
+  --validation-sha256 "$(cat examples/induction/validation.sha256)"
+~~~
+
+No exemplo sintético: discrepâncias b00=1, b01=3; 13 candidatos novos (nenhum equivalente à base); depois da validação completa ficam dois sobreviventes, status ambiguous_after_validation, sem unicidade. Consenso reserved indica previsão somente nos pontos em que os dois concordam; os demais null. PowerShell: substitua cada cat por (Get-Content caminho).Trim().
+
+**Saídas e códigos:** proposta scope experimental_advisory_hypothesis_proposal_only, código 0 proposal_ready ou 4 no_candidate_after_discovery. Validação scope experimental_advisory_hypothesis_validation_only, 0 unique_supported_under_family, 4 validation_pending, no_candidate_after_discovery, all_candidates_refuted ou ambiguous_after_validation. Ambos retornam 2 para entrada inválida sem JSON parcial. Candidate_count, novel_candidate_count, base_discrepancies, representações da proposta; survivor_ids, refuted_ids, validation_complete, pending_validation_point_ids, reserved_consensus_predictions na validação. unique_supported_conditionally e novel_unique_supported_conditionally indicam condição formal, não verdade. Flags hypothesis_truth_verified, new_hypothesis_promoted, reserved_outcomes_used sempre falsas; validation_independence_verified e family_complete_verified também falsas na validação. O CLI propõe família completa; modos mínimo/memorização são controles de laboratório pela API. Não reinterpretar previsões reservadas como dados.
+
+**Limitações observadas:** 64/64 verdades representáveis preservadas no teste, apenas sete unicidades corretas, dez falsas fora da gramática; nenhuma validação parcial pode autorizar unicidade. A proposta e a validação pinadas vinculam conteúdo mas não verificam cronologia ou independência. Não promover candidatos automaticamente.
+
+~~~bash
+python data/induction_v1/build_corpus.py
+python experiments/evaluate_induction.py
+python -m unittest discover -s tests
+~~~
+
+1.571 testes aprovados (oito novos CLI). Sem flag verifica os três relatórios e oito artefatos de exemplo; --write-report regenera somente E-040 e exemplos. Dois arquivos de corpus separados de referência; 13 arquivos reproduzidos byte a byte.

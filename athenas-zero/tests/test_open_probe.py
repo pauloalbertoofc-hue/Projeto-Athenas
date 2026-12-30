@@ -215,7 +215,7 @@ class OpenProbeCLI(unittest.TestCase):
     def test_cli_request(self):
         c=ct();r=self.invoke(c)
         self.assertEqual(r.returncode,0);o=json.loads(r.stdout)
-        self.assertEqual(o['version'],'0.2.19')
+        self.assertEqual(o['version'],'0.2.20')
         self.assertEqual({k:o[k] for k in run(c)},run(c))
     def test_cli_inside(self):
         r=self.invoke(ct(),[('a',0),('b',0),('x',0)])

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.29 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.30 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6795,3 +6795,51 @@ Guarda ótima: nenhum falso aceite interno, nenhum falso contestado, nenhuma per
 Mesmo com a guarda, desconhecidos que imitam um vetor interno e que não correspondem a nenhum padrão externo declarado provocaram 5/9 falsos aceites em cada divisão, quatro recusas. Nenhuma observação disponível distinguiria perfeitamente um mundo desconhecido com vetor idêntico a um interno. O módulo não aprende padrões externos nem garante que a realidade pertença à união. O desconhecido irrestrito protege contra falsas aceitações ao preço de não aceitar internos; um padrão externo estreito permite aceitação mas pode deixar desconhecidos genuínos de fora.
 
 **Desafio:** proponha uma sonda de falsificação que reduza um conjunto externo parcial sem descartar o verdadeiro. Mostre dois mundos observacionalmente equivalentes e explique por que sua sonda não pode distingui-los se não acrescenta informação. Depois descreva um candidato novo cuja previsão para uma sonda ainda não observada seja testável, em vez de simplesmente ajustar a explicação ao histórico. Leia o [protocolo](../data/open_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/open_probe_v1.json).
+
+## Laboratório 0.2.20 — Indução estrutural, descoberta e validação prospectiva
+
+### Problema científico
+
+Uma hipótese conhecida que falha diante de nova observação pode estar incompleta. Há várias maneiras de corrigi-la, inclusive memorizar o resultado que acabou de contradizê-la. O problema científico não consiste em ajustar o passado, mas em construir previsões que possam ser testadas em observações ainda não usadas para gerar a explicação. A versão anterior contesta a cobertura do conjunto conhecido; este laboratório acrescenta uma família explícita de novos candidatos, sem declarar que ela cobre toda a realidade.
+
+### Álgebra booleana sobre GF(2)
+
+Se x_i vale 0 ou 1, a multiplicação de atributos preserva essa faixa (AND) e a soma módulo 2 é XOR. Monômios são produtos de atributos distintos, por exemplo x1, x1*x2; o produto de zero fatores vale 1 (constante), diferente de uma soma sem termos, que vale 0. Para hipótese-base b(x), uma correção é
+
+f(x) = b(x) XOR m1(x) XOR ... XOR mk(x).
+
+Limitamos grau de cada monômio a d≤2 e quantidade de termos distintos k≤2. Com quatro atributos existem 1+4+6=11 monômios (constante, lineares e pares); incluindo nenhuma correção, há 1+11+55=67 polinômios candidatos por base, antes de observações e deduplicação. Cada vetor de previsão completo é uma hipótese operacional, e representações distintas que dão o mesmo vetor não são evidências independentes.
+
+**Exemplo manual:** dois atributos a,b, modelo base 0; observamos f(0,0)=0 e desejamos correções de até um termo linear (constante ou a ou b). Restam 0, a, b. Separar uma observação posterior f(0,1)=1 elimina 0 e a, deixando b; prevê f(1,0)=0 e f(1,1)=1. Essas duas previsões ainda não são observações. Se o mundo real tiver uma interação não representada, o mesmo histórico pode deixar b única e mesmo assim errada. Uma explicação única em uma família é uma conclusão condicional.
+
+### Descoberta, validação e auditoria cega
+
+O contrato divide os pontos em discovery (geração), validation (novas observações para testar hipóteses) e reserved (não disponíveis para nenhuma das duas fases). O proponente recebe somente contrato e descoberta. Enumera todas correções compatíveis, dá a cada tabela um ID derivado de SHA-256 e fixa a proposta completa, inclusive partições. O validador recebe outra transcrição, vinculada à proposta, e recompila proposta usando apenas descoberta para impedir que se omitam candidatos incompatíveis com uma conclusão desejada. Em seguida filtra as previsões **sem gerar novas tabelas**. Somente com a validação completa e sobrevivente único devolve unique_supported_under_family. Caso contrário, refutação/ambiguidade ou validação pendente. Consensos em reserved são predições hipotéticas.
+
+Pins vinculam conteúdo. Não comprovam que o experimento foi realmente registrado antes da observação, que os dados são independentes ou que o contrato é completo. Uma prova de transparência operacional exigiria registro temporal externo e fontes autenticadas, não implementados.
+
+### Alternativas e oráculo independente
+
+Memorização altera apenas os valores de descoberta e mantém as previsões da base nos outros pontos. Mínimo esparso seleciona apenas candidatos de menor número de termos; pode favorecer simplicidade, mas também eliminar a verdade quando uma explicação mais simples se ajusta por acaso. Método completo enumera todas correções dentro dos limites, preservando o verdadeiro vetor representável sob observações exatas. Sem viés algum, 16 pontos binários com sete observações exatas deixam 2^9=512 tabelas admissíveis: não há garantia de unicidade.
+
+O oráculo independente usa a transformada inversa de Möbius sobre GF(2). Dado o vetor de diferenças entre uma tabela e base, para recuperar seus coeficientes algébricos, em cada atributo i substitua coeficiente no subconjunto S que contém i pelo XOR com coeficiente de S sem i. No final, os bits ativos indicam monômios da forma normal algébrica. Verifique grau e quantidade de coeficientes; assim o oráculo testa completude por transformação inversa, não executa a mesma enumeração direta de monômios.
+
+### Resultado executado — E-040 (30/12/2026)
+
+192 mundos sintéticos (96 por divisão, 64 representáveis e 32 fora da gramática), 4 atributos e 16 pontos cada: 4 descoberta, 3 validação, 9 reservados, sementes disjuntas. O avaliador fixou todas as propostas antes de validar e só depois leu o arquivo de tabelas verdadeiras. Nenhum valor reservado entrou na proposta/validação. No teste:
+
+| Método | Verdade preservada /64 representáveis | Unicidades corretas /96 | Unicidades falsas /96 | Ambíguas /96 |
+|---|---:|---:|---:|---:|
+| Memorização | 16 | 29 | 19 | 6 |
+| Mínimo esparso | 43 | 35 | 9 | 11 |
+| Família estruturada completa | 64 | 7 | 10 | 68 |
+
+Completo: 995 candidatos de descoberta ao total, 232 sobreviventes após validação; 7 unicidades corretas (6 novas) e 57 ambíguas nos 64 mundos representáveis; nenhuma falsa unicidade nesses 64. Nos 32 fora da gramática: 10 falsas, 11 ambíguas, 11 refutadas/sem candidato. Previsões de consenso em reserved são corretas em 243/243 pontos cobertos nos representáveis (576 pontos possíveis); fora da gramática 80/118 cobertos corretos (288 possíveis). Total 323/361 cobertos corretos de 864 pontos possíveis. O mínimo esparso perde 21 verdades representáveis, com quatro unicidades falsas mesmo nesses mundos; conclui mais, mas não tem a garantia do conjunto completo. A memorização é especialmente boa no caso de remendo pontual cuja própria natureza favorece o baseline, e não prova generalização estrutural. Refutados/sem candidato: 42 memorização, 41 mínimo, 11 completo. E-039 curinga contesta cobertura das bases em 76/96 e nunca aceita, mas não propõe novos candidatos.
+
+Na calibração, o método completo preservou 64/64 representáveis, 23 unicidades corretas e nove falsas fora da família; 54 ambíguas no total. A diferença de 23 para 7 unicidades corretas entre divisões mostra sensibilidade à escolha dos pontos. Ambos os conjuntos estruturado e mínimo coincidiram 96/96 por divisão com oráculo inverso. 1.571 testes aprovados.
+
+### Contraprovas, decisão e exercício
+
+Alterar um valor reserved mantendo descoberta e validação idênticas criou mundo fora da gramática em todas as 16 contraprovas por divisão: uma falsa unicidade no teste e três na calibração (demais ambíguas). Inverter um único resultado de validação de mundo conhecido eliminou a verdade em 16/16 de cada divisão, provocando três falsas unicidades no teste e seis na calibração. O método assume observações exatas; a família não é completa. **Não aprovar a transferência da unicidade para conhecimento factual.** As metas condicionais de enumeração/preservação foram atingidas; desempenho de identificação global não superou baselines.
+
+**Desafio:** compare as funções a XOR b e a OR b. Dê a menor coleção de pontos de descoberta que as torna compatíveis e escolha uma sonda nova que possa refutar uma delas. Depois construa uma terceira função que imite as duas nos pontos já observados, mas difira num ponto reservado. Explique por que escolher a hipótese mais simples ou obter uma única candidata na família não autentica verdade. Proponha uma política que priorize escolher pontos de validação discriminativos sem modificar a família depois de ver as respostas. [Protocolo](../data/induction_v1/PROTOCOL.md) e [relatório](../experiments/results/induction_v1.json).
