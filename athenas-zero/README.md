@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.21 — seleção prospectiva de validação (metas finitas condicionais atingidas; não promovida).** E-041 planeja observações de validação de propostas E-040 completas e congeladas, sob custos e orçamento comprometidos, reexecutando toda a sequência. Teste: 64/64 verdades representáveis mantidas pelas três políticas; minimax reduz o pior resíduo em 53/96 vs fixa e 10/96 vs gulosa, mas produz 15 singletons corretos e 8 falsos fora da família (gulosa 19/7). Nenhuma aquisição, autenticação ou promoção factual.
+**Versão 0.2.22 — validação robusta de hipóteses (metas condicionais atingidas; não promovida).** E-042 preserva a proposta E-040 com descoberta exata, tolera discrepâncias de validação sob cota declarada e considera padrões externos. Teste com uma inversão: E-041 perde 64/64 verdades representáveis, as três políticas robustas preservam todas; guarda minimax 3 singletons corretos/0 falsos, 69 coberturas ambíguas, 3 mundos externos não modelados classificados como known_only. Com duas inversões, a verdade se perde. Sem aquisição, autenticação ou promoção factual.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Validação robusta E-042 (pesquisa)](src/athenas_zero/robust_validation.py) · [protocolo e corpus](data/robust_validation_v1/README.md) · [relatório](experiments/results/robust_validation_v1.json) · [exemplo de caso](experiments/results/robust_validation_test_declared_outside_v1.json)
 - [Seleção prospectiva E-041 (pesquisa)](src/athenas_zero/validation_design.py) · [protocolo e corpus](data/validation_design_v1/README.md) · [relatório](experiments/results/validation_design_v1.json) · [casos de teste](experiments/results/validation_design_cases_test_v1.json)
 - [Expansão controlada E-040 (pesquisa)](src/athenas_zero/induction.py) · [protocolo e corpus](data/induction_v1/README.md) · [relatório](experiments/results/induction_v1.json) · [casos de teste](experiments/results/induction_cases_test_v1.json)
 - [Contestação de cobertura E-039 (pesquisa)](src/athenas_zero/open_probe.py) · [protocolo e corpus](data/open_probe_v1/README.md) · [relatório](experiments/results/open_probe_v1.json) · [casos de teste](experiments/results/open_probe_cases_test_optimal_v1.json)
@@ -89,6 +90,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.18:** 1.458 testes (61 novos, 8 CLI); 48 contratos, 4.580 episódios por política, 18.320 trajetórias. Teste E-037 só conteúdo 231 hipóteses/7 pares corretos, auditoria primeiro 640/514, guloso 736/546, ótimo 744/546; todos sem erro sob premissas, 24/24 oráculo, 384/384 garantidos. Contraprovas fora do envelope: 9/12 falsas hipóteses, e 6/8 falsas configurações sob auditoria adulterada. Sem promoção factual.
 
 **Experimento 0.2.19:** 1.512 testes (54 novos, 8 CLI); 48 contratos, 2.658 episódios por política, 10.632 trajetórias. Teste: 748 internos/494 externos; guarda ótima 110 internos corretos, 248 externos contestados, zero falsos sobre externos declarados (E-038 333); 24/24 oráculo, 336/336 cobertura e 60/60 par garantidos. 5/9 desconhecidos coerentes não representados falsamente aceitos. Sem promoção factual.
+
+**Experimento 0.2.22:** 1.633 testes (32 novos, 6 CLI); 192 mundos, oráculo em 192/192; teste com 1 erro: E-041 0/64 verdade retida, 0 singletons corretos/42 falsos; robusto fechado 64/64, 5/4; guarda fixa 64/64, 3/0; guarda minimax 64/64, 3/0. 65/96 pior escore melhor que guarda fixa; 3/16 externos não modelados known_only sob ruído; 16/16 verdade perdida com dois erros; sem promoção.
 
 **Experimento 0.2.21:** 1.601 testes (30 novos, 6 CLI); 192 mundos, políticas fixa/gulosa/minimax, oráculo em 192/192; teste pior resíduo agregado 343/275/265, resíduo real 258/217/214, singletons corretos/falsos 13/10, 19/7, 15/8. Todas preservam 64/64 representáveis; 0 falsos dentro da família exata. Nenhuma validação completa dentro do orçamento; sem promoção factual.
 
@@ -614,3 +617,18 @@ python -m athenas_zero plan-validation \
 ```
 
 O resultado recomenda somente next_observation; adicione exclusivamente a resposta realmente obtida ao transcript, recalcule seu pin e reexecute. Mesmo que repinado, um histórico que desvia da política é rejeitado. Não modificar o design comprometido. Singleton parcial não atende à unicidade condicional E-040. Sem verificação de cronologia/verdade/independência, nenhuma integração factual. [Manual](docs/OPERACAO.md), [protocolo](data/validation_design_v1/PROTOCOL.md). Reproduzir com `python data/validation_design_v1/build_corpus.py`, `python experiments/evaluate_validation_design.py` e `python -m unittest discover -s tests`.
+
+## Validação robusta de hipóteses (0.2.22, pesquisa consultiva)
+
+```bash
+export PYTHONPATH=src
+ex=examples/robust_validation
+python -m athenas_zero plan-robust-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+```
+
+Cota de discrepâncias da validação (não descoberta) 0–2 e padrões externos explicitamente declarados (0/1/null). Obter resposta ao ponto next_observation, acrescentar ao transcript, repinar, reexecutar. Rejeitar escolhas fora da política, mesmo se repinadas; não alterar a proposta ou design comprometido. singleton_under_envelope é diagnóstico, guarded_singleton_under_envelope exige declaração externa não vazia; unique_supported_conditionally exige todos validation observados. Padrão externo sobrevivente suprime consenso reservado. Pins não verificam cota real, cronologia, independência ou cobertura da família. Nenhuma promoção. [Manual](docs/OPERACAO.md), [protocolo](data/robust_validation_v1/PROTOCOL.md). Reproduzir com `python data/robust_validation_v1/build_corpus.py`, `python experiments/evaluate_robust_validation.py` e `python -m unittest discover -s tests`.

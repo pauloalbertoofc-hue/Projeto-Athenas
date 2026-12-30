@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.31 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.32 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6892,3 +6892,59 @@ Soma dos máximos por mundo não equivale à soma observada. Todas preservam 64/
 Altere apenas um resultado reservado de um mundo conhecido, sem alteração nas observações acessíveis: minimax tem 1/16 falsos singletons no teste. Inverta a primeira resposta adquirida: perde a verdade em 16/16 e produz 1/16 falso singleton. O algoritmo resolve o problema matemático enunciado, não os pressupostos sobre a realidade. Todos os 1.601 testes passaram; nenhuma promoção de hipótese. [Protocolo](../data/validation_design_v1/PROTOCOL.md), [relatório](../experiments/results/validation_design_v1.json), [manual](OPERACAO.md).
 
 **Desafio:** modifique o custo de d para 3 no exemplo de cinco hipóteses e calcule a nova decisão minimax. Depois construa uma sexta tabela que concorde com todas as consultas de uma trajetória, mas difira num ponto reservado. Explique por que a escolha ótima não permite afirmar a completude da família; proponha um limite de erro explícito e uma métrica que penalize falso singleton sem tratar recusa como acerto.
+
+## Laboratório 0.2.22 — Validação robusta, discrepância e cobertura
+
+Um erro isolado de medição não implica que uma hipótese seja falsa. Porém, simplesmente ignorar todos os desacordos também não é ciência: uma explicação que se adapta arbitrariamente a qualquer observação deixa de ser refutável. É necessário declarar, antes dos testes, qual tolerância de erro será admitida e quais alternativas serão consideradas.
+
+### Distância de Hamming e cota
+
+Para uma hipótese f, o histórico H contém pares (p,y) de ponto consultado e resposta efetivamente obtida. Defina D(f,H) como número de pares para os quais f(p) difere de y. A regra exata E-041 conserva f se D=0. A regra robusta conserva f se D≤e, para uma cota inteira e declarada. A cada nova resposta, D aumenta em zero ou um. Se o erro real não passa de e e a tabela verdadeira está no conjunto inicial, sua contagem não passa de e. Esta prova não se aplica a erro na descoberta, que continua exata; a hipótese verdadeira precisa estar inicialmente presente.
+
+Pense em palavras binárias como códigos. Duas palavras ideais separadas por distância de Hamming ≤2e admitem sobreposição entre suas bolas de erro e podem ser indistinguíveis sob a cota. Mais observações, se discriminantes, podem separar as bolas. Cota maior mantém mais candidatos: robustez não vem de graça.
+
+### Hipóteses internas e mundo externo
+
+Uma alternativa externa é uma declaração de respostas validation possíveis que podem resultar de explicação não representada. Um curinga null permite 0 e 1 naquele ponto sem gastar cota. A alternativa externa não fornece explicação causal ou previsão em reserved. Por isso, o sistema distingue quatro coberturas relativas ao envelope:
+
+| Internas vivas | Externos vivos | Cobertura |
+|---|---|---|
+| Sim | Não | known_only |
+| Não | Sim | outside_only |
+| Sim | Sim | ambiguous |
+| Não | Não | inconsistent |
+
+Nenhuma dessas classes prova cobertura do mundo. singleton_under_envelope indica uma interna e nenhum externo sobrevivente; guarded_singleton_under_envelope exige declaração externa existente. Ainda assim, fora da família ou cota a conclusão pode estar errada; unicidade condicional requer todos validation observados. Curinga total nunca é excluído, protegendo contra aceitar um desconhecido arbitrário, mas impede resolver cobertura interna. Consenso reservado deve ser suprimido se um externo sobrevive.
+
+### Construção manual
+
+Considere hipótese H0 que prevê 0 em a,b,c; H1 que prevê 1 em a,b,c; padrão externo E=(1,0,null). Cota 1, sequência observada 0,1,0:
+
+| Alternativa | D após a=0 | D após b=1 | D após c=0 | Sobrevive? |
+|---|---:|---:|---:|---|
+| H0 | 0 | 1 | 1 | sim |
+| H1 | 1 | 1 | 2 | não |
+| E | 1 | 2 | 2 | não |
+
+Após a e b, ambas internas sobrevivem e externo foi excluído, não há unicidade; após c, resta H0. O curinga de E não resgata E de duas discrepâncias acumuladas. Se a verdadeira tabela é H0 e b foi um erro, a preservamos. Se há dois erros ou a verdade difere somente fora dos pontos disponíveis, não existe essa garantia.
+
+### Implementação e escolha ativa
+
+O planejador guarda uma máscara por contagem 0,1,...,e. A máscara de match M para resposta y preserva bits da mesma camada; a máscara complementar transfere bits para a próxima camada, descartando o excedente. Cada tabela/padrão pertence a no máximo uma camada; a união são os sobreviventes. O minimax avalia o vetor de escore (cobertura mista?, quantidade interna). Minimizar lexicograficamente o pior terminal prioriza resolver cobertura antes de diminuir o número de hipóteses. Não considerar o número bruto de externos uma probabilidade — repetir declarações não torna mundo externo mais provável. Custos e orçamento são compromisso prospectivo; a política é reexecutada a cada passo. Oráculo usa pares explícitos (alternativa, folga restante) e árvore de decisão, independentemente das máscaras.
+
+### Resultado e análise crítica
+
+Em 96 mundos de teste com primeira resposta obtida invertida:
+
+| Método | Verdade preservada (64 representáveis) | Singleton correto/falso (96) | Custo |
+|---|---:|---:|---:|
+| E-041 exato | 0 | 0/42 | 678 |
+| Robusto fechado | 64 | 5/4 | 705 |
+| Guarda fixa | 64 | 3/0 | 656 |
+| Guarda minimax | 64 | 3/0 | 714 |
+
+O erro pode incidir em pontos diferentes de acordo com a decisão de cada política; é um adversário causal de um erro, não um transcript fixo comum. O minimax melhora o pior escore frente à guarda fixa em 65/96 mundos; 69 coberturas mistas vs 78, mas maior custo. Em dados limpos, exato 33 singletons corretos/13 falsos, guarda minimax 0/0; a robustez diminui capacidade conclusiva. Todos testes robustos preservam a verdade sob um erro representável; guardas mantêm 16/16 padrões externos declarados. Porém 3/16 desconhecidos não modelados têm cobertura known_only sob um erro (4/16 limpo), sem singleton. Duas inversões eliminam verdade em 16/16 known_base. 
+
+Não interpretar 0 falsos singletons da amostra como certeza. Contraexemplo construtivo testado: H=constante zero, externo prevê sempre 1, cota 1, todos pontos de validação observados zero. Externo excluído, unicidade condicional H. Mundo cuja tabela difere de H só por um bit reservado não representado gera a mesma trajetória, e H está errado. Nenhuma quantidade de replay comprova a verdade da família. É por isso que não validamos a própria cota, proveniência ou cobertura a partir de concordância interna. 1.633 testes passaram. [Protocolo](../data/robust_validation_v1/PROTOCOL.md), [relatório](../experiments/results/robust_validation_v1.json).
+
+**Desafio:** para palavras 0000 e 1110, cota 1 e custo uniforme, encontre um subconjunto de pontos de tamanho mínimo que garante separação sob erro admissível. Depois acrescente externo (0,null,0,1), compare se ainda há garantia de cobertura, e explique por que uma descoberta errada eliminando a tabela verdadeira antes de iniciar validação não é corrigida pela cota E-042.

@@ -35,6 +35,7 @@ from .audit_probe import plan as plan_audit
 from .open_probe import plan as plan_open
 from .induction import propose as propose_induction,validate as validate_induction
 from .validation_design import plan as plan_validation_design
+from .robust_validation import plan as plan_robust_validation
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -172,6 +173,8 @@ def parser():
     for flag in ("contract","contract-sha256","discovery","discovery-sha256","proposal","proposal-sha256","validation","validation-sha256"):validate_corr.add_argument("--"+flag,required=True)
     design=subs.add_parser("plan-validation",help="Reexecutar política de validação sob orçamento; apenas recomendar")
     for flag in ("contract","contract-sha256","discovery","discovery-sha256","proposal","proposal-sha256","design","design-sha256","transcript","transcript-sha256"):design.add_argument("--"+flag,required=True)
+    robust_design=subs.add_parser("plan-robust-validation",help="Planejar validação sob discrepâncias e alternativas externas declaradas")
+    for flag in ("contract","contract-sha256","discovery","discovery-sha256","proposal","proposal-sha256","design","design-sha256","transcript","transcript-sha256"):robust_design.add_argument("--"+flag,required=True)
     open_probe=subs.add_parser("plan-open-probe",help="Contestar cobertura sob alternativas externas explícitas; sem aquisição")
     for flag in ("probe-contract","probe-contract-sha256","transcript","transcript-sha256"):open_probe.add_argument("--"+flag,required=True)
     audit=subs.add_parser("plan-audit-probe",help="Planejar conteúdo e auditoria de configuração conjuntamente; sem aquisição")
@@ -306,6 +309,10 @@ def main(argv=None):
             return 0 if result["status"]=="unique_supported_under_family" else 4
         if args.command=="plan-validation":
             result=plan_validation_design(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.discovery)),args.discovery_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="request_observation" or result["unique_supported_conditionally"] else 4
+        if args.command=="plan-robust-validation":
+            result=plan_robust_validation(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.discovery)),args.discovery_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["status"]=="request_observation" or result["unique_supported_conditionally"] else 4
         if args.command=="plan-open-probe":

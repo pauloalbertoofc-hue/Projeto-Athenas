@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.21 — Manual de operação local
+# Athenas Zero 0.2.22 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -964,3 +964,33 @@ python -m unittest discover -s tests
 ```
 
 As metas condicionais do E-041 são delimitadas pelo domínio booleano e custos conhecidos; a validação exata não tolera sequer uma resposta invertida sem risco de eliminar a verdade. Não interpretar a melhor garantia minimax como maior acurácia. Ver [protocolo prefixado](../data/validation_design_v1/PROTOCOL.md) e [relatório](../experiments/results/validation_design_v1.json).
+
+## 38. Validação robusta de hipóteses (0.2.22, pesquisa consultiva)
+
+E-042 recebe proposta integral estruturada E-040 com descoberta exata. Design schema 1, kind robust_validation_design, contract_sha256 e proposal_sha256; strategy fixed/minimax; budget 0–40 inteiro; costs de todos e somente 1–8 IDs validation (1–5 inteiro); max_errors 0–2 inteiro, cota de discrepâncias **apenas em validation** e individual por alternativa; outside_patterns lista de 0–8 objetos {id, predictions}, IDs únicos, predictions todos e somente IDs validation, valores 0/1/null (null curinga, ambos resultados admitidos com zero discrepância). Lista vazia é controle fechado, não guarda. Transcript schema 1, design_sha256 e lista cronológica observations de pares point/observed, observado inteiro 0/1. Pins SHA-256 de JSON canônico.
+
+```bash
+export PYTHONPATH=src
+ex=examples/robust_validation
+python -m athenas_zero plan-robust-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+```
+
+Copiar arquivos para diretório operacional, registrar os pins de proposta/design antes das observações. Obter somente resposta ao ponto next_observation, nunca confundir previsão ou valor de referência com medição; acrescentar ao transcript e recalcular pin: `PYTHONPATH=src python -c 'import json,sys; from athenas_zero.portuguese import _digest; print(_digest(json.load(open(sys.argv[1]))))' caminho/transcript.json`. Reexecutar com novo transcript/pin. Mudança da estratégia/cota/padrões/custos/proposta inicia outro experimento, não permite reinterpretação confirmatória da trajetória. Reexecução rejeita ordem divergente, repetição, resposta de papel indevido, orçamento e passo pós-término, inclusive arquivos repinados que desrespeitem a política.
+
+Status request_observation (0), validation_complete, budget_exhausted, no_compatible_alternative (4, exceto unicidade condicional completa 0); erro de entrada (2). Coverage known_only/outside_only/ambiguous/inconsistent representa envelope declarado, não classificação verdadeira do mundo. Conhecer known_discrepancies e outside_discrepancies de todos candidatos/padrões; next_observation contém contagem de cada ramo e custo. minimax_worst_terminal_score = [indicador de cobertura mista no pior ramo, número de internas naquele escore lexicográfico], null se fixed. singleton_under_envelope é residual, guarded_singleton_under_envelope exige lista externa não vazia; unique_supported_conditionally só quando também todos validation vistos. Continuar mesmo singleton ou outside_only se houver orçamento e pontos. Consenso reserved só quando internas concordam e nenhum externo vive. Nenhuma aquisição ou autenticação, flags sobre cota real, cobertura, hipótese verdadeira e promoção permanecem falsas.
+
+Reproduzir (29 artefatos experimentais):
+
+```bash
+export PYTHONPATH=src
+python data/robust_validation_v1/build_corpus.py
+python experiments/evaluate_robust_validation.py
+python -m unittest discover -s tests
+```
+
+A robustez depende de descoberta exata, família representável/padrão externo admissível e cota real não excedida. Teste com uma inversão preserva 64/64 representáveis, com duas perde 16/16 known_base; desconhecidos não modelados podem parecer conhecidos mesmo sob guarda. Este módulo não promove hipótese a fato. [Protocolo](../data/robust_validation_v1/PROTOCOL.md) e [relatório](../experiments/results/robust_validation_v1.json).

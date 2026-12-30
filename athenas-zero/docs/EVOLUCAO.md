@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.31 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.21; seleção de validação sob orçamento reduz pior resíduo condicional; E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.32 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.22; validação robusta preserva hipóteses representáveis sob descoberta exata e cota declarada de erros, sem garantir cobertura; E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -112,7 +112,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.19 | Contestação de cobertura do contrato | Padrões externos de resposta, minimax e guarda de aceitação | Concluído: 24/24 oráculo, 110/748 internos corretos, 248/494 externos contestados, zero falso aceite declarado; 5/9 desconhecidos não representados errados |
 | 0.2.20 | Expansão controlada de hipóteses | Correções booleanas esparsas e validação disjunta | Concluído como pesquisa: 96/96 oráculo, 64/64 verdade representável, 7 unicidades corretas/10 falsas fora da gramática, sem promoção |
 | 0.2.21 | Seleção prospectiva de validação | Consultas discriminantes sob orçamento sem alterar proposta | Concluído como pesquisa: 96/96 oráculo teste, 64/64 verdade representável, minimax 15 corretos/8 falsos; sem promoção |
-| 0.2.22 (proposto) | Validação robusta de hipóteses | Cotas explícitas de discrepância e alternativas externas | Pendente |
+| 0.2.22 | Validação robusta de hipóteses | Cotas explícitas de discrepância e alternativas externas | Concluído como pesquisa: 64/64 preservados sob um erro, 3/0 singletons da guarda minimax, 3 externos não modelados known_only |
+| 0.2.23 (proposto) | Descoberta robusta de hipóteses | Cotas separadas de descoberta e validação, propostas comprometidas | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -412,9 +413,13 @@ Investigar geração de candidatos parciais por discrepâncias em família finit
 
 Investigar seleção de sondas que discriminem candidatos comprometidos por descoberta sob orçamento, mantendo conjunto fixo e observações de auditoria cega. Comparar seleção fixa, gulosa e minimax; medir redução de ambiguidade sem eliminar verdade representável, contraprovas fora da família e custo. Não confundir validação eficiente com cobertura da gramática. Congelar E-040 e evitar ajuste após ver respostas.
 
-### Próxima fase proposta: 0.2.22 — Validação robusta de hipóteses
+### Plano histórico da fase 0.2.22 — Validação robusta de hipóteses
 
 Combinar o conjunto comprometido de E-040/E-041 com limites de erro explícitos e uma alternativa externa declarada. Medir preservação de verdade sob ruído admissível, ambiguidade, custos e abstinência frente a mundos não representados; comparar com E-041 exato congelado. Não presumir limite de erro verdadeiro ou descobrir proveniência por concordância.
+
+### Próxima fase proposta: 0.2.23 — Descoberta robusta de hipóteses
+
+A cota de E-042 não protege a geração de hipóteses contra descoberta falível. Investigar enumeração da família esparsa sob cotas explícitas e separadas de descoberta e validação, manter candidatos e discrepâncias comprometidos antes da validação, comparar com E-040/E-042 congelados. Avaliar ruído em uma ou ambas as fases, custo de ambiguidade, alternativas externas e contraexemplos fora do envelope, sem promover fatos nem estimar cota a partir do teste.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -597,6 +602,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-145 | 30/12/2026 | Comprometer política, custos, orçamento e proposta integral | Reexecutar trajetória e rejeitar escolha posterior incompatível | Implementada em 0.2.21 |
 | D-146 | 30/12/2026 | Otimizar máximo residual de tabelas distintas, testar singleton até término | Separar garantia condicional de média, custo ou verdade | Implementada em 0.2.21 |
 | D-147 | 30/12/2026 | Aprovar seleção consultiva, não promoção | 192/192 oráculo; 128/128 verdades representáveis e falsos externos/ruído | Decisão de pesquisa 0.2.21 |
+| D-148 | 30/12/2026 | Preservar candidatos por limite de discrepâncias validation e padrões externos explícitos | Evitar eliminação por um erro e distinguir hipótese de cobertura | Implementada em 0.2.22 |
+| D-149 | 30/12/2026 | Priorizar cobertura ambígua e depois contagem interna, sem pesar padrões externos | Otimizar garantia condicional sob orçamento; suprimir consenso com externo vivo | Implementada em 0.2.22 |
+| D-150 | 30/12/2026 | Aprovar robustez consultiva sob cota, não verdade ou cobertura universal | 128/128 verdade representável preservada sob erro, falsos known_only externos e perda sob dois erros | Decisão de pesquisa 0.2.22 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -645,6 +653,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.19 | Padrões externos, guarda de cobertura e minimax | 1512 testes, 8/8 CLI; 24/24 oráculo; teste 110/748 internos corretos, 248/494 externos contestados, zero falsos aceites declarados; 5/9 desconhecidos não representados errados | Expansão controlada 0.2.20 |
 | 30/12/2026 | 0.2.20 | Expansão de hipóteses por correção esparsa e validação prospectiva | 1571 testes, 8/8 CLI; 96/96 oráculo, 64/64 verdade representável, 7 corretas/10 falsas fora da gramática; não promovido | Seleção prospectiva de validação 0.2.21 |
 | 30/12/2026 | 0.2.21 | Seleção adaptativa de validação sob orçamento | 1601 testes, 6/6 CLI; 96/96 oráculo; 64/64 verdade representável; pior resíduo 265 vs 275 guloso; 15 singletons corretos/8 falsos externos; não promovido | Validação robusta 0.2.22 |
+| 30/12/2026 | 0.2.22 | Validação robusta sob cota e guarda externa | 1633 testes, 6/6 CLI; 96/96 oráculo por divisão; 64/64 retidos sob um erro vs 0/64 exato; guarda minimax 3/0 singletons, 3 externos não modelados known_only | Descoberta robusta 0.2.23 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2609,3 +2618,26 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação e decisão:** 1.601/1.601 testes (1.571 anteriores + 24 novos unitários + 6 CLI); seis arquivos do corpus, dez exemplos/pins, três relatórios reproduzidos byte a byte (19 arquivos). E-040 intacto. Metas matemáticas condicionais cumpridas; manter as três estratégias consultivas separadas, sem eleição automática de hipótese, ingestão de fato ou aquisição externa. Não declarar transferência ao mundo real.
 
 **Próximo E-042 (0.2.22):** validação de hipóteses comprometidas sob discrepâncias admissíveis e alternativas externas explícitas, mantendo dados cegos e oráculo independente; confrontar perda da verdade por erro único e falsa unicidade em mundo não representado. Comparar com E-041 congelado, registrar aumento de custo/recusa, não prometer verdade sob ruído arbitrário.
+
+### 7.2.42 Experimento E-042 — Validação robusta sob cotas explícitas (30/12/2026)
+
+**Protocolo:** [prefixado](../data/robust_validation_v1/PROTOCOL.md). Proposta estruturada completa E-040 com descoberta exata; E-041 congelado (blob Git 02f6fd8f52c8925afbb67ce34ef9d810824f5601; E-040 b9abfba45ab86d68ceb4a5e30b6744eb53164a4a). Aplicar cota separadamente a cada hipótese/padrão em observações validation; extremos 0–2, corpus cota 1. Padrões externos 0/1/null (null não consome cota) modelam respostas, não tabelas verdadeiras completas. Distinguir known_only, outside_only, ambiguous e inconsistent no envelope. Guarda singleton só se externo nenhum sobrevive e uma tabela interna vive, declaração externa não vazia; unicidade condicional adicionalmente exige todos validation. Minimax de escore lexicográfico (cobertura mista, contagem interna), nenhum pressuposto probabilístico.
+
+**Implementação:** `src/athenas_zero/robust_validation.py`, CLI `plan-robust-validation`, bitmasks disjuntas por nível de discrepância, transição por máscara de match, curinga não consome cota, custo positivo e limite de oito pontos. Regenerar proposta de descoberta, reexecutar política inteira com design/transcript pinados, sem adquirir resposta. Consenso reserved suprimido quando externo sobrevivente. Oráculo inverso ANF para família e árvores exaustivas de pares (alternativa, folga) para política, sem bitsets do módulo; comparar decisões, discrepâncias, sobreviventes, ramos, pior escore e consenso. Testar E-041 exato minimax congelado, robusto fechado minimax, guarda robusta fixed e minimax. 
+
+**Dados:** [corpus](../data/robust_validation_v1/README.md), sementes 6337941/7521967, 96 mundos por divisão (64 representáveis, 16 externos declarados e 16 não modelados); quatro discovery, sete validation, cinco reserved, custo 1–5, orçamento 8. Três padrões externos por mundo gerados de bases e domínio, sem consultar verdade escolhida; sorteio posterior de tabela externa para família declarada. Coincidência observável ideal externa 16/16 declarados e 2/16 não modelados teste (6/16 não modelados calibração). Propostas/designs vazios antes da leitura do simulador, respostas solicitadas uma a uma; referências completas lidas após todos os episódios. Estresse um erro inverte a primeira resposta adquirida de cada política (ponto pode variar; mesma quantidade de erros, não mesma trajetória). [Relatório](../experiments/results/robust_validation_v1.json).
+
+| Política | Teste limpo: singleton certo/falso | Teste 1 erro: verdade retida /64 | Teste 1 erro: singleton certo/falso | Teste 1 erro: custo | Teste 1 erro: cobertura mista |
+|---|---:|---:|---:|---:|---:|
+| E-041 exato | 33/13 | 0 | 0/42 | 678 | 0 |
+| Robusto fechado | 1/2 | 64 | 5/4 | 705 | 0 |
+| Guarda fixa | 2/0 | 64 | 3/0 | 656 | 78 |
+| Guarda minimax | 0/0 | 64 | 3/0 | 714 | 69 |
+
+**Metas:** 192/192 mundos, decisões e sobreviventes iguais ao oráculo; as robustas preservam 64/64 verdades representáveis em cada divisão, clean e um erro, zero singleton errado representável e zero falsa cobertura outside_only sob cota; 16/16 externos declarados mantêm padrão admissível, sem singleton interno ou known_only; nenhum custo excedido, aquisição, uso de reservado ou promoção. Guarda minimax pior escore estritamente melhor que fixa em 65/96 teste, 54/96 calibração, nunca pior. Soma de piores escores por mundo no teste (95,532) vs (96,641) guarda fixa, não frequência observada. No teste com um erro: 24 known_only (21 representáveis/3 externos não modelados), 2 outside_only (declarados), 69 ambíguos, 1 inconsistente. Com guarda curinga total 16/16 ambíguos em ambos conjuntos, zero singleton ou cobertura known_only. Nenhuma validação integral nas trajetórias com orçamento; singleton é diagnóstico parcial. Calibração com 1 erro: exato 0/64, 0/37; fechado 64/64, 6/5; guarda fixa 64/64, 6/0; guarda minimax 64/64, 4/0 (retenção representável, singleton correto/falso).
+
+**Resultados negativos:** o custo da robustez é menor discriminação e mais recusas. Limpo, guarda minimax não produz singleton correto no teste (exato 33), apesar de preservar todas as verdades representáveis. No teste de um erro, 3/96 corretos e 0 falsos singletons da guarda não são garantia universal: 3/16 não modelados erroneamente conhecidos como cobertura known_only (4/16 limpo), ainda ambíguos entre internas. Consenso reservado da guarda minimax 41/45 correto/coberto de 480 sob erro (13/19 limpo); 4 previsões erradas fora da família mesmo sem singleton errado. Duas inversões em known_base: verdade excluída 16/16 em todas as políticas e divisões; no teste guarda fixa 4 outside_only falsos e minimax 12 coberturas mistas (nenhum singleton falso). Contraprova coerente pós-hoc (bit reserved invertido): 7/16 falsos singletons exato em cada divisão, 0/16 robustas por ambiguidade na amostra. Teste unitário construtivo: base constante zero, padrão externo constante um, descoberta e validação zero, cota 1 e todos pontos observados; altera-se só um reserved impossível na família, transcript idêntico, unicidade condicional interna errada para mundo alterado. Portanto, não extrapolar zero falso singleton empírico a desconhecido irrestrito. A guarda não verifica limite de erros, completude, autenticidade/cronologia ou independência; descoberta exata permanece premissa.
+
+**Verificação e decisão:** 1.633/1.633 testes (1.601 anteriores + 26 unitários + 6 CLI), E-040/E-041 inalterados; seis arquivos do corpus, dez artefatos de exemplo e treze relatórios reproduzidos byte a byte (29 arquivos). Metas condicionais cumpridas. Manter pesquisa consultiva, sem alteração automática de base de fatos, escolha factual ou aquisição externa.
+
+**Próximo E-043 (0.2.23):** robustez desde descoberta com cotas separadas e propostas intactas, comparando E-040/E-042 congelados; medir custo extra de manter famílias e detectar influência de erros na descoberta, sem usar validação para reconstruir a proposta retroativamente.
