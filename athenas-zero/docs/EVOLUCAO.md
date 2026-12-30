@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.28 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.18; planejamento conjunto de conteúdo e auditoria atinge metas finitas condicionais, não verifica autenticidade de auditoria, configuração, cotas nem verdade; E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.29 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.19; contestação de cobertura por alternativas externas declaradas atinge metas finitas condicionais, não verifica completude, identidade do desconhecido nem verdade; E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -109,7 +109,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.16 | Fontes heterogêneas e pressupostos de erro | Limites por origem, global e união de perfis | Concluído: 24/24 oráculo, 417/1490 corretas, 0 erradas sob união; 8/12 fora dos perfis erradas; consultivo |
 | 0.2.17 | Incerteza de proveniência | Configurações alternativas e restrições sobrepostas | Concluído: 24/24 oráculo, 406/1256 corretas, 0 erradas sob união, 10/12 fora das configurações erradas; consultivo |
 | 0.2.18 | Auditoria ativa de proveniência | Pares hipótese–configuração e investigação conjunta | Concluído: 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas, 6/8 auditorias adulteradas fora do limite erradas; consultivo |
-| 0.2.19 (proposto) | Contestação de cobertura do contrato | Estados desconhecidos explícitos, sondas de falsificação e política de recusa | Pendente |
+| 0.2.19 | Contestação de cobertura do contrato | Padrões externos de resposta, minimax e guarda de aceitação | Concluído: 24/24 oráculo, 110/748 internos corretos, 248/494 externos contestados, zero falso aceite declarado; 5/9 desconhecidos não representados errados |
+| 0.2.20 (proposto) | Expansão controlada de hipóteses | Propostas de novos candidatos por discrepância e teste em sondas ainda não observadas | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -397,9 +398,13 @@ Investigar hipóteses alternativas sobre atribuição de origem, grupos de depen
 
 Investigar sondas de conteúdo e sondas de auditoria de configuração com previsões distintas, preservar pares (hipótese, configuração) e escolher consultas adaptativas sob orçamento comum. Comparar com aquisição somente de conteúdo E-037 e separar identificação da hipótese de identificação da configuração. Resultados de auditoria também são condicionados ao modelo de erro e não autenticação real. Manter E-037 congelado.
 
-### Próxima fase proposta: 0.2.19 — Contestação de cobertura do contrato
+### Plano histórico da fase 0.2.19 — Contestação de cobertura do contrato
 
 Investigar a inclusão de classes explícitas de desconhecido (hipóteses/configurações ausentes), observações de falsificação do conjunto declarado e trade-off entre cobertura e recusa. Comparar com E-038 congelado em cenários dentro e fora de contrato. Não reconstruir hipóteses ausentes como fatos; quando vetores de resposta de mundos distintos são idênticos, caracterizar impossibilidade de separação.
+
+### Próxima fase proposta: 0.2.20 — Expansão controlada de hipóteses
+
+Investigar geração de candidatos parciais por discrepâncias em família finita e testar previsões em sondas não usadas para propor. Comparar guarda congelada E-039, propostas por memorização e generalização estruturada; distinguir hipótese proposta, evidência disponível e confirmação; manter desconhecidos quando não houver discriminação. Não preencher observações ausentes como fatos ou promover automaticamente novos candidatos.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -573,6 +578,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-136 | 30/12/2026 | Manter pares hipótese–configuração e cotas de erro por canal/combinadas | Evitar recombinar pares impossíveis e assumir auditoria infalível | Implementada em 0.2.18 |
 | D-137 | 30/12/2026 | Priorizar pior resíduo de hipótese, desempatar por pares e calcular três garantias separadas | Distinguir identificação de conteúdo, configuração e par | Implementada em 0.2.18 |
 | D-138 | 30/12/2026 | Aprovar metas finitas condicionais, sem promover autenticidade | 48/48 oráculo, zero erros sob contrato; 18/24 contraprovas de conteúdo e 12/16 de configuração sob adulteração de auditoria fora do limite erradas | Decisão de pesquisa 0.2.18 |
+| D-139 | 30/12/2026 | Declarar padrões externos de respostas e manter a união com pares internos | Contestar cobertura sem transformar desconhecido em fato | Implementada em 0.2.19 |
+| D-140 | 30/12/2026 | Aceitar par interno apenas se único sem externo; priorizar resolução de cobertura | Proteger contra aceitação fechada sob envelope explícito | Implementada em 0.2.19 |
+| D-141 | 30/12/2026 | Aprovar metas finitas condicionais, não cobertura universal | 48/48 oráculo, zero falsos sob guarda, 10/18 desconhecidos coerentes não representados falsamente aceitos | Decisão de pesquisa 0.2.19 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -618,6 +626,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.16 | Inferência por origem, perfis alternativos e minimax da união | 1340 testes, 7/7 CLI; 24/24 oráculo, 417/1490 corretas e zero erradas sob união; 8/12 contraprovas fora dos perfis erradas | Incerteza de proveniência 0.2.17 |
 | 30/12/2026 | 0.2.17 | Configurações alternativas, restrições sobrepostas e minimax da união | 1397 testes, 7/7 CLI; 24/24 oráculo, 406/1256 corretas e zero erradas sob união; 10/12 contraprovas fora do envelope erradas | Auditoria ativa 0.2.18 |
 | 30/12/2026 | 0.2.18 | Investigação conjunta por pares hipótese–configuração e sondas de auditoria | 1458 testes, 8/8 CLI; 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas; 6/8 auditorias adulteradas induzem configuração errada | Contestação de cobertura 0.2.19 |
+| 30/12/2026 | 0.2.19 | Padrões externos, guarda de cobertura e minimax | 1512 testes, 8/8 CLI; 24/24 oráculo; teste 110/748 internos corretos, 248/494 externos contestados, zero falsos aceites declarados; 5/9 desconhecidos não representados errados | Expansão controlada 0.2.20 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2516,3 +2525,26 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação e decisão:** 1.458/1.458 testes (1.397 anteriores + 53 unitários + 8 CLI); atualização apenas das expectativas da versão em testes CLI anteriores, E-037 sem mudança. Corpus, seis exemplos e nove relatórios reproduzidos byte a byte, 16 arquivos; detalhes compactados sem perda e relatório principal inalterado. Todas as metas finitas condicionais satisfeitas; manter módulo consultivo. Não adquirir evidência automaticamente nem promover a factual/linguagem livre.
 
 **Próximo E-039 (0.2.19):** contestar cobertura de contrato; modelar explicitamente unknown/fora da família, sondas de falsificação e recusa, contrastar dados representáveis e não representáveis. Investigar fronteiras de impossibilidade de separar vetores iguais. Não assumir que desconhecido é uma hipótese concreta verificada.
+
+### 7.2.39 Experimento E-039 — Contestação de cobertura (30/12/2026)
+
+**Protocolo:** [prefixado](../data/open_probe_v1/PROTOCOL.md). Pares internos mantidos sob E-038; alternativas externas 1–8 com pelo menos uma coordenada desconhecida e mapa de respostas efetivamente observáveis 0/1/null. Não são hipóteses aprendidas, não pressupõem probabilidades, cotas internas ou completude. Padrão irrestrito legítimo, mas obstrui aceitação interna garantida. E-038 congelado (blob Git cd7e99c7c6362aa2d39260ded988ac7b52934d59). Incluir controles e=0 e falíveis antes de executar avaliação, para testar garantias positivas e impossibilidades.
+
+**Implementação:** `src/athenas_zero/open_probe.py` utiliza compilador E-038 e filtra palavras externas de padrões ternários. União externa única para decisão, IDs de padrões preservados para diagnóstico; não alternar respostas entre padrões. Minimax (ambiguidade de cobertura, hipóteses internas, pares internos), custo mínimo garantido separado para cobertura/conteúdo-ou-fora/par-ou-fora. Aceitar só par interno único com externos excluídos; fora exclusivo contesta internos sob envelope, não identifica identidade externa. CLI `plan-open-probe` consultiva. Baselines E-038 fechado, guarda pós-hoc seguindo consultas E-038 e guarda gulosa de pior score imediato. Oráculo independente calcula diretamente discrepâncias e correspondência de respostas fixas; enumera árvores incluindo ramos unitários.
+
+**Dados:** sementes 1618033/3162277, 48 contratos, 24 por divisão, seis famílias. 748 internos em cada divisão, 668 externos na calibração/494 no teste, 2.658 episódios por política, 10.632 trajetórias. Externos enumerados por anotação de identidade e palavra acessível, deduplicados por essa chave; internos por par/máscara admissível. Contrafactuais dependentes. [Corpus](../data/open_probe_v1/README.md), [relatório](../experiments/results/open_probe_v1.json), oito arquivos de episódios colunares sem perda.
+
+| Política | Cal. internos corretos/748 | Cal. falsos aceites externos/668 | Cal. externos contestados/668 | Teste internos corretos/748 | Teste falsos aceites externos/494 | Teste externos contestados/494 | Custo teste |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E-038 fechado | 191 | 355 | 0 | 201 | 333 | 0 | 7891 |
+| Guarda pós-hoc | 34 | 0 | 0 | 56 | 0 | 0 | 7891 |
+| Guarda gulosa | 97 | 0 | 291 | 109 | 0 | 226 | 8662 |
+| Guarda ótima | 97 | 0 | 310 | 110 | 0 | 248 | 8877 |
+
+**Metas:** 24/24 contratos em cada divisão iguais ao oráculo, 1.444 históricos calibração e 1.419 teste; zero falsa aceitação/pair errada/contestação falsa ou perda da verdade admissível nas três guardas. E-038 fechado não representa externos, logo perde todos os externos por definição (668/494; corrigida a métrica inicialmente computada no envelope de referência para medir o estado do baseline, sem alterar política ou desfechos). Ótimo garantias dentro do orçamento: cobertura 336/336 cada divisão (10 contratos), conteúdo/fora 76/76 calibração (4 contratos), 92/92 teste (5); par/fora 60/60 em cada (3 contratos). 14/24 sem garantia matemática de cobertura, 18/24 sem garantia de conteúdo/par, mesmo sem limite de custo. Controles curinga 4/4 sem aceite conhecido em cada divisão. Pior score ótimo melhora contra guloso 6/24 em cada divisão, contra pós-hoc 14/24 cal., 12/24 teste; nunca pior no objetivo. Guarda ótima recusa 638 internos e 246 externos no teste; custo maior, cobertura interna menor que fechado. A opção por proteção contra aceites externos explicitamente declarados tem trade-off de cobertura e custo.
+
+**Contraprova:** por base de orçamento alto, mundo desconhecido imitando palavra interna ideal não abrangida por padrões externos declarados: 5/9 falsos aceites em cada divisão, quatro recusas. Palavras observáveis iguais não se distinguem por sondas disponíveis; desconhecido irrestrito impede aceitação interna; padrões externos estreitos não abrangem toda realidade. Nenhuma verificação de completude, identidade do desconhecido ou verdade.
+
+**Verificação e decisão:** 1.512/1.512 testes (1.458 anteriores + 46 novos unitários + 8 CLI); atualização de expectativas de versão nos testes CLI anteriores, E-038 inalterado. Corpus, seis exemplos e nove relatórios reproduzidos byte a byte, 16 arquivos. Metas finitas condicionais satisfeitas nas duas divisões; manter consultivo isolado, sem promoção factual/linguagem livre. Não interpretar 0 falsos aceites declarados como reconhecimento universal.
+
+**Próximo E-040 (0.2.20):** expansão controlada do espaço de hipóteses por discrepância, propostas parciais e previsões testáveis em sondas não usadas para gerar candidatos. Testar critérios de generalização e recusa frente a memorização e guarda E-039 congelada, sem completar dados ausentes como fatos.

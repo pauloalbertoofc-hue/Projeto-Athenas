@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.18 — auditoria ativa sob pressupostos (metas finitas condicionais atingidas).** E-038 mantém pares (hipótese, configuração) e escolhe sondas de conteúdo ou auditoria. Em 2.290 episódios de teste: E-037 só conteúdo 231 hipóteses/7 pares corretos; ótimo conjunto 744 hipóteses/546 pares corretos, zero falsos sob cotas de erro, 24/24 contratos iguais ao oráculo. 9/12 falsidades coerentes fora do envelope induziram hipótese errada; 6/8 auditorias falsificadas fora do limite identificaram configuração errada. Consultivo, não autentica fontes ou auditorias.
+**Versão 0.2.19 — contestação de cobertura e desconhecido declarado (metas finitas condicionais atingidas).** E-039 mantém pares internos e padrões externos de resposta e aceita um par apenas se único e nenhum externo compatível. Teste: 748 internos e 494 externos; E-038 fechado 201 internos corretos e 333 falsos aceites externos; guarda ótima 110 internos corretos, 248 externos contestados e zero falsos sob envelope. 24/24 contratos iguais ao oráculo; 5/9 desconhecidos coerentes não representados provocaram erro. Consultivo; sem garantia universal de cobertura ou verdade.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Contestação de cobertura E-039 (pesquisa)](src/athenas_zero/open_probe.py) · [protocolo e corpus](data/open_probe_v1/README.md) · [relatório](experiments/results/open_probe_v1.json) · [casos de teste](experiments/results/open_probe_cases_test_optimal_v1.json)
 - [Auditoria ativa E-038 (pesquisa)](src/athenas_zero/audit_probe.py) · [protocolo e corpus](data/audit_probe_v1/README.md) · [relatório](experiments/results/audit_probe_v1.json) · [casos de teste](experiments/results/audit_probe_cases_test_optimal_v1.json)
 - [Planejamento de topologias E-037 (pesquisa)](src/athenas_zero/topology_probe.py) · [protocolo e corpus](data/topology_probe_v1/README.md) · [relatório](experiments/results/topology_probe_v1.json) · [casos de teste](experiments/results/topology_probe_cases_test_optimal_v1.json)
 - [Planejamento por origem E-036 (pesquisa)](src/athenas_zero/grouped_probe.py) · [protocolo e corpus](data/grouped_probe_v1/README.md) · [relatório](experiments/results/grouped_probe_v1.json) · [casos de teste](experiments/results/grouped_probe_cases_test_optimal_v1.json)
@@ -84,6 +85,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.17:** 1.397 testes (57 novos, 7 CLI); 48 contratos, 2.514 episódios por política, 12.570 trajetórias. Teste: E-036 fixo 377/114, global 174/0, ablação 284/0, guloso 362/0, ótimo 406/0; 24/24 oráculo, 200/200 garantidos. 10/12 contraprovas fora do envelope erradas. Sem promoção factual.
 
 **Experimento 0.2.18:** 1.458 testes (61 novos, 8 CLI); 48 contratos, 4.580 episódios por política, 18.320 trajetórias. Teste E-037 só conteúdo 231 hipóteses/7 pares corretos, auditoria primeiro 640/514, guloso 736/546, ótimo 744/546; todos sem erro sob premissas, 24/24 oráculo, 384/384 garantidos. Contraprovas fora do envelope: 9/12 falsas hipóteses, e 6/8 falsas configurações sob auditoria adulterada. Sem promoção factual.
+
+**Experimento 0.2.19:** 1.512 testes (54 novos, 8 CLI); 48 contratos, 2.658 episódios por política, 10.632 trajetórias. Teste: 748 internos/494 externos; guarda ótima 110 internos corretos, 248 externos contestados, zero falsos sobre externos declarados (E-038 333); 24/24 oráculo, 336/336 cobertura e 60/60 par garantidos. 5/9 desconhecidos coerentes não representados falsamente aceitos. Sem promoção factual.
 
 **Experimento 0.2.14:** 1241 testes, 7/7 CLI; 108 contratos, 1098 episódios por política (3.294 trajetórias ideais). Teste 549: fixo 158, guloso 170, ótimo 174 identificações corretas; ótimo igual ao oráculo em 54/54, 155/155 casos garantidos, zero erros ideais; 12/12 falsos coerentes induzem erro, sem promoção factual.
 
@@ -563,3 +566,16 @@ python -m athenas_zero plan-audit-probe \
 ~~~
 
 O CLI planeja consultas sintéticas de conteúdo ou de auditoria priorizando o pior resíduo de hipóteses e, em empate, pares hipótese–configuração. Garantias de conteúdo, configuração e par são separadas, condicionadas aos limites declarados. Não executa auditoria nem verifica autenticidade. Veja [manual](docs/OPERACAO.md).
+
+## Contestação de cobertura e alternativas externas (0.2.19, pesquisa consultiva)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero plan-open-probe \
+  --probe-contract examples/open_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/open_probe/contract.sha256)" \
+  --transcript examples/open_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/open_probe/transcript.sha256)"
+~~~
+
+Pares internos E-038 preservados; padrões externos explicitamente declaram respostas observáveis parciais (null é curinga). Decisão só aceita par interno único com externos excluídos. Se somente externos sobrevivem, contestação da cobertura interna sob premissas, sem identificar realidade externa. Um desconhecido não representado pode imitar palavra interna: não há proteção universal. Consulte o [manual](docs/OPERACAO.md).

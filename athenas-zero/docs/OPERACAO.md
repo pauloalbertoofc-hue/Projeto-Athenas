@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.18 — Manual de operação local
+# Athenas Zero 0.2.19 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -859,3 +859,29 @@ python -m unittest discover -s tests
 ~~~
 
 1.458 testes aprovados, oito CLI incluídos; sem flag verifica nove relatórios, --write-report regenera apenas E-038. Detalhes de episódio usam formato colunar descrito em data/audit_probe_v1/README.md (sem perda). 18.320 trajetórias simuladas, E-037 congelado.
+
+## 35. Contestação de cobertura (0.2.19, pesquisa consultiva)
+
+Contrato schema 1, kind finite_open_audit_probe, probes/hypotheses/configurations/budget de E-038 (seção 34) e outside_patterns (1–8): id único, hypothesis ID conhecido ou null, configuration ID conhecido ou null, pelo menos uma coordenada null; responses mapa com todos os IDs de sondas a inteiro 0/1 ou null. Null de resposta é curinga, referente a resposta efetivamente observada (não previsão ideal sujeita às cotas E-038). Um padrão todo null é válido, mas impede aceitação interna garantida. Coordenadas anotadas são premissas externas e não impõem automaticamente predições internas. Histórico, orçamento e pins como seção 32.
+
+~~~bash
+python -m athenas_zero plan-open-probe \
+  --probe-contract examples/open_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/open_probe/contract.sha256)" \
+  --transcript examples/open_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/open_probe/transcript.sha256)"
+~~~
+
+Histórico vazio: oito pares conhecidos e u00/u01 externos compatíveis, coverage ambiguous, custos mínimos adicionais de decisão coverage=2, content_decision=6, pair_decision=7, pior resíduo ótimo (0,1,1), próxima observação p02. Substitua os dois últimos arquivos por `transcript_simulated.json` e `transcript_simulated.sha256`: duas respostas de sentinela simuladas excluem os internos, mantêm u00/u01 e produzem outside_only_under_declared_envelope. Não identifica qual realidade desconhecida ocorreu. PowerShell: substitua cat por (Get-Content caminho).Trim().
+
+**Interpretação:** coverage inside_only/ambiguous/outside_only/inconsistent conforme presença de internos/externos. surviving_known_pairs, suas projeções, compatible_outside_pattern_ids e annotations expõem compatibilidade. known_pair_identified_conditionally exige par único e externos excluídos; flags de conteúdo/configuração parcial exigem inside_only e projeção única. outside_only_conditionally contesta cobertura dos internos sob premissas, não confirma identidade desconhecida. coverage_overlapping_known_pairs lista pares internos com palavra externa comum, o que impede garantia de separação. minimum_guaranteed_decision_costs (coverage, content_decision, pair_decision) são custos adicionais para resolver cobertura, decidir conteúdo conhecido ou fora, decidir par conhecido ou fora; null se impossível/inconsistência. Uma garantia de decisão não é garantia de aceite conhecido. optimal_worst_residual minimiza lexicograficamente ambiguidade de cobertura, número de hipóteses internas, pares internos. recommendation recomenda sonda, canal, custo e ramos condicionais; não executa a observação.
+
+Scope experimental_advisory_open_coverage_only. Código 0 request_observation ou identified_known_pair_under_envelope; código 4 outside_only_under_declared_envelope (contestação), coverage_unresolved, known_pair_unresolved ou inconsistent_under_all_envelopes; 2 entrada inválida sem JSON parcial. outside_family_complete_verified, inside_error_bounds_verified, observations_acquired, hypothesis_truth_verified, unknown_identity_verified sempre falsas. Se um mundo desconhecido imitar respostas internas e não pertencer aos padrões externos, falsa aceitação ainda é possível (5/9 contraprovas no teste).
+
+~~~bash
+python data/open_probe_v1/build_corpus.py
+python experiments/evaluate_open_probe.py
+python -m unittest discover -s tests
+~~~
+
+1.512 testes aprovados (oito CLI novos); sem flag, verifica nove relatórios byte a byte, --write-report regenera apenas E-039. Detalhes de episódio em formato colunar descrito no README do corpus. 10.632 trajetórias simuladas. E-038 permanece congelado.

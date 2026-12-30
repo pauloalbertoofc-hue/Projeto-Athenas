@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.28 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.29 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6745,3 +6745,53 @@ Zero perda do par verdadeiro ou identificação falsa de qualquer alvo sob premi
 Simular um vetor coerente com outro par, fora das cotas reais, produziu hipótese errada em 9/12 e par errado em 5/12 contraprovas tanto no teste quanto na calibração. Quando apenas as auditorias foram adulteradas fora das cotas, 6/8 configurações e 5/8 pares foram identificados incorretamente em cada divisão; não houve hipótese falsamente identificada nessas oito contraprovas, o que não demonstra proteção universal. A ausência de falsos dentro do contrato é garantia condicional à inclusão do par verdadeiro e validade das cotas, não autenticação da auditoria. O corpus não é real, e o método de enumeração é exponencial e restrito a oito sondas.
 
 **Desafio:** construa um contrato em que a auditoria custe três unidades e cada sonda de conteúdo uma. Compare dois orçamentos e explique por que o ótimo pode mudar o canal da primeira consulta. Em seguida introduza um terceiro par real que não pertença ao contrato. Mostre uma situação em que todas as observações parecem coerentes com um par incorreto e defina que observação adicional poderia contestá-lo. Consulte [protocolo](../data/audit_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/audit_probe_v1.json).
+
+## Laboratório 0.2.19 — Contestação de cobertura e reconhecimento condicionado do desconhecido
+
+### Problema científico: modelo fechado e realidade aberta
+
+Um sistema pode resolver corretamente um problema matemático e, ainda assim, responder incorretamente se o modelo não incluir a verdadeira hipótese. A versão anterior preserva o par hipótese–configuração se o par verdadeiro pertence ao contrato e satisfaz as cotas. Porém, quando uma causa não foi prevista, nenhuma prova que depende da inclusão da causa verdadeira pode ser diretamente aplicada ao mundo. Precisamos distinguir coerência com hipóteses conhecidas de evidência de que a família conhecida cobre o caso.
+
+### Envelopes observacionais interno e externo
+
+Seja W_{h,k} o conjunto de vetores de respostas admissíveis para cada par interno (h,k), obtido de E-038. Seja U_j o conjunto de vetores aceitos pelo padrão externo j. Neste experimento, um padrão é um vetor ternário: 0 ou 1 fixa uma resposta efetivamente observada; null deixa a resposta livre. Não se trata de previsão de uma nova hipótese nem de um valor probabilístico. Uma alternativa externa tem ao menos uma coordenada de identidade desconhecida (hipótese ou configuração). A identidade conhecida anotada é uma premissa, não autenticação. Os padrões não herdam automaticamente cotas de erro internas.
+
+Ao observar um histórico, condicionamos todos os conjuntos aos mesmos valores. Se I é o conjunto de pares internos com vetor compatível e U a união das palavras externas ainda compatíveis, há quatro estados:
+
+| Estado | Condição | Decisão |
+|---|---|---|
+| inside_only | I não vazio, U vazio | Se I é único, aceitar par **condicionalmente** |
+| outside_only | I vazio, U não vazio | Contestar cobertura interna; não identificar qual desconhecido real |
+| ambiguous | I e U não vazios | Não aceitar par interno |
+| inconsistent | I e U vazios | Nenhum mundo descrito explica o histórico; recusar |
+
+**Exemplo manual:** conhecidos h0,h1 predizem respectivamente 00 e 10 para sondas a,b, sem erros. Um padrão externo (?,1) admite 01 ou 11. Observação a=0 deixa h0 e o vetor externo 01; aceitar h0 sem observar b é indevido. Observação b=0 exclui o externo; b=1 contesta o modelo interno. Se a sonda b estiver bloqueada, o caso pode ser impossível de separar. Se substituirmos o padrão por (?,?), qualquer resposta de h0 é indistinguível de um externo; nenhum plano pode garantir aceitação correta do interno diante desse desconhecido irrestrito.
+
+A razão é formal: duas alternativas com um mesmo vetor completo observável geram a mesma sequência de respostas a qualquer plano determinístico adaptativo. Por indução sobre o histórico, o plano escolhe a mesma sonda nos dois mundos. Portanto, sem informação adicional, uma decisão que aceita um deles como conhecido e exclui o outro será falsa em pelo menos um mundo. A conclusão não depende de mais poder computacional.
+
+### Algoritmo e escolhas de decisão
+
+Reutilizar a enumeração de palavras dos pares internos do E-038 congelado. Para cada padrão externo, usar interseções de máscaras de respostas fixadas para gerar o conjunto de palavras compatíveis. Unir palavras externas em **um** alvo de decisão; duplicar padrões não cria votos nem altera objetivo. Os IDs e anotações continuam disponíveis como diagnóstico. Não alternar partes de padrões incompatíveis durante o histórico.
+
+Minimax lexicográfico sobre três componentes: (ambiguidade de cobertura, número de hipóteses internas, número de pares internos). A primeira é 1 quando podem ser internos ou externos, 0 quando a cobertura está resolvida sob envelope. O plano reduz primeiro o pior risco de permanecer ambíguo quanto à cobertura, depois o pior número de hipóteses/pares nos empates. Fora exclusivo é decisão de contestação, não identificação de par. Um histórico inconsistente não é sucesso. Calcula-se separadamente custo mínimo garantido de decidir cobertura, decidir conteúdo conhecido ou externo, e decidir par conhecido ou externo. A garantia de decisão inclui contestar, não significa que toda trajetória aceitará um conhecido.
+
+Alternativa fechada E-038 ignora externos; guarda pós-hoc bloqueia aceite ambíguo mas segue a política fechada, que pode parar cedo demais para contestar. Guarda gulosa avalia a pior redução imediata; guarda ótima escolhe consulta adaptativa sob orçamento. O oráculo independente reconstrói discrepâncias dos internos e verifica diretamente cada valor fixo do padrão externo, enumerando árvores.
+
+### E-039 — Resultado executado em 30/12/2026
+
+48 contratos, 24 por divisão. 748 episódios internos em cada divisão, 668 externos na calibração e 494 no teste (10.632 trajetórias nas quatro políticas). Contrafactuais enumerados, não amostra populacional.
+
+| Política | Internos corretos /748 | Falsos aceites externos /494 | Externos contestados /494 | Custo total (teste) |
+|---|---:|---:|---:|---:|
+| E-038 fechado | 201 | 333 | 0 | 7891 |
+| Guarda pós-hoc | 56 | 0 | 0 | 7891 |
+| Guarda gulosa | 109 | 0 | 226 | 8662 |
+| Guarda ótima | 110 | 0 | 248 | 8877 |
+
+Guarda ótima: nenhum falso aceite interno, nenhum falso contestado, nenhuma perda de verdade admissível; 638/748 casos internos e 246/494 externos ficaram sem decisão. Ela reconhece 248 externos sob envelope, não identifica o que eram realmente. 24/24 contratos iguais ao oráculo, 1.419 históricos no teste; decisões garantidas no orçamento: cobertura 336/336, conteúdo/fora 92/92, par/fora 60/60. Não havia garantia de cobertura em 14/24 contratos mesmo sem orçamento, nem garantia de conteúdo/par em 18/24. Controle curinga 4/4 não permitiu aceitação segura. Pior resíduo ótimo melhor que guloso em 6/24 e que pós-hoc em 12/24; nunca pior na métrica definida. Calibração: 97 internos corretos/748 e 310 externos contestados/668, zero falsos; 24/24 oráculo, 1.444 históricos. O custo aumentou frente à estratégia fechada; a proteção é obtida com recusas, não um aumento geral de acurácia. 1.512 testes passaram.
+
+### Contraprova fora do envelope e desafio
+
+Mesmo com a guarda, desconhecidos que imitam um vetor interno e que não correspondem a nenhum padrão externo declarado provocaram 5/9 falsos aceites em cada divisão, quatro recusas. Nenhuma observação disponível distinguiria perfeitamente um mundo desconhecido com vetor idêntico a um interno. O módulo não aprende padrões externos nem garante que a realidade pertença à união. O desconhecido irrestrito protege contra falsas aceitações ao preço de não aceitar internos; um padrão externo estreito permite aceitação mas pode deixar desconhecidos genuínos de fora.
+
+**Desafio:** proponha uma sonda de falsificação que reduza um conjunto externo parcial sem descartar o verdadeiro. Mostre dois mundos observacionalmente equivalentes e explique por que sua sonda não pode distingui-los se não acrescenta informação. Depois descreva um candidato novo cuja previsão para uma sonda ainda não observada seja testável, em vez de simplesmente ajustar a explicação ao histórico. Leia o [protocolo](../data/open_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/open_probe_v1.json).

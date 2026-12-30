@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "kind": "finite_open_audit_probe",
+  "budget": 12,
+  "probes": [
+    {
+      "id": "p00",
+      "cost": 2,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p01",
+      "cost": 2,
+      "available": true,
+      "channel": "audit"
+    },
+    {
+      "id": "p02",
+      "cost": 1,
+      "available": true,
+      "channel": "audit"
+    },
+    {
+      "id": "p03",
+      "cost": 2,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p04",
+      "cost": 2,
+      "available": true,
+      "channel": "content"
+    },
+    {
+      "id": "p05",
+      "cost": 3,
+      "available": true,
+      "channel": "content"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h00",
+      "predictions": {
+        "p00": 1,
+        "p03": 0,
+        "p04": 0,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h01",
+      "predictions": {
+        "p00": 0,
+        "p03": 0,
+        "p04": 1,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h02",
+      "predictions": {
+        "p00": 0,
+        "p03": 0,
+        "p04": 0,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h03",
+      "predictions": {
+        "p00": 1,
+        "p03": 0,
+        "p04": 1,
+        "p05": 0
+      }
+    }
+  ],
+  "configurations": [
+    {
+      "id": "c00",
+      "content_max_errors": 0,
+      "audit_max_errors": 0,
+      "total_max_errors": 0,
+      "groups": [
+        {
+          "id": "g0",
+          "probes": [
+            "p00",
+            "p04"
+          ],
+          "max_errors": 0
+        },
+        {
+          "id": "g1",
+          "probes": [
+            "p03",
+            "p05"
+          ],
+          "max_errors": 0
+        }
+      ],
+      "audit_predictions": {
+        "p01": 0,
+        "p02": 0
+      }
+    },
+    {
+      "id": "c01",
+      "content_max_errors": 0,
+      "audit_max_errors": 0,
+      "total_max_errors": 0,
+      "groups": [
+        {
+          "id": "g0",
+          "probes": [
+            "p00",
+            "p04"
+          ],
+          "max_errors": 0
+        },
+        {
+          "id": "g1",
+          "probes": [
+            "p03",
+            "p05"
+          ],
+          "max_errors": 0
+        }
+      ],
+      "audit_predictions": {
+        "p01": 1,
+        "p02": 1
+      }
+    }
+  ],
+  "outside_patterns": [
+    {
+      "id": "u00",
+      "hypothesis": null,
+      "configuration": "c00",
+      "responses": {
+        "p00": null,
+        "p01": 0,
+        "p02": 0,
+        "p03": 1,
+        "p04": null,
+        "p05": 1
+      }
+    },
+    {
+      "id": "u01",
+      "hypothesis": null,
+      "configuration": "c01",
+      "responses": {
+        "p00": null,
+        "p01": 1,
+        "p02": 1,
+        "p03": 1,
+        "p04": null,
+        "p05": 1
+      }
+    }
+  ]
+}
