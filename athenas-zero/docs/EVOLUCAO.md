@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.30 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.20; expansão finita de hipóteses e validação disjunta atingem metas condicionais de preservação, mas não transferência a verdade; E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.31 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.21; seleção de validação sob orçamento reduz pior resíduo condicional; E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -111,7 +111,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.18 | Auditoria ativa de proveniência | Pares hipótese–configuração e investigação conjunta | Concluído: 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas, 6/8 auditorias adulteradas fora do limite erradas; consultivo |
 | 0.2.19 | Contestação de cobertura do contrato | Padrões externos de resposta, minimax e guarda de aceitação | Concluído: 24/24 oráculo, 110/748 internos corretos, 248/494 externos contestados, zero falso aceite declarado; 5/9 desconhecidos não representados errados |
 | 0.2.20 | Expansão controlada de hipóteses | Correções booleanas esparsas e validação disjunta | Concluído como pesquisa: 96/96 oráculo, 64/64 verdade representável, 7 unicidades corretas/10 falsas fora da gramática, sem promoção |
-| 0.2.21 (proposto) | Seleção prospectiva de validação | Consultas discriminantes sob orçamento sem alterar proposta | Pendente |
+| 0.2.21 | Seleção prospectiva de validação | Consultas discriminantes sob orçamento sem alterar proposta | Concluído como pesquisa: 96/96 oráculo teste, 64/64 verdade representável, minimax 15 corretos/8 falsos; sem promoção |
+| 0.2.22 (proposto) | Validação robusta de hipóteses | Cotas explícitas de discrepância e alternativas externas | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -407,9 +408,13 @@ Investigar a inclusão de classes explícitas de desconhecido (hipóteses/config
 
 Investigar geração de candidatos parciais por discrepâncias em família finita e testar previsões em sondas não usadas para propor. Comparar guarda congelada E-039, propostas por memorização e generalização estruturada; distinguir hipótese proposta, evidência disponível e confirmação; manter desconhecidos quando não houver discriminação. Não preencher observações ausentes como fatos ou promover automaticamente novos candidatos.
 
-### Próxima fase proposta: 0.2.21 — Seleção prospectiva de validação
+### Plano histórico da fase 0.2.21 — Seleção prospectiva de validação
 
 Investigar seleção de sondas que discriminem candidatos comprometidos por descoberta sob orçamento, mantendo conjunto fixo e observações de auditoria cega. Comparar seleção fixa, gulosa e minimax; medir redução de ambiguidade sem eliminar verdade representável, contraprovas fora da família e custo. Não confundir validação eficiente com cobertura da gramática. Congelar E-040 e evitar ajuste após ver respostas.
+
+### Próxima fase proposta: 0.2.22 — Validação robusta de hipóteses
+
+Combinar o conjunto comprometido de E-040/E-041 com limites de erro explícitos e uma alternativa externa declarada. Medir preservação de verdade sob ruído admissível, ambiguidade, custos e abstinência frente a mundos não representados; comparar com E-041 exato congelado. Não presumir limite de erro verdadeiro ou descobrir proveniência por concordância.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -589,6 +594,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-142 | 30/12/2026 | Enumerar correções de grau/esparsidade finitos e deduplicar tabelas completas | Preservar explicações representáveis sob descoberta exata | Implementada em 0.2.20 |
 | D-143 | 30/12/2026 | Fixar proposta inteira antes de validação disjunta e manter pontos cegos | Evitar memorização/cherry-picking e imputação de observação | Implementada em 0.2.20 |
 | D-144 | 30/12/2026 | Aprovar enumeração condicional, não promover hipótese a fato | 192/192 oráculo, 128/128 representáveis preservados; 19 falsas unicidades fora da gramática, sensibilidade a ruído | Decisão de pesquisa 0.2.20 |
+| D-145 | 30/12/2026 | Comprometer política, custos, orçamento e proposta integral | Reexecutar trajetória e rejeitar escolha posterior incompatível | Implementada em 0.2.21 |
+| D-146 | 30/12/2026 | Otimizar máximo residual de tabelas distintas, testar singleton até término | Separar garantia condicional de média, custo ou verdade | Implementada em 0.2.21 |
+| D-147 | 30/12/2026 | Aprovar seleção consultiva, não promoção | 192/192 oráculo; 128/128 verdades representáveis e falsos externos/ruído | Decisão de pesquisa 0.2.21 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -636,6 +644,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.18 | Investigação conjunta por pares hipótese–configuração e sondas de auditoria | 1458 testes, 8/8 CLI; 24/24 oráculo, 744/2290 hipóteses e 546/2290 pares corretos, zero falsos sob cotas; 6/8 auditorias adulteradas induzem configuração errada | Contestação de cobertura 0.2.19 |
 | 30/12/2026 | 0.2.19 | Padrões externos, guarda de cobertura e minimax | 1512 testes, 8/8 CLI; 24/24 oráculo; teste 110/748 internos corretos, 248/494 externos contestados, zero falsos aceites declarados; 5/9 desconhecidos não representados errados | Expansão controlada 0.2.20 |
 | 30/12/2026 | 0.2.20 | Expansão de hipóteses por correção esparsa e validação prospectiva | 1571 testes, 8/8 CLI; 96/96 oráculo, 64/64 verdade representável, 7 corretas/10 falsas fora da gramática; não promovido | Seleção prospectiva de validação 0.2.21 |
+| 30/12/2026 | 0.2.21 | Seleção adaptativa de validação sob orçamento | 1601 testes, 6/6 CLI; 96/96 oráculo; 64/64 verdade representável; pior resíduo 265 vs 275 guloso; 15 singletons corretos/8 falsos externos; não promovido | Validação robusta 0.2.22 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2579,3 +2588,24 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação e decisão:** 1.571/1.571 testes (1.512 anteriores + 51 unitários + 8 CLI); expectativas de versão atualizadas, E-039 permanece inalterado. Dois arquivos de corpus, oito artefatos de exemplo e três relatórios reproduzidos byte a byte (13 arquivos). Metas matemáticas delimitadas cumpridas; não promover o método para conhecimento factual, transferência universal ou seleção automática de explicação. Preservar método completo consultivo, reportar que escolha de família e quantidade/posição de validação limitam conclusão.
 
 **Próximo E-041 (0.2.21):** seleção prospectiva de pontos de validação sob orçamento, minimax ou guloso, proposta fixa; avaliar redução de ambiguidade por ordem de consulta sem leitura prévia dos valores. Manter auditoria cega e contraprovas fora da gramática, não readequar hipótese ao teste como se fosse confirmatório.
+
+### 7.2.41 Experimento E-041 — Seleção prospectiva de validação (30/12/2026)
+
+**Protocolo:** [prefixado](../data/validation_design_v1/PROTOCOL.md). Pergunta: selecionar observações sob orçamento reduz a ambiguidade garantida sem modificar hipóteses geradas? Comparar fixa (menor custo/ID), gulosa (redução imediata do pior resíduo por unidade de custo) e minimax exato (menor pior residual terminal no horizonte), sob mesmos custos e saldo. Em cada passo, eliminar apenas candidatos incompatíveis com observação realmente fornecida. E-040 congelado (blob Git b9abfba45ab86d68ceb4a5e30b6744eb53164a4a); representação por tabelas deduplicadas sem prior; minimax não maximiza número médio de acertos.
+
+**Implementação e dados:** `src/athenas_zero/validation_design.py`, CLI `plan-validation`; pin de design vinculado ao contrato/proposta e transcript ao design; regenerar proposta completa de descoberta, reexecutar decisões a cada passo; rejeitar até transcript repinado que não obedeça à escolha comprometida, custos ou término. Tabelas em bitsets, cache finito por estado. Continuar testando singleton quando possível; nunca marcar unicidade apoiada E-040 antes de todos os pontos validation. Corpus [documentado](../data/validation_design_v1/README.md), sementes 4222221/5518943, 96 mundos por divisão, 64 representáveis/32 externos, quatro discovery, sete validation, cinco reserved, custos 1–5, budget 6. Oráculo inverso ANF para família e árvores exaustivas de conjuntos de tabelas independentes do bitset para política, escolhas, ramos e resíduo; referências lidas depois de todas as simulações. [Relatório](../experiments/results/validation_design_v1.json).
+
+| Política | Cal. pior resíduo agregado | Cal. singleton correto/falso | Teste pior resíduo agregado | Teste resíduo real | Teste singleton correto/falso | Teste custo |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixa | 297 | 18/10 | 343 | 258 | 13/10 | 480 |
+| Gulosa | 244 | 21/13 | 275 | 217 | 19/7 | 510 |
+| Minimax | 237 | 20/14 | 265 | 214 | 15/8 | 524 |
+| Integral (fora do orçamento) | não medido | 64/5 | não medido | 78 | 59/5 | 1967 |
+
+**Metas:** 96/96 mundos por divisão coincidem com oráculo em todas as três políticas, 64/64 verdade representável mantida por todas nas duas divisões, nenhum singleton errado dentro da família em observação exata, nenhum orçamento excedido, aquisição/promoção ou uso de reserved. Pior residual minimax estritamente melhor que fixa 53/96 teste, 47/96 calibração; melhor que gulosa 10/96 teste, 7/96 calibração, nunca pior na métrica. Soma de máximos condicionais não é resíduo real. No teste 289/281/275 consultas (fixa/gulosa/minimax), 65/64/67 ambíguos e 8/6/6 refutados; nenhuma validação integral por orçamento. Consenso reserved correto/coberto no teste 187/218, 217/245, 214/238 (de 480); dentro da família 147/147, 173/173, 165/165. Integral mostra limites de identificabilidade (7 ambíguos) e consome 1967 contra cap agregado 576, não concorrente em igualdade de custo.
+
+**Resultados negativos:** minimax tem menor máximo residual mas menos singletons corretos que guloso no teste (15 vs 19), mais falsos (8 vs 7), maior custo (524 vs 510), e preserva menos previsões de consenso corretas representáveis (165 vs 173); não afirmar superioridade geral nem economia garantida. Contraprova coerente: alterar um bit reserved apenas em known_base gera singletons falsos 2/16 fixa, 1/16 gulosa e 1/16 minimax no teste (2/16 cada calibração). Ruído na primeira resposta solicitada elimina a verdade 16/16 em cada política e divisão, singletons falsos teste 3/16, 2/16, 1/16, calibração 4/16, 3/16, 2/16. Pins vinculam conteúdo, não certificam tempo, autenticidade, completude ou independência.
+
+**Verificação e decisão:** 1.601/1.601 testes (1.571 anteriores + 24 novos unitários + 6 CLI); seis arquivos do corpus, dez exemplos/pins, três relatórios reproduzidos byte a byte (19 arquivos). E-040 intacto. Metas matemáticas condicionais cumpridas; manter as três estratégias consultivas separadas, sem eleição automática de hipótese, ingestão de fato ou aquisição externa. Não declarar transferência ao mundo real.
+
+**Próximo E-042 (0.2.22):** validação de hipóteses comprometidas sob discrepâncias admissíveis e alternativas externas explícitas, mantendo dados cegos e oráculo independente; confrontar perda da verdade por erro único e falsa unicidade em mundo não representado. Comparar com E-041 congelado, registrar aumento de custo/recusa, não prometer verdade sob ruído arbitrário.

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.20 — expansão controlada de hipóteses (metas finitas condicionais atingidas; transferência não promovida).** E-040 enumera correções booleanas esparsas a hipóteses-base, fixa propostas por descoberta e elimina candidatas em validação disjunta. Teste: 64/64 mundos representáveis preservados, zero falsa unicidade dentro da família, 7 corretas e 10 falsas unicidades em 96 mundos (todas falsas fora da gramática), 68 ambíguas; mínimo esparso mais conclusivo mas perde 21 verdades representáveis. Sem promoção factual ou hipótese aprendida universal.
+**Versão 0.2.21 — seleção prospectiva de validação (metas finitas condicionais atingidas; não promovida).** E-041 planeja observações de validação de propostas E-040 completas e congeladas, sob custos e orçamento comprometidos, reexecutando toda a sequência. Teste: 64/64 verdades representáveis mantidas pelas três políticas; minimax reduz o pior resíduo em 53/96 vs fixa e 10/96 vs gulosa, mas produz 15 singletons corretos e 8 falsos fora da família (gulosa 19/7). Nenhuma aquisição, autenticação ou promoção factual.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Seleção prospectiva E-041 (pesquisa)](src/athenas_zero/validation_design.py) · [protocolo e corpus](data/validation_design_v1/README.md) · [relatório](experiments/results/validation_design_v1.json) · [casos de teste](experiments/results/validation_design_cases_test_v1.json)
 - [Expansão controlada E-040 (pesquisa)](src/athenas_zero/induction.py) · [protocolo e corpus](data/induction_v1/README.md) · [relatório](experiments/results/induction_v1.json) · [casos de teste](experiments/results/induction_cases_test_v1.json)
 - [Contestação de cobertura E-039 (pesquisa)](src/athenas_zero/open_probe.py) · [protocolo e corpus](data/open_probe_v1/README.md) · [relatório](experiments/results/open_probe_v1.json) · [casos de teste](experiments/results/open_probe_cases_test_optimal_v1.json)
 - [Auditoria ativa E-038 (pesquisa)](src/athenas_zero/audit_probe.py) · [protocolo e corpus](data/audit_probe_v1/README.md) · [relatório](experiments/results/audit_probe_v1.json) · [casos de teste](experiments/results/audit_probe_cases_test_optimal_v1.json)
@@ -88,6 +89,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.18:** 1.458 testes (61 novos, 8 CLI); 48 contratos, 4.580 episódios por política, 18.320 trajetórias. Teste E-037 só conteúdo 231 hipóteses/7 pares corretos, auditoria primeiro 640/514, guloso 736/546, ótimo 744/546; todos sem erro sob premissas, 24/24 oráculo, 384/384 garantidos. Contraprovas fora do envelope: 9/12 falsas hipóteses, e 6/8 falsas configurações sob auditoria adulterada. Sem promoção factual.
 
 **Experimento 0.2.19:** 1.512 testes (54 novos, 8 CLI); 48 contratos, 2.658 episódios por política, 10.632 trajetórias. Teste: 748 internos/494 externos; guarda ótima 110 internos corretos, 248 externos contestados, zero falsos sobre externos declarados (E-038 333); 24/24 oráculo, 336/336 cobertura e 60/60 par garantidos. 5/9 desconhecidos coerentes não representados falsamente aceitos. Sem promoção factual.
+
+**Experimento 0.2.21:** 1.601 testes (30 novos, 6 CLI); 192 mundos, políticas fixa/gulosa/minimax, oráculo em 192/192; teste pior resíduo agregado 343/275/265, resíduo real 258/217/214, singletons corretos/falsos 13/10, 19/7, 15/8. Todas preservam 64/64 representáveis; 0 falsos dentro da família exata. Nenhuma validação completa dentro do orçamento; sem promoção factual.
 
 **Experimento 0.2.20:** 1.571 testes (59 novos, 8 CLI); 192 mundos, 96 por divisão; 96/96 por divisão iguais ao oráculo inverso. Teste completo preserva 64/64 representáveis e zero falsa unicidade dentro da família; fora da família 10 falsas unicidades, 11 refutadas, 11 ambíguas. Validação prospectiva: 7 corretas/10 falsas no total, consenso reservado representável 243/243. Mínimo esparso 35/9, perde 21 verdades representáveis. Sem promoção factual.
 
@@ -595,3 +598,19 @@ python -m athenas_zero propose-correction \
 ~~~
 
 A proposta traz previsões completas como candidatas, não observações. A validação usa apenas os pontos validation, recompila proposta por descoberta e nunca promove a hipótese. Veja [manual, seção 36](docs/OPERACAO.md) para validação com os quatro artefatos pinados. A separação de papéis não autentica as medições, e unicidade na gramática não garante verdade fora dela.
+
+
+## Seleção prospectiva de validação (0.2.21, pesquisa consultiva)
+
+```bash
+export PYTHONPATH=src
+ex=examples/validation_design
+python -m athenas_zero plan-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+```
+
+O resultado recomenda somente next_observation; adicione exclusivamente a resposta realmente obtida ao transcript, recalcule seu pin e reexecute. Mesmo que repinado, um histórico que desvia da política é rejeitado. Não modificar o design comprometido. Singleton parcial não atende à unicidade condicional E-040. Sem verificação de cronologia/verdade/independência, nenhuma integração factual. [Manual](docs/OPERACAO.md), [protocolo](data/validation_design_v1/PROTOCOL.md). Reproduzir com `python data/validation_design_v1/build_corpus.py`, `python experiments/evaluate_validation_design.py` e `python -m unittest discover -s tests`.

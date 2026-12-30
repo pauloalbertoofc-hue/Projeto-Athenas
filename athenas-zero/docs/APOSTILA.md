@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.30 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.31 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6843,3 +6843,52 @@ Na calibração, o método completo preservou 64/64 representáveis, 23 unicidad
 Alterar um valor reserved mantendo descoberta e validação idênticas criou mundo fora da gramática em todas as 16 contraprovas por divisão: uma falsa unicidade no teste e três na calibração (demais ambíguas). Inverter um único resultado de validação de mundo conhecido eliminou a verdade em 16/16 de cada divisão, provocando três falsas unicidades no teste e seis na calibração. O método assume observações exatas; a família não é completa. **Não aprovar a transferência da unicidade para conhecimento factual.** As metas condicionais de enumeração/preservação foram atingidas; desempenho de identificação global não superou baselines.
 
 **Desafio:** compare as funções a XOR b e a OR b. Dê a menor coleção de pontos de descoberta que as torna compatíveis e escolha uma sonda nova que possa refutar uma delas. Depois construa uma terceira função que imite as duas nos pontos já observados, mas difira num ponto reservado. Explique por que escolher a hipótese mais simples ou obter uma única candidata na família não autentica verdade. Proponha uma política que priorize escolher pontos de validação discriminativos sem modificar a família depois de ver as respostas. [Protocolo](../data/induction_v1/PROTOCOL.md) e [relatório](../experiments/results/induction_v1.json).
+
+## Laboratório 0.2.21 — Desenho experimental ativo: escolher o que observar
+
+Um pesquisador não é apenas alguém que inventa hipóteses. Também precisa decidir qual observação merece o próximo investimento. Se duas propostas predizem exatamente o mesmo resultado para uma medição, essa medição não as distingue; ainda pode refutar ambas. Não confunda informação discriminante com evidência verdadeira.
+
+### Estado, orçamento e árvore de decisão
+
+Imagine um conjunto S de tabelas booleanas completas, sobreviventes à descoberta. R é o conjunto de pontos de validação ainda disponíveis, B o orçamento restante. Para um ponto p de custo c(p), particione S em S0(p) e S1(p), conforme a previsão de cada tabela. Só após obter a resposta y será permitido eliminar as incompatíveis. Cada observação tem custo positivo, não pode repetir, e os pontos reservados para estimar generalização não podem participar.
+
+- Política fixa: observar o ponto disponível mais barato; desempatar pelo ID.
+- Gulosa: escolher a maior redução garantida imediatamente por unidade de custo: (|S| − max(|S0|, |S1|)) / c(p).
+- Minimax: estudar as consequências de cada resposta possível até acabar o orçamento. A função de valor W é:
+
+```text
+W(S,R,B) = |S|, se S vazio ou nenhum ponto cabe no saldo
+W(S,R,B) = min_p max_y W(S_y(p), R sem p, B - c(p)), caso contrário
+```
+
+O máximo inclui ramos de resposta 0 e 1; ramo vazio termina em zero. Com hipóteses representáveis e observações exatas, a tabela verdadeira permanece em S. Com mundo fora da família, uma resposta unânime ainda pode refutar a família. Esta é uma árvore de decisão adaptativa, não um plano fixo de várias perguntas sem considerar as respostas. A noção de dominância é específica: o minimax não pode ser pior no pior resíduo representável do mesmo estado. Não promete melhor média, custo mínimo ou maior chance de acerto factual.
+
+### Exemplo calculável à mão
+
+| Hipótese | a (custo 1) | b (2) | c (2) | d (2) |
+|---|---:|---:|---:|---:|
+| H1 | 0 | 0 | 0 | 0 |
+| H2 | 0 | 0 | 0 | 1 |
+| H3 | 0 | 0 | 1 | 0 |
+| H4 | 0 | 1 | 0 | 1 |
+| H5 | 1 | 0 | 1 | 0 |
+
+Orçamento 3. Gulosa favorece c: divisão 3/2 e razão 2/2=1; a também tem razão 1/1=1, mas máximo imediato 4. d empata com c e perde por ID. Após c=0, a é unânime, sobram três. Se escolher d primeiro, o ramo d=0 tem H1,H3,H5; a divide em 2/1. O ramo d=1 tem H2,H4; a é unânime, sobram duas. O pior resíduo de d é 2, contra 3 de c. A vantagem deriva de planejar o segundo passo. a sozinha como primeiro passo não melhora o pior além de 2 quando seguida de d; minimax empata e prefere o máximo imediato menor de d.
+
+### Da equação ao código
+
+O módulo E-041 usa um inteiro como máscara de bits de sobreviventes: a interseção com a máscara dos candidatos que preveem 1 particiona o conjunto; XOR com a máscara corrente dá o ramo 0. O cache de W evita recalcular estados iguais. Cada passo remove um ponto e reduz o saldo; com até oito pontos, a busca é finita. O oráculo de avaliação usa árvores de conjuntos explícitos, não as máscaras do planejador. O contrato externo fixa custo/estratégia; o arquivo de histórico é reexecutado em ordem, para não escolher retrospectivamente qual pergunta parece ter sido feita. Pins comprovam vínculo de conteúdo, não que alguém registrou a proposta antes de observar o mundo.
+
+### Experimento e leitura crítica
+
+| Política | Pior resíduo agregado (96 mundos teste) | Resíduo real | Singleton correto | Singleton falso | Custo |
+|---|---:|---:|---:|---:|---:|
+| Fixa | 343 | 258 | 13 | 10 | 480 |
+| Gulosa | 275 | 217 | 19 | 7 | 510 |
+| Minimax | 265 | 214 | 15 | 8 | 524 |
+
+Soma dos máximos por mundo não equivale à soma observada. Todas preservam 64/64 realidades representáveis, e nenhuma falsa unicidade dentro da família exata; minimax melhora o máximo em 53/96 casos frente à fixa e 10/96 frente à gulosa. Mesmo assim, gulosa identifica mais singletons corretos que minimax no teste. Nenhum dos três completou os sete pontos de validação com orçamento seis, portanto singleton é apenas residual diagnóstico. A validação integral fora do orçamento encontra 59/64 singletons corretos representáveis, cinco falsos externos, sete ambiguidades no total; custa 1967 unidades em vez do cap agregado 576.
+
+Altere apenas um resultado reservado de um mundo conhecido, sem alteração nas observações acessíveis: minimax tem 1/16 falsos singletons no teste. Inverta a primeira resposta adquirida: perde a verdade em 16/16 e produz 1/16 falso singleton. O algoritmo resolve o problema matemático enunciado, não os pressupostos sobre a realidade. Todos os 1.601 testes passaram; nenhuma promoção de hipótese. [Protocolo](../data/validation_design_v1/PROTOCOL.md), [relatório](../experiments/results/validation_design_v1.json), [manual](OPERACAO.md).
+
+**Desafio:** modifique o custo de d para 3 no exemplo de cinco hipóteses e calcule a nova decisão minimax. Depois construa uma sexta tabela que concorde com todas as consultas de uma trajetória, mas difira num ponto reservado. Explique por que a escolha ótima não permite afirmar a completude da família; proponha um limite de erro explícito e uma métrica que penalize falso singleton sem tratar recusa como acerto.

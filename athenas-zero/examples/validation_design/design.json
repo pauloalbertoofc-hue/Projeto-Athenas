@@ -1,0 +1,1 @@
+{"schema":1,"kind":"budgeted_validation_design","contract_sha256":"d93c18106aca01bf6e80fc01b79ea06f3b2c99350acf5a1ee543c48ee46de2ee","proposal_sha256":"002d6cac2029519ee8e3143e8310a62461392dbae54159a720c110872f0f8015","strategy":"minimax","budget":6,"costs":{"p00":1,"p01":4,"p02":2,"p07":3,"p09":5,"p10":4,"p14":1}}

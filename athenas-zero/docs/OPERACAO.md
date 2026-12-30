@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.20 — Manual de operação local
+# Athenas Zero 0.2.21 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -934,3 +934,33 @@ python -m unittest discover -s tests
 ~~~
 
 1.571 testes aprovados (oito novos CLI). Sem flag verifica os três relatórios e oito artefatos de exemplo; --write-report regenera somente E-040 e exemplos. Dois arquivos de corpus separados de referência; 13 arquivos reproduzidos byte a byte.
+
+## 37. Seleção prospectiva de validação (0.2.21, pesquisa consultiva)
+
+E-041 não é um executor de experimentos. Recebe proposta estruturada completa E-040 e objetos pinados. Usa as mesmas partições; nunca solicita discovery/reserved. Design schema 1, kind budgeted_validation_design, contract_sha256, proposal_sha256, strategy (fixed, greedy, minimax), budget (inteiro 0–40), costs mapa de todos os 1–8 IDs validation para custo inteiro 1–5. Transcript schema 1, design_sha256 e observations (lista cronológica de objetos point/observed, inteiro 0 ou 1). Pins são SHA-256 de JSON canônico em UTF-8 (mesma função _digest).
+
+```bash
+export PYTHONPATH=src
+ex=examples/validation_design
+python -m athenas_zero plan-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+```
+
+Para operar com observações próprias, copiar os arquivos a um diretório de trabalho; não modificar exemplos versionados. Commitar design/custos/pins antes da primeira observação; guardar pin em registro externo de tempo se necessário. Após obter resposta ao ponto exato de next_observation, acrescentar somente esse par point/observed no fim de observations e recalcular pin, por exemplo `PYTHONPATH=src python -c 'import json,sys; from athenas_zero.portuguese import _digest; print(_digest(json.load(open(sys.argv[1]))))' caminho/transcript.json`. Repetir o comando com novo transcript/pin; não mexer nos demais. Não usar valores de previsões como se fossem observações. Desvio de política, ponto repetido/indevido, resposta após término e falsificação de proposta são rejeitados mesmo se os objetos forem repinados. Alterar o design inicia outro experimento; não prova cronologia de uma sessão anterior.
+
+Status request_observation: recomendação com custo e contagem dos dois ramos; budget_exhausted: saldo insuficiente para próximos pontos; validation_complete: todos validation consultados com sobreviventes; all_candidates_refuted: nenhum sobrevivente; no_candidate_after_discovery: proposta vazia. Código 0 para recomendação ou unicidade condicional após validação completa, 4 para demais resultados consultivos, 2 para entrada inválida. singleton_under_family pode ser verdadeiro antes do fim, mas não confundir com unique_supported_conditionally (todos validation observados). minimax_worst_terminal_survivors calculado para a estratégia minimax a partir do estado atual; não é probabilidade nem garantia de realidade. O algoritmo continua recomendando mesmo para singleton até terminar por custo/refutação/observações esgotadas. reserved_consensus_predictions contém previsões, não observações. Sem aquisição automática, autenticação, independência ou promoção factual.
+
+Reproduzir os 19 arquivos experimentais e testes:
+
+```bash
+export PYTHONPATH=src
+python data/validation_design_v1/build_corpus.py
+python experiments/evaluate_validation_design.py
+python -m unittest discover -s tests
+```
+
+As metas condicionais do E-041 são delimitadas pelo domínio booleano e custos conhecidos; a validação exata não tolera sequer uma resposta invertida sem risco de eliminar a verdade. Não interpretar a melhor garantia minimax como maior acurácia. Ver [protocolo prefixado](../data/validation_design_v1/PROTOCOL.md) e [relatório](../experiments/results/validation_design_v1.json).
