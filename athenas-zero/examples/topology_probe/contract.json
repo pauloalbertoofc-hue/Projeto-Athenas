@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "kind": "finite_topology_binary_probe",
+  "budget": 14,
+  "probes": [
+    {
+      "id": "p00",
+      "cost": 2,
+      "available": true
+    },
+    {
+      "id": "p01",
+      "cost": 3,
+      "available": true
+    },
+    {
+      "id": "p02",
+      "cost": 1,
+      "available": true
+    },
+    {
+      "id": "p03",
+      "cost": 3,
+      "available": true
+    },
+    {
+      "id": "p04",
+      "cost": 1,
+      "available": true
+    },
+    {
+      "id": "p05",
+      "cost": 4,
+      "available": true
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h00",
+      "predictions": {
+        "p00": 1,
+        "p01": 1,
+        "p02": 1,
+        "p03": 0,
+        "p04": 0,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h01",
+      "predictions": {
+        "p00": 0,
+        "p01": 0,
+        "p02": 0,
+        "p03": 0,
+        "p04": 0,
+        "p05": 0
+      }
+    },
+    {
+      "id": "h02",
+      "predictions": {
+        "p00": 0,
+        "p01": 0,
+        "p02": 0,
+        "p03": 1,
+        "p04": 1,
+        "p05": 1
+      }
+    },
+    {
+      "id": "h03",
+      "predictions": {
+        "p00": 1,
+        "p01": 1,
+        "p02": 1,
+        "p03": 1,
+        "p04": 1,
+        "p05": 1
+      }
+    }
+  ],
+  "configurations": [
+    {
+      "id": "configuration0",
+      "global_max_errors": 2,
+      "groups": [
+        {
+          "id": "g0",
+          "probes": [
+            "p02",
+            "p04",
+            "p05"
+          ],
+          "max_errors": 0
+        },
+        {
+          "id": "g1",
+          "probes": [
+            "p00",
+            "p01",
+            "p03"
+          ],
+          "max_errors": 2
+        }
+      ]
+    },
+    {
+      "id": "configuration1",
+      "global_max_errors": 2,
+      "groups": [
+        {
+          "id": "g0",
+          "probes": [
+            "p03",
+            "p04",
+            "p05"
+          ],
+          "max_errors": 0
+        },
+        {
+          "id": "g1",
+          "probes": [
+            "p00",
+            "p01",
+            "p02"
+          ],
+          "max_errors": 2
+        }
+      ]
+    }
+  ]
+}

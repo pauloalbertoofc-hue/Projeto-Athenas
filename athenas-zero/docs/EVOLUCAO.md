@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.26 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.16; planejamento sob perfis heterogêneos atinge metas finitas condicionais, não verifica origens, limites nem verdade; E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.27 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.17; planejamento sob topologias alternativas e restrições sobrepostas atinge metas finitas condicionais, não verifica origem, independência, limites nem verdade; E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -107,7 +107,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.14 | Aquisição ativa de evidência | Planejamento adaptativo minimax sob orçamento | Concluído: 54/54 igualdade ao oráculo teste, 174/549 identificações corretas, 12/12 falsos coerentes induzem erro; consultivo |
 | 0.2.15 | Inferência sob observações falíveis | Folga de erro, distância de Hamming e minimax robusto | Concluído: 28/28 oráculo, 433/1064 corretas, 0 erros dentro do limite; 6/6 fora do limite erradas; consultivo |
 | 0.2.16 | Fontes heterogêneas e pressupostos de erro | Limites por origem, global e união de perfis | Concluído: 24/24 oráculo, 417/1490 corretas, 0 erradas sob união; 8/12 fora dos perfis erradas; consultivo |
-| 0.2.17 (proposto) | Incerteza de proveniência | Partições alternativas de origem e restrições de dependência sobrepostas | Pendente |
+| 0.2.17 | Incerteza de proveniência | Configurações alternativas e restrições sobrepostas | Concluído: 24/24 oráculo, 406/1256 corretas, 0 erradas sob união, 10/12 fora das configurações erradas; consultivo |
+| 0.2.18 (proposto) | Auditoria ativa de proveniência | Sondas específicas de configuração e aquisição conjunta de evidência | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -387,9 +388,13 @@ Investigar contrato explícito de ruído ou número limitado de respostas errada
 
 Investigar contratos com grupos de origem, limites locais e global de erros, dependências declaradas, conjuntos de hipóteses sob premissas alternativas e análise de sensibilidade a limites. Testar fontes ruidosas e coordenadas sem estimar confiabilidade real a partir de concordância apenas. Comparar com E-035 congelado e manter a distinção entre garantia condicionada e veracidade. Sem ação externa.
 
-### Próxima fase proposta: 0.2.17 — Incerteza de proveniência
+### Plano histórico da fase 0.2.17 — Incerteza de proveniência
 
 Investigar hipóteses alternativas sobre atribuição de origem, grupos de dependência sobrepostos e análise de sensibilidade à topologia de fontes. Comparar com a partição fixa de E-036, mantendo o modelo finito e oráculo independente. Não confundir linhagem declarada, proveniência verificada e independência causal. Manter E-036 congelado.
+
+### Próxima fase proposta: 0.2.18 — Auditoria ativa de proveniência
+
+Investigar sondas de conteúdo e sondas de auditoria de configuração com previsões distintas, preservar pares (hipótese, configuração) e escolher consultas adaptativas sob orçamento comum. Comparar com aquisição somente de conteúdo E-037 e separar identificação da hipótese de identificação da configuração. Resultados de auditoria também são condicionados ao modelo de erro e não autenticação real. Manter E-037 congelado.
 
 ## 6. Protocolo de execução e aprendizado
 
@@ -557,6 +562,9 @@ Cada ciclo deverá obedecer a esta ordem:
 | D-130 | 30/12/2026 | Modelar limites por grupo e global em perfis alternativos fixos no episódio | Evitar alternância indevida de pressuposto e voto por consenso | Implementada em 0.2.16 |
 | D-131 | 30/12/2026 | Minimizar pior resíduo da união de conjuntos completos, expor interseção apenas como diagnóstico | Preservar verdade sob qualquer perfil admissível | Implementada em 0.2.16 |
 | D-132 | 30/12/2026 | Aprovar metas finitas condicionais, não promover a fatos | 48/48 oráculo, 0 erradas na união; 18/24 contraprovas fora dos perfis erradas | Decisão de pesquisa 0.2.16 |
+| D-133 | 30/12/2026 | Representar configurações completas com grupos sobrepostos, sem alternar configuração por resposta | Evitar perda da verdade sob atribuição de origem incerta | Implementada em 0.2.17 |
+| D-134 | 30/12/2026 | Reutilizar recorrência E-036 congelada e expor coassociação condicional, sem inferir independência | Separar modelo de restrições e prova factual | Implementada em 0.2.17 |
+| D-135 | 30/12/2026 | Aprovar metas finitas condicionais, sem promoção | 48/48 oráculo, zero erro sob união; 20/24 contraprovas fora das configurações erradas | Decisão de pesquisa 0.2.17 |
 | D-115 | 28/12/2026 | Investigar procedência, dependência e confiabilidade | Concordância interna não garante verdade | Proposta 0.2.11 |
 
 ### 7.2 Diário de atualizações
@@ -600,6 +608,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 29/12/2026 | 0.2.14 | Planejamento minimax adaptativo sob orçamento, equivalência e consulta | 1241 testes, 7/7 CLI; 54/54 oráculo no teste, 174/549 identificações ideais; 12/12 falsos coerentes induzem erro; consultivo finito | Observações falíveis 0.2.15 |
 | 29/12/2026 | 0.2.15 | Inferência por discrepâncias, separação de Hamming e minimax robusto | 1288 testes, 7/7 CLI; 28/28 oráculo, 433/1064 corretas e 0 erradas dentro do limite; 6/6 fora do limite erradas | Fontes heterogêneas 0.2.16 |
 | 30/12/2026 | 0.2.16 | Inferência por origem, perfis alternativos e minimax da união | 1340 testes, 7/7 CLI; 24/24 oráculo, 417/1490 corretas e zero erradas sob união; 8/12 contraprovas fora dos perfis erradas | Incerteza de proveniência 0.2.17 |
+| 30/12/2026 | 0.2.17 | Configurações alternativas, restrições sobrepostas e minimax da união | 1397 testes, 7/7 CLI; 24/24 oráculo, 406/1256 corretas e zero erradas sob união; 10/12 contraprovas fora do envelope erradas | Auditoria ativa 0.2.18 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2451,3 +2460,27 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.340/1.340 testes (1.288 anteriores + 45 novos unitários + 7 CLI); corpus, seis exemplos e nove relatórios reproduzidos byte a byte, 16 arquivos conferidos. Sem ajuste orientado pelo teste, sem aprendizado de confiabilidade. Aprovar somente módulo consultivo, mantendo etapas anteriores congeladas.
 
 **Próximo E-037 (0.2.17):** incerteza da atribuição de origem e dependência: permitir partições alternativas e famílias de restrições sobrepostas, preservar compatibilidade de uma configuração inteira e testar sensibilidade contra agrupamento fixo. Não inferir independência pela quantidade de fontes nem verificar a verdade fora de contrato.
+
+### 7.2.37 Experimento E-037 — Incerteza de proveniência (30/12/2026)
+
+**Protocolo e hipótese:** [protocolo prefixado](../data/topology_probe_v1/PROTOCOL.md). Se alguma configuração inteira é admissível para a hipótese verdadeira, a união de hipóteses compatíveis preserva a verdade, inclusive quando atribuição de origem e sobreposição de dependência variam. Coassociação em uma restrição não demonstra causalidade; ausência dela não demonstra independência. Limites: 8 sondas, 16 hipóteses, 4 configurações com até 12 grupos cada, cotas globais/locais inteiras até 2; cobertura de todas sondas, sem duplicação de IDs e de subconjuntos dentro de configuração. E-036 congelado (blob Git b35cd99cb5e931a0a87da77bd79910c651daa592).
+
+**Implementação e alternativas:** `src/athenas_zero/topology_probe.py`: compilar máscaras de erro sob cada configuração, conjuntos de vetores completos de resposta, união por hipótese e reutilização do núcleo de DP E-036. Diagnósticos por configuração, equivalência condicional e coassociação segundo configurações viáveis. CLI `plan-topology-probe` consultiva. E-036 fixo usa primeira partição/limites sem extras; E-036 global usa limite global máximo e local não restritivo; ablação usa todas as partições alternativas sem restrições sobrepostas extras; guloso e ótimo usam configurações completas. O oráculo reconstrói discrepâncias pelo histórico e enumera árvores incluindo ramos unitários. Não usa bitsets ou transições do código avaliado.
+
+**Dados:** [corpus](../data/topology_probe_v1/README.md); sementes disjuntas 1732050, 2236067, seis famílias, 24 contratos por divisão, 1.258 episódios calibração e 1.256 teste por política (12.570 trajetórias). Enumerar subconjuntos de inversões admissíveis sob alguma configuração, sem duplicação por configuração; contrafactuais dependentes. Relatório e dez arquivos de episódios em [relatório E-037](../experiments/results/topology_probe_v1.json).
+
+| Política | Calibração corretas/erradas | Teste corretas/erradas | Teste verdade perdida | Teste custo |
+|---|---:|---:|---:|---:|
+| E-036 fixo | 418/130 | 377/114 | 183 | 12167 |
+| E-036 relaxamento global | 193/0 | 174/0 | 0 | 14627 |
+| Partições alternativas sem extras | 324/0 | 284/0 | 0 | 13695 |
+| União completa gulosa | 390/0 | 362/0 | 0 | 13385 |
+| União completa ótima | 426/0 | 406/0 | 0 | 13394 |
+
+**Metas atingidas:** 24/24 contratos em cada divisão iguais ao oráculo; 1.010 históricos completos na calibração, 1.072 teste, 1.058 de ablação em cada divisão. Zero perda de verdade/identificação errada na união e relaxamentos sob a configuração verdadeira admissível. 200/200 episódios garantidos em cada divisão (seis contratos); 16/24 contratos sem garantia matemática de unicidade em cada divisão, mesmo sem limite de custo. Pior resíduo: ótimo melhor que global em 18/24 calibração e 19/24 teste, que ablação em 4/24 e 5/24, que guloso em 6/24 e 7/24; nunca pior no objetivo definido. Custo garantido melhora/tornado finito frente ao global em 8/24 e à ablação em 4/24 em cada divisão. As restrições extras excluíram máscaras de erro em 8/24 em cada divisão. Controle partição fixa 4/4 em cada divisão coincide com E-036. No teste 908 trajetórias sensíveis quanto a hipóteses, 1.144 quanto a coassociação em algum estado. 850/1.256 inconclusivas. Custo ótimo não necessariamente mínimo em média, e partição fixa tem menor custo total mas com erros e perdas.
+
+**Contraprova:** vetores coerentes com outra hipótese, fora de todas as configurações para verdadeira, produziram 10/12 identificações falsas em cada divisão e 2/12 inconclusivas. Nenhuma garantia factual. A topologia é declarada e não autenticada; grupos sobrepostos modelam cotas, não uma explicação causal completa, e a busca é exponencial. Sem propor uso linguístico ou aquisição externa.
+
+**Verificação e decisão:** 1.397/1.397 testes (1.340 anteriores + 50 novos unitários + 7 CLI); ajuste da expectativa de número de versão no teste CLI anterior, sem alterar semântica E-036. Corpus, seis exemplos e onze relatórios reproduzidos byte a byte, 18 arquivos conferidos. Metas finitas condicionais satisfeitas nas duas divisões, módulo consultivo isolado; nenhuma promoção factual.
+
+**Próximo E-038 (0.2.18):** auditoria ativa: distinguir sondas sobre conteúdo de sondas sobre hipótese de configuração, modelar pares (hipótese,configuração) sob limites de erro explicitados e estudar seleção adaptativa conjunta. Não confundir restrição de configuração com autenticação real.

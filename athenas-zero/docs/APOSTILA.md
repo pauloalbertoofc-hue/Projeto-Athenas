@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.26 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.27 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6659,3 +6659,45 @@ A união ótima preservou a hipótese verdadeira em todos os 1.490 episódios, v
 Fora da união dos perfis, simular vetores coerentes com uma hipótese errada causou 8/12 identificações falsas no teste e 10/12 na calibração. Portanto, resultado condicional não equivale a verdade. Nem a atribuição de origem nem as cotas são verificadas pelo módulo. O modelo admite erros coordenados dentro dos limites, mas não descreve toda a estrutura causal de dependência, nem aprende confiabilidade por consenso.
 
 **Desafio:** considere três fontes diferentes, duas copiadas de uma mesma origem; proponha duas partições alternativas e explique qual cenário produz falsa segurança. Depois, construa um caso de duas hipóteses em que o limite global é suficiente para manter ambas, mas uma cota local elimina uma delas. Verifique se a conclusão muda ao permitir que a atribuição de origem esteja errada. Não use contagem de fontes como probabilidade. Veja [protocolo](../data/grouped_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/grouped_probe_v1.json).
+
+## Laboratório 0.2.17 — Topologias alternativas e dependências sobrepostas
+
+### O problema da proveniência incerta
+
+Duas notícias concordantes podem reproduzir uma só origem. Dois instrumentos podem compartilhar um componente que compromete ambas as medições, e um deles pode compartilhar outro componente com um terceiro. Uma partição separa cada sonda em apenas um grupo; ela é insuficiente quando grupos reais de falhas podem se sobrepor ou quando a atribuição de origem é desconhecida. Isso não significa que toda coassociação prova causalidade ou que toda separação prova independência.
+
+### Um modelo finito de restrições sobrepostas
+
+Chamamos configuração k a um conjunto de grupos G_k de sondas, cada grupo R com limite e_{k,R}, e um limite global e_k. Dado um histórico O e hipótese h, seja F(h,O) o conjunto de sondas com resposta diferente da prevista. A hipótese é compatível com k quando |F| ≤ e_k e |F ∩ R| ≤ e_{k,R} para **todos** os grupos R de k. Grupos podem compartilhar sondas. Um erro único entra uma vez no contador global e em cada restrição local que contém aquela sonda. Isso não constitui duas observações, nem dois eventos de falha. A configuração deve existir para todo o histórico, não variar por resposta.
+
+**Exemplo 1:** sondas a, b, c, d; grupos {a,b}, {c,d}, ambos com cota 1; global 2. A máscara de discrepância {a,c} passa. Acrescente restrição {a,c} com cota 1, representando hipótese de dependência comum. A mesma máscara deixa de ser admissível. A cota global continua 2: a alteração vem de uma restrição local sobreposta. Uma única discrepância a conta em {a,b} e {a,c}, mas uma vez no global.
+
+**Exemplo 2:** configuração A tem grupo sem erro {a,b}, podendo falhar até duas vezes em {c,d}. Configuração B tem grupo sem erro {a,c}, podendo falhar até duas vezes em {b,d}. Considere hipóteses com previsões 0000 e 1111 e observações b=1, c=0. A primeira hipótese é possível em B; a segunda em A. Escolher A ou B sem comprovação elimina uma hipótese verdadeira admissível. A união não identifica; interseção vazia é diagnóstico de sensibilidade, e não inconsistência de todas as configurações.
+
+### Método computacional
+
+Cada configuração induz um conjunto de máscaras de erro admissíveis. Para cada hipótese, aplique XOR à previsão completa e forme um conjunto de vetores de resposta. Represente esse conjunto por bitset de até 256 bits, pois oito sondas admitem 2^8 vetores. A união por hipótese contém os vetores possíveis em qualquer configuração inteira. O AND com máscara de observação filtra o resultado, conservando a configuração inteira em informação auxiliar. Reutilizamos a recorrência de programação dinâmica E-036, congelada, para minimizar o pior número de hipóteses sobreviventes. Os códigos de seleção e garantia não precisam conhecer a natureza da atribuição de origem — só a relação hipótese–vetor e custos.
+
+A alternativa de considerar exclusivamente a primeira partição pressupõe que a geometria de dependência é correta, o que não foi demonstrado. Outra alternativa é apagar todos os limites locais, mantendo só o global máximo; ela preserva admissibilidade, mas perde discriminação. A ablação remove apenas restrições sobrepostas extras, mantendo as partições alternativas. Essa é uma comparação mais específica sobre o efeito de sobreposição, ao contrário da comparação que altera vários pressupostos de uma só vez.
+
+Expor quais configurações explicam cada hipótese e vice-versa, equivalência condicional de configurações (mesmos conjuntos de respostas por hipótese), e pares de sondas cuja coassociação em algum grupo depende da configuração ainda compatível. Esses são diagnósticos de consistência sob contrato. Mesmo configurações equivalentes matematicamente podem descrever proveniências reais distintas; uma ausência de coassociação não prova independência.
+
+### Experimento E-037 (30/12/2026)
+
+48 contratos sintéticos: 24 por divisão; 1.258 episódios de calibração e 1.256 de teste por política, com máscaras de erro enumeradas sem duplicação. Oráculo independente baseado em discrepâncias diretamente calculadas por histórico, enumeração de árvores, sem bitsets.
+
+| Política | Teste corretas | Erradas | Inconclusivas | Custo total |
+|---|---:|---:|---:|---:|
+| E-036 fixo (primeira partição) | 377 | 114 | 765 | 12167 |
+| E-036 global relaxado | 174 | 0 | 1082 | 14627 |
+| Partições alternativas, sem extras | 284 | 0 | 972 | 13695 |
+| União completa gulosa | 362 | 0 | 894 | 13385 |
+| União completa ótima | 406 | 0 | 850 | 13394 |
+
+A união completa preservou a verdade 1.256/1.256 e identificou os 200/200 episódios garantidos no orçamento (6 contratos). A partição fixa perdeu a hipótese verdadeira em 183 episódios. O pior resíduo ótimo foi melhor que E-036 global em 19/24 contratos, que a ablação em 5/24 e que o guloso em 7/24; nunca pior no objetivo matemático avaliado. Restrições extras reduziram máscaras admissíveis em 8/24. Custo garantido melhor ou tornado finito em 8/24 frente ao global e 4/24 frente à ablação. 908 episódios foram sensíveis quanto a hipóteses e 1.144 quanto a coassociação de sondas (em algum estado). Em 16 contratos não havia garantia de unicidade mesmo sem custo máximo. Calibração: 426/1.258 corretas, zero erradas na união ótima, 200/200 garantidos, 24/24 oráculo. 1.397 testes passaram.
+
+### Limitações e exercício
+
+Fora de todas as configurações admissíveis para a verdade, 10/12 contraprovas coerentes com hipótese distinta em cada divisão induziram identificação falsa; duas ficaram inconclusivas. O módulo não aprende nem autentica a proveniência, nem observa a causalidade, nem garante que algum modelo esteja correto. A garantia é condicional aos limites e à inclusão da hipótese verdadeira. A busca continua exponencial e restrita a oito sondas. Os contrafactuais não são eventos independentes nem amostra populacional.
+
+**Desafio:** modele três sensores que compartilham duas peças em comum, uma delas restrita a a e b, outra a b e c. Suponha duas configurações de montagem alternativas. Construa uma máscara de erro que uma configuração permita e a outra proíba. Depois explique por que uma sonda de auditoria (examinar a montagem) pode ser diferente de repetir a medição. Proponha uma observação que separe configurações e diga quais premissas seriam necessárias para confiar nela. Consulte [protocolo](../data/topology_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/topology_probe_v1.json).

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.16 — fontes heterogêneas e sensibilidade a pressupostos (metas finitas condicionais atingidas).** E-036 considera limites globais e por origem, conserva hipóteses admissíveis em qualquer perfil declarado e planeja minimax sobre a união. Em 1.490 episódios de teste por política: E-035 global 236 corretas/0 erradas; primeiro perfil 574/312; união ótima 417/0, verdade preservada em 1.490/1.490; 24/24 contratos iguais ao oráculo. 8/12 falsidades coerentes fora dos perfis induziram erro. Módulo consultivo, sem autenticação de origem ou verdade.
+**Versão 0.2.17 — incerteza de proveniência e restrições sobrepostas (metas finitas condicionais atingidas).** E-037 considera configurações alternativas completas de grupos de sondas, inclusive sobrepostos, e planeja sobre a união das respostas admissíveis. Em 1.256 episódios de teste por política: E-036 fixo 377 corretas/114 erradas; relaxamento global 174/0; união ótima 406/0, verdade preservada em 1.256/1.256. 24/24 contratos iguais ao oráculo. 10/12 falsidades coerentes fora das configurações induziram erro. Módulo consultivo, sem autenticação de origem, independência ou verdade.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Planejamento de topologias E-037 (pesquisa)](src/athenas_zero/topology_probe.py) · [protocolo e corpus](data/topology_probe_v1/README.md) · [relatório](experiments/results/topology_probe_v1.json) · [casos de teste](experiments/results/topology_probe_cases_test_optimal_v1.json)
 - [Planejamento por origem E-036 (pesquisa)](src/athenas_zero/grouped_probe.py) · [protocolo e corpus](data/grouped_probe_v1/README.md) · [relatório](experiments/results/grouped_probe_v1.json) · [casos de teste](experiments/results/grouped_probe_cases_test_optimal_v1.json)
 - [Planejamento com erros E-035 (pesquisa)](src/athenas_zero/noisy_probe.py) · [protocolo e corpus](data/noisy_probe_v1/README.md) · [relatório](experiments/results/noisy_probe_v1.json) · [casos de teste](experiments/results/noisy_probe_cases_test_optimal_v1.json)
 - [Planejamento E-034 (pesquisa)](src/athenas_zero/active_probe.py) · [protocolo e corpus](data/active_probe_v1/README.md) · [relatório](experiments/results/active_probe_v1.json) · [casos de teste](experiments/results/active_probe_cases_test_v1.json)
@@ -78,6 +79,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.15:** 1288 testes, 7/7 CLI; 56 contratos, 2128 episódios por política (8.512 trajetórias). Teste 1064: E-034 628 corretas/420 erradas; robusto fixo 397/0, guloso 442/0, ótimo 433/0. Ótimo igual ao oráculo 28/28, 240/240 garantidos, 1064/1064 verdade preservada; 6/6 erros fora do limite, sem promoção factual.
 
 **Experimento 0.2.16:** 1.340 testes (52 novos, incluídos 7 CLI); 48 contratos, 2.980 episódios por política, 11.920 trajetórias. Teste: global 236/0, primeiro perfil 574/312, guloso 333/0, ótimo 417/0; 24/24 oráculo, 200/200 garantidos. Contraprovas fora do envelope: 8/12 erradas. Sem promoção factual.
+
+**Experimento 0.2.17:** 1.397 testes (57 novos, 7 CLI); 48 contratos, 2.514 episódios por política, 12.570 trajetórias. Teste: E-036 fixo 377/114, global 174/0, ablação 284/0, guloso 362/0, ótimo 406/0; 24/24 oráculo, 200/200 garantidos. 10/12 contraprovas fora do envelope erradas. Sem promoção factual.
 
 **Experimento 0.2.14:** 1241 testes, 7/7 CLI; 108 contratos, 1098 episódios por política (3.294 trajetórias ideais). Teste 549: fixo 158, guloso 170, ótimo 174 identificações corretas; ótimo igual ao oráculo em 54/54, 155/155 casos garantidos, zero erros ideais; 12/12 falsos coerentes induzem erro, sem promoção factual.
 
@@ -531,3 +534,16 @@ python -m athenas_zero plan-grouped-probe \
 ~~~
 
 Cada perfil limita erros totais e locais por origem. O planejador usa união por hipótese, não votação entre perfis; requer que um mesmo perfil explique o histórico inteiro. Retorna sobreviventes por perfil, união, interseção, sensibilidade, mínimo custo garantido, pior resíduo e próxima sonda condicional. Não adquire observações nem valida as premissas. Compare os arquivos simulados de histórico e leia o [manual](docs/OPERACAO.md).
+
+## Planejamento por configurações de dependência (0.2.17, pesquisa consultiva)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero plan-topology-probe \
+  --probe-contract examples/topology_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/topology_probe/contract.sha256)" \
+  --transcript examples/topology_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/topology_probe/transcript.sha256)"
+~~~
+
+Cada configuração declara grupos de restrição sobre sondas (podem se sobrepor) e cotas locais/globais. A união mantém hipóteses compatíveis com uma configuração inteira. A coassociação em grupo é diagnóstico de premissa, não prova de linhagem nem independência. O módulo não adquire dados. Veja [manual](docs/OPERACAO.md).

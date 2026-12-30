@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.16 — Manual de operação local
+# Athenas Zero 0.2.17 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -803,3 +803,33 @@ python -m unittest discover -s tests
 ~~~
 
 1.340 testes aprovados, 7/7 testes CLI (incluídos na bateria). Sem flag o avaliador verifica nove relatórios byte a byte; --write-report regenera apenas E-036. 48 contratos e 11.920 trajetórias simuladas. Mantenha E-035 intacto.
+
+## 33. Planejamento por topologias alternativas (0.2.17, pesquisa consultiva)
+
+Contrato JSON schema 1, kind finite_topology_binary_probe, budget inteiro 0–64, probes (1–8: id, cost inteiro 1–64, available booleano), hypotheses (1–16: id, predictions binárias para todas as sondas), configurations (1–4). Cada configuração contém id único, global_max_errors inteiro 0–2, groups (1–12), cada grupo com id único dentro da configuração, probes (subconjunto não vazio de IDs distintos) e max_errors inteiro 0–2. Cobrir todas as sondas inclusive indisponíveis; grupos podem se sobrepor, mas dois grupos com subconjunto idêntico na mesma configuração são inválidos. O mesmo erro conta uma vez no global e uma vez em cada restrição que contém a sonda. Históricos e pins como na seção anterior, vinculados ao contrato correspondente.
+
+Exemplo em Linux/macOS:
+
+~~~bash
+python -m athenas_zero plan-topology-probe \
+  --probe-contract examples/topology_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/topology_probe/contract.sha256)" \
+  --transcript examples/topology_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/topology_probe/transcript.sha256)"
+~~~
+
+Histórico vazio: quatro hipóteses compatíveis com ambas configurações, pior resíduo ótimo 2, custo garantido null, recomendação p02, oito pares com coassociação sensível. Troque os dois arquivos de histórico pelos `transcript_simulated.json` e `transcript_simulated.sha256`. A observação simulada deixa h01/h02 em configuration0 e quatro hipóteses em configuration1; a união preserva quatro, h00/h03 são sensíveis, próxima recomendação p04. PowerShell: substitua cat por (Get-Content caminho).Trim(). Para pins de arquivos próprios veja seção 32.
+
+**Campos novos:** survivors_by_configuration e configurations_by_hypothesis indicam compatibilidade em ambas direções; compatible_configurations e inconsistent_configurations listam configurações viáveis/inviáveis; survivors_under_every_configuration e configuration_sensitive_hypotheses fornecem estabilidade, mas a decisão usa survivors (união). conditional_configuration_equivalence_classes compara conjuntos de vetores por hipótese, não topologias reais. constraint_co_membership_pairs lista pares de sondas, configurações viáveis em que compartilham/não compartilham grupo e status; não compartilhamento não implica independência. discrepancies_by_hypothesis traz total e, por configuração, contagens locais/violações. Custo mínimo garantido adicional, pior resíduo, classes de equivalência de hipóteses, sobreposições de respostas e recommendation mantêm semântica das versões anteriores. Ramos da recomendação mostram candidatos e configurações condicionais.
+
+Scope experimental_advisory_topology_envelope_only. Códigos: 0 request_observation ou identified_under_topology_envelope; 4 budget_limited, inconsistent_under_all_configurations ou indistinguishable_under_topology_envelope; 2 erro de entrada sem JSON parcial. Flags error_bounds_verified, source_topology_verified, source_independence_verified, observations_acquired, hypothesis_truth_verified sempre falsas. A CLI usa ótimo, API inclui guloso. O estado de uma hipótese única não certifica proveniência nem fato. Contraprovas fora de todas configurações induziram erro em 10/12 no teste e 10/12 na calibração.
+
+Reprodução:
+
+~~~bash
+python data/topology_probe_v1/build_corpus.py
+python experiments/evaluate_topology_probe.py
+python -m unittest discover -s tests
+~~~
+
+1.397 testes aprovados, sete novos CLI incluídos. Sem flag, onze relatórios verificados byte a byte; --write-report regenera somente E-037. As 12.570 trajetórias são simuladas. E-036 permanece congelado.
