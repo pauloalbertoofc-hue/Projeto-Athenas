@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.32 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.33 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6948,3 +6948,48 @@ O erro pode incidir em pontos diferentes de acordo com a decisão de cada polít
 Não interpretar 0 falsos singletons da amostra como certeza. Contraexemplo construtivo testado: H=constante zero, externo prevê sempre 1, cota 1, todos pontos de validação observados zero. Externo excluído, unicidade condicional H. Mundo cuja tabela difere de H só por um bit reservado não representado gera a mesma trajetória, e H está errado. Nenhuma quantidade de replay comprova a verdade da família. É por isso que não validamos a própria cota, proveniência ou cobertura a partir de concordância interna. 1.633 testes passaram. [Protocolo](../data/robust_validation_v1/PROTOCOL.md), [relatório](../experiments/results/robust_validation_v1.json).
 
 **Desafio:** para palavras 0000 e 1110, cota 1 e custo uniforme, encontre um subconjunto de pontos de tamanho mínimo que garante separação sob erro admissível. Depois acrescente externo (0,null,0,1), compare se ainda há garantia de cobertura, e explique por que uma descoberta errada eliminando a tabela verdadeira antes de iniciar validação não é corrigida pela cota E-042.
+
+## Laboratório 0.2.23 — Robustez em dois momentos da ciência
+
+Uma hipótese eliminada antes de começar a validação não pode ser recuperada por uma regra robusta que apenas filtra hipóteses existentes. E-042 protege a segunda fase, mas não a primeira. Para resolver essa falha condicional, tratamos as observações da descoberta e da validação como conjuntos disjuntos, cada um com cota definida antes de observar.
+
+### Família integral, propostas e cotas
+
+Seja F a gramática finita de tabelas booleanas deduplicadas. Para conjunto de descoberta D e observações y, d_D(f) é o número de desacordos de f em D; para histórico de validação V, d_V(f) é o número de desacordos em V. Com cotas e_D e e_V, a proposta é o conjunto de todas f em F com d_D(f)≤e_D. Depois da validação, ficam somente f que também satisfazem d_V(f)≤e_V.
+
+Esta interseção não equivale à soma de discrepâncias limitada pela soma das cotas. Para e_D=e_V=1:
+
+| d_D | d_V | Separadas | Soma ≤2 |
+|---:|---:|---|---|
+| 0 | 0 | admite | admite |
+| 1 | 1 | admite | admite |
+| 2 | 0 | exclui | admite |
+| 0 | 2 | exclui | admite |
+| 2 | 1 | exclui | exclui |
+
+A separação evita que uma fase reutilize o limite de erro de outra. Se a verdadeira tabela f pertence a F e cada fase respeita sua cota, por definição d_D e d_V nunca excedem as respectivas tolerâncias. Logo f sobreviverá em ambas; a prova nada afirma sobre o número de outras tabelas sobreviventes.
+
+### Exemplo: descoberta imperfeita versus validação robusta
+
+Considere H0=0000 e H1=1100; primeiras duas posições discovery, últimas duas validation. Observação descoberta 10 (um erro para H0) e validação 01 (um erro para ambas). Com descoberta exata nenhuma tabela entra; a validação robusta não pode ressuscitar H0. Com cota discovery 1, ambas entram, com d_D=1 cada. Com cota validation 1, ambas permanecem, com d_V=1. H0 foi preservada, mas não identificada. Se validarmos sem cota, ambas desaparecem. O exemplo distingue conservar uma possibilidade de afirmar verdade.
+
+### Implementação
+
+Athenas gera todas as correções booleanas E-040 sem filtrar por descoberta, deduplica e computa a distância em D para cada tabela. Só registra as admitidas, sua distância imutável, contagem total da gramática e IDs das partições no objeto pinado. Na validação reconstitui o objeto a partir de contrato, descoberta e política; alteração de tabela, distância ou subconjunto é rejeitada, mesmo repinada. O motor E-042 inicia a contagem de validação do zero, sem transferir folga. O oráculo usa inversa ANF e distância Hamming direta, árvore de pares explícitos; não usa as máscaras do motor. As alternativas externas modelam apenas respostas validation e são conservadas independentemente da descoberta; não afirmam representar todas as explicações.
+
+### Comparação fatorial
+
+Quatro políticas, com a mesma guarda, custos e orçamento, diferem apenas nas cotas. Em 96 mundos sintéticos de teste, 64 são representáveis. A tabela indica quantas verdades representáveis sobrevivem até o fim:
+
+| Cotas discovery/validation | Limpo | Erro discovery | Erro validation | Ambos |
+|---|---:|---:|---:|---:|
+| 0/0 | 64 | 0 | 0 | 0 |
+| 0/1 | 64 | 0 | 64 | 0 |
+| 1/0 | 64 | 64 | 0 | 0 |
+| 1/1 | 64 | 64 | 64 | 64 |
+
+A proteção conjunta cumpre a meta de preservação, mas não a de identificação universal. Sob erro nas duas fases, 4.053 propostas no conjunto dos 96 mundos contra 878 na exata; 1.766 internas sobreviventes, 82 coberturas mistas, 0 singletons corretos/falsos, 0/480 previsões de consenso disponíveis. A guarda conjunta ainda classifica 3/16 externos não modelados como conhecidos exclusivos (sem singleton); o limite de respostas disponíveis impede certeza universal. 16/16 known_base perdem a verdade com dois erros exclusivamente discovery; o mesmo com dois exclusivamente validation. A cota precisa ser verificada independentemente; não pode ser ajustada retrospectivamente para confirmar uma teoria.
+
+Metas condicionais verificadas por 192 mundos, 3.168 trajetórias e 14.022 verificações de decisões/estados, 1.668 testes. Não promover esta camada a conhecimento factual. [Protocolo](../data/joint_induction_v1/PROTOCOL.md), [relatório](../experiments/results/joint_induction_v1.json), [manual](OPERACAO.md).
+
+**Desafio:** construa três tabelas com 4 pontos discovery e 4 validation, de modo que todas sejam admitidas com e_D=1 e só uma sobreviva com e_V=1. Depois procure dois mundos de tabela distinta que produzam o mesmo histórico sob as duas cotas. Explique por que escolher melhores pontos de descoberta antes de comprometer proposta pode reduzir ambiguidade, sem resolver desconhecidos irrestritos.

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.22 — validação robusta de hipóteses (metas condicionais atingidas; não promovida).** E-042 preserva a proposta E-040 com descoberta exata, tolera discrepâncias de validação sob cota declarada e considera padrões externos. Teste com uma inversão: E-041 perde 64/64 verdades representáveis, as três políticas robustas preservam todas; guarda minimax 3 singletons corretos/0 falsos, 69 coberturas ambíguas, 3 mundos externos não modelados classificados como known_only. Com duas inversões, a verdade se perde. Sem aquisição, autenticação ou promoção factual.
+**Versão 0.2.23 — descoberta e validação robustas com cotas separadas (metas finitas atingidas; não promovida).** E-043 enumera toda família E-040, preserva hipóteses dentro da cota declarada de descoberta e reexecuta validação E-042 com cota independente. Teste com um erro em cada fase: 64/64 verdades representáveis preservadas, baselines com proteção incompleta 0/64. Custo: 4.053 propostas agregadas vs 878 exatas, 82 coberturas mistas/96, nenhum singleton correto ou falso, nenhum consenso reservado. Dois erros concentrados numa fase eliminam verdade apesar de folga na outra. Sem promoção factual.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Descoberta e validação robustas E-043 (pesquisa)](src/athenas_zero/joint_induction.py) · [protocolo e corpus](data/joint_induction_v1/README.md) · [relatório](experiments/results/joint_induction_v1.json) · [casos de teste](experiments/results/joint_induction_test_interaction_v1.json)
 - [Validação robusta E-042 (pesquisa)](src/athenas_zero/robust_validation.py) · [protocolo e corpus](data/robust_validation_v1/README.md) · [relatório](experiments/results/robust_validation_v1.json) · [exemplo de caso](experiments/results/robust_validation_test_declared_outside_v1.json)
 - [Seleção prospectiva E-041 (pesquisa)](src/athenas_zero/validation_design.py) · [protocolo e corpus](data/validation_design_v1/README.md) · [relatório](experiments/results/validation_design_v1.json) · [casos de teste](experiments/results/validation_design_cases_test_v1.json)
 - [Expansão controlada E-040 (pesquisa)](src/athenas_zero/induction.py) · [protocolo e corpus](data/induction_v1/README.md) · [relatório](experiments/results/induction_v1.json) · [casos de teste](experiments/results/induction_cases_test_v1.json)
@@ -90,6 +91,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.18:** 1.458 testes (61 novos, 8 CLI); 48 contratos, 4.580 episódios por política, 18.320 trajetórias. Teste E-037 só conteúdo 231 hipóteses/7 pares corretos, auditoria primeiro 640/514, guloso 736/546, ótimo 744/546; todos sem erro sob premissas, 24/24 oráculo, 384/384 garantidos. Contraprovas fora do envelope: 9/12 falsas hipóteses, e 6/8 falsas configurações sob auditoria adulterada. Sem promoção factual.
 
 **Experimento 0.2.19:** 1.512 testes (54 novos, 8 CLI); 48 contratos, 2.658 episódios por política, 10.632 trajetórias. Teste: 748 internos/494 externos; guarda ótima 110 internos corretos, 248 externos contestados, zero falsos sobre externos declarados (E-038 333); 24/24 oráculo, 336/336 cobertura e 60/60 par garantidos. 5/9 desconhecidos coerentes não representados falsamente aceitos. Sem promoção factual.
+
+**Experimento 0.2.23:** 1.668 testes (35 novos, 7 CLI); 192 mundos, 3.168 trajetórias e 14.022 verificações de decisão; 192/192 oráculo. Teste 1 erro discovery + 1 validation: preservação 0/64 nas três políticas de proteção incompleta, 64/64 na conjunta; 0 singletons corretos/falsos, 82 coberturas mistas e 3/16 externos não modelados known_only. 16/16 perdas com dois erros concentrados em qualquer fase. Sem promoção.
 
 **Experimento 0.2.22:** 1.633 testes (32 novos, 6 CLI); 192 mundos, oráculo em 192/192; teste com 1 erro: E-041 0/64 verdade retida, 0 singletons corretos/42 falsos; robusto fechado 64/64, 5/4; guarda fixa 64/64, 3/0; guarda minimax 64/64, 3/0. 65/96 pior escore melhor que guarda fixa; 3/16 externos não modelados known_only sob ruído; 16/16 verdade perdida com dois erros; sem promoção.
 
@@ -632,3 +635,23 @@ python -m athenas_zero plan-robust-validation \
 ```
 
 Cota de discrepâncias da validação (não descoberta) 0–2 e padrões externos explicitamente declarados (0/1/null). Obter resposta ao ponto next_observation, acrescentar ao transcript, repinar, reexecutar. Rejeitar escolhas fora da política, mesmo se repinadas; não alterar a proposta ou design comprometido. singleton_under_envelope é diagnóstico, guarded_singleton_under_envelope exige declaração externa não vazia; unique_supported_conditionally exige todos validation observados. Padrão externo sobrevivente suprime consenso reservado. Pins não verificam cota real, cronologia, independência ou cobertura da família. Nenhuma promoção. [Manual](docs/OPERACAO.md), [protocolo](data/robust_validation_v1/PROTOCOL.md). Reproduzir com `python data/robust_validation_v1/build_corpus.py`, `python experiments/evaluate_robust_validation.py` e `python -m unittest discover -s tests`.
+
+## Descoberta e validação robustas (0.2.23, pesquisa consultiva)
+
+```bash
+export PYTHONPATH=src
+ex=examples/joint_induction
+python -m athenas_zero propose-robust-correction \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --discovery-policy "$ex/discovery_policy.json" --discovery-policy-sha256 "$(cat "$ex/discovery_policy.sha256")"
+python -m athenas_zero plan-joint-robust-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --discovery-policy "$ex/discovery_policy.json" --discovery-policy-sha256 "$(cat "$ex/discovery_policy.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+```
+
+Política bounded_discovery fixa max_discovery_errors (0–2); design robust_validation_design define max_errors de validação (0–2), não combinado com descoberta. A proposta completa contém candidatos e discrepâncias originais; é regenerada antes de cada replay. Não editar candidatos, observações anteriores ou cotas; registrar pins antes de fases. Padrões externos em validation permanecem conservadores, nenhum dado reserved usado na escolha. Nenhum fato verificado. [Manual](docs/OPERACAO.md), [protocolo](data/joint_induction_v1/PROTOCOL.md). Reproduzir com `python data/joint_induction_v1/build_corpus.py`, `python experiments/evaluate_joint_induction.py` e `python -m unittest discover -s tests`.

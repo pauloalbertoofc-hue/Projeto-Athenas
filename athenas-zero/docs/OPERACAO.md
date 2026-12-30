@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.22 — Manual de operação local
+# Athenas Zero 0.2.23 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -994,3 +994,41 @@ python -m unittest discover -s tests
 ```
 
 A robustez depende de descoberta exata, família representável/padrão externo admissível e cota real não excedida. Teste com uma inversão preserva 64/64 representáveis, com duas perde 16/16 known_base; desconhecidos não modelados podem parecer conhecidos mesmo sob guarda. Este módulo não promove hipótese a fato. [Protocolo](../data/robust_validation_v1/PROTOCOL.md) e [relatório](../experiments/results/robust_validation_v1.json).
+
+## 39. Descoberta e validação robustas (0.2.23, pesquisa consultiva)
+
+E-043 possui dois comandos separados. Antes da descoberta definir discovery_policy schema 1, kind bounded_discovery, contract_sha256 e max_discovery_errors (inteiro 0–2). Registrar pin. Usar contrato E-040 e histórico discovery completo, sem incluir validation/reserved. Gerar proposta completa, sem escolher uma hipótese de menor distância. Saída contém proposal (kind robust_correction_proposal), proposal_sha256, grammar_candidate_count, candidate_count, excluded_by_discovery_count, discovery_discrepancy_histogram; cada candidata guarda discovery_discrepancies e previsões completas.
+
+```bash
+export PYTHONPATH=src
+ex=examples/joint_induction
+python -m athenas_zero propose-robust-correction \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --discovery-policy "$ex/discovery_policy.json" --discovery-policy-sha256 "$(cat "$ex/discovery_policy.sha256")"
+```
+
+Código 0 quando existe candidato, 4 quando nenhuma hipótese da família atende à cota; 2 entrada inválida. Para operação própria, salvar objeto proposal separado, não o wrapper, e pin correspondente, antes de obter validação. Preparar design E-042 robust_validation_design com proposal_sha256 da nova proposta, max_errors 0–2 exclusivamente de validation, custos/budget/strategy e outside_patterns (apenas pontos validation; 0/1/null) como seção anterior. Transcript schema 1, design_sha256 e observations inicialmente vazias. Registar pins antes das fases; não alterar cota depois de ver respostas.
+
+```bash
+python -m athenas_zero plan-joint-robust-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery "$ex/discovery.json" --discovery-sha256 "$(cat "$ex/discovery.sha256")" \
+  --discovery-policy "$ex/discovery_policy.json" --discovery-policy-sha256 "$(cat "$ex/discovery_policy.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+```
+
+Após obter resposta real ao ponto next_observation acrescentar par point/observed ao fim de observations e repinar transcript (ver seção 38); reexecutar. O motor reconstitui tanto a proposta (incluindo d_D) quanto trajetória, rejeitando edição mesmo repinada. Cotas separadas: resposta de validação só altera validation_discrepancies; discovery_discrepancies permanece imutável, e joint_error_budget_pooled=false. E-042 e E-043 não aceitam propostas uma da outra. Externo ainda pode viver sem candidatas internas, solicitar observação sob orçamento. Código 0 para recomendação ou unicidade condicional completa; 4 para resultados terminais consultivos, 2 para erro. Cobertura e consenso têm semântica de E-042, não são verdade; flags de ambas cotas falsas (não verificadas), nenhum uso de reserved, aquisição, autenticação ou promoção.
+
+Reproduzir 31 artefatos experimentais (6 corpus, 12 exemplos/pins, 13 relatórios):
+
+```bash
+export PYTHONPATH=src
+python data/joint_induction_v1/build_corpus.py
+python experiments/evaluate_joint_induction.py
+python -m unittest discover -s tests
+```
+
+No teste 64/64 hipóteses representáveis preservadas sob um erro em cada fase, mas 0 singletons corretos/falsos na proteção conjunta. Não escolher uma das candidatas por conveniência. Dois erros concentrados em uma fase podem excluir a verdade, apesar de folga na outra. Ver [protocolo](../data/joint_induction_v1/PROTOCOL.md), [relatório](../experiments/results/joint_induction_v1.json).
