@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.15 — inferência sob observações falíveis (metas finitas atingidas).** E-035 conserva hipóteses compatíveis com limite explícito de erros, planeja sondas por minimax robusto e mantém E-034 congelado. Teste exaustivo 1064 cenários por política: E-034 628 corretas/420 erradas; ótimo robusto 433 corretas/0 erradas, verdade preservada em 1064/1064; 28/28 contratos iguais ao oráculo. 6/6 falsos coerentes fora do limite induzem erro; módulo consultivo, não certifica fatos nem assume que o limite é verdadeiro.
+**Versão 0.2.16 — fontes heterogêneas e sensibilidade a pressupostos (metas finitas condicionais atingidas).** E-036 considera limites globais e por origem, conserva hipóteses admissíveis em qualquer perfil declarado e planeja minimax sobre a união. Em 1.490 episódios de teste por política: E-035 global 236 corretas/0 erradas; primeiro perfil 574/312; união ótima 417/0, verdade preservada em 1.490/1.490; 24/24 contratos iguais ao oráculo. 8/12 falsidades coerentes fora dos perfis induziram erro. Módulo consultivo, sem autenticação de origem ou verdade.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Planejamento por origem E-036 (pesquisa)](src/athenas_zero/grouped_probe.py) · [protocolo e corpus](data/grouped_probe_v1/README.md) · [relatório](experiments/results/grouped_probe_v1.json) · [casos de teste](experiments/results/grouped_probe_cases_test_optimal_v1.json)
 - [Planejamento com erros E-035 (pesquisa)](src/athenas_zero/noisy_probe.py) · [protocolo e corpus](data/noisy_probe_v1/README.md) · [relatório](experiments/results/noisy_probe_v1.json) · [casos de teste](experiments/results/noisy_probe_cases_test_optimal_v1.json)
 - [Planejamento E-034 (pesquisa)](src/athenas_zero/active_probe.py) · [protocolo e corpus](data/active_probe_v1/README.md) · [relatório](experiments/results/active_probe_v1.json) · [casos de teste](experiments/results/active_probe_cases_test_v1.json)
 - [Replay E-033 (pesquisa)](src/athenas_zero/replay.py) · [protocolo e corpus](data/replay_pt_v1/README.md) · [relatório](experiments/results/replay_v1.json) · [casos](experiments/results/replay_cases_v1.json)
@@ -75,6 +76,8 @@ Para planos compostos, repita a prévia com `ask-many`, os mesmos argumentos, `-
 **Experimento 0.2.6:** 922 testes, 5/5 CLI; 1.512 sentenças, oito partições. Teste 265 (205 válidos). União aumenta teto de 157 para 190 (33 adicionais); 3 recuperados apenas por combinação de papéis, não aceitos pelo revisor. Pipeline 187/205, 2/189 risco, 2/60 OOD, 0/84 falsa unicidade. Stress sem referência intacta: 277/289 positivos e 14/510 negativos aceitos pelo guarda isolado; 12/154 negativos com gold removido ainda aceitos. Revisor sem guarda tem as mesmas métricas naturais nessa amostra. Não confundir união com garantia de completude ou independência estatística.
 
 **Experimento 0.2.15:** 1288 testes, 7/7 CLI; 56 contratos, 2128 episódios por política (8.512 trajetórias). Teste 1064: E-034 628 corretas/420 erradas; robusto fixo 397/0, guloso 442/0, ótimo 433/0. Ótimo igual ao oráculo 28/28, 240/240 garantidos, 1064/1064 verdade preservada; 6/6 erros fora do limite, sem promoção factual.
+
+**Experimento 0.2.16:** 1.340 testes (52 novos, incluídos 7 CLI); 48 contratos, 2.980 episódios por política, 11.920 trajetórias. Teste: global 236/0, primeiro perfil 574/312, guloso 333/0, ótimo 417/0; 24/24 oráculo, 200/200 garantidos. Contraprovas fora do envelope: 8/12 erradas. Sem promoção factual.
 
 **Experimento 0.2.14:** 1241 testes, 7/7 CLI; 108 contratos, 1098 episódios por política (3.294 trajetórias ideais). Teste 549: fixo 158, guloso 170, ótimo 174 identificações corretas; ótimo igual ao oráculo em 54/54, 155/155 casos garantidos, zero erros ideais; 12/12 falsos coerentes induzem erro, sem promoção factual.
 
@@ -514,3 +517,17 @@ python experiments/evaluate_noisy_probe.py
 ```
 
 Limite e=1 no exemplo; a resposta simulada no segundo histórico diverge de h00, mas h00 permanece. Não executar observações nem certificar limite ou verdade. Consulte seção 31 do manual.
+
+
+## Planejamento por origem e pressupostos (0.2.16, pesquisa consultiva)
+
+~~~bash
+export PYTHONPATH=src
+python -m athenas_zero plan-grouped-probe \
+  --probe-contract examples/grouped_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/grouped_probe/contract.sha256)" \
+  --transcript examples/grouped_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/grouped_probe/transcript.sha256)"
+~~~
+
+Cada perfil limita erros totais e locais por origem. O planejador usa união por hipótese, não votação entre perfis; requer que um mesmo perfil explique o histórico inteiro. Retorna sobreviventes por perfil, união, interseção, sensibilidade, mínimo custo garantido, pior resíduo e próxima sonda condicional. Não adquire observações nem valida as premissas. Compare os arquivos simulados de histórico e leia o [manual](docs/OPERACAO.md).

@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.15 — Manual de operação local
+# Athenas Zero 0.2.16 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -762,3 +762,44 @@ python -m unittest discover -s tests
 ~~~
 
 Sem flag verifica nove relatórios byte a byte; --write-report regenera somente E-035. 1288 testes, 7/7 CLI/API e corpus/seis exemplos reproduzidos.
+
+## 32. Planejamento sob perfis de erro por origem (0.2.16, pesquisa consultiva)
+
+Contrato JSON: schema 1, kind finite_grouped_binary_probe, budget inteiro 0–64, probes (1–8: id, cost inteiro 1–64, available booleano), hypotheses (1–16: id, predictions binárias para todas as sondas), origins (mapa id de sonda → id de origem, exatamente uma por sonda), profiles (1–4: id único, global_max_errors inteiro 0–2, group_max_errors mapa de todas as origens a inteiro 0–2). O histórico contém schema 1, contract_sha256 e observations, cada elemento probe e observed (0/1 inteiro, distinto, acessível, custo acumulado dentro do orçamento). Os pins SHA-256 são calculados com a serialização JSON canônica usada por `athenas_zero.portuguese._digest`; alteração em contrato ou histórico exige novo pin. O pin protege integridade frente ao valor fornecido, não autentica a origem. Para gerar pins de arquivos próprios use, da pasta athenas-zero com PYTHONPATH=src:
+
+~~~bash
+python -c "import json,sys; from athenas_zero.portuguese import _digest; print(_digest(json.load(open(sys.argv[1],encoding='utf-8'))))" caminho.json
+~~~
+
+Exemplo (Linux/macOS):
+
+~~~bash
+python -m athenas_zero plan-grouped-probe \
+  --probe-contract examples/grouped_probe/contract.json \
+  --probe-contract-sha256 "$(cat examples/grouped_probe/contract.sha256)" \
+  --transcript examples/grouped_probe/transcript.json \
+  --transcript-sha256 "$(cat examples/grouped_probe/transcript.sha256)"
+~~~
+
+No exemplo vazio as quatro hipóteses sobrevivem em ambos os perfis, pior resíduo ótimo 2, custo de identificação garantida null, recomendação p01. Substitua os dois últimos arquivos pelos correspondentes `transcript_simulated.json` e `transcript_simulated.sha256` para ver uma observação sintética: o perfil assumption0 mantém h01/h03; assumption1 mantém todas; união mantém todas e destaca h00/h02 como sensíveis. Em PowerShell, substitua cada cat por (Get-Content caminho).Trim(). Não confunda exemplo simulado com observação adquirida.
+
+**Interpretação de campos:**
+
+- survivors: união de hipóteses compatíveis com pelo menos um perfil durante todo o histórico;
+- survivors_by_profile, survivors_under_every_profile, profile_sensitive_hypotheses, inconsistent_profiles: diagnósticos de sensibilidade, não distribuição de probabilidades;
+- discrepancies_by_hypothesis: contagens total e por origem, inclusive para eliminadas;
+- minimum_guaranteed_identification_cost: custo adicional mínimo para unicidade em toda resposta admissível, null se impossível ou inconsistente; guaranteed_identification_within_budget compara ao orçamento;
+- optimal_worst_residual: menor pior número de sobreviventes no orçamento; accessible_response_equivalence_classes e overlapping_response_pairs revelam equivalência e impossibilidade de separação quando há futuro comum;
+- recommendation: sonda, origem, custo, ramos 0/1 com sobreviventes por perfil/união e pior resíduo ótimo após pedido. Pode ser null. O CLI usa ótimo; API também permite guloso para laboratório.
+
+Scope experimental_advisory_grouped_error_envelope_only. Códigos: 0 request_observation ou identified_under_profile_envelope; 4 budget_limited, inconsistent_under_all_profiles ou indistinguishable_under_profile_envelope; 2 entrada inválida sem JSON parcial. As flags error_bounds_verified, origin_assignments_verified, observations_acquired, hypothesis_truth_verified permanecem falsas. Se nenhuma premissa vale, é possível uma falsa identificação mesmo com sobrevivente único. Em E-036, 8/12 contraprovas fora dos perfis induziram erro no teste. O planejador não tem acesso a fontes, estado, linguagem livre ou ação externa.
+
+Reprodução:
+
+~~~bash
+python data/grouped_probe_v1/build_corpus.py
+python experiments/evaluate_grouped_probe.py
+python -m unittest discover -s tests
+~~~
+
+1.340 testes aprovados, 7/7 testes CLI (incluídos na bateria). Sem flag o avaliador verifica nove relatórios byte a byte; --write-report regenera apenas E-036. 48 contratos e 11.920 trajetórias simuladas. Mantenha E-035 intacto.

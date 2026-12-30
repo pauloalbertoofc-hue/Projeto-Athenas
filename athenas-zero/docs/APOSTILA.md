@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.25 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.26 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6620,3 +6620,42 @@ Referências bibliográficas recomendadas, não fontes de trechos copiados. O te
 A apostila será expandida à medida que os experimentos forem realizados. Quando houver código real, cada capítulo pertinente deverá vincular o arquivo, sua versão e os resultados obtidos. Correções matemáticas ou técnicas serão registradas no histórico de evolução. Não serão transformados resultados previstos em resultados observados, nem serão ocultadas limitações.
 
 **Encerramento do Volume I:** a primeira tarefa não é ensinar Athenas a conversar. É construir um mecanismo cujas operações conhecemos e cuja capacidade de funcionar conseguimos demonstrar. O primeiro neurônio, embora pequeno, deve estar apoiado em uma base matemática e computacional que possamos defender.
+
+## Laboratório 0.2.16 — Heterogeneidade das fontes e análise de sensibilidade
+
+### Problema científico
+
+Na versão anterior existia uma única cota de erros. Agora considere dois instrumentos: um pode falhar duas vezes, outro nenhuma; ou pode ocorrer o inverso, conforme a condição experimental. Somar as falhas sem distinguir sua origem pode descartar informações úteis. Atribuir confiança automática a um deles é ainda mais perigoso. O objetivo não é aprender a honestidade de fontes reais; é raciocinar corretamente diante de pressupostos alternativos declarados.
+
+### Formalização: orçamento de discrepâncias por origem
+
+Sejam H o conjunto de hipóteses, P as sondas acessíveis, g(p) a origem de p e v_h(p) a previsão binária de h. Um histórico O é um conjunto de pares (p,y) com sondas distintas. Definimos D(h,O) = número de previsões divergentes de y e D_g(h,O) = número dessas divergências cuja origem é g. Em cada perfil j há limite global E_j e limites locais E_{j,g}. A hipótese h é admissível no perfil j quando simultaneamente D(h,O) ≤ E_j e D_g(h,O) ≤ E_{j,g} para todas as origens. A decisão robusta usa S(O) = união dos S_j(O), e não a interseção. A interseção é apenas diagnóstico de estabilidade. Uma hipótese que sobrevive em um só perfil não tem menor probabilidade conhecida: perfis não são frequências ou votos.
+
+**Exemplo manual:** duas hipóteses predizem 00 e 11 para sondas a e b, de origens distintas. Perfil A permite uma falha apenas na origem de a; perfil B apenas na de b. Observamos 01. Em A, 11 diverge só em a; em B, 00 diverge só em b. A interseção é vazia, mas ambas são possíveis na união. Se uma hipótese prediz 00 e observamos 11, nenhum dos dois perfis isolados admite ambas as discrepâncias. Trocar de perfil a cada observação aceitaria um episódio que o contrato não permite.
+
+### Algoritmo: conjunto de respostas completas
+
+Com n≤8 sondas, existem até 2^n vetores de respostas. Para cada (h,j), enumeramos as máscaras de erro compatíveis com os limites e aplicamos XOR à previsão completa de h. Uma máscara é um inteiro binário cujos bits marcam posições divergentes. Representamos o conjunto de vetores por um inteiro de até 256 bits: o bit número w está ativo quando o vetor w é admissível. A união por hipótese é OR bit a bit; condicionar pela resposta a uma sonda é AND com a máscara dos vetores que respeitam essa resposta. A filtragem do conjunto inicial assegura que algum perfil inteiro, não uma colagem de perfis por resposta, seja compatível.
+
+Para h e k, uma interseção não vazia de conjuntos de vetores condicionados é certificado de impossibilidade de separação garantida pelas sondas restantes: o mesmo futuro pode ocorrer sob ambas. Quando todos os conjuntos são idênticos, nenhuma sonda disponível pode distingui-los definitivamente ou parcialmente. Se são apenas sobrepostos, pode haver aprendizado parcial. O custo garantido de unicidade é o mínimo entre sondas admissíveis do custo da sonda somado ao maior custo garantido de seus ramos possíveis. O pior resíduo, com orçamento finito, é a recorrência minimax do número de candidatos. Um ramo que não tem resposta admissível é excluído; estados inconsistentes não são identificações.
+
+Uma alternativa seria manter apenas a cota global máxima, como E-035, evitando falso descarte sob qualquer perfil porém aceitando vetores proibidos por todas as cotas locais. Outra seria aceitar só o primeiro perfil, o que é mais eficiente em situações favoráveis, mas arriscado sem evidência de que ele vale. Uma terceira é modelar probabilidades de falha dependentes, mas exigiria dados e calibração externa não disponíveis. Escolhemos enumeração exata e união finita; exponencial, porém verificável no limite de oito sondas. O oráculo independente recalcula discrepâncias a partir do histórico e enumera árvores, sem depender dos bitsets.
+
+### Resultado executado — E-036, 30/12/2026
+
+Corpus prefixado de 48 contratos, 24 por divisão, 1.490 episódios por divisão/política. São contrafactuais sintéticos; não representam prevalência populacional. No teste:
+
+| Política | Corretas | Erradas | Inconclusivas | Custo total |
+|---|---:|---:|---:|---:|
+| E-035 global | 236 | 0 | 1254 | 15103 |
+| Primeiro perfil | 574 | 312 | 604 | 11801 |
+| União gulosa | 333 | 0 | 1157 | 14109 |
+| União ótima | 417 | 0 | 1073 | 14457 |
+
+A união ótima preservou a hipótese verdadeira em todos os 1.490 episódios, verificou 1.087 históricos distintos contra o oráculo e identificou 200/200 episódios com garantia dentro do orçamento (6 contratos). Em 18/24 contratos a garantia de unicidade era matematicamente impossível mesmo sem limitação monetária. Pior resíduo melhor que E-035 em 12/24 e que guloso em 5/24; custo mínimo para garantir identificação melhor ou tornado finito frente E-035 em 4/24. 1.174 episódios passaram por estado sensível a perfis. Calibração: 384/1.490 corretas, zero erradas no ótimo; 1.060 históricos verificados, 188/188 episódios garantidos. Os 1.340 testes de regressão passaram.
+
+### Contraprova e exercício
+
+Fora da união dos perfis, simular vetores coerentes com uma hipótese errada causou 8/12 identificações falsas no teste e 10/12 na calibração. Portanto, resultado condicional não equivale a verdade. Nem a atribuição de origem nem as cotas são verificadas pelo módulo. O modelo admite erros coordenados dentro dos limites, mas não descreve toda a estrutura causal de dependência, nem aprende confiabilidade por consenso.
+
+**Desafio:** considere três fontes diferentes, duas copiadas de uma mesma origem; proponha duas partições alternativas e explique qual cenário produz falsa segurança. Depois, construa um caso de duas hipóteses em que o limite global é suficiente para manter ambas, mas uma cota local elimina uma delas. Verifique se a conclusão muda ao permitir que a atribuição de origem esteja errada. Não use contagem de fontes como probabilidade. Veja [protocolo](../data/grouped_probe_v1/PROTOCOL.md) e [relatório](../experiments/results/grouped_probe_v1.json).
