@@ -1,0 +1,2 @@
+# Corpus E-046
+`python data/residual_abstention_v1/build_corpus.py` gera os três estratos com sementes separadas. O experimento compara regras fixadas sobre trajetórias idênticas. Os arquivos cases incluem design e contrato, mas não a verdade; outcomes têm somente D/V; references são abertos após avaliar as trajetórias. A auditoria exaure apenas o universo finito de tabelas booleanas, não a realidade.

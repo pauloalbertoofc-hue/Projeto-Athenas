@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.25 — Manual de operação local
+# Athenas Zero 0.2.26 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1105,3 +1105,36 @@ python -m unittest discover -s tests
 ```
 
 O resultado negativo é essencial: com erros nas duas fases, 4/6 externos não modelados ficaram known_only na guarda parcial conjunta; no curinga total, 0/6. Usar somente para pesquisa. [Protocolo](../data/guarded_discovery_v1/PROTOCOL.md) · [Relatório](../experiments/results/guarded_discovery_v1.json).
+
+
+## 42. Contestação residual e abstenção (0.2.26, pesquisa consultiva)
+
+Usar o design conjunto E-045, transcript terminal de descoberta, proposta integral e transcript de validação vinculado. Antes de observar, fixar também política schema=1, kind=residual_abstention_policy, joint_design_sha256=pin do design, mode=residual_guarded (as alternativas envelope_only e complete_envelope são comparadores demonstrativos, não regras científicas aprovadas). O exemplo tem transcripts explicitamente simulados e retorna abstenção (código 4 previsto).
+
+```bash
+export PYTHONPATH=src
+ex=examples/residual_abstention
+python -m athenas_zero assess-residual-abstention \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --transcript "$ex/validation_transcript_simulated.json" --transcript-sha256 "$(cat "$ex/validation_transcript_simulated.sha256")" \
+  --policy "$ex/policy.json" --policy-sha256 "$(cat "$ex/policy.sha256")"
+```
+
+O CLI reexecuta E-045 e audita todas as tabelas booleanas do universo finito (até 65.536). compatible_table_count é a soma das três contagens disjuntas: internal_compatible_count, declared_external_compatible_count (fora da família) e residual_compatible_count. residual_witness é uma construção sintética de tabela residual, não medição nem evidência externa; pin correspondente permite verificar o conteúdo. reserved_consensus_over_boolean_universe é previsão entre todas as compatíveis, não resultado de reserved.
+
+Se o replay ainda recomenda next_observation, decision=await_observation e não há aceitação. Se a regra residual produz conditional_membership_supported, significa somente que toda tabela compatível do universo declarado pertence à família sob as cotas; pode haver mais de uma hipótese. Comparadores podem produzir baseline_envelope_accept incorreto. Se há contramodelo ou falta cobertura envelope, abstain. Nunca tratar scientific_acceptance, outside_coverage_verified ou hypothesis_truth_verified como verdadeiros — nenhuma promoção é realizada. Código 0 para aguardar ou aceitar condicional por regra, 4 para abstenção, 2 por entrada inválida. O exemplo known_only ainda contém 16.341 contramodelos residuais, portanto a regra se abstém. Não trocar a política retrospectivamente para obter aceitação.
+
+Reproduzir:
+
+```bash
+export PYTHONPATH=src
+python data/residual_abstention_v1/build_corpus.py
+python data/residual_abstention_v1/build_example.py
+python experiments/evaluate_residual_abstention.py
+python -m unittest discover -s tests
+```
+
+No teste: envelope-only 12 falsos em 25 aceitos; residual 0 falsos em 3 aceitos, 105 abstenções. O modelo binário e as cotas são premissas não certificadas. Não há inferência de probabilidade real e risco sem aceites é indefinido. [Protocolo](../data/residual_abstention_v1/PROTOCOL.md) · [Relatório](../experiments/results/residual_abstention_v1.json).

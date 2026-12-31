@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.35 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.36 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7058,3 +7058,38 @@ O resultado foi conferido contra oráculo independente em 40 mundos, 480 trajet�
 **Exercício:** construa três padrões externos para D=(p1,p2,p3), V=(p4,p5,p6), um null em cada fase, cota 1 por fase. Monte um histórico em que dois padrões juntos cubram etapas separadas mas nenhum padrão individual cubra as duas. Em seguida crie uma quarta tabela, não declarada, compatível com o histórico e diferente apenas em um ponto reservado de uma hipótese interna. Explique por que reduzir a ambiguidade do envelope não certifica a hipótese.
 
 [Protocolo](../data/guarded_discovery_v1/PROTOCOL.md) · [Relatório](../experiments/results/guarded_discovery_v1.json) · [Manual](OPERACAO.md).
+
+
+## Laboratório 0.2.26 — Quando dizer “não sei”
+
+A versão E-045 mostrou que eliminar todos os padrões externos que declaramos não significa eliminar todas as explicações que existem. Nesta etapa construímos contramodelos: tabelas que satisfazem as observações, mas não pertencem à gramática nem completam os padrões externos prefixados.
+
+### Três conjuntos disjuntos
+
+Seja U o universo de tabelas booleanas de n pontos. Há 2^n tabelas (para 16 pontos, 65.536). Seja C o subconjunto que respeita as duas cotas de discrepância. F é a família interna, G é a união dos completamentos exatos dos padrões externos. Classificamos C sem dupla contagem:
+
+1. C ∩ F (internas).
+2. (C sem F) ∩ G (externas declaradas).
+3. R = C sem (F ∪ G) (residuais).
+
+Observe a diferença entre um padrão que sobrevive à medição com ruído e uma tabela que *pertence* ao padrão: a segunda concorda com todos os bits especificados; nos null qualquer bit é admissível. Uma tabela compatível em C que complete um padrão obrigatoriamente mantém aquele padrão vivo nas duas fases (a discrepância do padrão nunca excede a da tabela). Assim, se a guarda foi excluída e R é vazio, todas as tabelas compatíveis estão em F. Esse é um teorema de pertença sob premissas finitas. Não identifica necessariamente qual f é real.
+
+### Exemplo de impossibilidade e controle positivo
+
+Considere quatro pontos a,b,c,d, sendo d reservado. Observamos a=b=c=0 sem ruído. Se F contém só 0000 e o padrão externo exige 111 em abc, a guarda é refutada. Ainda existem duas tabelas compatíveis: 0000 e 0001. A segunda é contramodelo residual. A regra known_only aceita pertença ao envelope, mas não sabe se d é 0 ou 1. A regra E-046 se abstém. Se a família também contém 0001, ambas completudes são internas; a pertença é sustentada no universo declarado, mas não há hipótese única. Não se mediu d.
+
+### Risco seletivo e custo de abstenção
+
+Risco seletivo é quantos resultados aceitos são falsos, dividido pelo número de aceitações. Se nenhum resultado foi aceito, a divisão é indefinida, não uma prova de risco zero. Cobertura é aceitações/episódios.
+
+| Teste (108 trajetórias) | Aceita | Erra | Abstenções | Risco seletivo |
+|---|---:|---:|---:|---:|
+| Envelope exclusivo | 25 | 12 | 83 | 48% |
+| Envelope completo | 7 | 2 | 101 | 28,57% |
+| Guarda residual | 3 | 0 | 105 | 0/3 |
+
+Toda aceitação residual ocorreu no estrato de dois atributos, limpo. Nos estratos de três e quatro atributos não houve aceitação: isso é uma limitação científica central. O mecanismo é mais cauteloso, não mais produtivo. Os 60 mundos e 180 trajetórias (540 avaliações verificadas por oráculo independente) não são amostra representativa do mundo real. A enumeração é exponencial e apenas vale para universo e cotas declarados; uma tabela real fora de U ou um erro acima da cota invalida o argumento. Nenhuma probabilidade de fenômenos desconhecidos é inferida.
+
+**Exercício:** construa uma família de três tabelas de quatro pontos, duas fases com cota 0, e um padrão externo que seja excluído. Conte C, as três classes e um contraexemplo residual. Refaça com cota 1 em apenas uma fase. Mostre como mais tolerância aumenta a possibilidade de preservar verdade, mas também pode impedir a conclusão de pertença. Explique por que converter hipótese em fato exigiria premissas independentes da própria enumeração.
+
+[Protocolo](../data/residual_abstention_v1/PROTOCOL.md) · [Relatório](../experiments/results/residual_abstention_v1.json) · [Manual](OPERACAO.md). Pesquisa consultiva, sem promoção.

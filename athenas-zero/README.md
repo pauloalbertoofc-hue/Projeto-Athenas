@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.25 — guarda externa prospectiva em ambas fases (pesquisa consultiva; resultado negativo de cobertura).** E-045 conserva por identidade padrões parciais pré-declarados, com cotas/saldos separados. Teste com um erro por fase: 12/12 verdades internas e 6/6 externas declaradas preservadas, 18 casos mistos vs 24 do curinga; mas 4/6 não modelados classificaram-se erroneamente known_only. Sem aprovação factual ou promoção.
+**Versão 0.2.26 — contestação residual e abstenção seletiva (pesquisa consultiva).** E-046 enumera todas as tabelas booleanas compatíveis sob cotas separadas e procura contramodelos não contemplados pela família/guardas. No teste, envelope-only aceita incorretamente 12/25; guarda residual 0/3, com 105/108 abstenções e nenhuma aceitação nos estratos maiores. Pertencimento à família é condicional ao universo/cotas, não verdade factual.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Contestação residual E-046 (pesquisa)](src/athenas_zero/residual_abstention.py) · [protocolo](data/residual_abstention_v1/PROTOCOL.md) · [relatório](experiments/results/residual_abstention_v1.json)
 - [Guarda prospectiva E-045 (pesquisa)](src/athenas_zero/guarded_discovery.py) · [protocolo](data/guarded_discovery_v1/PROTOCOL.md) · [relatório](experiments/results/guarded_discovery_v1.json)
 - [Descoberta ativa E-044 (pesquisa)](src/athenas_zero/active_discovery.py) · [protocolo e corpus](data/active_discovery_v1/README.md) · [relatório](experiments/results/active_discovery_v1.json)
 - [Descoberta e validação robustas E-043 (pesquisa)](src/athenas_zero/joint_induction.py) · [protocolo e corpus](data/joint_induction_v1/README.md) · [relatório](experiments/results/joint_induction_v1.json) · [casos de teste](experiments/results/joint_induction_test_interaction_v1.json)
@@ -706,3 +707,24 @@ python -m athenas_zero plan-guarded-discovery-validation \
 O segundo histórico é simulado. A mesma guarda e o mesmo design são comprometidos antes de discovery; a validação refaz discovery, preserva somente IDs admitidos e inicia novos contadores. O transcript de validação usa como design_sha256 o pin derivado validation_binding_sha256. Não usar known_only como prova de verdade. [Manual, seção 41](docs/OPERACAO.md).
 
 **Experimento 0.2.25:** 1.712 testes; 40 mundos, 480 trajetórias, 4.096 verificações contra oráculo. Guarda conjunta reduz cobertura mista sob erro em ambas fases (18/24 vs 24/24 no curinga), mas aumenta falsa cobertura interna para não modelados (4/6 vs 0/6). Resultado negativo registrado; módulo não promovido. Reproduzir com `python data/guarded_discovery_v1/build_corpus.py`, `python data/guarded_discovery_v1/build_example.py`, `python experiments/evaluate_guarded_discovery.py` e `python -m unittest discover -s tests`, usando PYTHONPATH=src.
+
+
+## Contestação residual e abstenção (0.2.26, pesquisa consultiva)
+
+
+```bash
+export PYTHONPATH=src
+ex=examples/residual_abstention
+python -m athenas_zero assess-residual-abstention \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --transcript "$ex/validation_transcript_simulated.json" --transcript-sha256 "$(cat "$ex/validation_transcript_simulated.sha256")" \
+  --policy "$ex/policy.json" --policy-sha256 "$(cat "$ex/policy.sha256")"
+```
+
+
+Exemplo simulado; abstenção esperada. E-046 reexecuta E-045, enumera tabelas de universo finito e reporta residual_witness sintético. Não mede reserved, não verifica completude do mundo ou cotas, não promove fatos. [Manual, seção 42](docs/OPERACAO.md).
+
+**Experimento 0.2.26:** 1.731 testes; 60 mundos, 180 trajetórias, 540 avaliações contra oráculo. No teste, 25 aceitos/12 falsos no envelope-only; 7/2 no completo; 3/0 na guarda residual, com 105 abstenções. Não houve aceitações nos estratos maiores. Reproduzir com `python data/residual_abstention_v1/build_corpus.py`, `python data/residual_abstention_v1/build_example.py`, `python experiments/evaluate_residual_abstention.py` e `python -m unittest discover -s tests`, após exportar PYTHONPATH=src.

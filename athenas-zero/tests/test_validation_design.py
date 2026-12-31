@@ -206,7 +206,7 @@ class ValidationDesignCliTests(unittest.TestCase):
 
     def test_recommendation(self):
         r=self.call(fixture());self.assertEqual(r.returncode,0)
-        q=json.loads(r.stdout);self.assertEqual(q['version'],'0.2.25');self.assertEqual(q['status'],'request_observation')
+        q=json.loads(r.stdout);self.assertEqual(q['version'],'0.2.26');self.assertEqual(q['status'],'request_observation')
 
     def test_budget_terminal(self):
         r=self.call(fixture(0));self.assertEqual(r.returncode,4)

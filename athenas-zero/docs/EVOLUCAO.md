@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.35 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.25; guarda parcial prospectiva preserva explicações declaradas sob cotas, mas eleva falsa cobertura known_only para desconhecidos não modelados, sem promoção; E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.36 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.26; contestação residual de cobertura e abstenção condicional sem promoção, zero aceitações falsas no universo finito mas forte perda de cobertura; E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -116,6 +116,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.23 | Descoberta robusta de hipóteses | Cotas separadas de descoberta e validação, propostas comprometidas | Concluído como pesquisa: 64/64 preservados com um erro em cada fase; zero singleton correto/falso no teste conjunto; forte ambiguidade |
 | 0.2.24 | Desenho ativo da descoberta | Seleção fixa/minimax sob orçamento, proposta terminal pinada e validação independente | Concluído como pesquisa: melhora do pior resíduo em 23/32 mundos de teste, preservação 24/24; guarda curinga mantém ambiguidade |
 | 0.2.25 | Guarda externa prospectiva | Padrões parciais fixados em ambas fases, continuidade pelo mesmo ID | Conservação condicional confirmada; discriminação negativa para não modelados (4/6 conhecidos exclusivos sob dois erros); não promover |
+| 0.2.26 | Contestação residual e abstenção | Exaurir universo booleano compatível, confrontar contraexemplos e separar conclusão condicional de aceitação factual | Pesquisa: 0/3 aceitações falsas vs 12/25 envelope-only no teste, apenas 3/108 aceitos; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -667,6 +668,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.23 | Descoberta e validação robustas com cotas separadas | 1668 testes, 7/7 CLI; 96/96 oráculo teste; 64/64 sob erro em cada fase vs 0/64 proteção incompleta; 82 mistos e nenhum singleton correto; não promovido | Desenho ativo da descoberta 0.2.24 |
 | 31/12/2026 | 0.2.24 | Descoberta ativa sob orçamento e cota | 1690 testes; 56 mundos, 448 trajetórias, 3995 verificações; pior resíduo 2059 vs 2306 no teste, 24/24 verdades preservadas em cada cenário; não promovido | Guarda prospectiva de descoberta 0.2.25 |
 | 31/12/2026 | 0.2.25 | Guarda externa prospectiva em duas fases | 1712 testes; 40 mundos, 480 trajetórias, 4096 verificações; 12/12 internos e 6/6 declarados preservados, 4/6 não modelados falsamente known_only no teste com erros | Contestação de cobertura residual 0.2.26 |
+| 31/12/2026 | 0.2.26 | Contestação residual e abstenção | 1731 testes; 60 mundos, 180 trajetórias, 540 avaliações por oráculo; 12 falsos aceites envelope-only vs 0 residual, 105/108 abstenções teste | Planejamento ativo contra contramodelos 0.2.27 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2737,3 +2739,26 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Decisão:** metas de consistência e conservação condicional atingidas; **não aprovar a guarda discriminativa como verificador factual**, pois houve perda de cobertura para desconhecidos. O módulo expõe o diagnóstico relativo à família e mantém outside_coverage_verified=false e hypothesis_truth_verified=false. Nenhuma aquisição, uso de observações reserved ou promoção; preservar E-040 a E-044. 1.712 testes (1.690 anteriores + 22 novos métodos, inclusive CLI), 21 artefatos experimentais reproduzidos (seis corpus, 14 exemplos/pins, um relatório).
 
 **Próximo E-046 (0.2.26):** separar identificação condicional do envelope de aceitação científica em mundo aberto; acrescentar uma contestação residual explícita e comparar regras de abstenção prospectivas (sem inventar probabilidades de desconhecidos). Medir cobertura/risco seletivo em casos não modelados, preservar evidência negativa e evitar converter known_only em certeza.
+
+
+### 7.2.46 Experimento E-046 — Contestação residual e abstenção seletiva (31/12/2026)
+
+**Protocolo:** [prefixado](../data/residual_abstention_v1/PROTOCOL.md). Universo declarado U = todas as tabelas booleanas definidas em 4, 8 ou 16 pontos (16, 256 ou 65.536 tabelas). C são as compatíveis com as duas cotas separadas nos pontos efetivamente observados: discrepância D ≤ e_D e V ≤ e_V. Partição disjunta de C: internas em F; externas a F que completam exatamente algum padrão externo (bits null são livres); resto residual R. Remover duplicatas/interpretar padrões sobrepostos uma única vez. Não confundir compatibilidade sob ruído com pertencer à estrutura declarada do padrão. A prova condicional é simples: se a verdade está em U e respeita as cotas, pertence a C. Se R vazio e não há padrão externo vivo, uma tabela compatível externa declarada é impossível (ela faria o padrão correspondente sobreviver). Logo C está contido em F. Isso é pertença condicional, não uma hipótese única e não autentica U, cotas ou medições.
+
+**Implementação:** `src/athenas_zero/residual_abstention.py`, CLI `assess-residual-abstention`; replay E-045 intacto, política vinculada ao design por pin. Máscaras inteiras e popcount de Hamming para varrer todas as tabelas. Resultado inclui contagens disjuntas, primeiro contramodelo residual canônico (tabela sintética), pin, consenso reserved sobre todas as tabelas compatíveis, motivos de abstenção. Não observar reserved. Três regras prefixadas na mesma trajetória terminal: envelope_only aceita known_only; complete_envelope exige também completude das duas fases; residual_guarded exige zero residuais compatíveis. Todas aguardam se o replay recomenda uma nova observação; todas têm scientific_acceptance=false. Critério comparativo é aceitar pertença à família, não verdade única. Não inferir probabilidades de tabelas.
+
+**Corpus:** 60 mundos (24 calibração, 36 teste), sementes 8462026/9462026; cada estrato 2/3/4 features tem 8/12 mundos por divisão, metade interna, 1/4 declarados, 1/4 não modelados. Estrato 2 limpo, cotas 0/0, orçamento completo 1/2, positivo/negativo de controle. Estratos 3/4 cotas 1/1, orçamento 8/8, custo 1–5, quatro cenários de inversão causal inicial. Contratos e padrões gerados antes da verdade; políticas prefixadas antes de obter respostas. 72/108 trajetórias calibração/teste, 216/324 avaliações das três regras; referência após todas trajetórias. Oráculo independente: inversão ANF para família, completamentos de pontos não observados e combinações explícitas de inversões em cada partição; compara contagens, classe, testemunha canônica e consenso em cada avaliação. [Relatório](../experiments/results/residual_abstention_v1.json).
+
+| Teste (108 trajetórias) | Envelope exclusivo | Envelope completo | Guarda residual |
+|---|---:|---:|---:|
+| Aceitações / corretas / falsas | 25 / 13 / 12 | 7 / 5 / 2 | 3 / 3 / 0 |
+| Abstenções | 83 | 101 | 105 |
+| Cobertura observada (aceitas/total) | 23,15% | 6,48% | 2,78% |
+| Risco seletivo (falsas/aceitas) | 48,00% | 28,57% | 0/3 |
+| Falso aceito entre 27 episódios não modelados | 12 | 2 | 0 |
+
+**Resultados negativos:** guarda residual aceita 3/12 no estrato pequeno limpo e **nenhum** dos 48+48 episódios nos estratos 3/4. Nesses estratos risco seletivo indefinido (não houve aceitações), não zero estimado. Na calibração envelope-only 16 aceitações/5 falsas; completos 4/0 e residual 4/0, ambos aceitam exclusivamente no controle pequeno. No teste, até a regra completo falha em 2/12 episódios do estrato pequeno, pois reserved não é observação. Contraexemplo construtivo: família constante zero, observações 000, reservado livre; alterá-lo produz uma tabela residual compatível e refuta pertença. Controle positivo: gramática admite ambas as completudes de reserved, portanto pertença condicional sem singleton. Cota violada pode tornar conclusão condicional incorreta (teste unitário). A amostra contém múltiplas trajetórias por mundo, não tentativas independentes; risco seletivo não é probabilidade real nem garantia empírica geral. O procedimento é exponencial no número de pontos; não escala automaticamente e não contempla fenômenos fora do universo binário. O exemplo sintético fixo tem cobertura known_only mas 16.341 residuais de 16.384 compatíveis.
+
+**Decisão:** metas finitas de igualdade e conservação atingidas; não promover. A abstenção evita a falsa aceitação dos não modelados **sob o universo/cotas**, mas o custo de cobertura é alto. Não substituir conhecimento factual nem E-045. 1.731 testes (1.712 anteriores + 19 novos métodos, inclusive CLI), 23 artefatos reproduzidos (seis corpus, 16 exemplos/pins, um relatório).
+
+**Próximo E-047 (0.2.27):** investigar planejamento prospectivo orientado à redução dos contramodelos residuais, em comparação com o escore de cobertura do envelope; manter pontos reserved fora da decisão, medir orçamento/abstenção/risco e não relaxar a regra para obter mais aceitações. A exaustão finita E-046 permanece como oráculo; não extrapolar para o mundo aberto.
