@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.38 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.28; diagnóstico prospectivo de identificabilidade estrutural e custos, 32/40 impossibilidades positivas e 40/40 ambiguidades universais; E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.39 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.29; desenho discriminante prospectivo, 18,17% menos pares confundíveis no teste, teto de certificação imposto pela reserva; E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -119,6 +119,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.26 | Contestação residual e abstenção | Exaurir universo booleano compatível, confrontar contraexemplos e separar conclusão condicional de aceitação factual | Pesquisa: 0/3 aceitações falsas vs 12/25 envelope-only no teste, apenas 3/108 aceitos; não promover |
 | 0.2.27 | Planejamento ativo contra contramodelos | Selecionar validação por minimax residual, preservar descoberta e guarda | Pesquisa: 26/72 melhorias lexicográficas, 24/72 no componente externo, 3/72 aceites corretos em ambos; não promover |
 | 0.2.28 | Identificabilidade estrutural | Diagnosticar possibilidade positiva, distinção universal e custos fixos/adaptativos antes de V | Pesquisa: 32/40 sem positivo possível, 8/40 possíveis, 40/40 com ambiguidades estruturais; não promover |
+| 0.2.29 | Desenho experimental discriminante | Repartições D/V prospectivas, reserva íntegra, cotas e custos invariantes | Pesquisa: 14/24 melhoras de pares, 64/1590 certificados em ambos, limite estrutural 1526 candidatas; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -673,6 +674,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 31/12/2026 | 0.2.26 | Contestação residual e abstenção | 1731 testes; 60 mundos, 180 trajetórias, 540 avaliações por oráculo; 12 falsos aceites envelope-only vs 0 residual, 105/108 abstenções teste | Planejamento ativo contra contramodelos 0.2.27 |
 | 31/12/2026 | 0.2.27 | Planejamento ativo contra contramodelos | 1751 testes; 36 mundos, 216 trajetórias, 858 avaliações de estados; 15,60% redução agregada do pior componente externo, sem ganho de cobertura | Identificabilidade estrutural e custo mínimo de evidência 0.2.28 |
 | 31/12/2026 | 0.2.28 | Identificabilidade estrutural e custo de evidência | 1773 testes; 36 mundos, 60 diagnósticos, 18.252 estados hipotéticos enumerados por métodos independentes; 32/40 limites positivos estruturais | Desenho prospectivo de experimentos discriminantes 0.2.29 |
+| 31/12/2026 | 0.2.29 | Desenho experimental discriminante | 1795 testes; 36 contratos, 11364 atribuições, 5458 palavras compatíveis checadas; 18,17% menos pares confundíveis, sem ganho de certificados | Requisitos mínimos de observabilidade e reserva 0.2.30 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2815,3 +2817,31 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.773 testes locais, 27 artefatos gerados novamente com hashes idênticos. Não promover como substituto de inferência factual ou linguagem livre.
 
 **Próximo passo E-049 / 0.2.29:** comparar prospectivamente desenhos experimentais discriminantes, com partições e custos fixados antes de adquirir evidência. Investigar quais desenhos eliminam ambiguidades estruturais ou melhoram a robustez; não reclassificar pontos reservados em contratos em execução nem utilizar resultados futuros.
+
+
+### 7.2.49 Experimento E-049 — Desenho experimental discriminante (31/12/2026)
+
+**Hipótese:** reorganizar prospectivamente descoberta e validação pode reduzir pares de alternativas confundíveis, sem alterar a gramática, cotas, orçamento, custo individual ou partição reservada. A distinção robusta pode continuar impossível por razões estruturais.
+
+**Método:** contrato/desenho E-045 usados somente como modelos de novos experimentos, pins verificados, sem entrada de transcript, proposta ou resposta. Enumerar todas as repartições D/V preservando cardinalidades, reserva e custos. Ambas as fases usam agenda fixa menor custo/ID; não é comparação contra E-047. Par (g interno, h externo) confundível iff distâncias nas agendas D e V não excedem, separadamente, duas vezes as respectivas cotas. Contagem de pares via bola cartesiana e pares internos; guarda de padrões com wildcards; maximizar certificáveis robustos, minimizar pares, custo e ID. Oráculo independente usa inversão ANF, histograma de XOR projetado e enumeração de respostas compatíveis das agendas escolhida e original. [Protocolo](../data/discriminating_design_v1/PROTOCOL.md) · [Relatório](../experiments/results/discriminating_design_v1.json).
+
+| Indicador | Calibração (12) | Teste (24) |
+|---|---:|---:|
+| Atribuições verificadas | 3.788 | 7.576 |
+| Palavras compatíveis verificadas (duas agendas) | 2.134 | 3.324 |
+| Contratos com melhora do objetivo científico | 7 | 14 |
+| Contratos com redução apenas de custo | 1 | 0 |
+| Pares confundíveis baseline → recomendado | 24.140.698 → 19.427.666 | 45.264.986 → 37.039.658 |
+| Certificáveis robustos baseline → recomendado | 30 → 30 | 64 → 64 |
+| Instâncias de candidatas | 798 | 1590 |
+| Instâncias irredutivelmente ambíguas (mesma projeção visível) | 768 | 1526 |
+| Soma de gastos virtuais | 103 → 124 | 225 → 249 |
+| Contratos com distinção universal | 0 → 0 | 0 → 0 |
+
+**Interpretação:** redução agregada de 19,52% em calibração e 18,17% em teste. No teste, 14/24 reduziram pares, dez empataram; a cobertura robusta não aumentou. A contagem 1.526/1.590 com completude externa de projeção observável idêntica prova teto de 64 certificáveis nesse conjunto de contratos, qualquer que seja a repartição D/V com R preservada. Ambas atingem o teto. Isso não representa taxa de acerto nem garantia de verdade; pares e instâncias são contagens em universos finitos e podem referir-se a tabelas semelhantes em contratos diferentes.
+
+**Limitações:** custo agregado aumentou, apesar de respeitar orçamento de cada fase; o ótimo é relativo ao catálogo de atribuições e agenda fixa. Nenhuma resposta futura, de D/V/R ou referência de verdade foi usada. Um caso adversarial unitário demonstra melhoria real de certificados sob orçamento diferente (0 → 4), portanto a ausência de ganho no corpus não é impossibilidade geral. Não promover nem ativar experimento em curso.
+
+**Verificação:** 1.795 testes aprovados, incluindo replay fixo E-045 e guarda E-046 em todas as respostas admissíveis de casos unitários; 23 artefatos reproduzidos por hash; 36 contratos, 11.364 atribuições e 5.458 palavras compatíveis checadas.
+
+**Próximo passo E-050 / 0.2.30:** certificar requisitos mínimos de observabilidade e reserva em novos contratos independentes. Comparar quais partições reservadas prospectivas permitem separação, quais restrições tornam o objetivo impossível e quais custos mínimos seriam requeridos, sem mover pontos reservados ou usar respostas de qualquer experimento já iniciado.

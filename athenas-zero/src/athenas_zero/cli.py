@@ -42,6 +42,7 @@ from .guarded_discovery import plan as plan_guarded_discovery, plan_validation a
 from .residual_abstention import assess as assess_residual_abstention
 from .countermodel_planning import prepare as prepare_countermodel, plan_validation as plan_countermodel
 from .structural_identifiability import assess as assess_identifiability
+from .discriminating_design import propose as propose_discriminating_design
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -197,6 +198,8 @@ def parser():
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","transcript","transcript-sha256","policy","policy-sha256"):residual_abstention.add_argument("--"+flag,required=True)
     prepare_countermodel_cli=subs.add_parser("prepare-countermodel-validation",help="Vincular política contramodelo E-047 à proposta terminal E-045")
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","policy","policy-sha256"):prepare_countermodel_cli.add_argument("--"+flag,required=True)
+    discriminating_design_cli=subs.add_parser("propose-discriminating-design",help="Comparar repartições prospectivas D/V sem observações E-049")
+    for flag in ("contract","contract-sha256","design","design-sha256"):discriminating_design_cli.add_argument("--"+flag,required=True)
     identifiability_cli=subs.add_parser("assess-structural-identifiability",help="Medir identificabilidade e custo de evidência antes da validação E-048")
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256"):identifiability_cli.add_argument("--"+flag,required=True)
     plan_countermodel_cli=subs.add_parser("plan-countermodel-validation",help="Planejar observações de validação contra contramodelos finitos; sem aquisição")
@@ -369,6 +372,10 @@ def main(argv=None):
             result=assess_residual_abstention(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["decision"] in ("await_observation","conditional_membership_supported","baseline_envelope_accept") else 4
+        if args.command=="propose-discriminating-design":
+            result=propose_discriminating_design(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0
         if args.command=="assess-structural-identifiability":
             result=assess_identifiability(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})

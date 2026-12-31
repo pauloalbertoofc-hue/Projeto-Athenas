@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.28 — Manual de operação local
+# Athenas Zero 0.2.29 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1217,3 +1217,38 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte o [protocolo](../data/structural_identifiability_v1/PROTOCOL.md) e o [relatório](../experiments/results/structural_identifiability_v1.json).
+
+
+## 45. Desenho experimental discriminante (E-049, 0.2.29)
+
+O módulo compara modelos de contratos para um novo experimento antes de qualquer coleta. Não é uma edição de contrato ativo. Insira somente o contrato e desenho E-045 com pins; o comando não aceita transcript ou resposta. Preserva tamanho D/V, todos os pontos R, gramática, custos por ponto, cotas, orçamento de cada fase e padrões externos. A agenda virtual é construída pela política fixa menor custo/ID (tanto baseline quanto recomendado). A execução real ainda exige um protocolo independente comprometido antes de D. Não usar o resultado para substituir um desenho com observações existentes.
+
+Na raiz athenas-zero, execute um dos exemplos sem respostas, repartition_improved ou structural_limit:
+
+~~~bash
+ex=examples/discriminating_design/repartition_improved
+PYTHONPATH=src python -m athenas_zero propose-discriminating-design \
+  --contract "$ex/source_contract.json" --contract-sha256 "$(cat "$ex/source_contract.sha256")" \
+  --design "$ex/source_design.json" --design-sha256 "$(cat "$ex/source_design.sha256")"
+~~~
+
+Códigos de saída: 0 para diagnóstico válido, inclusive sem melhora; 2 para entrada inválida.
+
+- baseline e recommended: agendas e custos fixos de cada fase, número de pares internos-externos confundíveis, candidatas internas de classe pura sob todas as respostas e candidatas robustamente certificáveis com guarda.
+- status: scientific_objective_improved indica melhora lexicográfica de certificáveis/pares; cost_reduced_only indica empate científico e redução de gasto; no_scientific_or_cost_improvement indica empate científico e de custo, podendo haver desempate por IDs.
+- irreducible_same_observable_pairs e irreducibly_ambiguous_candidate_count: limites impostos pelas completudes R, mesmo quando todos os pontos visíveis são observáveis sem erro.
+- mixed_witness: tabelas hipotéticas de classes diferentes e uma resposta comum em cada agenda; null quando não há par confundível. São possibilidades matemáticas, não respostas coletadas.
+- baseline_fixed_template e recommended_new_template: contrato/desenho derivados e seus pins (estratégia fixed em ambas as fases). Os exemplos contêm os arquivos do recomendado já separados. Uma nova execução E-045 exige um novo histórico vazio ligado ao novo pin, e ausência de dados adquiridos. A saída não autoriza alterar ou recomeçar silenciosamente um contrato existente.
+
+O módulo não garante cronologia física, verdade, aceitação, melhoria de cobertura ou superioridade sobre minimax; a otimalidade só abrange repartições sob agenda fixa. Uma alternativa de menor ambiguidade pode custar mais dentro dos mesmos orçamentos.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/discriminating_design_v1/build_corpus.py
+PYTHONPATH=src python data/discriminating_design_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_discriminating_design.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte o [protocolo](../data/discriminating_design_v1/PROTOCOL.md) e o [relatório](../experiments/results/discriminating_design_v1.json).

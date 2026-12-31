@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.28 — identificabilidade estrutural e custo de evidência (pesquisa consultiva).** E-048 calcula, antes de validar, se alguma evidência positiva guardada é possível e quanto custaria; em 32/40 históricos de teste, é impossível mesmo com toda V, em 8/40 é possível dentro do orçamento. Todos os 40 têm ao menos uma resposta V estruturalmente ambígua. Não promove nenhum resultado a fato nem modifica E-047.
+**Versão 0.2.29 — desenho experimental discriminante (pesquisa consultiva).** E-049 compara novas repartições D/V sob a mesma agenda fixa, com reserva, cotas e custos preservados. No teste, 14/24 contratos reduzem pares confundíveis; a soma cai 18,17%, mas 64/1.590 candidatas seguem robustamente certificáveis (teto dado pela reserva). Não ativa experimento nem promove resultado a fato.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Desenho experimental discriminante E-049 (pesquisa)](src/athenas_zero/discriminating_design.py) · [protocolo](data/discriminating_design_v1/PROTOCOL.md) · [relatório](experiments/results/discriminating_design_v1.json)
 - [Identificabilidade estrutural E-048 (pesquisa)](src/athenas_zero/structural_identifiability.py) · [protocolo](data/structural_identifiability_v1/PROTOCOL.md) · [relatório](experiments/results/structural_identifiability_v1.json)
 - [Planejamento ativo contra contramodelos E-047 (pesquisa)](src/athenas_zero/countermodel_planning.py) · [protocolo](data/countermodel_planning_v1/PROTOCOL.md) · [relatório](experiments/results/countermodel_planning_v1.json)
 - [Contestação residual E-046 (pesquisa)](src/athenas_zero/residual_abstention.py) · [protocolo](data/residual_abstention_v1/PROTOCOL.md) · [relatório](experiments/results/residual_abstention_v1.json)
@@ -758,3 +759,17 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual documenta assess-structural-identifiability. Os exemplos são simulados e não contêm observações V. Próximo objetivo E-049: desenho prospectivo de novos experimentos discriminantes sem usar respostas futuras nem reclassificar um contrato já comprometido.
+
+
+### Reproduzir E-049
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/discriminating_design_v1/build_corpus.py
+PYTHONPATH=src python data/discriminating_design_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_discriminating_design.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual documenta propose-discriminating-design e os modelos novos com pins. Próximo objetivo E-050: requisitos mínimos de observabilidade e reserva em novos contratos independentes, sem alterar experiências já comprometidas.

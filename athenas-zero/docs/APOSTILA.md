@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.38 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.39 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7147,3 +7147,34 @@ O E-048 comparou 20 diagnósticos de calibração e 40 de teste em 36 mundos (60
 **Exercício:** construa uma família com duas tabelas que concordem no ponto reservado e uma tabela externa que coincida com uma delas em D e V. Prove que a escolha adaptativa de pontos de V não separa o par. Em seguida, contraste o menor custo de um ramo favorável com o de uma decisão correta em todos os ramos.
 
 Próximo laboratório: desenho prospectivo de novos experimentos discriminantes, comparando partições e custos antes da aquisição, sem reclassificar dados de um contrato já comprometido.
+
+
+## Laboratório 0.2.29 — E-049: desenho experimental discriminante
+
+O E-048 diagnostica a ambiguidade depois de D e antes de V. O E-049 passa a planejar um novo experimento antes de qualquer resposta. Compara todas as repartições possíveis dos pontos observáveis entre descoberta D e validação V, mantendo os tamanhos das partições, a reserva R integral, a gramática, os custos por ponto, as cotas e os orçamentos. Em cada desenho, a mesma política fixa seleciona pontos por menor custo e ID até esgotar os acessíveis. Isso isola a comparação de repartições sob uma política comum, não confunde resultado com comparação ao minimax E-047.
+
+### 1. Distância entre classes e cotas independentes
+
+Sejam g uma tabela interna à família e h uma tabela externa. Em cada agenda de observação, suas previsões são palavras binárias. Sob cota de erro d na fase D, as duas bolas de Hamming de raio d compartilham uma resposta se, e somente se, a distância entre as previsões nos pontos da agenda D não exceder 2d. Prova: a desigualdade triangular é necessária; para suficiência, distribuir as coordenadas divergentes entre as duas palavras de modo que cada uma divirja em no máximo d pontos da resposta. O mesmo vale em V com a cota v, separadamente. Assim, o par (g,h) é confundível exatamente quando ambas as condições forem satisfeitas.
+
+Para uma tabela interna, o total de tabelas confundíveis (internas e externas) é o produto das duas somas binomiais truncadas pelos limites 2d e 2v, multiplicado por 2 elevado ao número de pontos não agendados. Subtrair o número de tabelas internas que satisfazem ambas as condições dá a quantidade de tabelas externas confundíveis. O algoritmo usa máscaras de pares internos, sem enumerar todas as respostas do universo para cada atribuição. Um padrão externo parcialmente especificado (wildcards) pode impedir uma certificação mesmo sem tabela externa confundível: contar divergências apenas nas coordenadas conhecidas e aplicar as duas cotas.
+
+Uma tabela interna é robustamente certificável sob o desenho se toda resposta que ela pode produzir dentro das cotas mantém apenas a classe interna e elimina todos os padrões externos. Isso não afirma que a tabela seja verdadeira e não identifica necessariamente sua identidade individual.
+
+### 2. Um limite independente de orçamento
+
+Considere grupos de tabelas internas que têm a mesma projeção em toda a partição observável D∪V. Cada projeção admite 2^|R| completudes reservadas. Se um grupo contém k tabelas internas, sobram 2^|R| - k tabelas externas com exatamente a mesma projeção. Portanto, pelo menos k*(2^|R| - k) pares internos-externos são confundíveis em qualquer repartição que preserve R, mesmo sem erros e com orçamento ilimitado. Se o grupo não está cheio, nenhum candidato daquele grupo pode ser robustamente certificado somente com D e V. Esse é um limite estrutural, não falha da heurística.
+
+A otimização E-049 usa um objetivo lexicográfico: maximizar candidatas robustamente certificáveis pela guarda; minimizar pares interna-externa confundíveis; minimizar gasto total; desempatar pela ordem de IDs de D. A comparação inclui a atribuição original, sob a mesma política fixa, garantindo que o objetivo selecionado não piore. A otimalidade vale apenas para esse catálogo de partições e agendas fixas.
+
+### 3. Resultados e interpretação
+
+36 contratos simulados (12 calibração, 24 teste) foram comparados sem ler respostas nem referência de verdade. O oráculo independente por inversão ANF e histograma de diferenças verificou 11.364 atribuições e 5.458 palavras de resposta compatíveis nas agendas baseline e selecionada. Em teste, 14/24 desenhos melhoraram o objetivo científico, 10/24 empataram. A soma de pares confundíveis reduziu de 45.264.986 para 37.039.658 (18,17%), ao custo de agendas agregadas de 225 para 249 unidades, dentro dos mesmos limites por fase. Candidatas robustamente certificáveis: 64 de 1.590 antes e depois.
+
+O cálculo estrutural explica por que não houve ganho de candidatos: 1.526 das 1.590 instâncias de candidatas têm alguma completude externa com a mesma projeção observável. Portanto, no máximo 64 poderiam ser robustamente certificadas com a mesma reserva, mesmo que todos os pontos observáveis fossem acessíveis sem erros. As duas estratégias atingiram esse teto no corpus, embora nenhuma garanta distinção universal de classe.
+
+**Limitação:** contagens não são probabilidades; o resultado não mede acerto preditivo nem garante universalidade de classificação. O custo pode subir dentro do orçamento; a política fixa não foi comparada a uma política adaptativa. A recomendação não modifica um contrato ativo, não adquire respostas e não promove hipóteses.
+
+**Exercício:** se quatro tabelas internas têm a mesma projeção observável e há três pontos reservados, calcule os pares confundíveis irredutíveis. Mostre por que redistribuir D/V não separa esses pares. Em seguida, explique como um novo protocolo independente poderia avaliar um desenho diferente sem reutilizar respostas reservadas.
+
+Próximo laboratório: requisitos mínimos de observabilidade e reserva para novos contratos independentes, antes de qualquer aquisição; procurar condições necessárias e suficientes para superar o limite estrutural sem relaxar a guarda ou a independência experimental.
