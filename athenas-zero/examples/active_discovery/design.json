@@ -1,0 +1,1 @@
+{"budget":8,"contract_sha256":"7ff00ff7a935f49d29903eacb58f1825092cb3f980d0f74eed2d9acc21cb2a97","costs":{"p03":2,"p04":1,"p06":3,"p08":4,"p14":1,"p15":1},"kind":"active_discovery_design","max_errors":1,"schema":1,"strategy":"minimax"}

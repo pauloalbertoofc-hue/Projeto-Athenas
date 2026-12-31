@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.23 — Manual de operação local
+# Athenas Zero 0.2.24 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1032,3 +1032,40 @@ python -m unittest discover -s tests
 ```
 
 No teste 64/64 hipóteses representáveis preservadas sob um erro em cada fase, mas 0 singletons corretos/falsos na proteção conjunta. Não escolher uma das candidatas por conveniência. Dois erros concentrados em uma fase podem excluir a verdade, apesar de folga na outra. Ver [protocolo](../data/joint_induction_v1/PROTOCOL.md), [relatório](../experiments/results/joint_induction_v1.json).
+
+
+## 40. Descoberta ativa antes da validação (0.2.24, pesquisa consultiva)
+
+A fase discovery agora tem seu próprio `active_discovery_design`, ligado ao pin do contrato: strategy fixed/minimax, budget inteiro 0–40, costs (1–5 por ponto de discovery, até oito), max_errors 0–2. O transcript tem schema 1, design_sha256 e observations (pares point/observed, 0/1). Fixar o design antes da primeira observação. O exemplo inicial começa sem respostas; o segundo comando demonstra a validação de uma descoberta **simulada** e terminal, não dados obtidos no mundo.
+
+```bash
+export PYTHONPATH=src
+ex=examples/active_discovery
+python -m athenas_zero plan-active-discovery \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+python -m athenas_zero plan-active-discovery-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery-design "$ex/design.json" --discovery-design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/validation_design.json" --design-sha256 "$(cat "$ex/validation_design.sha256")" \
+  --transcript "$ex/validation_transcript.json" --transcript-sha256 "$(cat "$ex/validation_transcript.sha256")"
+```
+
+Para operar com dados próprios, copiar exemplos para diretório de trabalho. Obter resposta somente à recomendação next_observation, acrescentar par ao transcript, recalcular pin (via `_digest`, seção 38), repetir. Não editar pontos, respostas anteriores, design ou cotas após compromisso. Em request_observation, proposal=null. Ao término, guardar o objeto proposal inteiro e seu proposal_sha256; o planejador gera proposal mesmo quando vazia, mas não antes de terminar. discovery_complete distingue trajetória que observou todos os pontos de discovery. budget_exhausted pode deixar pontos pendentes; não migrá-los para validation. no_compatible_hypothesis não implica mundo externo provado.
+
+Construir robust_validation_design com pin da proposta, custos de todos os pontos validation (até oito), novo orçamento e nova tolerância, padrões externos explicitamente declarados. Começar validation_transcript vazio com design_sha256 do design de validação. O segundo comando refaz a descoberta inteira e rejeita propostas alteradas ou fases cruzadas mesmo repinadas. Cada cota e saldo é independente; ausência de alteração não comprova a verdade. Um padrão externo curinga total suprime consenso reservado e singleton. A guarda é aplicada à validação, não é modelo de discovery. Não há aquisição automática, autenticação, independência ou promoção. Código 0 na descoberta para recomendação ou ao menos uma candidata terminal, 4 para ausência de candidatas; na validação 0 para recomendação ou unicidade condicional completa, 4 para demais estados terminais; 2 para erro de entrada.
+
+Reproduzir a pesquisa:
+
+```bash
+export PYTHONPATH=src
+python data/active_discovery_v1/build_corpus.py
+python data/active_discovery_v1/build_example.py
+python experiments/evaluate_active_discovery.py
+python -m unittest discover -s tests
+```
+
+O relatório testa 56 mundos/448 trajetórias, com preservação de todos representáveis sob as cotas. No teste, o pior resíduo agregado caiu de 2.306 para 2.059; não é prova de identificação. Nenhum singleton com curinga total. [Protocolo](../data/active_discovery_v1/PROTOCOL.md), [relatório](../experiments/results/active_discovery_v1.json).

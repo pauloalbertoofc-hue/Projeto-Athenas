@@ -37,6 +37,7 @@ from .induction import propose as propose_induction,validate as validate_inducti
 from .validation_design import plan as plan_validation_design
 from .robust_validation import plan as plan_robust_validation
 from .joint_induction import propose as propose_joint, plan as plan_joint
+from .active_discovery import plan as plan_active_discovery, plan_validation as plan_active_discovery_validation
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -180,6 +181,10 @@ def parser():
     for flag in ("contract","contract-sha256","discovery","discovery-sha256","discovery-policy","discovery-policy-sha256"):joint_proposal.add_argument("--"+flag,required=True)
     joint_plan=subs.add_parser("plan-joint-robust-validation",help="Planejar validação com cotas separadas de descoberta/validação")
     for flag in ("contract","contract-sha256","discovery","discovery-sha256","discovery-policy","discovery-policy-sha256","proposal","proposal-sha256","design","design-sha256","transcript","transcript-sha256"):joint_plan.add_argument("--"+flag,required=True)
+    active_discovery=subs.add_parser("plan-active-discovery",help="Selecionar descoberta sob orçamento e cota; comprometer proposta terminal")
+    for flag in ("contract","contract-sha256","design","design-sha256","transcript","transcript-sha256"):active_discovery.add_argument("--"+flag,required=True)
+    active_discovery_validation=subs.add_parser("plan-active-discovery-validation",help="Validar proposta terminal E-044 com orçamento e cota separados")
+    for flag in ("contract","contract-sha256","discovery-design","discovery-design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","design","design-sha256","transcript","transcript-sha256"):active_discovery_validation.add_argument("--"+flag,required=True)
     open_probe=subs.add_parser("plan-open-probe",help="Contestar cobertura sob alternativas externas explícitas; sem aquisição")
     for flag in ("probe-contract","probe-contract-sha256","transcript","transcript-sha256"):open_probe.add_argument("--"+flag,required=True)
     audit=subs.add_parser("plan-audit-probe",help="Planejar conteúdo e auditoria de configuração conjuntamente; sem aquisição")
@@ -326,6 +331,14 @@ def main(argv=None):
             return 0 if result["status"]=="proposal_ready" else 4
         if args.command=="plan-joint-robust-validation":
             result=plan_joint(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.discovery)),args.discovery_sha256,parse_json(read_bounded(args.discovery_policy)),args.discovery_policy_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="request_observation" or result["unique_supported_conditionally"] else 4
+        if args.command=="plan-active-discovery":
+            result=plan_active_discovery(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["status"]=="request_observation" or result["candidate_count"] else 4
+        if args.command=="plan-active-discovery-validation":
+            result=plan_active_discovery_validation(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.discovery_design)),args.discovery_design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["status"]=="request_observation" or result["unique_supported_conditionally"] else 4
         if args.command=="plan-open-probe":

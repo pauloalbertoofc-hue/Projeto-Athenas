@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.23 — descoberta e validação robustas com cotas separadas (metas finitas atingidas; não promovida).** E-043 enumera toda família E-040, preserva hipóteses dentro da cota declarada de descoberta e reexecuta validação E-042 com cota independente. Teste com um erro em cada fase: 64/64 verdades representáveis preservadas, baselines com proteção incompleta 0/64. Custo: 4.053 propostas agregadas vs 878 exatas, 82 coberturas mistas/96, nenhum singleton correto ou falso, nenhum consenso reservado. Dois erros concentrados numa fase eliminam verdade apesar de folga na outra. Sem promoção factual.
+**Versão 0.2.24 — descoberta ativa sob orçamento e cota (pesquisa consultiva, não promovida).** E-044 seleciona observações prospectivamente antes de comprometer proposta integral terminal, preservando cotas e saldos separados na validação. Pior resíduo agregado de teste: 2.059 contra 2.306 na ordem fixa (23/32 mundos estritamente melhores); 24/24 verdades representáveis retidas em ambas fases sob um erro por fase. Resíduo observado pode aumentar em mundos individuais e guarda curinga mantém ambiguidade. Sem promoção factual.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Descoberta ativa E-044 (pesquisa)](src/athenas_zero/active_discovery.py) · [protocolo e corpus](data/active_discovery_v1/README.md) · [relatório](experiments/results/active_discovery_v1.json)
 - [Descoberta e validação robustas E-043 (pesquisa)](src/athenas_zero/joint_induction.py) · [protocolo e corpus](data/joint_induction_v1/README.md) · [relatório](experiments/results/joint_induction_v1.json) · [casos de teste](experiments/results/joint_induction_test_interaction_v1.json)
 - [Validação robusta E-042 (pesquisa)](src/athenas_zero/robust_validation.py) · [protocolo e corpus](data/robust_validation_v1/README.md) · [relatório](experiments/results/robust_validation_v1.json) · [exemplo de caso](experiments/results/robust_validation_test_declared_outside_v1.json)
 - [Seleção prospectiva E-041 (pesquisa)](src/athenas_zero/validation_design.py) · [protocolo e corpus](data/validation_design_v1/README.md) · [relatório](experiments/results/validation_design_v1.json) · [casos de teste](experiments/results/validation_design_cases_test_v1.json)
@@ -655,3 +656,28 @@ python -m athenas_zero plan-joint-robust-validation \
 ```
 
 Política bounded_discovery fixa max_discovery_errors (0–2); design robust_validation_design define max_errors de validação (0–2), não combinado com descoberta. A proposta completa contém candidatos e discrepâncias originais; é regenerada antes de cada replay. Não editar candidatos, observações anteriores ou cotas; registrar pins antes de fases. Padrões externos em validation permanecem conservadores, nenhum dado reserved usado na escolha. Nenhum fato verificado. [Manual](docs/OPERACAO.md), [protocolo](data/joint_induction_v1/PROTOCOL.md). Reproduzir com `python data/joint_induction_v1/build_corpus.py`, `python experiments/evaluate_joint_induction.py` e `python -m unittest discover -s tests`.
+
+
+## Descoberta ativa (0.2.24, pesquisa consultiva)
+
+
+```bash
+export PYTHONPATH=src
+ex=examples/active_discovery
+python -m athenas_zero plan-active-discovery \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+python -m athenas_zero plan-active-discovery-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --discovery-design "$ex/design.json" --discovery-design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --design "$ex/validation_design.json" --design-sha256 "$(cat "$ex/validation_design.sha256")" \
+  --transcript "$ex/validation_transcript.json" --transcript-sha256 "$(cat "$ex/validation_transcript.sha256")"
+```
+
+
+O primeiro histórico é vazio; o segundo é sintético e terminal. Não confundir previsão com observação adquirida. O operador registra respostas e recalcula pins, sem mudar retrospectivamente contrato/design. Proposta terminal pode conter discovery pendente, que não é convertido em validation. Nova fase tem tolerância e saldo próprios. [Manual, seção 40](docs/OPERACAO.md) · [Protocolo E-044](data/active_discovery_v1/PROTOCOL.md).
+
+**Experimento 0.2.24:** 1.690 testes, 56 mundos, 448 trajetórias, 3.995 verificações contra oráculo. Pior resíduo minimax menor em 23/32 casos de teste, mas maior resíduo observado em 7/32 sob erro em ambas fases; todos 24 representáveis retidos. Guarda curinga total mantém todos episódios mistos, sem singleton. Reproduzir com `python data/active_discovery_v1/build_corpus.py`, `python data/active_discovery_v1/build_example.py`, `python experiments/evaluate_active_discovery.py` e `python -m unittest discover -s tests`, após exportar PYTHONPATH=src.

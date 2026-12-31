@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.33 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.34 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -6993,3 +6993,37 @@ A proteção conjunta cumpre a meta de preservação, mas não a de identificaç
 Metas condicionais verificadas por 192 mundos, 3.168 trajetórias e 14.022 verificações de decisões/estados, 1.668 testes. Não promover esta camada a conhecimento factual. [Protocolo](../data/joint_induction_v1/PROTOCOL.md), [relatório](../experiments/results/joint_induction_v1.json), [manual](OPERACAO.md).
 
 **Desafio:** construa três tabelas com 4 pontos discovery e 4 validation, de modo que todas sejam admitidas com e_D=1 e só uma sobreviva com e_V=1. Depois procure dois mundos de tabela distinta que produzam o mesmo histórico sob as duas cotas. Explique por que escolher melhores pontos de descoberta antes de comprometer proposta pode reduzir ambiguidade, sem resolver desconhecidos irrestritos.
+
+
+## Laboratório 0.2.24 — Descoberta ativa: qual observação pedir?
+
+Na versão anterior a lista de observações de descoberta estava fixada. Agora a pergunta passa a ser: se medir é caro e pode haver erro, qual ponto medir antes de comprometer uma proposta? Uma política científica precisa definir o critério antes de conhecer o resultado.
+
+### Estado e otimização minimax
+
+Sejam F a família finita, H o histórico ordenado de respostas, e_D a cota de discrepâncias e B o saldo. O conjunto admissível é F(H) = {f em F : d_H(f) ≤ e_D}. A transição para (p,y) incrementa o contador de cada f que prevê algo diferente de y. Não se perde f verdadeira se ela está em F e o histórico contém no máximo e_D erros. Cada ponto tem custo c(p); apenas pontos ainda não consultados da partição discovery podem ser escolhidos com c(p) ≤ B.
+
+O valor de uma política minimax é definido recursivamente. No terminal, V(H,R,B) = |F(H)|. Caso haja escolha admissível, V(H,R,B) = min_p max_y V(H + (p,y), R sem p, B - c(p)). O máximo percorre as duas respostas binárias possíveis. Não é valor esperado, não pressupõe distribuição de probabilidades e não promete reduzir o resíduo em toda realização. Uma política fixa particular não pode melhorar o ótimo de pior caso desse mesmo problema; isso não implica que o ótimo seja melhor em média ou mais barato.
+
+### Da descoberta para a validação
+
+Athenas recompila a gramática completa, reexecuta escolhas anteriores e só emite proposta terminal quando não há recomendação válida. Se o orçamento acabou antes da lista de discovery, a proposta guarda os pontos pendentes. Não é lícito movê-los para validation retroativamente. A fase de validação começa com contador zero e orçamento separado; a proposta inteira e seu pin são regenerados para rejeitar seleção oportunista. Um digest correto prova consistência do conteúdo, não momento de coleta ou independência.
+
+A guarda externa do experimento é um padrão curinga (null em cada ponto de validação). Como não contradiz nenhuma resposta, ela mantém aberta a possibilidade de explicação externa. Isso impede unicidade sob o envelope, mesmo que uma única hipótese interna sobreviva. Não significa que o curinga seja um mundo real ou que a família tenha sido provada completa.
+
+### Resultado experimental
+
+Em 32 mundos sintéticos de teste (24 representáveis), todas as verdades representáveis foram preservadas sob um erro em discovery e um em validation. O custo da descoberta é limitado a 8 por mundo para ambas políticas.
+
+| Métrica no teste | Fixa | Minimax |
+|---|---:|---:|
+| Soma dos piores resíduos prospectivos | 2.306 | 2.059 |
+| Soma de resíduos observados com erros em ambas fases | 1.927 | 1.895 |
+| Resíduo interno após validation | 775 | 743 |
+| Custo de descoberta agregado | 212 | 239 |
+
+Minimax melhorou o pior caso em 23/32 mundos, igualou em 9 e não piorou. Mas o resultado efetivamente observado foi maior em 7/32 mundos sob ambos erros, igual em 10 e menor em 15. Na calibração limpa o resíduo observado agregado do minimax foi maior que o da ordem fixa. Não confundir robustez, redução de um limite superior, eficiência observada e identificação factual. Houve zero singletons com guarda curinga em todos os episódios. O experimento verificou 56 mundos, 448 trajetórias, 3.995 estados/decisões contra um oráculo independente; a suíte total tem 1.690 testes.
+
+**Exercício:** considere seis hipóteses booleanas distintas, quatro sondas de custos 1, 1, 2 e 3, orçamento 3 e cota 1. Construa uma matriz de previsões em que a ordem fixa deixe mais hipóteses no pior caso do que uma política adaptativa. Percorra as duas respostas de cada escolha, conte discrepâncias e calcule o valor terminal. Depois compare um resultado individual em que a política fixa possa ser melhor. Explique por que um desconhecido que coincide em todos os pontos observados ainda pode diferir em reserved.
+
+[Protocolo](../data/active_discovery_v1/PROTOCOL.md) · [Relatório](../experiments/results/active_discovery_v1.json) · [Manual](OPERACAO.md). O módulo continua consultivo.

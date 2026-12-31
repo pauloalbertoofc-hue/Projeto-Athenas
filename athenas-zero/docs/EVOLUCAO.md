@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.33 · **Data de abertura:** 25/12/2026 · **Última atualização:** 30/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.23; descoberta e validação robustas preservam verdades representáveis sob cotas separadas, com forte ambiguidade; E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.34 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.24; descoberta ativa minimax reduz o pior resíduo condicional, preservando a verdade representável sob cotas separadas; E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -114,6 +114,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.21 | Seleção prospectiva de validação | Consultas discriminantes sob orçamento sem alterar proposta | Concluído como pesquisa: 96/96 oráculo teste, 64/64 verdade representável, minimax 15 corretos/8 falsos; sem promoção |
 | 0.2.22 | Validação robusta de hipóteses | Cotas explícitas de discrepância e alternativas externas | Concluído como pesquisa: 64/64 preservados sob um erro, 3/0 singletons da guarda minimax, 3 externos não modelados known_only |
 | 0.2.23 | Descoberta robusta de hipóteses | Cotas separadas de descoberta e validação, propostas comprometidas | Concluído como pesquisa: 64/64 preservados com um erro em cada fase; zero singleton correto/falso no teste conjunto; forte ambiguidade |
+| 0.2.24 | Desenho ativo da descoberta | Seleção fixa/minimax sob orçamento, proposta terminal pinada e validação independente | Concluído como pesquisa: melhora do pior resíduo em 23/32 mundos de teste, preservação 24/24; guarda curinga mantém ambiguidade |
 | 0.2.24 (proposto) | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Pendente |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -663,6 +664,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.21 | Seleção adaptativa de validação sob orçamento | 1601 testes, 6/6 CLI; 96/96 oráculo; 64/64 verdade representável; pior resíduo 265 vs 275 guloso; 15 singletons corretos/8 falsos externos; não promovido | Validação robusta 0.2.22 |
 | 30/12/2026 | 0.2.22 | Validação robusta sob cota e guarda externa | 1633 testes, 6/6 CLI; 96/96 oráculo por divisão; 64/64 retidos sob um erro vs 0/64 exato; guarda minimax 3/0 singletons, 3 externos não modelados known_only | Descoberta robusta 0.2.23 |
 | 30/12/2026 | 0.2.23 | Descoberta e validação robustas com cotas separadas | 1668 testes, 7/7 CLI; 96/96 oráculo teste; 64/64 sob erro em cada fase vs 0/64 proteção incompleta; 82 mistos e nenhum singleton correto; não promovido | Desenho ativo da descoberta 0.2.24 |
+| 31/12/2026 | 0.2.24 | Descoberta ativa sob orçamento e cota | 1690 testes; 56 mundos, 448 trajetórias, 3995 verificações; pior resíduo 2059 vs 2306 no teste, 24/24 verdades preservadas em cada cenário; não promovido | Guarda prospectiva de descoberta 0.2.25 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2680,3 +2682,30 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação e decisão:** 1.668/1.668 testes (1.633 anteriores + 28 unitários + 7 CLI); seis arquivos de corpus, doze artefatos de exemplo, treze relatórios reproduzidos byte a byte (31 arquivos). E-040/E-041/E-042 intactos. Metas finitas de conservação e separação alcançadas, manter consultivo, sem promoção a fatos ou conclusão única automática.
 
 **Próximo E-044 (0.2.24):** desenho ativo de descoberta em família integral, comparar seleção fixa/minimax antes de fixar proposta, com orçamento/cotas separados e auditoria cega. Testar redução de resíduo e não apenas aumento de cobertura de propostas. Desconhecido e ruído fora do contrato continuam limites explícitos.
+
+
+### 7.2.44 Experimento E-044 — Desenho ativo da descoberta (31/12/2026)
+
+**Protocolo:** [prefixado](../data/active_discovery_v1/PROTOCOL.md). Antes de observar, enumerar toda a gramática E-040 e fixar contrato, custos, orçamento e cota da descoberta. Comparar ordem fixa (menor custo, depois ID) com minimax (minimiza o pior número de tabelas internas sobreviventes ao término, desempate pelo pior resíduo imediato, custo e ID). Orçamento 8 e cota 1 em cada fase. A proposta só existe ao término por exaustão, incompatibilidade ou saldo insuficiente; registra todos os candidatos sobreviventes e desacordos, separando pontos discovery ainda não observados. Validar com nova cota e novo saldo; não transferir folga nem reclassificar pontos. Reexecutar política de ambas as fases; commit e pins vinculam conteúdo, não autenticam cronologia, independência ou verdade. E-040/E-041/E-042/E-043 preservados.
+
+**Implementação:** `src/athenas_zero/active_discovery.py`, CLI `plan-active-discovery` e `plan-active-discovery-validation`. Reutilização do motor de máscaras E-042 sem modificar aquele módulo. A descoberta não declara cobertura externa; na validação, padrões externos declarados são preservados independentemente do histórico de descoberta. Oráculo independente enumera correções por inversão ANF e usa pares explícitos (ID, erros restantes), Hamming direto e árvore de decisão. Não usa as máscaras do planejador.
+
+**Dados:** sementes 8442026/9442026, 24 mundos de calibração (18 representáveis) e 32 de teste (24 representáveis), duas bases, seis pontos discovery, seis validation e quatro reserved, custos 1–5. Contratos e custos gerados antes da verdade, dados de resposta separados de referências completas, consultadas após trajetórias; guarda externa curinga total deliberadamente conservadora. Duas políticas de descoberta, mesma validação minimax, quatro cenários: limpo, erro discovery, erro validation, ambos (inversão na primeira resposta adquirida em cada fase; pontos podem variar por política). 448 trajetórias, 3.995 verificações de decisões/estados (1.679 calibração, 2.316 teste). [Relatório](../experiments/results/active_discovery_v1.json).
+
+| Teste, erro nas duas fases | Fixa | Minimax |
+|---|---:|---:|
+| Verdades representáveis retidas ao final | 24/24 | 24/24 |
+| Resíduo de descoberta (soma observada, 32 mundos) | 1.927 | 1.895 |
+| Resíduo interno após validação | 775 | 743 |
+| Custo de descoberta agregado | 212 | 239 |
+| Custo de validação agregado | 236 | 229 |
+| Cobertura mista | 32/32 | 32/32 |
+| Singleton sob envelope | 0 | 0 |
+
+**Pior caso prospectivo:** minimax nunca pior, estritamente melhor em 23/32 teste e 11/24 calibração, soma de piores resíduos 2.059 contra 2.306 no teste (redução de 10,71%) e 1.758 contra 1.836 na calibração. Não são frequências observadas nem probabilidades. Sob ambos erros, resíduo de descoberta observado menor/igual/maior em 15/10/7 mundos de teste (7/15/2 calibração). No teste limpo, 2.068 vs 1.916 resíduos observados (14 menores, 12 iguais, 6 maiores); na calibração limpa minimax teve 1.677 vs 1.659. Portanto não há dominância em cada mundo observado. Custo cresce na descoberta; a otimização não minimiza custo observado.
+
+**Limitações e decisão:** 24/24 verdades representáveis de teste e 18/18 calibração sobreviveram para cada política e cada combinação. Todas as trajetórias mistas e nenhum singleton, incluindo não modelados, porque o curinga total permanece; não demonstra identificação externa nem interna. Dois erros podem eliminar a verdade (teste unitário), e um mundo que difere só em reserved é indistinguível sem cobertura da família. Nenhuma aquisição, uso de resultados reserved, validação empírica da cota ou promoção. Metas condicionais do E-044 alcançadas; manter consultivo.
+
+**Verificação:** 1.690 testes (1.668 anteriores + 22 métodos novos, incluindo exercícios de CLI e árvore de todos históricos em contrato pequeno). Seis arquivos de corpus, 14 artefatos de exemplo/pins e um relatório reproduzíveis pelo procedimento abaixo (21 arquivos). Comandos: `PYTHONPATH=src python data/active_discovery_v1/build_corpus.py`, `PYTHONPATH=src python data/active_discovery_v1/build_example.py`, `PYTHONPATH=src python experiments/evaluate_active_discovery.py`, `PYTHONPATH=src python -m unittest discover -s tests`.
+
+**Próximo E-045 (0.2.25):** testar guarda externa prospectiva na própria descoberta, com padrões parciais e cotas separadas, comparando o curinga total com guardas discriminativas prefixadas. Medir perda de cobertura e custo de discriminação; preservar contraprovas de mundos não modelados. Não tratar eliminação de padrões declarados como prova de que a família é completa.

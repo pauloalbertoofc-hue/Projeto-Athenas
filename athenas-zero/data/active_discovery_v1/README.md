@@ -1,0 +1,2 @@
+# Corpus E-044
+Dados sintéticos booleanos gerados por `python data/active_discovery_v1/build_corpus.py`. Os arquivos cases definem contratos, custos e guarda de validação; outcomes contêm somente respostas às duas fases, consultadas por ponto recomendado; references contêm verdade completa e pertencimento à família, usados somente após trajetórias. Calibração e teste têm sementes distintas. A guarda curinga total é deliberadamente conservadora, não um modelo comprovado do desconhecido.
