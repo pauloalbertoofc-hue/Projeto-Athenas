@@ -1,0 +1,1 @@
+{"contract_sha256":"79ebe3fa4ddd4f4fa4e59a24ac191a4f8fc8959fc6d6e4ebd9ce940e79dab3f7","discovery":{"budget":1,"costs":{"p02":1},"max_errors":0,"strategy":"minimax"},"kind":"guarded_discovery_design","outside_patterns":[{"id":"ext_0","predictions":{"p00":0,"p02":1,"p03":0}}],"schema":1,"validation":{"budget":2,"costs":{"p00":1,"p03":1},"max_errors":0,"strategy":"minimax"}}

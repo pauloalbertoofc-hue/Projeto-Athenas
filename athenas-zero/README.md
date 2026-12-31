@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.27 — planejamento ativo contra contramodelos (pesquisa consultiva).** E-047 preserva a descoberta E-045 e a guarda residual E-046; no teste, o pior escore lexicográfico melhora em 26/72 pares e empata em 46. O somatório do pior componente externo cai 15,60%, mas o número de aceites corretos continua 3/72 e há 69 abstenções em ambas as políticas. Não há promoção factual.
+**Versão 0.2.28 — identificabilidade estrutural e custo de evidência (pesquisa consultiva).** E-048 calcula, antes de validar, se alguma evidência positiva guardada é possível e quanto custaria; em 32/40 históricos de teste, é impossível mesmo com toda V, em 8/40 é possível dentro do orçamento. Todos os 40 têm ao menos uma resposta V estruturalmente ambígua. Não promove nenhum resultado a fato nem modifica E-047.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Identificabilidade estrutural E-048 (pesquisa)](src/athenas_zero/structural_identifiability.py) · [protocolo](data/structural_identifiability_v1/PROTOCOL.md) · [relatório](experiments/results/structural_identifiability_v1.json)
 - [Planejamento ativo contra contramodelos E-047 (pesquisa)](src/athenas_zero/countermodel_planning.py) · [protocolo](data/countermodel_planning_v1/PROTOCOL.md) · [relatório](experiments/results/countermodel_planning_v1.json)
 - [Contestação residual E-046 (pesquisa)](src/athenas_zero/residual_abstention.py) · [protocolo](data/residual_abstention_v1/PROTOCOL.md) · [relatório](experiments/results/residual_abstention_v1.json)
 - [Guarda prospectiva E-045 (pesquisa)](src/athenas_zero/guarded_discovery.py) · [protocolo](data/guarded_discovery_v1/PROTOCOL.md) · [relatório](experiments/results/guarded_discovery_v1.json)
@@ -743,3 +744,17 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual descreve prepare-countermodel-validation e plan-countermodel-validation, incluindo os digests fixados e o exemplo simulado. O próximo objetivo E-048 é testar identificabilidade estrutural e custo mínimo da evidência, sem diminuir a exigência de abstenção.
+
+
+### Reproduzir E-048
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/structural_identifiability_v1/build_corpus.py
+PYTHONPATH=src python data/structural_identifiability_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_structural_identifiability.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual documenta assess-structural-identifiability. Os exemplos são simulados e não contêm observações V. Próximo objetivo E-049: desenho prospectivo de novos experimentos discriminantes sem usar respostas futuras nem reclassificar um contrato já comprometido.

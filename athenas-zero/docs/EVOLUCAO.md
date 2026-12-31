@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.37 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.27; planejamento ativo contra contramodelos, melhora do pior escore mas sem ganho de cobertura de aceite; E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.38 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.28; diagnóstico prospectivo de identificabilidade estrutural e custos, 32/40 impossibilidades positivas e 40/40 ambiguidades universais; E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -118,6 +118,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.25 | Guarda externa prospectiva | Padrões parciais fixados em ambas fases, continuidade pelo mesmo ID | Conservação condicional confirmada; discriminação negativa para não modelados (4/6 conhecidos exclusivos sob dois erros); não promover |
 | 0.2.26 | Contestação residual e abstenção | Exaurir universo booleano compatível, confrontar contraexemplos e separar conclusão condicional de aceitação factual | Pesquisa: 0/3 aceitações falsas vs 12/25 envelope-only no teste, apenas 3/108 aceitos; não promover |
 | 0.2.27 | Planejamento ativo contra contramodelos | Selecionar validação por minimax residual, preservar descoberta e guarda | Pesquisa: 26/72 melhorias lexicográficas, 24/72 no componente externo, 3/72 aceites corretos em ambos; não promover |
+| 0.2.28 | Identificabilidade estrutural | Diagnosticar possibilidade positiva, distinção universal e custos fixos/adaptativos antes de V | Pesquisa: 32/40 sem positivo possível, 8/40 possíveis, 40/40 com ambiguidades estruturais; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -671,6 +672,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 31/12/2026 | 0.2.25 | Guarda externa prospectiva em duas fases | 1712 testes; 40 mundos, 480 trajetórias, 4096 verificações; 12/12 internos e 6/6 declarados preservados, 4/6 não modelados falsamente known_only no teste com erros | Contestação de cobertura residual 0.2.26 |
 | 31/12/2026 | 0.2.26 | Contestação residual e abstenção | 1731 testes; 60 mundos, 180 trajetórias, 540 avaliações por oráculo; 12 falsos aceites envelope-only vs 0 residual, 105/108 abstenções teste | Planejamento ativo contra contramodelos 0.2.27 |
 | 31/12/2026 | 0.2.27 | Planejamento ativo contra contramodelos | 1751 testes; 36 mundos, 216 trajetórias, 858 avaliações de estados; 15,60% redução agregada do pior componente externo, sem ganho de cobertura | Identificabilidade estrutural e custo mínimo de evidência 0.2.28 |
+| 31/12/2026 | 0.2.28 | Identificabilidade estrutural e custo de evidência | 1773 testes; 36 mundos, 60 diagnósticos, 18.252 estados hipotéticos enumerados por métodos independentes; 32/40 limites positivos estruturais | Desenho prospectivo de experimentos discriminantes 0.2.29 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2787,3 +2789,29 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Reprodutibilidade:** 1.751 testes locais aprovados; 25 artefatos gerados novamente com hashes idênticos, 36 mundos, 108 pares, 216 trajetórias e 858 verificações por oráculo.
 
 **Próximo passo E-048 / 0.2.28:** medir identificabilidade estrutural e custo mínimo de evidência antes da aquisição; verificar se o pertencimento pode ser distinguido mesmo com observações admissíveis máximas e cotas fixadas. Não reduzir a guarda nem usar respostas reservadas na seleção.
+
+
+### 7.2.48 Experimento E-048 — Identificabilidade estrutural e custo de evidência (31/12/2026)
+
+**Hipótese:** parte da abstenção observada nas etapas E-046/E-047 resulta da estrutura do problema, e não somente da escolha da próxima observação. A análise prospectiva pode certificar quando nenhum subconjunto V produzirá positivo guardado e calcular, quando houver possibilidade, o custo mínimo de evidência.
+
+**Método:** replay terminal E-045; contrato, desenho, histórico D e proposta com pins. Universo de tabelas admitidas em D; cotas independentes. Enumerar todos os subconjuntos de V e respostas hipotéticas; custo mínimo existencial de uma resposta positiva guardada; custos fixos e adaptativos minimax de distinção universal de classes com e sem guarda positiva. Custos mínimos fixos por candidato, para todas as respostas compatíveis dentro da cota V; apresentar testemunha de palavra V completa partilhada. A aquisição virtual permite parada antecipada e não substitui a política E-047. O oráculo independente enumera tabelas com inversão ANF, projeta uniões das extensões completas de cada palavra V e verifica as métricas e testemunhas. Usar somente D, sem consultar respostas V ou referência de verdade. [Protocolo](../data/structural_identifiability_v1/PROTOCOL.md) · [Relatório](../experiments/results/structural_identifiability_v1.json).
+
+| Indicador | Calibração (20) | Teste (40) |
+|---|---:|---:|
+| Positivo guardado possível no orçamento | 4 | 8 |
+| Positivo guardado impossível mesmo com toda V | 16 | 32 |
+| Positivo exige orçamento adicional | 0 | 0 |
+| Palavra V completa de classe mista | 20 | 40 |
+| Distinção universal possível | 0 | 0 |
+| Instâncias de candidatos após D | 767 | 1706 |
+| Instâncias robustamente certificáveis por conjunto fixo no orçamento | 12 | 28 |
+| Estados hipotéticos enumerados por ambos os métodos | 6084 | 12168 |
+
+**Interpretação:** nos oito históricos de teste com positivo possível, o menor custo existencial foi 1 ou 2. Nos estratos maiores, 32/32 históricos não admitem positivo guardado. Mesmo os favoráveis têm uma palavra V completa ambígua, de modo que não existe estratégia que garanta distinguir a classe em todos os resultados admissíveis. Não houve casos de custo adicional no corpus; testes adversariais demonstram que esse estado e a distinção universal com custo positivo podem ocorrer. Nenhuma resposta foi adquirida, nenhuma aceitação científica foi executada; não confundir viabilidade com cobertura de conclusões.
+
+**Limitações:** universo finito de tabelas com no máximo 16 pontos, cotas assumidas, históricos do mesmo mundo correlacionados. Custos virtuais permitem parada antecipada, não são garantias do E-047. Certificados individuais não pressupõem conhecimento da verdade. A ausência de testemunha de guarda bloqueada neste corpus não implica ausência geral (demonstrada nos testes).
+
+**Verificação:** 1.773 testes locais, 27 artefatos gerados novamente com hashes idênticos. Não promover como substituto de inferência factual ou linguagem livre.
+
+**Próximo passo E-049 / 0.2.29:** comparar prospectivamente desenhos experimentais discriminantes, com partições e custos fixados antes de adquirir evidência. Investigar quais desenhos eliminam ambiguidades estruturais ou melhoram a robustez; não reclassificar pontos reservados em contratos em execução nem utilizar resultados futuros.

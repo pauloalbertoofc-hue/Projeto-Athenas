@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.37 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.38 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7114,3 +7114,36 @@ Nos 72 pares de teste, o somatório do primeiro componente dos piores escores ca
 **Limitação científica:** otimizar a seleção de observações não cria informação impossível de obter; tabelas indistinguíveis sob as cotas e orçamento podem impedir a conclusão. Os cenários repetidos não são amostras independentes. A evidência é finita, não uma garantia de robustez geral. Próximo laboratório: identificabilidade estrutural e custo mínimo de evidência sob restrições de observação.
 
 **Exercício:** para uma família de funções booleanas de duas variáveis, enumere as 16 tabelas, fixe um histórico e cota de discrepância, compare os piores ramos das ações possíveis e construa um caso em que a redução do pior escore não melhora a realização observada. Explique quando a abstenção é obrigatória.
+
+
+## Laboratório 0.2.28 — E-048: identificabilidade estrutural e custo de evidência
+
+Planejar uma observação e demonstrar que uma conclusão é possível são problemas distintos. A identificabilidade responde se duas explicações de classes diferentes podem produzir exatamente a mesma evidência, sob as restrições do experimento. Quando podem, nem o melhor algoritmo decisório é capaz de distingui-las em todos os casos.
+
+### 1. Universo e projeção
+
+Fixe o histórico de descoberta D, sua cota de erro d e a família F de tabelas booleanas. O conjunto U(D) contém toda tabela que diverge de D em no máximo d pontos. Para um subconjunto S da partição de validação V e resposta hipotética y, U(D,S,y) contém as tabelas de U(D) que divergem de y em no máximo v pontos de S, onde v é a cota de validação independente. As variáveis reservadas e os pontos D não consultados continuam livres como completudes matemáticas, não como respostas observadas.
+
+Um estado viável é aquele com pelo menos uma tabela. Ele é misto se contém alguma tabela de F e alguma tabela fora de F. Um estado positivo guardado contém alguma tabela de F, nenhuma tabela externa a F e nenhum padrão externo admitido que sobreviva à resposta. Mesmo uma classe interna pura pode ser bloqueada por um padrão externo abrangente: essa é uma limitação conservadora da guarda. Um estado externo puro descreve o universo condicional, não uma rejeição factual no mundo.
+
+### 2. Custo existencial, uniforme e adaptativo
+
+O mínimo existencial é a soma de custos do subconjunto mais barato para o qual **existe** uma resposta positiva guardada. Esse mínimo não promete que a resposta real será positiva. O custo uniforme fixo minimiza o custo entre subconjuntos cujas respostas viáveis são todas de classe pura; na variante guardada, qualquer possibilidade de classe interna deve também passar a guarda.
+
+Para a estratégia adaptativa, escreva C(t)=0 quando o objetivo está satisfeito no estado t. Caso contrário, C(t) é o mínimo, sobre pontos ainda não observados, do custo do ponto mais o máximo do custo remanescente entre seus ramos. Um estado sem ação que satisfaça o objetivo tem custo infinito (representado por null no JSON); o valor zero significa objetivo já satisfeito. Ramos sem nenhuma tabela compatível não exigem distinção. A aquisição antecipada é apenas virtual: não modifica as políticas ou condições de término do E-047.
+
+Por candidato, o diagnóstico calcula o mínimo custo de subconjunto fixo que garante positivo guardado para todas as respostas compatíveis com aquele candidato e a cota V. Não se trata de um plano que sabe qual candidato é verdadeiro. O número de candidatos certificados tampouco é probabilidade de verdade.
+
+### 3. Certificado de impossibilidade
+
+Se uma tabela interna e outra externa admitem a mesma palavra V completa sob as cotas, ambas sobrevivem a qualquer subconjunto dessa palavra. A ordem de aquisição também não remove essa ambiguidade. Assim, aumentar somente o orçamento para consultar todos os pontos V não garante distinção universal. O programa fornece essas duas tabelas como testemunha explícita e o histórico V hipotético compartilhado. Elas não são medições reservadas nem verdades adquiridas.
+
+### 4. Resultados pré-validação
+
+O E-048 comparou 20 diagnósticos de calibração e 40 de teste em 36 mundos (60 históricos de descoberta), por enumeração combinatória e oráculo independente de projeções de extensões completas. Os dois métodos enumeraram 18.252 estados hipotéticos. Em teste, 32/40 históricos (80%) não admitem positivo guardado mesmo com todos os pontos V; os 8 restantes admitem ao menos uma resposta positiva com custo mínimo entre 1 e 2. Todos os 40 têm ao menos uma palavra V completa compartilhada por uma tabela interna e outra externa. Logo, nenhuma decisão universal de classe é possível nesses históricos, inclusive nos oito favoráveis. Entre 1.706 instâncias de candidatos admitidos na descoberta, somente 28 têm certificado fixo robusto dentro do orçamento, todas no estrato menor.
+
+**Limitação:** isso não mede desempenho preditivo, não mede ganhos de aceite e não demonstra que impossibilidade permaneça sob outro desenho experimental. O custo da parada virtual não é uma garantia de custo operacional E-047. O universo é limitado a até 16 pontos booleanos e as cotas são premissas não verificadas.
+
+**Exercício:** construa uma família com duas tabelas que concordem no ponto reservado e uma tabela externa que coincida com uma delas em D e V. Prove que a escolha adaptativa de pontos de V não separa o par. Em seguida, contraste o menor custo de um ramo favorável com o de uma decisão correta em todos os ramos.
+
+Próximo laboratório: desenho prospectivo de novos experimentos discriminantes, comparando partições e custos antes da aquisição, sem reclassificar dados de um contrato já comprometido.

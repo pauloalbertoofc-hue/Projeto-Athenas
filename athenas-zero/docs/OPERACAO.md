@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.27 — Manual de operação local
+# Athenas Zero 0.2.28 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1178,3 +1178,42 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Leia o [protocolo experimental](../data/countermodel_planning_v1/PROTOCOL.md) e o [relatório](../experiments/results/countermodel_planning_v1.json). O escore minimax é uma tupla de contagens, não uma distribuição de probabilidade. A melhora da pior situação não garante redução do residual observado ou mais conclusões. Permanecem obrigatórias as abstenções quando a evidência não discrimina a família.
+
+
+## 44. Identificabilidade estrutural (E-048, 0.2.28)
+
+O diagnóstico é anterior à validação e exige a proposta terminal E-045 reproduzível. Não fornece resultado factual ou recomenda aquisição. O comando não recebe transcript V, policy E-047 ou respostas reservadas. Os custos são de problemas virtuais com parada antecipada: não alteram as regras operacionais.
+
+Na raiz athenas-zero, escolha um dos exemplos simulados positive_possible ou structural_limit:
+
+~~~bash
+ex=examples/structural_identifiability/structural_limit
+PYTHONPATH=src python -m athenas_zero assess-structural-identifiability \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" \
+  --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")"
+~~~
+
+Códigos de saída: 0 para diagnóstico válido, inclusive impossibilidade; 2 para entrada inválida. Interprete status:
+
+- no_internal_candidate: não há candidato interno admitido em D.
+- structurally_unattainable: há candidato interno, mas nenhuma resposta V possível permite positivo guardado, mesmo sem limite orçamentário.
+- additional_budget_required: existe resposta positiva guardada, mas seu menor custo supera o orçamento V.
+- positive_possible_within_budget: existe ao menos uma resposta positiva guardada dentro do orçamento, sem garantia de que ocorra.
+
+minimum_possible_guarded_positive registra custo, conjunto e resposta hipotética (ou null). minimum_fixed_class_discrimination calcula subconjunto que distingue toda resposta viável; minimum_adaptive_class_discrimination_cost admite escolha adaptativa. As variantes guarded mantêm a guarda para positivos. null significa impossível; 0 significa objetivo já satisfeito. candidate_fixed_robust_certificates registra por candidato o subconjunto de menor custo que garante positivo guardado sob todas as respostas compatíveis com ele. Não representa política que conhece o candidato verdadeiro.
+
+full_validation_mixed_witness contém duas tabelas hipotéticas de classes diferentes e as mesmas respostas V possíveis; full_validation_guard_block_witness registra um caso interno puro bloqueado por padrões externos, se houver. Nenhuma testemunha é resposta obtida de reserved. O diagnóstico não autoriza aceitação e não substitui a validação de E-047.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/structural_identifiability_v1/build_corpus.py
+PYTHONPATH=src python data/structural_identifiability_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_structural_identifiability.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte o [protocolo](../data/structural_identifiability_v1/PROTOCOL.md) e o [relatório](../experiments/results/structural_identifiability_v1.json).
