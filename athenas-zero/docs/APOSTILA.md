@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.34 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.35 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7027,3 +7027,34 @@ Minimax melhorou o pior caso em 23/32 mundos, igualou em 9 e não piorou. Mas o 
 **Exercício:** considere seis hipóteses booleanas distintas, quatro sondas de custos 1, 1, 2 e 3, orçamento 3 e cota 1. Construa uma matriz de previsões em que a ordem fixa deixe mais hipóteses no pior caso do que uma política adaptativa. Percorra as duas respostas de cada escolha, conte discrepâncias e calcule o valor terminal. Depois compare um resultado individual em que a política fixa possa ser melhor. Explique por que um desconhecido que coincide em todos os pontos observados ainda pode diferir em reserved.
 
 [Protocolo](../data/active_discovery_v1/PROTOCOL.md) · [Relatório](../experiments/results/active_discovery_v1.json) · [Manual](OPERACAO.md). O módulo continua consultivo.
+
+
+## Laboratório 0.2.25 — A explicação desconhecida deve manter identidade
+
+Uma guarda externa é uma declaração finita e parcial de respostas possíveis. Ela não representa automaticamente tudo o que ignoramos. Se usarmos três padrões externos, o fato de os três serem contrariados não demonstra que o universo não contém uma quarta explicação.
+
+### Interseção de alternativas, não união de fases
+
+Para cada padrão externo g, defina a discrepância d_D(g) contando somente previsões especificadas (0 ou 1) que diferem das observações de descoberta; null não contribui para a discrepância. Na validação defina d_V(g) analogamente. Um mesmo g permanece admissível quando d_D(g) ≤ e_D E d_V(g) ≤ e_V. As cotas não são somadas.
+
+Exemplo sem erro: A prevê D=0,V=1; B prevê D=1,V=0. Observamos D=0,V=0. Na descoberta resta A; na validação A é refutado. B não pode ressuscitar só porque concorda com V. A proposição "existe um padrão compatível com D e existe um padrão compatível com V" tem quantificadores diferentes de "existe um mesmo padrão compatível com D e V". A segunda é a condição correta.
+
+O design completo da experiência (custos, tolerâncias e padrões em ambas fases) é comprometido antes da descoberta. O motor só usa pontos de discovery na primeira etapa, não respostas de validação. A proposta terminal inclui todos os sobreviventes internos e IDs externos; uma vinculação derivada da proposta e do design permite iniciar a validação, que reexecuta a descoberta antes de filtrar. Pins detectam divergência de conteúdo, mas não provam que a declaração foi realmente publicada antes de medir.
+
+### O custo de discriminar
+
+No teste sintético com um erro em cada fase, com 24 mundos, 12 verdades internas e seis explicações externas declaradas sobreviveram nas três políticas. Mas seis outros mundos eram externos que não estavam nos padrões declarados:
+
+| Guarda | Casos mistos ao final | Não modelados classificados como known_only |
+|---|---:|---:|
+| Curinga total | 24 | 0/6 |
+| Parcial só na validação | 23 | 0/6 |
+| Parcial nas duas fases | 18 | 4/6 |
+
+A última guarda gera mais decisões de cobertura exclusiva, mas é pior na métrica de erro para desconhecidos. Este é um exemplo de otimização de uma medida substituta: reduzir o pior número de hipóteses ou a mistura sob um modelo não equivale a aumentar a verdade fora dele. Em todas as trajetórias do corpus houve zero singletons; a amostra não demonstra identificação geral. Em contraste, um curinga total nunca exclui externos, mas sacrifica discriminação.
+
+O resultado foi conferido contra oráculo independente em 40 mundos, 480 trajetórias, 4.096 verificações de estados/decisões; 1.712 testes passaram. O módulo permanece pesquisa consultiva, sem promoção factual.
+
+**Exercício:** construa três padrões externos para D=(p1,p2,p3), V=(p4,p5,p6), um null em cada fase, cota 1 por fase. Monte um histórico em que dois padrões juntos cubram etapas separadas mas nenhum padrão individual cubra as duas. Em seguida crie uma quarta tabela, não declarada, compatível com o histórico e diferente apenas em um ponto reservado de uma hipótese interna. Explique por que reduzir a ambiguidade do envelope não certifica a hipótese.
+
+[Protocolo](../data/guarded_discovery_v1/PROTOCOL.md) · [Relatório](../experiments/results/guarded_discovery_v1.json) · [Manual](OPERACAO.md).

@@ -197,7 +197,7 @@ class InductionCLI(unittest.TestCase):
             return subprocess.run(args,env={**os.environ,'PYTHONPATH':str(root/'src')},capture_output=True,text=True)
     def test_cli_propose(self):
         r=self.invoke(ct());self.assertEqual(r.returncode,0);o=json.loads(r.stdout)
-        self.assertEqual(o['version'],'0.2.24');self.assertEqual(o['proposal'],gen(ct())['proposal'])
+        self.assertEqual(o['version'],'0.2.25');self.assertEqual(o['proposal'],gen(ct())['proposal'])
     def test_cli_validate_unique(self):
         r=self.invoke(ct(),'validate-correction');self.assertEqual(r.returncode,0)
         self.assertEqual(json.loads(r.stdout)['status'],'unique_supported_under_family')

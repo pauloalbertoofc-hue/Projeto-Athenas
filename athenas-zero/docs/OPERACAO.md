@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.24 — Manual de operação local
+# Athenas Zero 0.2.25 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1069,3 +1069,39 @@ python -m unittest discover -s tests
 ```
 
 O relatório testa 56 mundos/448 trajetórias, com preservação de todos representáveis sob as cotas. No teste, o pior resíduo agregado caiu de 2.306 para 2.059; não é prova de identificação. Nenhum singleton com curinga total. [Protocolo](../data/active_discovery_v1/PROTOCOL.md), [relatório](../experiments/results/active_discovery_v1.json).
+
+
+## 41. Guarda externa prospectiva em ambas fases (0.2.25, pesquisa consultiva)
+
+O novo design tem schema=1, kind=guarded_discovery_design, contract_sha256, dois objetos discovery/validation (strategy fixed/minimax, budget 0–40, costs 1–5 para todos pontos da respectiva partição, até 8 pontos, max_errors 0–2) e outside_patterns com 1–8 IDs únicos prefixados ext_. Cada predictions deve ter exatamente os pontos discovery e validation, com 0, 1 ou null, nunca reserved. Fixar o design inteiro e pin antes de observar. O exemplo abaixo começa com discovery vazio e utiliza um transcript de descoberta **simulado** no comando de validação.
+
+```bash
+export PYTHONPATH=src
+ex=examples/guarded_discovery
+python -m athenas_zero plan-guarded-discovery \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+python -m athenas_zero plan-guarded-discovery-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --transcript "$ex/validation_transcript.json" --transcript-sha256 "$(cat "$ex/validation_transcript.sha256")"
+```
+
+Para conduzir experiência própria, copiar exemplos, registrar somente resposta efetiva ao próximo ponto, recalcular pin do transcript com `_digest` e reexecutar. Não modificar design/cotas/padrões/histórico anterior. Quando next_observation é null, armazenar proposal e seu pin integralmente, além de validation_binding_sha256. A validação reutiliza **o mesmo design** e o histórico terminal da descoberta; não entrega um design alternativo. Criar transcript de validação com schema=1, design_sha256=validation_binding_sha256 e observations=[]; guardar em arquivo separado. O objeto validation_binding é derivado e pode ser inspecionado, mas nunca substitui o design comprometido. Reexecutar a validação a cada resposta e pin novo.
+
+Ao final, outside_admitted_after_discovery e outside_excluded_in_discovery descrevem o transporte por identidade. outside_discrepancies de validação só cobre admitidos; outside_discovery_discrepancies preserva contagens de todos declarados. A ausência de outsiders em um resultado não significa que todos fenômenos externos reais foram testados. unique_supported_conditionally requer ambas partições completas, único interno e nenhum externo declarado compatível. Ainda é condicional ao envelope/cotas; outside_coverage_verified=false. Código 0 para recomendação ou alternativas terminais na descoberta; validação 0 para recomendação ou unicidade condicional completa, 4 nos demais terminais; 2 para entradas inválidas. Nenhum fato ou estado é promovido.
+
+Reproduzir:
+
+```bash
+export PYTHONPATH=src
+python data/guarded_discovery_v1/build_corpus.py
+python data/guarded_discovery_v1/build_example.py
+python experiments/evaluate_guarded_discovery.py
+python -m unittest discover -s tests
+```
+
+O resultado negativo é essencial: com erros nas duas fases, 4/6 externos não modelados ficaram known_only na guarda parcial conjunta; no curinga total, 0/6. Usar somente para pesquisa. [Protocolo](../data/guarded_discovery_v1/PROTOCOL.md) · [Relatório](../experiments/results/guarded_discovery_v1.json).

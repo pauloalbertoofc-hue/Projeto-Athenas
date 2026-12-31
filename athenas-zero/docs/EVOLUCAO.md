@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.34 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.24; descoberta ativa minimax reduz o pior resíduo condicional, preservando a verdade representável sob cotas separadas; E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.35 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.25; guarda parcial prospectiva preserva explicações declaradas sob cotas, mas eleva falsa cobertura known_only para desconhecidos não modelados, sem promoção; E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -115,7 +115,8 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.22 | Validação robusta de hipóteses | Cotas explícitas de discrepância e alternativas externas | Concluído como pesquisa: 64/64 preservados sob um erro, 3/0 singletons da guarda minimax, 3 externos não modelados known_only |
 | 0.2.23 | Descoberta robusta de hipóteses | Cotas separadas de descoberta e validação, propostas comprometidas | Concluído como pesquisa: 64/64 preservados com um erro em cada fase; zero singleton correto/falso no teste conjunto; forte ambiguidade |
 | 0.2.24 | Desenho ativo da descoberta | Seleção fixa/minimax sob orçamento, proposta terminal pinada e validação independente | Concluído como pesquisa: melhora do pior resíduo em 23/32 mundos de teste, preservação 24/24; guarda curinga mantém ambiguidade |
-| 0.2.24 (proposto) | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Pendente |
+| 0.2.25 | Guarda externa prospectiva | Padrões parciais fixados em ambas fases, continuidade pelo mesmo ID | Conservação condicional confirmada; discriminação negativa para não modelados (4/6 conhecidos exclusivos sob dois erros); não promover |
+| 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
 
@@ -665,6 +666,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 30/12/2026 | 0.2.22 | Validação robusta sob cota e guarda externa | 1633 testes, 6/6 CLI; 96/96 oráculo por divisão; 64/64 retidos sob um erro vs 0/64 exato; guarda minimax 3/0 singletons, 3 externos não modelados known_only | Descoberta robusta 0.2.23 |
 | 30/12/2026 | 0.2.23 | Descoberta e validação robustas com cotas separadas | 1668 testes, 7/7 CLI; 96/96 oráculo teste; 64/64 sob erro em cada fase vs 0/64 proteção incompleta; 82 mistos e nenhum singleton correto; não promovido | Desenho ativo da descoberta 0.2.24 |
 | 31/12/2026 | 0.2.24 | Descoberta ativa sob orçamento e cota | 1690 testes; 56 mundos, 448 trajetórias, 3995 verificações; pior resíduo 2059 vs 2306 no teste, 24/24 verdades preservadas em cada cenário; não promovido | Guarda prospectiva de descoberta 0.2.25 |
+| 31/12/2026 | 0.2.25 | Guarda externa prospectiva em duas fases | 1712 testes; 40 mundos, 480 trajetórias, 4096 verificações; 12/12 internos e 6/6 declarados preservados, 4/6 não modelados falsamente known_only no teste com erros | Contestação de cobertura residual 0.2.26 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2709,3 +2711,29 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.690 testes (1.668 anteriores + 22 métodos novos, incluindo exercícios de CLI e árvore de todos históricos em contrato pequeno). Seis arquivos de corpus, 14 artefatos de exemplo/pins e um relatório reproduzíveis pelo procedimento abaixo (21 arquivos). Comandos: `PYTHONPATH=src python data/active_discovery_v1/build_corpus.py`, `PYTHONPATH=src python data/active_discovery_v1/build_example.py`, `PYTHONPATH=src python experiments/evaluate_active_discovery.py`, `PYTHONPATH=src python -m unittest discover -s tests`.
 
 **Próximo E-045 (0.2.25):** testar guarda externa prospectiva na própria descoberta, com padrões parciais e cotas separadas, comparando o curinga total com guardas discriminativas prefixadas. Medir perda de cobertura e custo de discriminação; preservar contraprovas de mundos não modelados. Não tratar eliminação de padrões declarados como prova de que a família é completa.
+
+
+### 7.2.45 Experimento E-045 — Guarda externa prospectiva em duas fases (31/12/2026)
+
+**Protocolo:** [prefixado](../data/guarded_discovery_v1/PROTOCOL.md). O contrato fixa a família E-040. Um único design vincula estratégia, custos, orçamento e cota de cada fase, mais 1–8 padrões externos parciais com IDs estáveis ext_ e projeções discovery/validation. Nenhum ponto reserved é permitido no padrão. A descoberta filtra internas e externas por discrepância d_D. A proposta terminal registra seus IDs e distâncias sem escolher subconjunto; a validação reexecuta toda a descoberta, transporta apenas os IDs admitidos e inicia d_V=0 com saldo independente. Não é suficiente que algum padrão explique D e outro diferente explique V. Cota não usada não passa entre fases. Pins não certificam cronologia ou cobertura.
+
+**Implementação:** `src/athenas_zero/guarded_discovery.py`, CLI `plan-guarded-discovery` e `plan-guarded-discovery-validation`; reusa replay E-044 e motor E-042 sem modificá-los. Validação ligada por digest derivado do design conjunto e da proposta. Padrões eliminados não reaparecem mesmo com cota maior na validação. Singleton sob envelope é diagnóstico; unique_supported_conditionally exige ambas as fases completas e ausência de externo vivo. Nenhuma promoção.
+
+**Dados e confronto:** 16 mundos calibração (8 representáveis, 4 externos declarados, 4 não modelados), 24 teste (12, 6, 6), sementes 8452026/9452026. Custos 1–5, orçamentos 8/8, cotas 1/1. Contratos, custos e três padrões (um null em cada fase por padrão) prefixados antes da escolha da verdade. Comparação entre curinga total, mesmas guardas mas D todo null, e guarda conjunta parcial. Todas minimax. Quatro cenários fatoriais de primeira inversão causal em cada fase. 480 trajetórias, 4.096 verificações de decisões/estados (1.625 calibração, 2.471 teste), oráculo E-044 por inversão ANF e árvore de pares explícitos, distância independente. Respostas solicitadas uma a uma, referências após trajetórias. [Relatório](../experiments/results/guarded_discovery_v1.json).
+
+| Teste (24 mundos, erro nas duas fases) | Curinga total | Só validação | Guarda conjunta |
+|---|---:|---:|---:|
+| Verdades internas retidas | 12/12 | 12/12 | 12/12 |
+| Externas declaradas retidas | 6/6 | 6/6 | 6/6 |
+| Cobertura mista final | 24 | 23 | 18 |
+| Conhecido exclusivo sob envelope | 0 | 1 | 6 |
+| Não modelados erroneamente known_only | 0/6 | 0/6 | 4/6 |
+| Resíduo interno final | 635 | 640 | 620 |
+| Custo D / V | 175 / 179 | 175 / 179 | 173 / 175 |
+| Singletons | 0 | 0 | 0 |
+
+**Resultado negativo central:** reduzir ambiguidade declarada não é melhorar cobertura real. A guarda conjunta produz 6 conhecidos exclusivos, quatro deles externos não modelados; o curinga total não produz esse erro, mas não discrimina. Na calibração com ambos erros, falsa cobertura known_only 2/4 conjunta, 1/4 só validação e 0/4 curinga. Resíduo interno conjunto 477 vs 461 no curinga, pior apesar de menos mistos. No teste limpo, conjunta 16 mistos, 8 conhecidos exclusivos, 3/6 não modelados conhecidos exclusivos, resíduo 646 vs 624 curinga. Em cada estratégia e cenário, 12/12 representáveis teste e 8/8 calibração conservados; padrões de verdade externa declarada 6/6 e 4/4 conservados, nenhuma falsa cobertura exclusiva para classes representadas no envelope. Todos episódios sem singleton; nenhum outside_only ou inconsistente nessa amostra. Isso não é garantia geral: testes construtivos mostram externo sobreviver sem interna, impossibilidade da união de IDs de fases diferentes, contraprova de mundo alterado apenas em reserved, e perda possível sob cotas violadas.
+
+**Decisão:** metas de consistência e conservação condicional atingidas; **não aprovar a guarda discriminativa como verificador factual**, pois houve perda de cobertura para desconhecidos. O módulo expõe o diagnóstico relativo à família e mantém outside_coverage_verified=false e hypothesis_truth_verified=false. Nenhuma aquisição, uso de observações reserved ou promoção; preservar E-040 a E-044. 1.712 testes (1.690 anteriores + 22 novos métodos, inclusive CLI), 21 artefatos experimentais reproduzidos (seis corpus, 14 exemplos/pins, um relatório).
+
+**Próximo E-046 (0.2.26):** separar identificação condicional do envelope de aceitação científica em mundo aberto; acrescentar uma contestação residual explícita e comparar regras de abstenção prospectivas (sem inventar probabilidades de desconhecidos). Medir cobertura/risco seletivo em casos não modelados, preservar evidência negativa e evitar converter known_only em certeza.

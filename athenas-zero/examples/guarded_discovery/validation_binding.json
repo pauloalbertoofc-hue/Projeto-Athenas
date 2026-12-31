@@ -1,0 +1,1 @@
+{"budget":8,"costs":{"p02":3,"p08":3,"p09":4,"p11":1,"p12":4,"p15":4},"joint_design_sha256":"d2f0af2dcdf29fabc4d98d2ebedeba8406156784c447048f6e8cb2076860ff81","kind":"guarded_validation_binding","max_errors":1,"proposal_sha256":"c87fd6331bb1f7a9de3ab42a3b30804846abd0069dd687ba5a03613410644c5b","schema":1,"strategy":"minimax"}

@@ -229,7 +229,7 @@ class TopologyCLI(unittest.TestCase):
     def test_cli_request_matches_api(self):
         c=ct();r=self.invoke(c)
         self.assertEqual(r.returncode,0);o=json.loads(r.stdout)
-        self.assertEqual(o['version'],'0.2.24')
+        self.assertEqual(o['version'],'0.2.25')
         self.assertEqual({k:o[k] for k in run(c)},run(c))
     def test_cli_identified(self):
         r=self.invoke(ct(),[('a',1)])

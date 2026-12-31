@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.24 — descoberta ativa sob orçamento e cota (pesquisa consultiva, não promovida).** E-044 seleciona observações prospectivamente antes de comprometer proposta integral terminal, preservando cotas e saldos separados na validação. Pior resíduo agregado de teste: 2.059 contra 2.306 na ordem fixa (23/32 mundos estritamente melhores); 24/24 verdades representáveis retidas em ambas fases sob um erro por fase. Resíduo observado pode aumentar em mundos individuais e guarda curinga mantém ambiguidade. Sem promoção factual.
+**Versão 0.2.25 — guarda externa prospectiva em ambas fases (pesquisa consultiva; resultado negativo de cobertura).** E-045 conserva por identidade padrões parciais pré-declarados, com cotas/saldos separados. Teste com um erro por fase: 12/12 verdades internas e 6/6 externas declaradas preservadas, 18 casos mistos vs 24 do curinga; mas 4/6 não modelados classificaram-se erroneamente known_only. Sem aprovação factual ou promoção.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Guarda prospectiva E-045 (pesquisa)](src/athenas_zero/guarded_discovery.py) · [protocolo](data/guarded_discovery_v1/PROTOCOL.md) · [relatório](experiments/results/guarded_discovery_v1.json)
 - [Descoberta ativa E-044 (pesquisa)](src/athenas_zero/active_discovery.py) · [protocolo e corpus](data/active_discovery_v1/README.md) · [relatório](experiments/results/active_discovery_v1.json)
 - [Descoberta e validação robustas E-043 (pesquisa)](src/athenas_zero/joint_induction.py) · [protocolo e corpus](data/joint_induction_v1/README.md) · [relatório](experiments/results/joint_induction_v1.json) · [casos de teste](experiments/results/joint_induction_test_interaction_v1.json)
 - [Validação robusta E-042 (pesquisa)](src/athenas_zero/robust_validation.py) · [protocolo e corpus](data/robust_validation_v1/README.md) · [relatório](experiments/results/robust_validation_v1.json) · [exemplo de caso](experiments/results/robust_validation_test_declared_outside_v1.json)
@@ -681,3 +682,27 @@ python -m athenas_zero plan-active-discovery-validation \
 O primeiro histórico é vazio; o segundo é sintético e terminal. Não confundir previsão com observação adquirida. O operador registra respostas e recalcula pins, sem mudar retrospectivamente contrato/design. Proposta terminal pode conter discovery pendente, que não é convertido em validation. Nova fase tem tolerância e saldo próprios. [Manual, seção 40](docs/OPERACAO.md) · [Protocolo E-044](data/active_discovery_v1/PROTOCOL.md).
 
 **Experimento 0.2.24:** 1.690 testes, 56 mundos, 448 trajetórias, 3.995 verificações contra oráculo. Pior resíduo minimax menor em 23/32 casos de teste, mas maior resíduo observado em 7/32 sob erro em ambas fases; todos 24 representáveis retidos. Guarda curinga total mantém todos episódios mistos, sem singleton. Reproduzir com `python data/active_discovery_v1/build_corpus.py`, `python data/active_discovery_v1/build_example.py`, `python experiments/evaluate_active_discovery.py` e `python -m unittest discover -s tests`, após exportar PYTHONPATH=src.
+
+
+## Guarda externa prospectiva em ambas fases (0.2.25, pesquisa consultiva)
+
+
+```bash
+export PYTHONPATH=src
+ex=examples/guarded_discovery
+python -m athenas_zero plan-guarded-discovery \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+python -m athenas_zero plan-guarded-discovery-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --transcript "$ex/validation_transcript.json" --transcript-sha256 "$(cat "$ex/validation_transcript.sha256")"
+```
+
+
+O segundo histórico é simulado. A mesma guarda e o mesmo design são comprometidos antes de discovery; a validação refaz discovery, preserva somente IDs admitidos e inicia novos contadores. O transcript de validação usa como design_sha256 o pin derivado validation_binding_sha256. Não usar known_only como prova de verdade. [Manual, seção 41](docs/OPERACAO.md).
+
+**Experimento 0.2.25:** 1.712 testes; 40 mundos, 480 trajetórias, 4.096 verificações contra oráculo. Guarda conjunta reduz cobertura mista sob erro em ambas fases (18/24 vs 24/24 no curinga), mas aumenta falsa cobertura interna para não modelados (4/6 vs 0/6). Resultado negativo registrado; módulo não promovido. Reproduzir com `python data/guarded_discovery_v1/build_corpus.py`, `python data/guarded_discovery_v1/build_example.py`, `python experiments/evaluate_guarded_discovery.py` e `python -m unittest discover -s tests`, usando PYTHONPATH=src.
