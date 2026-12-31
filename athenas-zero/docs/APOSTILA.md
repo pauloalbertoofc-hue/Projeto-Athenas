@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.39 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.40 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7178,3 +7178,46 @@ O cálculo estrutural explica por que não houve ganho de candidatos: 1.526 das 
 **Exercício:** se quatro tabelas internas têm a mesma projeção observável e há três pontos reservados, calcule os pares confundíveis irredutíveis. Mostre por que redistribuir D/V não separa esses pares. Em seguida, explique como um novo protocolo independente poderia avaliar um desenho diferente sem reutilizar respostas reservadas.
 
 Próximo laboratório: requisitos mínimos de observabilidade e reserva para novos contratos independentes, antes de qualquer aquisição; procurar condições necessárias e suficientes para superar o limite estrutural sem relaxar a guarda ou a independência experimental.
+
+
+## Laboratório 0.2.30 — E-050: requisitos mínimos de observabilidade e reserva
+
+Os experimentos anteriores investigaram como observar e como desenhar as partições. Este laboratório prova uma condição de possibilidade mais fundamental: quais coordenadas são indispensáveis para decidir o pertencimento à família de hipóteses, em oposição ao universo completo de tabelas booleanas?
+
+### 1. Coordenadas essenciais do indicador de pertencimento
+
+Seja F uma família não vazia de tabelas booleanas de N pontos. Seu indicador atribui 1 a uma tabela se, e somente se, ela pertence a F. Uma coordenada i é essencial para esse indicador quando existe uma tabela g em F cuja inversão em i produz uma tabela h fora de F. O algoritmo entrega g e h como testemunha explícita: diferem em apenas uma coordenada. Não há resposta real nem previsão confirmada nessa testemunha.
+
+Se uma coordenada não é essencial, F é invariante à inversão desse bit. Compor tais inversões demonstra que, para cada projeção em coordenadas essenciais, todas as completudes não essenciais têm o mesmo pertencimento. A família é um cilindro sobre as coordenadas essenciais. Isso é uma propriedade da família especificada, não do fenômeno real.
+
+### 2. Teorema da separação universal sob cotas independentes
+
+Uma agenda completa D/V separa universalmente tabelas internas de externas se, e somente se, observa **todas as coordenadas essenciais em fases de cota zero**.
+
+Necessidade: tome a testemunha g,h que difere somente em i. Se i não é observado, as tabelas têm projeções idênticas. Se i é observado numa fase com cota de erro pelo menos 1, ambas ainda podem produzir uma mesma resposta admissível, pois diferem em apenas um bit. Nenhuma regra decisória baseada nessa resposta consegue separar as duas classes universalmente.
+
+Suficiência: se duas tabelas concordam em todos os pontos essenciais, uma pode ser transformada na outra somente por inversões não essenciais; seu pertencimento é idêntico. Logo quaisquer interna e externa diferem em alguma essencial observada sem erro. Suas palavras admissíveis não se sobrepõem nessa fase.
+
+A reserva máxima estrutural sob exigência de ao menos uma observação em D e V é o mínimo entre N-2 e o número de coordenadas não essenciais. O limite é anterior a orçamento. Pode ser ainda menor devido a cotas, capacidade e custos separados por fase. Se todas as coordenadas são essenciais, preservar qualquer reserva torna a separação universal impossível neste universo. Isto não afirma que todo ramo é inconclusivo.
+
+### 3. Guarda externa: condição adicional, não relaxamento
+
+Se um padrão externo fonte admite alguma tabela interna, essa tabela pode satisfazer o padrão e o próprio modelo simultaneamente. Nenhuma agenda consegue garantir extinção daquele padrão em todas as respostas da tabela; a guarda universal está bloqueada. Se nenhum padrão admite interna, cada par interna–padrão diverge em pelo menos uma coordenada essencial conhecida pelo padrão: caso contrário seria possível alterar somente coordenadas não essenciais para produzir outra interna que o satisfaz. Portanto, observar todas as essenciais sem erro também elimina todos os padrões externos para toda resposta interna admissível.
+
+Em um novo desenho, um antigo ponto reservado agora observável recebe null nos padrões externos, e coordenadas agora reservadas são omitidas. O programa não inventa restrições ou remove padrões para obter melhora. A prova da guarda permanece válida: um padrão sem interseção só é separado por coordenada essencial, que a agenda obrigatoriamente mede.
+
+### 4. Requisitos mínimos e custo
+
+Prefixar preços inclusive de pontos antes reservados, com custos anteriores mantidos. O módulo preserva gramática, cotas e orçamentos. Busca todas as divisões das essenciais entre fases de cota zero, acrescentando somente uma coordenada não essencial quando uma fase teria agenda vazia (uma a oito observações por fase). O restante fica reservado. Custos positivos e monotonicidade provam que algum ótimo de todas as agendas completas está nesse catálogo reduzido: pontos não essenciais extras não melhoram a separação nem a guarda e apenas aumentam custo. O mínimo sem orçamento conserva cotas e limites; o mínimo com orçamento exige respeitar os dois limites separadamente. null indica impossibilidade, nunca custo zero. A reserva mínima não pode ser inferior à original. O resultado é um modelo novo, não uma alteração de experimento em curso.
+
+### 5. Resultados
+
+60 modelos foram analisados: 36 nativos de corpus novo (12 calibração e 24 teste), mais 24 sondas construídas para contrastar oito situações (8/16). O oráculo independente por inversão ANF, fibras de projeção e enumeração de atribuições verificou 444 testemunhas essenciais, 17.820 atribuições admissíveis nas situações não previamente excluídas e 96 agendas mínimas.
+
+Nos 24 modelos nativos de teste, todos os 224 pontos eram essenciais: nenhuma reserva não vazia permite distinção universal, mesmo antes de considerar orçamento e cotas. Nos 16 modelos de sondas, dois falharam por reserva, quatro por cota/capacidade, dois exigiram orçamento adicional, quatro permitiram separar a classe mas a guarda bloqueou a garantia universal, e quatro admitiram desenho guardado com custo mínimo (dois de custo 3 e dois de custo 7). As sondas foram construídas para verificar casos, não para estimar prevalência.
+
+**Limitação:** trata-se de decisão universal de classe em universo finito de tabelas booleanas e protocolos de agenda completa; as cotas e custos são premissas, não fatos verificados. O modelo não identifica necessariamente a hipótese individual, não usa respostas e não garante cronologia ou independência física. Uma impossibilidade universal não exclui um resultado condicional favorável.
+
+**Exercício:** tome uma família de tabelas com N=4 que fixa três pontos e deixa o quarto livre. Derive as três testemunhas essenciais e demonstre por que o quarto pode ser reservado. Se ambas as fases têm cota 1, explique por que a distinção universal falha. Depois construa um padrão externo que intercepte a família e outro disjunto, e compare a guarda.
+
+Próximo laboratório: certificação de propriedades parciais invariantes, sem confundir conhecimento parcial com pertencimento integral a uma família ou relaxar a guarda.

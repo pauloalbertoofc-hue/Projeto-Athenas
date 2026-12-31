@@ -1,0 +1,1 @@
+{"kind":"observability_requirements_policy","minimum_reserved_points":1,"point_costs":{"p00":1,"p01":1,"p02":1,"p03":1},"schema":1,"source_contract_sha256":"7417b386b8f15e8a7e62ec70564f04752b29070401273c141b3f17701dfa8668","source_design_sha256":"0079a5f6b7def8d539190e84e64be0e5dd77f5fc66e72bf818927a4ddbe935c2"}

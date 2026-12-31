@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.39 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.29; desenho discriminante prospectivo, 18,17% menos pares confundíveis no teste, teto de certificação imposto pela reserva; E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.40 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.30; requisitos mínimos de observabilidade e reserva, teorema de coordenadas essenciais, distinção universal impossível em 24/24 nativos de teste e viável em sondas específicas; E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -120,6 +120,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.27 | Planejamento ativo contra contramodelos | Selecionar validação por minimax residual, preservar descoberta e guarda | Pesquisa: 26/72 melhorias lexicográficas, 24/72 no componente externo, 3/72 aceites corretos em ambos; não promover |
 | 0.2.28 | Identificabilidade estrutural | Diagnosticar possibilidade positiva, distinção universal e custos fixos/adaptativos antes de V | Pesquisa: 32/40 sem positivo possível, 8/40 possíveis, 40/40 com ambiguidades estruturais; não promover |
 | 0.2.29 | Desenho experimental discriminante | Repartições D/V prospectivas, reserva íntegra, cotas e custos invariantes | Pesquisa: 14/24 melhoras de pares, 64/1590 certificados em ambos, limite estrutural 1526 candidatas; não promover |
+| 0.2.30 | Requisitos mínimos de observabilidade e reserva | Testemunhas adjacentes, separação necessária/suficiente, mínimos de novo desenho com/sem orçamento e guarda | Pesquisa: 24/24 nativos impossíveis com R; 4/16 sondas guardadas viáveis; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -675,6 +676,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 31/12/2026 | 0.2.27 | Planejamento ativo contra contramodelos | 1751 testes; 36 mundos, 216 trajetórias, 858 avaliações de estados; 15,60% redução agregada do pior componente externo, sem ganho de cobertura | Identificabilidade estrutural e custo mínimo de evidência 0.2.28 |
 | 31/12/2026 | 0.2.28 | Identificabilidade estrutural e custo de evidência | 1773 testes; 36 mundos, 60 diagnósticos, 18.252 estados hipotéticos enumerados por métodos independentes; 32/40 limites positivos estruturais | Desenho prospectivo de experimentos discriminantes 0.2.29 |
 | 31/12/2026 | 0.2.29 | Desenho experimental discriminante | 1795 testes; 36 contratos, 11364 atribuições, 5458 palavras compatíveis checadas; 18,17% menos pares confundíveis, sem ganho de certificados | Requisitos mínimos de observabilidade e reserva 0.2.30 |
+| 31/12/2026 | 0.2.30 | Requisitos mínimos de observabilidade e reserva | 1817 testes; 60 modelos, 444 testemunhas essenciais, 17820 atribuições verificadas, 96 agendas mínimas; 24/24 nativos de teste sem separação universal com reserva | Certificação de propriedades parciais invariantes 0.2.31 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2845,3 +2847,27 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.795 testes aprovados, incluindo replay fixo E-045 e guarda E-046 em todas as respostas admissíveis de casos unitários; 23 artefatos reproduzidos por hash; 36 contratos, 11.364 atribuições e 5.458 palavras compatíveis checadas.
 
 **Próximo passo E-050 / 0.2.30:** certificar requisitos mínimos de observabilidade e reserva em novos contratos independentes. Comparar quais partições reservadas prospectivas permitem separação, quais restrições tornam o objetivo impossível e quais custos mínimos seriam requeridos, sem mover pontos reservados ou usar respostas de qualquer experimento já iniciado.
+
+
+### 7.2.50 Experimento E-050 — Requisitos mínimos de observabilidade e reserva (31/12/2026)
+
+**Hipótese:** há requisitos exatos, anteriores aos resultados, para distinção universal de pertencimento no universo finito. A impossibilidade detectada em E-048/E-049 pode decorrer de coordenadas essenciais irremovíveis.
+
+**Resultado teórico:** i é essencial se há tabela interna g cujo flip em i é externo. Como a família é invariante aos flips não essenciais, observar todas as essenciais em fases de cota zero é condição necessária e suficiente para separação universal da classe, nas agendas completas. Um padrão externo que admite tabela interna impede guarda universal; se todos os padrões são disjuntos da família, observação limpa das essenciais elimina as guardas. A reserva máxima estrutural é min(N-2, número de não essenciais) quando exige-se D e V não vazias. As duas cotas não são somadas. Não há garantia de identidade individual.
+
+**Método:** contrato e desenho fonte como modelos, policy fixada com preços de pontos antes reservados, preços D/V preservados, mínimo de reserva >= original. Novo desenho independente apenas, sem resultados. Enumerar divisões das essenciais em fases limpas, adicionar apenas um não essencial em cada fase vazia; preços positivos asseguram ótimo nesse catálogo para todas as agendas completas. Classes pura e guardada, custos sem orçamento e com orçamento separado. Padrões projetados sem inventar valores. Oráculo independente reconstrói ANF e analisa fibras por coordenada; exclusão necessária de reserva/capacidade; restantes por enumeração de atribuições e Hamming direto. [Protocolo](../data/observability_requirements_v1/PROTOCOL.md) · [Relatório](../experiments/results/observability_requirements_v1.json).
+
+| Resultado | Nativos calibração (12) | Nativos teste (24) | Sondas calibração (8) | Sondas teste (16) |
+|---|---:|---:|---:|---:|
+| Reserva incompatível | 12 | 24 | 1 | 2 |
+| Cota/capacidade incompatível | 0 | 0 | 2 | 4 |
+| Orçamento adicional necessário | 0 | 0 | 1 | 2 |
+| Classe separável, guarda bloqueada | 0 | 0 | 2 | 4 |
+| Desenho guardado viável | 0 | 0 | 2 | 4 |
+| Coordenadas essenciais | 112/112 | 224/224 | 36/48 | 72/96 |
+
+**Interpretação:** os 36 modelos nativos não admitem distinção universal com reserva não vazia, ainda que o orçamento fosse ilimitado e as cotas fossem zero. As sondas positivas testam viabilidade real no modelo: custos mínimos de 3 e 7, sem reduzir a reserva, e uma fase ruidosa pode observar exclusivamente coordenadas não essenciais. O caso de família completa tem zero essenciais, mas exige ao menos duas observações por convenção do protocolo; a guarda pode impedir certificação universal mesmo assim. As sondas não são amostra de prevalência. Não afirmar universalidade da impossibilidade para outras famílias nem que todos os resultados condicionais sejam inconclusivos.
+
+**Verificação:** 1.817 testes aprovados, incluindo replay de toda resposta interna admissível em sondas guardadas; 60 modelos, 444 testemunhas de essencialidade, 45 exclusões analíticas, 17.820 atribuições verificadas por oráculo e 96 agendas mínimas; 35 artefatos regenerados com hashes idênticos. Nenhuma aquisição, promoção factual, alteração de contrato ativo ou verificação física das cotas e independência.
+
+**Próximo passo E-051 / 0.2.31:** certificação de propriedades parciais invariantes no conjunto de tabelas compatíveis; medir o que pode ser sustentado sem decidir pertencimento integral, com contraexemplos e abstenção para cada propriedade, sem afrouxar a guarda E-046.

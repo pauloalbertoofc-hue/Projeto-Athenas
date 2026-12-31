@@ -234,7 +234,7 @@ class RobustValidationCliTests(unittest.TestCase):
 
     def test_request(self):
         r=self.call(fixture());self.assertEqual(r.returncode,0)
-        q=json.loads(r.stdout);self.assertEqual(q['version'],'0.2.29');self.assertEqual(q['status'],'request_observation')
+        q=json.loads(r.stdout);self.assertEqual(q['version'],'0.2.30');self.assertEqual(q['status'],'request_observation')
 
     def test_budget_terminal(self):
         r=self.call(fixture(0));self.assertEqual(r.returncode,4);self.assertEqual(json.loads(r.stdout)['status'],'budget_exhausted')

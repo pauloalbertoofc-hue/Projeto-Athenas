@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.29 — Manual de operação local
+# Athenas Zero 0.2.30 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1252,3 +1252,40 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte o [protocolo](../data/discriminating_design_v1/PROTOCOL.md) e o [relatório](../experiments/results/discriminating_design_v1.json).
+
+
+## 46. Requisitos mínimos de observabilidade (E-050, 0.2.30)
+
+Avaliação prospectiva de um **novo contrato independente**, não reclassificação de um experimento ativo. A entrada é o contrato e desenho E-045 como modelos, mais policy E-050 vinculada pelos hashes. A policy tem schema=1, kind=observability_requirements_policy, source_contract_sha256, source_design_sha256, minimum_reserved_points (>= reserva original, <= N-2), point_costs (todos os pontos, inteiros de 1 a 5; preços D/V anteriores invariantes). Preço de antigo R é premissa explícita. O comando não recebe transcript ou resultado.
+
+Na raiz athenas-zero, escolha exemplo impossible_reserve, guarded_fresh_design ou guard_shadow:
+
+~~~bash
+ex=examples/observability_requirements/guarded_fresh_design
+PYTHONPATH=src python -m athenas_zero assess-observability-requirements \
+  --contract "$ex/source_contract.json" --contract-sha256 "$(cat "$ex/source_contract.sha256")" \
+  --design "$ex/source_design.json" --design-sha256 "$(cat "$ex/source_design.sha256")" \
+  --policy "$ex/policy.json" --policy-sha256 "$(cat "$ex/policy.sha256")"
+~~~
+
+Códigos de saída: 0 diagnóstico válido mesmo se impossível; 2 entrada inválida.
+
+- essential_point_ids: coordenadas indispensáveis à decisão universal de pertencimento; essential_coordinate_witnesses traz tabela interna e externa hipotéticas adjacentes.
+- maximum_structural_reserve_points: teto de reserva antes de cotejar orçamento/cotas; essential_points_in_source_reserve indica pontos cuja reserva antiga impediria distinção universal.
+- minimum_class_schedule_without_budget / minimum_class_schedule_within_budget: agenda completa de menor custo sem/ com limites monetários, mantendo cotas, 1..8 observações por fase e reserva mínima. null é impossibilidade; mínimo lógico de coordenadas pode ser zero se família completa, mas requer-se uma observação em cada fase.
+- guard_shadow_pattern_ids e testemunhas: padrões que admitem uma interna. minimum_guarded_schedule_* é null se sombra bloquear a garantia mesmo quando a classe é separável.
+- status: reserve_constraint_impossible; error_or_phase_capacity_impossible; additional_budget_required; class_possible_guard_blocked; guarded_universal_possible. O status tem prioridade conforme a ordem acima; consultar campos separados para bloqueios coexistentes.
+- affordable_class_template_for_fresh_experiment contém o novo contrato e desenho com pins se há agenda de classe no orçamento. template_guarded_recommendation distingue se é guardado. Um novo template de classe bloqueado pela guarda é somente diagnóstico. Padrões antigos são projetados, com null em novos observáveis antes reservados, sem inventar respostas; o tamanho mínimo da reserva é preservado.
+
+Não ativar ou substituir experimento em andamento. Para novo protocolo, usar transcript vazio ligado ao novo pin antes de obter qualquer resposta, não reutilizar observações anteriores. A saída não autoriza aceitar fatos nem demonstra que limites de erro ou independência física valem no mundo.
+
+Reprodução:
+
+~~~bash
+PYTHONPATH=src python data/observability_requirements_v1/build_corpus.py
+PYTHONPATH=src python data/observability_requirements_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_observability_requirements.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Ver [protocolo](../data/observability_requirements_v1/PROTOCOL.md) e [relatório](../experiments/results/observability_requirements_v1.json).

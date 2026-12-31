@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.29 — desenho experimental discriminante (pesquisa consultiva).** E-049 compara novas repartições D/V sob a mesma agenda fixa, com reserva, cotas e custos preservados. No teste, 14/24 contratos reduzem pares confundíveis; a soma cai 18,17%, mas 64/1.590 candidatas seguem robustamente certificáveis (teto dado pela reserva). Não ativa experimento nem promove resultado a fato.
+**Versão 0.2.30 — requisitos mínimos de observabilidade (pesquisa consultiva).** E-050 caracteriza separação universal de classe por coordenadas essenciais, calcula reserva máxima, custos mínimos de agendas completas em novos contratos e guarda externa. Todos os 224 pontos dos 24 modelos nativos de teste eram essenciais; não há separação universal com reserva não vazia. Quatro de 16 sondas construídas admitem desenho guardado viável. Não executar nem promover resultados a fatos.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Requisitos mínimos de observabilidade E-050 (pesquisa)](src/athenas_zero/observability_requirements.py) · [protocolo](data/observability_requirements_v1/PROTOCOL.md) · [relatório](experiments/results/observability_requirements_v1.json)
 - [Desenho experimental discriminante E-049 (pesquisa)](src/athenas_zero/discriminating_design.py) · [protocolo](data/discriminating_design_v1/PROTOCOL.md) · [relatório](experiments/results/discriminating_design_v1.json)
 - [Identificabilidade estrutural E-048 (pesquisa)](src/athenas_zero/structural_identifiability.py) · [protocolo](data/structural_identifiability_v1/PROTOCOL.md) · [relatório](experiments/results/structural_identifiability_v1.json)
 - [Planejamento ativo contra contramodelos E-047 (pesquisa)](src/athenas_zero/countermodel_planning.py) · [protocolo](data/countermodel_planning_v1/PROTOCOL.md) · [relatório](experiments/results/countermodel_planning_v1.json)
@@ -773,3 +774,17 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual documenta propose-discriminating-design e os modelos novos com pins. Próximo objetivo E-050: requisitos mínimos de observabilidade e reserva em novos contratos independentes, sem alterar experiências já comprometidas.
+
+
+### Reproduzir E-050
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/observability_requirements_v1/build_corpus.py
+PYTHONPATH=src python data/observability_requirements_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_observability_requirements.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual documenta assess-observability-requirements. Próximo E-051: certificação de propriedades parciais invariantes sem confundir conclusão parcial com pertencimento integral.
