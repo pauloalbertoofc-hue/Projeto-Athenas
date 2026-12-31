@@ -40,6 +40,7 @@ from .joint_induction import propose as propose_joint, plan as plan_joint
 from .active_discovery import plan as plan_active_discovery, plan_validation as plan_active_discovery_validation
 from .guarded_discovery import plan as plan_guarded_discovery, plan_validation as plan_guarded_discovery_validation
 from .residual_abstention import assess as assess_residual_abstention
+from .countermodel_planning import prepare as prepare_countermodel, plan_validation as plan_countermodel
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -193,6 +194,10 @@ def parser():
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","transcript","transcript-sha256"):guarded_validation.add_argument("--"+flag,required=True)
     residual_abstention=subs.add_parser("assess-residual-abstention",help="Contestar cobertura com tabelas booleanas residuais; decisão apenas condicional")
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","transcript","transcript-sha256","policy","policy-sha256"):residual_abstention.add_argument("--"+flag,required=True)
+    prepare_countermodel_cli=subs.add_parser("prepare-countermodel-validation",help="Vincular política contramodelo E-047 à proposta terminal E-045")
+    for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","policy","policy-sha256"):prepare_countermodel_cli.add_argument("--"+flag,required=True)
+    plan_countermodel_cli=subs.add_parser("plan-countermodel-validation",help="Planejar observações de validação contra contramodelos finitos; sem aquisição")
+    for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","policy","policy-sha256","transcript","transcript-sha256"):plan_countermodel_cli.add_argument("--"+flag,required=True)
     open_probe=subs.add_parser("plan-open-probe",help="Contestar cobertura sob alternativas externas explícitas; sem aquisição")
     for flag in ("probe-contract","probe-contract-sha256","transcript","transcript-sha256"):open_probe.add_argument("--"+flag,required=True)
     audit=subs.add_parser("plan-audit-probe",help="Planejar conteúdo e auditoria de configuração conjuntamente; sem aquisição")
@@ -361,6 +366,14 @@ def main(argv=None):
             result=assess_residual_abstention(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["decision"] in ("await_observation","conditional_membership_supported","baseline_envelope_accept") else 4
+        if args.command=="prepare-countermodel-validation":
+            result=prepare_countermodel(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0
+        if args.command=="plan-countermodel-validation":
+            result=plan_countermodel(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0 if result["decision"] in ("await_observation","conditional_membership_supported") else 4
         if args.command=="plan-open-probe":
             result=plan_open(parse_json(read_bounded(args.probe_contract)),args.probe_contract_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})

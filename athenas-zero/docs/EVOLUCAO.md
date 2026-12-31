@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.36 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.26; contestação residual de cobertura e abstenção condicional sem promoção, zero aceitações falsas no universo finito mas forte perda de cobertura; E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.37 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.27; planejamento ativo contra contramodelos, melhora do pior escore mas sem ganho de cobertura de aceite; E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -117,6 +117,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.24 | Desenho ativo da descoberta | Seleção fixa/minimax sob orçamento, proposta terminal pinada e validação independente | Concluído como pesquisa: melhora do pior resíduo em 23/32 mundos de teste, preservação 24/24; guarda curinga mantém ambiguidade |
 | 0.2.25 | Guarda externa prospectiva | Padrões parciais fixados em ambas fases, continuidade pelo mesmo ID | Conservação condicional confirmada; discriminação negativa para não modelados (4/6 conhecidos exclusivos sob dois erros); não promover |
 | 0.2.26 | Contestação residual e abstenção | Exaurir universo booleano compatível, confrontar contraexemplos e separar conclusão condicional de aceitação factual | Pesquisa: 0/3 aceitações falsas vs 12/25 envelope-only no teste, apenas 3/108 aceitos; não promover |
+| 0.2.27 | Planejamento ativo contra contramodelos | Selecionar validação por minimax residual, preservar descoberta e guarda | Pesquisa: 26/72 melhorias lexicográficas, 24/72 no componente externo, 3/72 aceites corretos em ambos; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -669,6 +670,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 31/12/2026 | 0.2.24 | Descoberta ativa sob orçamento e cota | 1690 testes; 56 mundos, 448 trajetórias, 3995 verificações; pior resíduo 2059 vs 2306 no teste, 24/24 verdades preservadas em cada cenário; não promovido | Guarda prospectiva de descoberta 0.2.25 |
 | 31/12/2026 | 0.2.25 | Guarda externa prospectiva em duas fases | 1712 testes; 40 mundos, 480 trajetórias, 4096 verificações; 12/12 internos e 6/6 declarados preservados, 4/6 não modelados falsamente known_only no teste com erros | Contestação de cobertura residual 0.2.26 |
 | 31/12/2026 | 0.2.26 | Contestação residual e abstenção | 1731 testes; 60 mundos, 180 trajetórias, 540 avaliações por oráculo; 12 falsos aceites envelope-only vs 0 residual, 105/108 abstenções teste | Planejamento ativo contra contramodelos 0.2.27 |
+| 31/12/2026 | 0.2.27 | Planejamento ativo contra contramodelos | 1751 testes; 36 mundos, 216 trajetórias, 858 avaliações de estados; 15,60% redução agregada do pior componente externo, sem ganho de cobertura | Identificabilidade estrutural e custo mínimo de evidência 0.2.28 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2762,3 +2764,26 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Decisão:** metas finitas de igualdade e conservação atingidas; não promover. A abstenção evita a falsa aceitação dos não modelados **sob o universo/cotas**, mas o custo de cobertura é alto. Não substituir conhecimento factual nem E-045. 1.731 testes (1.712 anteriores + 19 novos métodos, inclusive CLI), 23 artefatos reproduzidos (seis corpus, 16 exemplos/pins, um relatório).
 
 **Próximo E-047 (0.2.27):** investigar planejamento prospectivo orientado à redução dos contramodelos residuais, em comparação com o escore de cobertura do envelope; manter pontos reserved fora da decisão, medir orçamento/abstenção/risco e não relaxar a regra para obter mais aceitações. A exaustão finita E-046 permanece como oráculo; não extrapolar para o mundo aberto.
+
+
+### 7.2.47 Experimento E-047 — Planejamento ativo contra contramodelos (31/12/2026)
+
+**Hipótese:** a seleção minimax que considera tabelas externas e residuais, em vez de somente o envelope, reduz o pior escore de ambiguidade sob orçamento fixo, sem relaxar a guarda E-046.
+
+**Método:** proposta E-045 reproduzida antes de qualquer validação; política de escolha fixada por digest; ligação derivada à proposta e ao transcript de descoberta; cotas D/V separadas; dois modos (envelope_minimax e countermodel_minimax), mesma descoberta e orçamento. Exploração exata do universo finito das tabelas booleanas, com classificação por discrepâncias. O oráculo independente usa enumeração direta e reconstrução ANF, verifica cada estado e estratégia; referência consultada somente após as trajetórias. Corpus e protocolo: [E-047](../data/countermodel_planning_v1/PROTOCOL.md). [Relatório integral](../experiments/results/countermodel_planning_v1.json).
+
+| Métrica | Calibração (36 pares) | Teste (72 pares) |
+|---|---:|---:|
+| Escore lexicográfico pior estritamente melhor | 10 | 26 |
+| Componente externo pior estritamente menor | 8 | 24 |
+| Soma do componente externo pior (envelope → contramodelo) | 175.992 → 163.718 | 438.547 → 370.143 |
+| Soma do residual observado | 168.761 → 162.589 | 403.429 → 367.861 |
+| Custo de validação total | 226 → 224 | 465 → 476 |
+| Aceites corretos (ambos os modos) | 1 | 3 |
+| Aceites falsos (ambos) | 0 | 0 |
+
+**Interpretação:** o pior escore lexicográfico não piorou em nenhum par, mas o residual observado piorou em 8/72 casos de teste (10 melhoraram, 54 empataram). A redução agregada de contagens não é uma probabilidade. Zero falso aceite observado não equivale a risco zero; ambos se abstiveram em 69/72 e não aceitaram nos estratos maiores. A hipótese sobre o objetivo de planejamento é sustentada neste corpus; a melhoria de cobertura não foi demonstrada. Não promover a conhecimento factual, memória operacional ou linguagem livre. As cotas são premissas e o universo é finito.
+
+**Reprodutibilidade:** 1.751 testes locais aprovados; 25 artefatos gerados novamente com hashes idênticos, 36 mundos, 108 pares, 216 trajetórias e 858 verificações por oráculo.
+
+**Próximo passo E-048 / 0.2.28:** medir identificabilidade estrutural e custo mínimo de evidência antes da aquisição; verificar se o pertencimento pode ser distinguido mesmo com observações admissíveis máximas e cotas fixadas. Não reduzir a guarda nem usar respostas reservadas na seleção.

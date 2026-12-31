@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.26 — contestação residual e abstenção seletiva (pesquisa consultiva).** E-046 enumera todas as tabelas booleanas compatíveis sob cotas separadas e procura contramodelos não contemplados pela família/guardas. No teste, envelope-only aceita incorretamente 12/25; guarda residual 0/3, com 105/108 abstenções e nenhuma aceitação nos estratos maiores. Pertencimento à família é condicional ao universo/cotas, não verdade factual.
+**Versão 0.2.27 — planejamento ativo contra contramodelos (pesquisa consultiva).** E-047 preserva a descoberta E-045 e a guarda residual E-046; no teste, o pior escore lexicográfico melhora em 26/72 pares e empata em 46. O somatório do pior componente externo cai 15,60%, mas o número de aceites corretos continua 3/72 e há 69 abstenções em ambas as políticas. Não há promoção factual.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Planejamento ativo contra contramodelos E-047 (pesquisa)](src/athenas_zero/countermodel_planning.py) · [protocolo](data/countermodel_planning_v1/PROTOCOL.md) · [relatório](experiments/results/countermodel_planning_v1.json)
 - [Contestação residual E-046 (pesquisa)](src/athenas_zero/residual_abstention.py) · [protocolo](data/residual_abstention_v1/PROTOCOL.md) · [relatório](experiments/results/residual_abstention_v1.json)
 - [Guarda prospectiva E-045 (pesquisa)](src/athenas_zero/guarded_discovery.py) · [protocolo](data/guarded_discovery_v1/PROTOCOL.md) · [relatório](experiments/results/guarded_discovery_v1.json)
 - [Descoberta ativa E-044 (pesquisa)](src/athenas_zero/active_discovery.py) · [protocolo e corpus](data/active_discovery_v1/README.md) · [relatório](experiments/results/active_discovery_v1.json)
@@ -728,3 +729,17 @@ python -m athenas_zero assess-residual-abstention \
 Exemplo simulado; abstenção esperada. E-046 reexecuta E-045, enumera tabelas de universo finito e reporta residual_witness sintético. Não mede reserved, não verifica completude do mundo ou cotas, não promove fatos. [Manual, seção 42](docs/OPERACAO.md).
 
 **Experimento 0.2.26:** 1.731 testes; 60 mundos, 180 trajetórias, 540 avaliações contra oráculo. No teste, 25 aceitos/12 falsos no envelope-only; 7/2 no completo; 3/0 na guarda residual, com 105 abstenções. Não houve aceitações nos estratos maiores. Reproduzir com `python data/residual_abstention_v1/build_corpus.py`, `python data/residual_abstention_v1/build_example.py`, `python experiments/evaluate_residual_abstention.py` e `python -m unittest discover -s tests`, após exportar PYTHONPATH=src.
+
+
+### Reproduzir E-047
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/countermodel_planning_v1/build_corpus.py
+PYTHONPATH=src python data/countermodel_planning_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_countermodel_planning.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual descreve prepare-countermodel-validation e plan-countermodel-validation, incluindo os digests fixados e o exemplo simulado. O próximo objetivo E-048 é testar identificabilidade estrutural e custo mínimo da evidência, sem diminuir a exigência de abstenção.

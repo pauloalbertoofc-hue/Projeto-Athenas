@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.36 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.37 | Dezembro de 2026 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7093,3 +7093,24 @@ Toda aceitação residual ocorreu no estrato de dois atributos, limpo. Nos estra
 **Exercício:** construa uma família de três tabelas de quatro pontos, duas fases com cota 0, e um padrão externo que seja excluído. Conte C, as três classes e um contraexemplo residual. Refaça com cota 1 em apenas uma fase. Mostre como mais tolerância aumenta a possibilidade de preservar verdade, mas também pode impedir a conclusão de pertença. Explique por que converter hipótese em fato exigiria premissas independentes da própria enumeração.
 
 [Protocolo](../data/residual_abstention_v1/PROTOCOL.md) · [Relatório](../experiments/results/residual_abstention_v1.json) · [Manual](OPERACAO.md). Pesquisa consultiva, sem promoção.
+
+
+## Laboratório 0.2.27 — E-047: planejamento ativo contra contramodelos
+
+A observação seguinte pode ser selecionada pelo valor da evidência que ela é capaz de produzir, e não apenas pelo número de hipóteses explícitas que elimina. O E-047 mantém a formação de hipóteses do E-045 e a contestação residual do E-046. O novo planejador compara ações de validação sem consultar respostas futuras.
+
+### Teoria: decisão minimax sobre um universo finito
+
+Seja U(t) o conjunto de tabelas booleanas compatíveis com o histórico t e com as cotas de discrepância independentes da descoberta (D) e da validação (V). A restrição por cota é uma premissa, não uma estimativa probabilística. Seja F a família conhecida. A contagem |U(t) \\ F| registra tabelas externas ainda possíveis. O escore terminal ordena lexicograficamente quatro contagens: tabelas externas, tabelas residuais, padrões externos sobreviventes e tabelas internas. Menor é melhor. Para cada ação possível, examinam-se todos os ramos de resposta admissíveis; o minimax escolhe a ação cujo pior escore terminal é mínimo, respeitando custo, orçamento e encerramento. Empates são resolvidos pelo pior escore imediato, custo e identificador. A estratégia de referência minimiza o envelope explícito pelo critério anterior do E-045.
+
+O máximo lexicográfico não é o máximo independente de cada componente. Uma melhora do pior escore não implica melhora em cada realização: ela protege apenas o objetivo de planejamento definido. Não há probabilidade inferida dos números de tabelas. A guarda de aceite continua exigindo encerramento, apenas candidatos conhecidos e ausência de tabelas externas ou residuais. Pertencimento condicional não constitui verdade factual.
+
+### Experimento independente
+
+O protocolo fixa sementes, orçamento, cotas e estratégias antes da validação. São 12 mundos de calibração, 24 de teste, três cenários por mundo e duas políticas por cenário. Um oráculo independente enumera as tabelas, reconstrói a forma algébrica normal e resolve a árvore de decisões. Foram verificadas 858 avaliações de estados de validação e 216 trajetórias.
+
+Nos 72 pares de teste, o somatório do primeiro componente dos piores escores caiu de 438.547 para 370.143 (15,60%); reduziu-se estritamente em 24 pares. O pior escore lexicográfico melhorou em 26 e empatou em 46. Nas realizações, as tabelas residuais somaram 403.429 e 367.861, respectivamente; houve melhora em 10 pares, empate em 54 e piora em 8. O custo total de observação de validação subiu de 465 a 476. Ambas as políticas obtiveram apenas 3 conclusões corretas de pertencimento, sem falsas aceitações e com 69 abstenções. Nos estratos maiores não houve aceite; não se estima risco seletivo quando não há decisões aceitas.
+
+**Limitação científica:** otimizar a seleção de observações não cria informação impossível de obter; tabelas indistinguíveis sob as cotas e orçamento podem impedir a conclusão. Os cenários repetidos não são amostras independentes. A evidência é finita, não uma garantia de robustez geral. Próximo laboratório: identificabilidade estrutural e custo mínimo de evidência sob restrições de observação.
+
+**Exercício:** para uma família de funções booleanas de duas variáveis, enumere as 16 tabelas, fixe um histórico e cota de discrepância, compare os piores ramos das ações possíveis e construa um caso em que a redução do pior escore não melhora a realização observada. Explique quando a abstenção é obrigatória.

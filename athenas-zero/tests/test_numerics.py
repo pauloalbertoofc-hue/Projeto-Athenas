@@ -9,7 +9,7 @@ from athenas_zero import Matrix, ShapeError, Vector, __version__
 
 class VectorTests(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(__version__, "0.2.26")
+        self.assertEqual(__version__, "0.2.27")
 
     def test_construct_and_size(self):
         v = Vector(x for x in [1, 2, 3])

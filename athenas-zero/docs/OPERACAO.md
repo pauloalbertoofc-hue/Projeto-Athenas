@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.26 — Manual de operação local
+# Athenas Zero 0.2.27 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1138,3 +1138,43 @@ python -m unittest discover -s tests
 ```
 
 No teste: envelope-only 12 falsos em 25 aceitos; residual 0 falsos em 3 aceitos, 105 abstenções. O modelo binário e as cotas são premissas não certificadas. Não há inferência de probabilidade real e risco sem aceites é indefinido. [Protocolo](../data/residual_abstention_v1/PROTOCOL.md) · [Relatório](../experiments/results/residual_abstention_v1.json).
+
+
+## 43. Planejamento ativo contra contramodelos (E-047, 0.2.27)
+
+Módulo de pesquisa consultiva. Não altera a formação da proposta E-045, não consulta dados futuros nem promove conclusões a fatos. A política fixa o modo de seleção do próximo ponto de validação: envelope_minimax (referência) ou countermodel_minimax (minimax lexicográfico sobre todas as tabelas compatíveis).
+
+A partir da raiz athenas-zero, use o exemplo **simulado**, não como evidência de um fenômeno real:
+
+~~~bash
+ex=examples/countermodel_planning
+PYTHONPATH=src python -m athenas_zero prepare-countermodel-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" \
+  --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --policy "$ex/policy.json" --policy-sha256 "$(cat "$ex/policy.sha256")"
+
+PYTHONPATH=src python -m athenas_zero plan-countermodel-validation \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" \
+  --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --policy "$ex/policy.json" --policy-sha256 "$(cat "$ex/policy.sha256")" \
+  --transcript "$ex/transcript.json" --transcript-sha256 "$(cat "$ex/transcript.sha256")"
+~~~
+
+A preparação retorna a ligação derivada e seu hash. O transcript de validação liga-se a ela por design_sha256, não ao hash do desenho original. A política vincula o desenho e exige a validação minimax. Em await_observation, recolha somente a resposta do ponto recomendado; acrescente-a ao transcript mantendo o vínculo, recalcule o digest canônico e execute novamente o planejador. Não acrescente respostas reservadas ou pontos não recomendados. A guarda residual é aplicada em cada estado, e a aceitação de pertencimento exige encerramento sem contramodelos externos/residuais. Códigos de saída: 0 na preparação ou estado pendente/pertencimento condicional, 4 na abstenção e 2 na entrada inválida.
+
+Reprodução local:
+
+~~~bash
+PYTHONPATH=src python data/countermodel_planning_v1/build_corpus.py
+PYTHONPATH=src python data/countermodel_planning_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_countermodel_planning.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Leia o [protocolo experimental](../data/countermodel_planning_v1/PROTOCOL.md) e o [relatório](../experiments/results/countermodel_planning_v1.json). O escore minimax é uma tupla de contagens, não uma distribuição de probabilidade. A melhora da pior situação não garante redução do residual observado ou mais conclusões. Permanecem obrigatórias as abstenções quando a evidência não discrimina a família.
