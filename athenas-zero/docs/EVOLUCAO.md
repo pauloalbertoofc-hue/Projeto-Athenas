@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.40 · **Data de abertura:** 25/12/2026 · **Última atualização:** 31/12/2026  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.30; requisitos mínimos de observabilidade e reserva, teorema de coordenadas essenciais, distinção universal impossível em 24/24 nativos de teste e viável em sondas específicas; E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.41 · **Data de abertura:** 25/12/2026 · **Última atualização:** 01/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.31; certificação de propriedades parciais invariantes, 778 decisões condicionais sem divergência dentro da cota e falhas acima da cota; E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -121,6 +121,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.28 | Identificabilidade estrutural | Diagnosticar possibilidade positiva, distinção universal e custos fixos/adaptativos antes de V | Pesquisa: 32/40 sem positivo possível, 8/40 possíveis, 40/40 com ambiguidades estruturais; não promover |
 | 0.2.29 | Desenho experimental discriminante | Repartições D/V prospectivas, reserva íntegra, cotas e custos invariantes | Pesquisa: 14/24 melhoras de pares, 64/1590 certificados em ambos, limite estrutural 1526 candidatas; não promover |
 | 0.2.30 | Requisitos mínimos de observabilidade e reserva | Testemunhas adjacentes, separação necessária/suficiente, mínimos de novo desenho com/sem orçamento e guarda | Pesquisa: 24/24 nativos impossíveis com R; 4/16 sondas guardadas viáveis; não promover |
+| 0.2.31 | Certificação de conhecimento parcial | Unanimidade sobre todo universo compatível, contagens por classe, testemunhas e certificados vinculados | Pesquisa: 778/3344 decisões, 0 falsas dentro das cotas; 41/300 falsas acima; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -677,6 +678,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 31/12/2026 | 0.2.28 | Identificabilidade estrutural e custo de evidência | 1773 testes; 36 mundos, 60 diagnósticos, 18.252 estados hipotéticos enumerados por métodos independentes; 32/40 limites positivos estruturais | Desenho prospectivo de experimentos discriminantes 0.2.29 |
 | 31/12/2026 | 0.2.29 | Desenho experimental discriminante | 1795 testes; 36 contratos, 11364 atribuições, 5458 palavras compatíveis checadas; 18,17% menos pares confundíveis, sem ganho de certificados | Requisitos mínimos de observabilidade e reserva 0.2.30 |
 | 31/12/2026 | 0.2.30 | Requisitos mínimos de observabilidade e reserva | 1817 testes; 60 modelos, 444 testemunhas essenciais, 17820 atribuições verificadas, 96 agendas mínimas; 24/24 nativos de teste sem separação universal com reserva | Certificação de propriedades parciais invariantes 0.2.31 |
+| 01/01/2027 | 0.2.31 | Certificação de propriedades parciais invariantes | 1840 testes; 36 mundos, 144 trajetórias, 6556 verificações; 63/69 abstenções de pertencimento com conclusão parcial | Planejamento ativo orientado a propriedades 0.2.32 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2871,3 +2873,29 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.817 testes aprovados, incluindo replay de toda resposta interna admissível em sondas guardadas; 60 modelos, 444 testemunhas de essencialidade, 45 exclusões analíticas, 17.820 atribuições verificadas por oráculo e 96 agendas mínimas; 35 artefatos regenerados com hashes idênticos. Nenhuma aquisição, promoção factual, alteração de contrato ativo ou verificação física das cotas e independência.
 
 **Próximo passo E-051 / 0.2.31:** certificação de propriedades parciais invariantes no conjunto de tabelas compatíveis; medir o que pode ser sustentado sem decidir pertencimento integral, com contraexemplos e abstenção para cada propriedade, sem afrouxar a guarda E-046.
+
+
+### 7.2.51 Experimento E-051 — Certificação de propriedades parciais invariantes (01/01/2027)
+
+**Hipótese:** mesmo quando o pertencimento integral permanece inconclusivo, propriedades prefixadas podem ser sustentadas ou refutadas condicionalmente por unanimidade em todas as tabelas compatíveis, sem relaxar a guarda E-046/E-047.
+
+**Método:** replay exato E-047 countermodel_minimax, mesma descoberta e validação. Policy E-051 com hashes do desenho/policy E-047, 1..64 predicados prefixados de valores, intervalos de contagem, paridade e implicação. Universo U completo pelas cotas D/V separadas; máscaras de verdade/falsidade, divisão internas/declaradas/residuais, testemunhas e hash do certificado terminal. Abstenção se dois valores possíveis ou universo vazio; diagnóstico sem certificado em prefixo pendente. Unanimidade interna é comparador diagnóstico, não aceitação operacional. Oráculo independente por ANF, Hamming direto e aritmética de predicados verificou contagens, testemunhas e certificados; referências só depois das trajetórias. [Protocolo](../data/partial_property_certification_v1/PROTOCOL.md) · [Relatório](../experiments/results/partial_property_certification_v1.json).
+
+| Indicador dentro das cotas | Calibração (36 trajetórias) | Teste (72 trajetórias) |
+|---|---:|---:|
+| Consultas terminais | 1672 | 3344 |
+| Conclusões por unanimidade interna | 489 | 1116 |
+| Divergências da referência (internas) | 11 | 27 |
+| Conclusões certificadas por universo completo | 341 | 778 |
+| Divergências da referência (universo) | 0 | 0 |
+| Unanimidades internas contestadas | 171 | 338 |
+| Abstenções de propriedades (universo) | 1331 | 2566 |
+| Abstenções de pertencimento com conclusão parcial | 30/34 | 63/69 |
+
+**Estratos:** no teste, 174 conclusões no estrato n2, 218 em n3 e 386 em n4. Das 778 decisões, 407 sustentadas, 371 refutadas; 722 intervalos de contagem, 24 valores de ponto, 16 paridades, 16 implicações. A conclusão pode existir independentemente de unanimidade interna (23 na calibração, zero no teste). Não confundir ausência de decisão de pertencimento com ausência de informação condicional.
+
+**Sondas fora das cotas:** 12 trajetórias de calibração e 24 de teste separadas; 11 violações efetivas na calibração e 24 no teste (uma sonda de calibração encerrou antes da violação); 25 divergências em 136 decisões no estrato de violação efetiva de calibração; 41 em 300 no teste. Isso explicita que a garantia exige verdade dentro de U. Não combinar sondas com teste primário nem alegar risco nulo geral. As propriedades são correlacionadas e não medem prevalência ou capacidade geral de linguagem.
+
+**Verificação:** 1.840 testes aprovados, 36 mundos, 144 trajetórias, 6.504 consultas terminais mais 52 de prefixo verificadas; 39 artefatos reproduzidos com hashes idênticos. Nenhum resultado reserved usado pelo módulo, nenhum novo comportamento operacional ou aceitação de pertencimento. Certificação somente condicional; sem promoção factual.
+
+**Próxima etapa E-052 / 0.2.32:** planejar observações de validação buscando identificar o maior conjunto de propriedades prefixadas sob orçamento, com análise minimax de ramos, comparação ao planejador E-047 e preservação da guarda e reserva. Avaliar custo, cobertura e abstenção sem decisões prematuras.

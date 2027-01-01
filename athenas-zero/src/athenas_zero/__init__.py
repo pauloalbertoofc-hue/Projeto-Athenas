@@ -56,7 +56,7 @@ from .functional_scope import ModifierLexicon, FunctionalScopeProposer, function
 
 from .contextual_function import ContextModel, ContextualFunctionProposer
 
-__version__ = "0.2.30"
+__version__ = "0.2.31"
 __all__ = [
     "ContextModel", "ContextualFunctionProposer",
     "ModifierLexicon", "FunctionalScopeProposer", "functional_key",

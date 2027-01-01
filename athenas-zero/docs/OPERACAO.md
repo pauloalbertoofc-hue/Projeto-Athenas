@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.30 — Manual de operação local
+# Athenas Zero 0.2.31 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1289,3 +1289,46 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Ver [protocolo](../data/observability_requirements_v1/PROTOCOL.md) e [relatório](../experiments/results/observability_requirements_v1.json).
+
+
+## 47. Certificação de propriedades parciais (E-051, 0.2.31)
+
+O módulo E-051 usa o próprio replay E-047 para validar o histórico. Não altera o planejamento, a decisão de pertencimento à família, os limites de erro ou as partições. A policy tem schema=1, kind=partial_property_policy, joint_design_sha256, validation_policy_sha256, properties (1..64). Os IDs são únicos; cada definição deve ser não tautológica no universo sem observações e não duplicada sintaticamente:
+
+- point_is: id, kind, point, value (0 ou 1).
+- count_in_range: id, kind, points (lista ordenada, distintos, 2..16), lower e upper (0..tamanho, lower<=upper, exceto intervalo total).
+- parity_is: id, kind, points (mesmas restrições), value (0 ou 1).
+- implies: id, kind, antecedent e consequent (IDs de pontos distintos).
+
+Fixar a policy antes das respostas. O hash verifica integridade/vínculo, não comprova momento de inclusão. Pontos reserved podem constar como incógnitas, jamais como respostas observadas.
+
+Na raiz athenas-zero, execute um dos exemplos simulados clean_partial ou aggregate_under_caps:
+
+~~~bash
+ex=examples/partial_property_certification/clean_partial
+PYTHONPATH=src python -m athenas_zero assess-partial-properties \
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")" \
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")" \
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" \
+  --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")" \
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")" \
+  --policy "$ex/validation_policy.json" --policy-sha256 "$(cat "$ex/validation_policy.sha256")" \
+  --transcript "$ex/validation_transcript_simulated.json" \
+  --transcript-sha256 "$(cat "$ex/validation_transcript_simulated.sha256")" \
+  --property-policy "$ex/property_policy.json" --property-policy-sha256 "$(cat "$ex/property_policy.sha256")"
+~~~
+
+Saída 0 para diagnóstico válido (inclusive abstenção), 2 para entrada inválida. Cada propriedade tem invariant_value (1, 0 ou null) e true_table_count/false_table_count, class_counts e true_witness/false_witness. A decisão terminal conditional_property_supported indica unanimidade verdadeira; conditional_property_refuted indica unanimidade falsa; abstain indica ambas possíveis ou ausência de mundo. await_validation indica prefixo pendente, mesmo se invariância provisória. certificate_sha256 só existe para invariante terminal; reproduce o hash do certificado reexecutando a mesma entrada. internal_only_invariant_value é comparação diagnóstica, não autorização. membership_decision_unchanged preserva o resultado E-047. Nenhuma propriedade é promovida a fato.
+
+A validade depende de a tabela verdadeira estar dentro das cotas e universo assumidos. As sondas de violação mostram falsidades condicionais quando a premissa falha. Nunca trate testemunha como observação real ou certificado como evidência empírica autônoma.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/partial_property_certification_v1/build_corpus.py
+PYTHONPATH=src python data/partial_property_certification_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_partial_property_certification.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte o [protocolo](../data/partial_property_certification_v1/PROTOCOL.md) e o [relatório](../experiments/results/partial_property_certification_v1.json).

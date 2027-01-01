@@ -44,6 +44,7 @@ from .countermodel_planning import prepare as prepare_countermodel, plan_validat
 from .structural_identifiability import assess as assess_identifiability
 from .discriminating_design import propose as propose_discriminating_design
 from .observability_requirements import assess as assess_observability_requirements
+from .partial_property_certification import assess as assess_partial_properties
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -199,6 +200,8 @@ def parser():
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","transcript","transcript-sha256","policy","policy-sha256"):residual_abstention.add_argument("--"+flag,required=True)
     prepare_countermodel_cli=subs.add_parser("prepare-countermodel-validation",help="Vincular política contramodelo E-047 à proposta terminal E-045")
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","policy","policy-sha256"):prepare_countermodel_cli.add_argument("--"+flag,required=True)
+    partial_properties_cli=subs.add_parser("assess-partial-properties",help="Certificar propriedades parciais invariantes E-051 sem promover pertencimento")
+    for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","policy","policy-sha256","transcript","transcript-sha256","property-policy","property-policy-sha256"):partial_properties_cli.add_argument("--"+flag,required=True)
     observability_cli=subs.add_parser("assess-observability-requirements",help="Certificar requisitos mínimos prospectivos de observabilidade e reserva E-050")
     for flag in ("contract","contract-sha256","design","design-sha256","policy","policy-sha256"):observability_cli.add_argument("--"+flag,required=True)
     discriminating_design_cli=subs.add_parser("propose-discriminating-design",help="Comparar repartições prospectivas D/V sem observações E-049")
@@ -375,6 +378,10 @@ def main(argv=None):
             result=assess_residual_abstention(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["decision"] in ("await_observation","conditional_membership_supported","baseline_envelope_accept") else 4
+        if args.command=="assess-partial-properties":
+            result=assess_partial_properties(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256,parse_json(read_bounded(args.property_policy)),args.property_policy_sha256)
+            _json({"schema":SCHEMA,"version":__version__,**result})
+            return 0
         if args.command=="assess-observability-requirements":
             result=assess_observability_requirements(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})

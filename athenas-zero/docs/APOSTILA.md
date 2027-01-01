@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.40 | Dezembro de 2026 | Português brasileiro**  
+**Edição 2.41 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7221,3 +7221,45 @@ Nos 24 modelos nativos de teste, todos os 224 pontos eram essenciais: nenhuma re
 **Exercício:** tome uma família de tabelas com N=4 que fixa três pontos e deixa o quarto livre. Derive as três testemunhas essenciais e demonstre por que o quarto pode ser reservado. Se ambas as fases têm cota 1, explique por que a distinção universal falha. Depois construa um padrão externo que intercepte a família e outro disjunto, e compare a guarda.
 
 Próximo laboratório: certificação de propriedades parciais invariantes, sem confundir conhecimento parcial com pertencimento integral a uma família ou relaxar a guarda.
+
+
+## Laboratório 0.2.31 — E-051: certificação de propriedades parciais invariantes
+
+Uma hipótese completa pode permanecer inconclusiva sem que toda a informação disponível seja inútil. O objetivo deste laboratório é responder à pergunta mais restrita: quais propriedades explicitamente formuladas sobrevivem a todos os contramodelos compatíveis com as evidências?
+
+### 1. Entailment condicional em um universo finito
+
+Fixe o contrato booleano, os históricos D e V reproduzidos pelo E-047 e as cotas independentes de discrepância. Seja U o conjunto de **todas** as tabelas compatíveis, incluindo internas, externas declaradas e residuais. Uma propriedade P é um predicado booleano sobre uma tabela. Particione U em U1, as tabelas que satisfazem P, e U0, as que a refutam.
+
+Se U não está vazio e U0 é vazio, P é condicionalmente sustentada. Se U1 é vazio, P é condicionalmente refutada. Se ambos são não vazios, o sistema deve se abster. Se U for vazio, também deve se abster, evitando uma conclusão por vacuidade. Em um prefixo experimental não terminal, a unanimidade é apenas um diagnóstico provisório; nenhuma certificação é emitida até o encerramento previsto pela política de validação.
+
+A prova é direta: se a tabela verdadeira pertence a U, uma proposição unânime em U vale para ela. Logo a validade é **condicional** à adequação do universo e das cotas. O oposto não é válido: unanimidade na família interna não basta se a tabela verdadeira pode estar fora da família. Uma conclusão parcial não implica pertencimento integral ou identidade de hipótese; a guarda E-046/E-047 permanece inalterada.
+
+### 2. Linguagem de propriedades e máscaras exatas
+
+A política de propriedades deve ser definida antes das respostas e vinculada por hash ao desenho e à política E-047. O protocolo admite quatro tipos não tautológicos por construção:
+
+- point_is: valor binário de um ponto.
+- count_in_range: número de pontos com valor 1 em um conjunto pré-especificado, dentro de intervalo inteiro inclusivo.
+- parity_is: paridade da soma de um conjunto de pontos (0 par ou 1 ímpar).
+- implies: se o valor do antecedente é 1, o do consequente é 1.
+
+O algoritmo atribui um bit de máscara a cada tabela possível. AND e complemento calculam a interseção de U com a verdade e falsidade do predicado; XOR calcula a paridade. Para contagens, uma recorrência divide o universo em camadas disjuntas por número de uns. Isso calcula um intervalo de contagem mesmo quando nenhum ponto isoladamente é conhecido. Contagens são cardinalidades, não probabilidades: não há distribuição assumida sobre as tabelas.
+
+O relatório contém contagens de verdade/falsidade por classe, uma tabela testemunha de cada lado quando existe, e um certificado com hash de dados vinculados quando a decisão terminal é unânime. Uma tabela testemunha descreve possibilidade matemática, não medição. Qualquer menção a reserved no predicado é referência a incógnita, não acesso à resposta reservada.
+
+Por exemplo, duas observações de valor 0 em V com cota 1 tornam a proposição "no máximo um dos dois é 1" verdadeira em toda tabela compatível, embora cada ponto possa, individualmente, ter valor 1. Isso é conhecimento parcial genuíno dentro das premissas, sem identificar a tabela inteira.
+
+### 3. Experimento
+
+36 mundos novos, 12 de calibração e 24 de teste; 108 trajetórias dentro das cotas e 36 sondas separadas de violação; o catálogo de propriedades deriva somente de IDs e papéis, não de respostas ou referência de verdade. Oráculo independente por inversão ANF, enumeração de tabelas e avaliação aritmética conferiu 6.504 propriedades terminais e 52 verificações de prefixo. As referências completas foram lidas apenas depois das trajetórias, no avaliador.
+
+Nos 72 históricos de teste dentro das cotas, das 3.344 consultas, a unanimidade somente interna teria decidido 1.116 (27 divergências da verdade); o universo completo certificou 778 (407 sustentadas e 371 refutadas), nenhuma divergência observada. Contestou 338 unanimidades internas, abstendo-se em 2.566 consultas. Houve conclusão parcial em 63 dos 69 históricos de abstenção de pertencimento. Entre os 778 certificados, 722 eram intervalos de contagem, 24 valores pontuais, 16 paridades e 16 implicações. O comparador interno é somente diagnóstico, não política operacional.
+
+**Teste fora das premissas:** em 24 sondas de teste com violação efetiva da cota de descoberta, os certificados condicionais apresentaram 41 divergências em 300 decisões. As testemunhas continuavam matematicamente corretas para U, mas a verdade podia estar excluída. Uma prova condicional não verifica a adequação de suas premissas. O risco observado zero dentro da cota não demonstra segurança geral ou independência física.
+
+**Limitações:** domínio finito de até 16 pontos booleanos, quatro famílias de predicado, orçamento e cotas assumidos, propriedades correlacionadas e históricos repetidos. Nenhuma promoção a fatos, nem aquisição ou alteração de política. As referências reservadas não entram no certificado.
+
+**Exercício:** para V com três respostas 1,1,0 e cota 1, calcule o intervalo de valores possíveis da soma; demonstre quais consultas envolvendo os três pontos são invariantes, e construa um contramodelo para uma consulta que não é. Em seguida, mostre como um segundo erro fora da premissa pode invalidar uma propriedade certificada.
+
+Próximo laboratório: planejamento ativo orientado a propriedades, para selecionar observações que minimizem a ambiguidade das consultas declaradas, preservando a guarda de pertencimento e a reserva.

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.30 — requisitos mínimos de observabilidade (pesquisa consultiva).** E-050 caracteriza separação universal de classe por coordenadas essenciais, calcula reserva máxima, custos mínimos de agendas completas em novos contratos e guarda externa. Todos os 224 pontos dos 24 modelos nativos de teste eram essenciais; não há separação universal com reserva não vazia. Quatro de 16 sondas construídas admitem desenho guardado viável. Não executar nem promover resultados a fatos.
+**Versão 0.2.31 — certificação de propriedades parciais invariantes (pesquisa consultiva).** E-051 preserva o replay/guarda E-047 e testa cada predicado em todas as tabelas compatíveis. No teste dentro das cotas, 778 conclusões condicionais em 3.344 consultas, sem divergência (27 no comparador interno); 63/69 abstenções de pertencimento com conclusão parcial. Acima das cotas, 41 divergências em 300 decisões; resultado não é verdade factual nem promoção.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Certificação de propriedades parciais E-051 (pesquisa)](src/athenas_zero/partial_property_certification.py) · [protocolo](data/partial_property_certification_v1/PROTOCOL.md) · [relatório](experiments/results/partial_property_certification_v1.json)
 - [Requisitos mínimos de observabilidade E-050 (pesquisa)](src/athenas_zero/observability_requirements.py) · [protocolo](data/observability_requirements_v1/PROTOCOL.md) · [relatório](experiments/results/observability_requirements_v1.json)
 - [Desenho experimental discriminante E-049 (pesquisa)](src/athenas_zero/discriminating_design.py) · [protocolo](data/discriminating_design_v1/PROTOCOL.md) · [relatório](experiments/results/discriminating_design_v1.json)
 - [Identificabilidade estrutural E-048 (pesquisa)](src/athenas_zero/structural_identifiability.py) · [protocolo](data/structural_identifiability_v1/PROTOCOL.md) · [relatório](experiments/results/structural_identifiability_v1.json)
@@ -788,3 +789,17 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual documenta assess-observability-requirements. Próximo E-051: certificação de propriedades parciais invariantes sem confundir conclusão parcial com pertencimento integral.
+
+
+### Reproduzir E-051
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/partial_property_certification_v1/build_corpus.py
+PYTHONPATH=src python data/partial_property_certification_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_partial_property_certification.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual documenta assess-partial-properties, com exemplos simulados e hashes. Próximo E-052: planejamento de validação orientado a propriedades, mantendo a guarda de pertencimento.
