@@ -125,6 +125,15 @@ def plan_validation(contract,contract_pin,design,design_pin,discovery_transcript
                     proposal,proposal_pin,policy,policy_pin,transcript,transcript_pin):
     prepared=prepare(contract,contract_pin,design,design_pin,discovery_transcript,discovery_transcript_pin,
                      proposal,proposal_pin,policy,policy_pin)
+    return _replay_validation(contract,contract_pin,design,design_pin,discovery_transcript,discovery_transcript_pin,
+                              proposal,proposal_pin,policy_pin,transcript,transcript_pin,prepared,
+                              lambda mode:_Planner(contract,contract_pin,design,design_pin,discovery_transcript,proposal,mode))
+
+
+def _replay_validation(contract,contract_pin,design,design_pin,discovery_transcript,discovery_transcript_pin,
+                       proposal,proposal_pin,policy_pin,transcript,transcript_pin,prepared,engine_factory,diagnostics=None):
+    # Shared strict transcript replay and E-047 membership guard. A new planner
+    # can change the sequence, never the terminal acceptance condition.
     binding=prepared['binding'];bp=prepared['binding_sha256'];mode=prepared['mode']
     if (not valid_sha(transcript_pin) or not isinstance(transcript,dict)
             or set(transcript)!={'schema','design_sha256','observations'} or type(transcript['schema']) is not int
@@ -132,7 +141,7 @@ def plan_validation(contract,contract_pin,design,design_pin,discovery_transcript
             or not isinstance(transcript['observations'],list)
             or len(transcript['observations'])>len(binding['costs']) or _digest(transcript)!=transcript_pin):
         raise ValueError('Invalid or unbound countermodel transcript')
-    engine=_Planner(contract,contract_pin,design,design_pin,discovery_transcript,proposal,mode)
+    engine=engine_factory(mode)
     state,remaining,balance=engine.full,engine.remaining,binding['budget']
     steps=[]
     try:
@@ -171,7 +180,7 @@ def plan_validation(contract,contract_pin,design,design_pin,discovery_transcript
         status=('request_observation' if rec is not None else 'no_compatible_alternative' if not(k or e)
                 else 'validation_complete' if not pending else 'budget_exhausted')
         decision='await_observation' if rec is not None else 'conditional_membership_supported' if accept else 'abstain'
-        return {**audit,'scope':'experimental_advisory_countermodel_validation_only','mode':mode,
+        result={**audit,'scope':'experimental_advisory_countermodel_validation_only','mode':mode,
                 'contract_sha256':contract_pin,'joint_design_sha256':design_pin,'proposal_sha256':proposal_pin,
                 'discovery_transcript_sha256':discovery_transcript_pin,'policy_sha256':policy_pin,
                 'binding_sha256':bp,'transcript_sha256':transcript_pin,'coverage':coverage(k,e),'status':status,
@@ -184,4 +193,6 @@ def plan_validation(contract,contract_pin,design,design_pin,discovery_transcript
                 'policy_chronology_verified':False,'validation_independence_verified':False,
                 'discovery_error_bound_verified':False,'validation_error_bound_verified':False,
                 'hypothesis_truth_verified':False,'new_hypothesis_promoted':False}
+        if diagnostics is not None:result.update(diagnostics(engine,state,remaining,balance))
+        return result
     finally:engine.optimum.cache_clear()

@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.31 — Manual de operação local
+# Athenas Zero 0.2.32 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1332,3 +1332,43 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte o [protocolo](../data/partial_property_certification_v1/PROTOCOL.md) e o [relatório](../experiments/results/partial_property_certification_v1.json).
+
+
+## 48. Planejamento ativo orientado a propriedades (E-052, 0.2.32)
+
+Prepare-property-validation vincula o desenho, proposta terminal de descoberta, policy E-047 countermodel_minimax, policy E-051 e nova policy com schema=1, kind=property_validation_planner_policy, joint_design_sha256, validation_policy_sha256, property_policy_sha256 e mode=property_minimax. O binding é diferente do E-047; mantenha todos os hashes e o transcript específico E-052. Plan-property-validation escolhe somente pontos de validação que cabem no saldo e respeita a parada do E-047. Escolha minimax das propriedades ambíguas, depois contramodelos, residuais, padrões externos e internas; desempate pior imediato, custo, ID. Não executar a experiência automaticamente, não consultar resultados reservados.
+
+Exemplo já reproduzido (calibração simulada, não referência física), a partir da raiz athenas-zero:
+
+~~~bash
+ex=examples/property_validation_planning/single_observation_focus
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")"
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")"
+  --policy "$ex/validation_policy.json" --policy-sha256 "$(cat "$ex/validation_policy.sha256")"
+  --property-policy "$ex/property_policy.json" --property-policy-sha256 "$(cat "$ex/property_policy.sha256")"
+  --planner-policy "$ex/planner_policy.json" --planner-policy-sha256 "$(cat "$ex/planner_policy.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero prepare-property-validation "${common[@]}"
+PYTHONPATH=src python -m athenas_zero plan-property-validation "${common[@]}" \
+  --transcript "$ex/empty_transcript.json" --transcript-sha256 "$(cat "$ex/empty_transcript.sha256")"
+PYTHONPATH=src python -m athenas_zero plan-property-validation "${common[@]}" \
+  --transcript "$ex/validation_transcript_simulated.json" --transcript-sha256 "$(cat "$ex/validation_transcript_simulated.sha256")"
+~~~
+
+Saída 0 para diagnóstico válido (inclusive abstenção), 2 para entrada inválida. No resultado de plan-property-validation, planning contém next_observation (ou null), candidate_observations com os escores de ambos os ramos de cada candidato, minimax_worst_terminal_score e minimax_guaranteed_certified_count_under_model (piso de conclusões no modelo, não garantia física). O campo property_assessment usa a regra E-051, mas liga os certificados ao digest adicional planner_policy_sha256. Em prefixos pendentes há diagnóstico de invariância, nenhum certificado terminal. O campo membership_decision_unchanged copia a decisão do replay específico E-052, **não** garante igualdade com a trajetória E-047. A regra de aceitação é a mesma, embora as observações possam ser outras. No exemplo, a nova recomendação inicial é p03, distinta de p02 no E-047; com saldo um, piso de 16 e 17 conclusões terminais no histórico simulado, contra 12 do comparador.
+
+Custo pode aumentar; piso melhor não garante ganho em cada realização. Se a cota de discrepâncias for violada, certificados e até aceitação de pertencimento podem estar errados. O hash verifica integridade, não comprova cronologia ou verdade física. Não promover hipóteses ou propriedades a fatos.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/property_validation_planning_v1/build_corpus.py
+PYTHONPATH=src python data/property_validation_planning_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_property_validation_planning.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte [protocolo](../data/property_validation_planning_v1/PROTOCOL.md) e [relatório](../experiments/results/property_validation_planning_v1.json).

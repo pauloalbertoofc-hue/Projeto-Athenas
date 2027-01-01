@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.41 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.42 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7263,3 +7263,32 @@ Nos 72 históricos de teste dentro das cotas, das 3.344 consultas, a unanimidade
 **Exercício:** para V com três respostas 1,1,0 e cota 1, calcule o intervalo de valores possíveis da soma; demonstre quais consultas envolvendo os três pontos são invariantes, e construa um contramodelo para uma consulta que não é. Em seguida, mostre como um segundo erro fora da premissa pode invalidar uma propriedade certificada.
 
 Próximo laboratório: planejamento ativo orientado a propriedades, para selecionar observações que minimizem a ambiguidade das consultas declaradas, preservando a guarda de pertencimento e a reserva.
+
+
+## Laboratório 0.2.32 — E-052: planejamento ativo orientado a propriedades
+
+### 1. Escolher a experiência em função da pergunta
+
+Em E-047, a ordem das observações foi concebida para reduzir contramodelos; em E-051, identificamos propriedades verdadeiras ou falsas em todo o universo U de tabelas compatíveis. Agora a pergunta é: dadas as propriedades prefixadas, qual observação deve ser feita primeiro? Não basta reduzir a quantidade de mundos: dois conjuntos igualmente numerosos podem concordar sobre propriedades diferentes.
+
+Exemplo didático: um domínio contém pontos a,b,c,d; a foi observado, d é reservado, b e c custam uma unidade, saldo um. O objetivo p é "c=1". Consultar b mantém c=0 e c=1 possíveis. Consultar c identifica o valor da proposição em ambos os ramos se a cota de erro de V for zero. O valor observado não é necessário para planejar qual consulta faz diferença. Mesmo que c seja identificado, d ainda pode variar, e a guarda pode impedir uma conclusão de pertencimento.
+
+### 2. Recorrência de Bellman e minimax
+
+Para o catálogo P e U não vazio, I(U) conta os predicados cuja máscara de verdade e de falsidade intersectam U. Se U estiver vazio, I(U)=|P|: não premiamos vacuidade. Definimos um custo terminal lexicográfico S(U)=(I(U), O, R, E, K), em que O são as tabelas de fora da família, R as residuais, E os padrões externos sobreviventes e K as internas. A prioridade principal é a ambiguidade do catálogo, e as quatro dimensões seguintes são o escore E-047.
+
+Se nenhuma opção de V couber no saldo ou a guarda determinar parada por envelope vazio, F(U,A,b)=S(U); caso contrário, F(U,A,b)=min sobre x admissível [max sobre y em {0,1} F(T(U,x,y), A sem x, b-c(x))]. T atualiza camadas de discrepância com a resposta hipotética. O máximo lexicográfico representa o pior ramo; não é expectativa estatística. O desempate é pior escore imediato, custo, ID. O valor |P|-primeiro_componente(F) é o piso de propriedades invariantes no fim da política, sob as regras e universo adotados. Por indução no número de pontos restantes, o mínimo sobre todas escolhas admissíveis não pode exceder o pior primeiro componente da política E-047 nesse mesmo estado inicial. Isso não garante melhora de cada trajetória real, nem que as premissas de erro sejam verdadeiras.
+
+### 3. Implementação e avaliação
+
+O novo módulo property_validation_planning reutiliza replay estrito e guarda E-047; o binding inclui digest do catálogo e da política planejadora. A certificação terminal usa a lógica E-051 com digest adicional. Nunca lemos resultados reservados; potenciais respostas são simuladas matematicamente. A aceitação de pertencimento exige a mesma guarda E-047 (cobertura known_only, nenhum contramodelo externo/residual e parada válida). A ordem escolhida pode mudar a decisão realizada, não a regra que a autoriza.
+
+O experimento congelou 36 mundos, 12 de calibração e 24 de teste. O catálogo dirigido a um ponto de V e relações com D/V/R foi determinado somente por IDs/papéis. A comparação foi pareada com respostas potenciais comuns, orçamento V idêntico e cotas separadas. Oráculo independente: família por ANF, máscaras por enumeração aritmética, união de cubos para subconjuntos de discrepância, busca completa memoizada por histórico. Foram conferidos 1.016 prefixos de planejamento, 13.152 consultas terminais e 17.291 consultas de prefixo (30.443 consultas de propriedades). A verdade completa entrou só na avaliação posterior.
+
+No teste principal de 72 pares, cada método recebeu 3.368 consultas. E-047 certificou 421; E-052, 471 (+50, aproximadamente 11,9%), com zero divergências em ambos. O piso agregado passou de 340 para 396, superior em 32 pares e igual nos outros 40. O ganho realizado ocorreu em 23 pares, empate em 47 e perda em dois. O custo agregado aumentou de 470 para 481 apesar de 204→196 observações; assim, não se demonstrou redução de custo. Ambos se abstiveram sobre pertencimento em todos os 72 pares. Exemplos simulados de calibração mostram 12→17 certificados com custo um e 2→6 com custo seis.
+
+**Teste de violação de premissas:** nos 24 pares de teste com erros D acima da cota, E-047 produziu 33 divergências em 194 conclusões e E-052, 46 em 225. Houve uma aceitação incorreta de pertencimento no antigo e duas no novo (três aceitações condicionais E-052, uma correta). Isso não relaxa a regra: a tabela verdadeira pode ter sido excluída por uma premissa falsa. Não declarar segurança fora das cotas nem superioridade universal. Consultas correlacionadas não equivalem a fatos independentes; as estratégias são consultivas, finitas e sem promoção.
+
+**Exercício:** suponha saldo um, a=0 observado, e propriedades c=1, "b=1 implica c=1" e "b+c está em [0,1]". Enumere os dois ramos para consultar b e c, determine qual minimiza a maior ambiguidade e verifique se a escolha muda quando a cota V é um. Depois compare dois caminhos com custos distintos e proponha um critério que conserve um piso de cobertura sem pagar por ganho irrelevante.
+
+Próximo laboratório: E-053, fronteira prospectiva de custo e cobertura com política de parada prefixada e guarda inalterada.

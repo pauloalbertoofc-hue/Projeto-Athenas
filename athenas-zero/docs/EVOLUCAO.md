@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.41 · **Data de abertura:** 25/12/2026 · **Última atualização:** 01/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.31; certificação de propriedades parciais invariantes, 778 decisões condicionais sem divergência dentro da cota e falhas acima da cota; E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.42 · **Data de abertura:** 25/12/2026 · **Última atualização:** 01/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.32; planejamento orientado a propriedades, 471 contra 421 conclusões condicionais dentro da cota, custo maior e falhas acima; E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -122,6 +122,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.29 | Desenho experimental discriminante | Repartições D/V prospectivas, reserva íntegra, cotas e custos invariantes | Pesquisa: 14/24 melhoras de pares, 64/1590 certificados em ambos, limite estrutural 1526 candidatas; não promover |
 | 0.2.30 | Requisitos mínimos de observabilidade e reserva | Testemunhas adjacentes, separação necessária/suficiente, mínimos de novo desenho com/sem orçamento e guarda | Pesquisa: 24/24 nativos impossíveis com R; 4/16 sondas guardadas viáveis; não promover |
 | 0.2.31 | Certificação de conhecimento parcial | Unanimidade sobre todo universo compatível, contagens por classe, testemunhas e certificados vinculados | Pesquisa: 778/3344 decisões, 0 falsas dentro das cotas; 41/300 falsas acima; não promover |
+| 0.2.32 | Planejamento ativo orientado a propriedades | Minimizar ambiguidade terminal sob ambos ramos, guarda E-047 e certificados E-051 | Pesquisa: 471 vs 421 decisões dentro das cotas, custo 481 vs 470; 46/225 falsas acima; não promover |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -679,6 +680,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 31/12/2026 | 0.2.29 | Desenho experimental discriminante | 1795 testes; 36 contratos, 11364 atribuições, 5458 palavras compatíveis checadas; 18,17% menos pares confundíveis, sem ganho de certificados | Requisitos mínimos de observabilidade e reserva 0.2.30 |
 | 31/12/2026 | 0.2.30 | Requisitos mínimos de observabilidade e reserva | 1817 testes; 60 modelos, 444 testemunhas essenciais, 17820 atribuições verificadas, 96 agendas mínimas; 24/24 nativos de teste sem separação universal com reserva | Certificação de propriedades parciais invariantes 0.2.31 |
 | 01/01/2027 | 0.2.31 | Certificação de propriedades parciais invariantes | 1840 testes; 36 mundos, 144 trajetórias, 6556 verificações; 63/69 abstenções de pertencimento com conclusão parcial | Planejamento ativo orientado a propriedades 0.2.32 |
+| 01/01/2027 | 0.2.32 | Planejamento ativo orientado a propriedades | 1861 testes; 144 pares, 1016 prefixos de planejamento, 30443 consultas verificadas; 471 vs 421 conclusões no teste dentro das cotas | Fronteira prospectiva custo-cobertura 0.2.33 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2899,3 +2901,27 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.840 testes aprovados, 36 mundos, 144 trajetórias, 6.504 consultas terminais mais 52 de prefixo verificadas; 39 artefatos reproduzidos com hashes idênticos. Nenhum resultado reserved usado pelo módulo, nenhum novo comportamento operacional ou aceitação de pertencimento. Certificação somente condicional; sem promoção factual.
 
 **Próxima etapa E-052 / 0.2.32:** planejar observações de validação buscando identificar o maior conjunto de propriedades prefixadas sob orçamento, com análise minimax de ramos, comparação ao planejador E-047 e preservação da guarda e reserva. Avaliar custo, cobertura e abstenção sem decisões prematuras.
+
+
+### 7.2.52 Experimento E-052 — Planejamento ativo orientado a propriedades (01/01/2027)
+
+**Hipótese:** para catálogo pré-especificado, o minimax lexicográfico orientado à ambiguidade deve maximizar o piso de propriedades identificáveis diante dos ramos possíveis, sem mudar a regra terminal de pertencimento. Implementado property_validation_planning; política e binding próprios com hashes da proposta, desenho, E-047 e E-051. O score terminal é (não identificadas, externas à família, residuais, padrões externos, internas), minimizado no pior ramo; mesmos custos, cotas independentes, parada por orçamento/envelope, sem acesso a R. E-047 e E-051 compartilham replay/certificação, mantendo resultados anteriores idênticos; E-052 apenas altera recomendações consultivas. [Protocolo](../data/property_validation_planning_v1/PROTOCOL.md) · [Relatório](../experiments/results/property_validation_planning_v1.json).
+
+| Indicador dentro das cotas | Calibração E-047 (36 pares) | Calibração E-052 | Teste E-047 (72 pares) | Teste E-052 |
+|---|---:|---:|---:|---:|
+| Consultas por método | 1684 | 1684 | 3368 | 3368 |
+| Certificados terminais | 186 | 203 | 421 | 471 |
+| Divergências da referência | 0 | 0 | 0 | 0 |
+| Abstenções em propriedades | 1498 | 1481 | 2947 | 2897 |
+| Observações V | 84 | 84 | 204 | 196 |
+| Custo V | 225 | 224 | 470 | 481 |
+| Soma dos pisos minimax de certificados | 159 | 178 | 340 | 396 |
+| Aceitações de pertencimento | 0 | 0 | 0 | 0 |
+
+**Resultados pareados:** teste, piso melhor em 32/72, igual em 40/72, nenhum inferior por construção e verificação exaustiva. Certificados realizados maiores em 23, iguais em 47, menores em 2; sequências distintas em 45. Desempenho por tamanho (n2, n3, n4): 104→130, 163→171, 154→170 certificados; custo 8→8, 234→233, 228→240. Custo agregado aumentou 11 unidades; portanto não houve dominância em custo. Na calibração, 10 melhores, 23 iguais, 3 piores; piso melhor em 15. Catálogo dirigido pode favorecer predicados relacionados; não tratar como fatos independentes nem inferir efeito geral.
+
+**Sondas de premissas violadas:** 12 pares de calibração e 24 de teste, todos com violação efetiva de D. Calibração: divergências 14/85 (E-047), 20/103 (E-052); aceitações incorretas de pertencimento 0 e 1. Teste: 33/194 e 46/225; aceitações condicionais 1 e 3, das quais 1 e 2 incorretas. Não misturar com estrato primário. A mesma guarda não impede erro se a verdade não estiver em U.
+
+**Verificação:** 1.861 testes passaram; 36 mundos, 144 pares (288 trajetórias de validação), 1.016 verificações de planejamento, 13.152 consultas terminais e 17.291 de prefixo (30.443). 63 artefatos novos reproduzidos com hashes idênticos e os 39 artefatos E-051 permaneceram idênticos após o refatoramento. O oráculo reconstrói máscaras por enumeração aritmética, discrepâncias por cubos e família por ANF; referências somente após trajetória. Nenhuma verificação de cronologia física, independência das medições ou verdade das premissas; nenhuma promoção.
+
+**Próxima etapa E-053 / 0.2.33:** investigar fronteira prospectiva de custo e cobertura de propriedades, incluindo opções de parada explicitamente comprometidas, limites de ganho e análise de pior caso; preservar a guarda de pertencimento e medir o custo da informação, sem usar resultados reservados.

@@ -90,6 +90,16 @@ def assess(contract,contract_pin,design,design_pin,discovery_transcript,discover
     props=_read_properties(property_policy,property_policy_pin,design_pin,validation_policy_pin,points)
     replay=plan_validation(contract,contract_pin,design,design_pin,discovery_transcript,discovery_transcript_pin,
                            proposal,proposal_pin,validation_policy,validation_policy_pin,transcript,transcript_pin)
+    return _assess_replay(contract,contract_pin,design,design_pin,discovery_transcript,discovery_transcript_pin,
+                          proposal,proposal_pin,validation_policy_pin,transcript,transcript_pin,
+                          props,property_policy_pin,replay)
+
+
+def _assess_replay(contract,contract_pin,design,design_pin,discovery_transcript,discovery_transcript_pin,
+                   proposal,proposal_pin,validation_policy_pin,transcript,transcript_pin,props,property_policy_pin,
+                   replay,additional_pins=None):
+    # Replay is already validated by the caller; only the world transition and
+    # the full-universe certificate rule are shared with subsequent planners.
     engine=_Planner(contract,contract_pin,design,design_pin,discovery_transcript,proposal,replay['mode'])
     try:
         state=engine.full
@@ -110,6 +120,7 @@ def assess(contract,contract_pin,design,design_pin,discovery_transcript,discover
               'discovery_transcript_sha256':discovery_transcript_pin,'proposal_sha256':proposal_pin,
               'validation_policy_sha256':validation_policy_pin,'validation_binding_sha256':replay['binding_sha256'],
               'validation_transcript_sha256':transcript_pin,'property_policy_sha256':property_policy_pin}
+        if additional_pins:pins.update(additional_pins)
         def witness(mask):
             if not mask:return None
             word=(mask&-mask).bit_length()-1

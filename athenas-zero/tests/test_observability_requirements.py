@@ -194,7 +194,7 @@ class ObservabilityTests(unittest.TestCase):
             for name,obj in [('contract',c),('design',d),('policy',p)]:
                 path=Path(directory)/(name+'.json');path.write_text(json.dumps(obj));args+=['--'+name,str(path),'--'+name+'-sha256',_digest(obj)]
             q=subprocess.run(args,capture_output=True,text=True);self.assertEqual(q.returncode,0,q.stderr)
-            self.assertEqual(json.loads(q.stdout)['version'],'0.2.31')
+            self.assertEqual(json.loads(q.stdout)['version'],'0.2.32')
             self.assertEqual(subprocess.run(args[:-1]+['0'*64],capture_output=True).returncode,2)
 
     def test_family_projection_necessity_exhaustive_for_small_table(self):
