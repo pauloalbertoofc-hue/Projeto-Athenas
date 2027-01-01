@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.43 · **Data de abertura:** 25/12/2026 · **Última atualização:** 01/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.33; fronteira custo-cobertura, 455→388 de custo realizado com piso 352, perda de 4 certificados realizados e falhas acima das cotas; E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.44 · **Data de abertura:** 25/12/2026 · **Última atualização:** 01/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.34; auditoria de premissas por replicação/controles, 104/144 violações sinalizadas e 0/48 alertas em válidos, 40 violações não detectadas; E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -124,6 +124,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.31 | Certificação de conhecimento parcial | Unanimidade sobre todo universo compatível, contagens por classe, testemunhas e certificados vinculados | Pesquisa: 778/3344 decisões, 0 falsas dentro das cotas; 41/300 falsas acima; não promover |
 | 0.2.32 | Planejamento ativo orientado a propriedades | Minimizar ambiguidade terminal sob ambos ramos, guarda E-047 e certificados E-051 | Pesquisa: 471 vs 421 decisões dentro das cotas, custo 481 vs 470; 46/225 falsas acima; não promover |
 | 0.2.33 | Fronteira do custo do conhecimento | Minimizar custo robusto por alvo, compromisso de parada, guarda mais conservadora na parada voluntária | Pesquisa: piso 352, custo 455→388, cobertura 415→411; 40/202 divergências acima; não promover |
+| 0.2.34 | Auditoria prospectiva de premissas | Matriz de replicação, controles, cotas independentes, núcleo de conflito e relaxação mínima | Pesquisa: 104/144 violações sinalizadas, 0/48 válidos; 40 omissões, custo maior; sem promoção |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -683,6 +684,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 01/01/2027 | 0.2.31 | Certificação de propriedades parciais invariantes | 1840 testes; 36 mundos, 144 trajetórias, 6556 verificações; 63/69 abstenções de pertencimento com conclusão parcial | Planejamento ativo orientado a propriedades 0.2.32 |
 | 01/01/2027 | 0.2.32 | Planejamento ativo orientado a propriedades | 1861 testes; 144 pares, 1016 prefixos de planejamento, 30443 consultas verificadas; 471 vs 421 conclusões no teste dentro das cotas | Fronteira prospectiva custo-cobertura 0.2.33 |
 | 01/01/2027 | 0.2.33 | Fronteira prospectiva custo-cobertura | 1884 testes; 144 pares, 584 fronteiras, 918 estados e 43294 propriedades verificadas; custo realizado −14,7% | Controles prospectivos de premissas 0.2.34 |
+| 01/01/2027 | 0.2.34 | Auditoria de replicações e controles | 1906 testes; 36 mundos, 288 históricos terminais, 96 prefixos, 1152 vistas, 104/144 violações sinalizadas no teste | Controles discriminantes contra viés comum 0.2.35 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2952,3 +2954,24 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.884 testes aprovados, 36 mundos, 144 pares (288 trajetórias V), 918 verificações de planejamento, 584 verificações de fronteira e 1.237 de pontos não dominados, 13.152 consultas terminais e 30.142 de prefixo (43.294). 67 artefatos novos reproduzidos com hashes idênticos; os 63 artefatos E-052 permaneceram idênticos depois da extensão. Custo em unidades arbitrárias, propriedades correlacionadas, domínio finito e busca exponencial; modo explícito exercitado em testes, não ajustado aos dados. Nenhuma verificação física de cotas, independência ou cronologia; nenhuma promoção ou execução de observações. A guarda de pertencimento não foi relaxada; o critério adicional de parada mantém abstenção.
 
 **Próxima etapa E-054 / 0.2.34:** desenvolver desenho prospectivo de controles e replicações para investigar consistência das cotas e efeitos de erros entre fontes, distinguindo indícios de violação de prova da premissa. Sem reclassificar contratos comprometidos, usar resultados reservados ou promover hipóteses sem verificação.
+
+
+### 7.2.54 Experimento E-054 — Auditoria prospectiva de premissas por fonte e fase (01/01/2027)
+
+**Hipótese:** replicações e controles comprometidos em desenho separado podem contestar premissas de erro que uma única resposta por ponto não contesta. Módulo replication_audit usa matriz completa fontes × D/V e controles (duas polaridades por fase), cotas fonte/fase separadas, orçamento e prefixo pinados. Universo de todas atribuições observáveis; não restringir à família geradora. Conflito se nenhuma atribuição atende simultaneamente às cotas, incluindo discrepâncias de controles. Núcleo mínimo por deleção, relaxação mínima, testemunha observável, diagnósticos condicionados às outras faixas. Prefixo sem certificado, terminal hash de conflito condicional. Não comprovar referência, estabilidade, independência ou cronologia; não atribuir falha de fonte, alterar contratos anteriores, adquirir nem promover. [Protocolo](../data/replication_audit_v1/PROTOCOL.md) · [Relatório](../experiments/results/replication_audit_v1.json).
+
+| Indicador | Medição única | Replicação de pontos | Replicação + controle |
+|---|---:|---:|---:|
+| Calibração, premissas violadas (72) | 0 | 20 | 52 |
+| Calibração, alertas em válidos (24) | 0 | 0 | 0 |
+| Teste, premissas violadas (144) | 0 | 40 | 104 |
+| Teste, alertas em válidos (48) | 0 | 0 | 0 |
+| Teste, violações não detectadas | 144 | 104 | 40 |
+| Teste, medições nos 192 históricos | 1344 | 4032 | 6336 |
+| Teste, custo agregado | 1344 | 6720 | 10560 |
+
+**Estratos de teste (24 por cenário; contagem de alertas):** limpo 0/0/0, dentro de cotas 0/0/0, excesso primário D 0/24/24, excesso secundário V 0/8/8, excesso controles 0/0/24, excesso misto 0/8/24, viés comum de pontos 0/0/0, referência de controle inválida 0/0/24. A vista completa sinalizou 80/120 excessos de erro e 24/24 referências incorretas, 104/144 no total (72,2%). Os 40 omitidos incluem os 24 vieses comuns e 16 secundários. A referência de controle inválida é um cenário de zero erros reais de instrumento; a contradição contesta uma conjunção de premissas, não autoriza atribuição. Pooled global e por fase (diagnóstico) sinalizaram 56/144 na vista completa, versus 104/144 com faixas separadas. Não usar pooling para autorização.
+
+**Verificação:** 1.906 testes aprovados; 36 mundos, 288 históricos terminais, 96 prefixos, 1.152 vistas independentes verificadas; 156 certificados de conflito terminais nas duas divisões. 55 artefatos novos reproduzidos com hashes idênticos; 67 artefatos E-053 permanecem idênticos. Oráculo por enumeração direta fatorada por partições, sem ler resultados verdadeiros antes da avaliação; nenhum resultado R sequer gravado no corpus de observações/referências. n2 limpo e dentro das cotas coincidem; oito cenários por mundo não são independentes. Custo agregado cresceu; domínio limitado e sintético, sem taxa física de detecção ou garantia acima das premissas.
+
+**Próxima etapa E-055 / 0.2.35:** investigar controles discriminantes contra famílias predeclaradas de viés compartilhado (inclusive controles afetados pela mesma origem), medir detectabilidade, custo e equivalência de explicações. Não afirmar independência física, eliminar reserva ou promover fatos.

@@ -47,6 +47,7 @@ from .observability_requirements import assess as assess_observability_requireme
 from .partial_property_certification import assess as assess_partial_properties
 from .property_validation_planning import prepare as prepare_property_validation, plan as plan_property_validation
 from .property_cost_planning import prepare as prepare_property_cost, plan as plan_property_cost
+from .replication_audit import assess as assess_replication_audit
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -202,6 +203,9 @@ def parser():
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","transcript","transcript-sha256","policy","policy-sha256"):residual_abstention.add_argument("--"+flag,required=True)
     prepare_countermodel_cli=subs.add_parser("prepare-countermodel-validation",help="Vincular política contramodelo E-047 à proposta terminal E-045")
     for flag in ("contract","contract-sha256","design","design-sha256","discovery-transcript","discovery-transcript-sha256","proposal","proposal-sha256","policy","policy-sha256"):prepare_countermodel_cli.add_argument("--"+flag,required=True)
+    replication_cli=subs.add_parser("assess-replication-audit",help="Auditar consistência condicional de cotas por fonte/fase E-054")
+    for flag in ("contract","design","transcript"):
+        replication_cli.add_argument("--"+flag,required=True);replication_cli.add_argument("--"+flag+"-sha256",required=True)
     for name,helptext in (("prepare-property-cost","Vincular fronteira custo-cobertura E-053"),("plan-property-cost","Planejar custo mínimo e parada vinculada E-053")):
         command=subs.add_parser(name,help=helptext)
         flags=("contract","design","discovery-transcript","proposal","policy","property-policy","planner-policy","cost-policy")
@@ -392,6 +396,11 @@ def main(argv=None):
             result=assess_residual_abstention(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["decision"] in ("await_observation","conditional_membership_supported","baseline_envelope_accept") else 4
+        if args.command=="assess-replication-audit":
+            names=("contract","design","transcript")
+            params=[x for name in names for x in (parse_json(read_bounded(getattr(args,name))),getattr(args,name+"_sha256"))]
+            _json({"schema":SCHEMA,"version":__version__,**assess_replication_audit(*params)})
+            return 0
         if args.command in ("prepare-property-cost","plan-property-cost"):
             names=("contract","design","discovery_transcript","proposal","policy","property_policy","planner_policy","cost_policy")
             fn=prepare_property_cost

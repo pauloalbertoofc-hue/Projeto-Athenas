@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.43 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.44 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7325,3 +7325,34 @@ Os exemplos simulados de calibração demonstram 8→5 unidades com quatro certi
 **Exercício:** para b e c desconhecidos e propriedade "b implica c", ambas observações custam um. Calcule C_1 e a árvore com parada quando a verdade se torna invariante. Em quais ramos custa um e em quais custa dois? Repita para cota V=1; explique a diferença entre inviabilidade do alvo e propriedade refutada. Proponha um controle de replicação que investigue o erro sem consultar a reserva.
 
 Próximo laboratório: E-054, controles prospectivos e replicações para investigar adequação das cotas de erro, separando consistência lógica de confiabilidade empírica.
+
+
+## Laboratório 0.2.34 — E-054: auditoria prospectiva de confiabilidade das evidências
+
+### 1. Consistência não é confiabilidade
+
+E-051 a E-053 dependem de a verdade estar no universo compatível com cotas de erro. Uma medição por ponto em um universo de todas as tabelas booleanas não testa, por si só, essa premissa: sempre podemos construir uma tabela que copie as respostas, mesmo quando erradas. Repetir uma medição com fontes declaradas e usar controles de valores de referência permite fazer perguntas sobre a coerência das premissas, mas não prova que as fontes sejam independentes nem que o controle corresponda à realidade.
+
+Exemplo didático: duas fontes informam 0 e 1 para um ponto estável, ambas com cota zero. Nenhum valor único satisfaz ambas; portanto ao menos uma premissa do conjunto é inválida. Não sabemos qual fonte errou, se o alvo mudou ou se houve falha de referência. Se ambas informarem 1, a hipótese de valor 1 é compatível, mesmo se o valor real for 0. Aumentar o número de fontes que compartilham um viés não resolve a ambiguidade. Um controle declarado com valor 0 e resposta 1 contesta cota zero se a referência for correta; também pode revelar que o próprio rótulo de controle está incorreto.
+
+### 2. Modelo formal e certificado de conflito
+
+Usamos um desenho novo, comprometido antes das respostas, com matriz completa de fontes × pontos D/V e controles, custo total prefixado. Para cada faixa (fase p, fonte s), seja e_ps(t) a soma das divergências da atribuição booleana t aos pontos medidos mais divergências em controles predeclarados. A restrição é e_ps(t)<=k_ps. Intersectar essas restrições no universo de pontos observáveis (sem assumir pertencimento à família geradora). R não é medido; o número de tabelas completas é o número de atribuições observáveis multiplicado por 2^|R|. Vazio prova incompatibilidade condicional; não vazio prova somente que alguma atribuição é possível.
+
+A ausência de solução pode ser explicada por núcleo de restrições mínimo por deleção: começamos com todas as faixas ativas e removemos iterativamente uma faixa quando o restante continua inviável. Ao final, apagar qualquer faixa do núcleo torna aquele subconjunto viável; não implica menor cardinalidade nem unicidade. A relaxação mínima é min_t soma_ps max(0,e_ps(t)-k_ps). A testemunha de menor excesso desempata pelo menor total de discrepâncias e menor palavra booleana; ela indica custo lógico de rever premissas, não autorização para aumentá-las. O mínimo condicionado a todas as demais faixas só existe se estas coexistirem; mesmo conflito condicional não estabelece culpa real. Comparadores que somam cotas por fase ou globalmente são deliberadamente diagnósticos, nunca autorizam transferência entre fontes ou fases.
+
+No prefixo, conflito é diagnóstico provisório, sem hash terminal. A agenda fixa deve ser reproduzida, incluindo controles; a próxima recomendação não executa medições. No terminal, o hash vincula desenho, contrato, transcript e evidência matemática de conflito. Se não há conflito, o status é no_contradiction_detected, nunca "validado" ou "confiável". Nenhuma decisão de contratos E-047 a E-053 é recategorizada.
+
+### 3. Experimento e interpretação
+
+Novo corpus com 36 mundos, 12 calibração e 24 teste, estratos 4/8/16 pontos. Três fontes com cotas independentes D/V (zero no estrato pequeno; (1,1), (1,0), (0,1) nos maiores); controles de ambas polaridades por fase. Oito cenários por mundo: limpo, dentro das cotas, excesso de fonte primária em D, excesso secundário em V, excesso em controles, excesso misto, viés comum nos pontos e referência de controle inválida sem erro instrumental. Nos casos n2, o cenário dentro das cotas coincide com limpo. Nenhum resultado reservado é usado ou escrito no corpus de resultados.
+
+O oráculo enumerou atribuições D e V separadamente, contou discrepâncias diretamente e reconstruiu núcleos, testemunhas, decisões e hashes. 288 históricos terminais e 96 prefixos, três vistas cada (1.152 verificações). Referências observáveis e controles reais somente depois dos replays. No teste, 48 históricos válidos: zero contradições nas três vistas. 144 históricos violaram ao menos uma premissa: medição única 0 alertas, replicações sem controles 40, replicações com controles 104 (72,2%). Dos 120 excessos reais simulados de erro de fonte, 80 foram sinalizados, e as 24 referências de controle inválidas foram contestadas, sem atribuir culpa.
+
+Os 40 casos não detectados merecem atenção: 24 vieses compartilhados nos pontos e 16 excessos secundários compatíveis com alguma tabela alternativa. A verdade havia sido excluída, mas U não estava vazio. O pooling global/por fase das cotas detectou apenas 56 de 144 na vista completa. Controles e restrições individuais ajudam, mas são caros: nos 192 históricos de teste, medições 1.344→4.032→6.336; custos sintéticos 1.344→6.720→10.560. O orçamento da auditoria é separado do planejamento anterior e não deve ser interpretado como economia.
+
+**Limitações:** cotas não verificadas, controles podem ser inválidos, estabilidade/independência fonte-alvo não verificadas, observações de mesmo mundo correlacionadas, domínio finito e simulado. Não inferir 72,2% de detecção em ambientes reais, não concluir ausência de erro a partir de coerência e não promover uma testemunha a fato. Melhorar a detectabilidade de erros comuns exige informação adicional discriminante, não somente mais cópias da mesma evidência.
+
+**Exercício:** três fontes observam dois pontos. Os relatos são (0,0), (1,0) e (1,1), com cotas 0,1,0. Enumere as quatro atribuições, calcule a interseção e o mínimo excesso. Mostre um núcleo mínimo por deleção. Depois troque a terceira fonte por (0,0); explique por que a consistência resultante não garante verdade. Proponha um controle cujo valor não dependa do mecanismo de erro comum.
+
+Próximo laboratório: E-055, controles discriminantes contra alternativas de viés compartilhado, avaliando detectabilidade e custo de informação sem pressupor independência física.

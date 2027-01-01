@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.33 — Manual de operação local
+# Athenas Zero 0.2.34 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1413,3 +1413,37 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte [protocolo](../data/property_cost_planning_v1/PROTOCOL.md) e [relatório](../experiments/results/property_cost_planning_v1.json).
+
+
+## 50. Auditoria prospectiva de replicações e controles (E-054, 0.2.34)
+
+Assess-replication-audit opera separadamente em novo contrato/desenho/transcript. O desenho tem schema=1, kind=replicated_evidence_audit_design, contract_sha256, primary_source, sources (2..4 IDs com max_errors inteiros 0..2 para discovery e validation), controls (2..4 por fase, expected 0/1, ambas polaridades e IDs distintos dos pontos), schedule (matriz completa por fonte/point ou control, id, source, phase, kind, target, cost 1..5) e budget suficiente <=480. Somente pontos D/V; não consultar ou registrar R. A agenda contém D antes de V, sem repetir fonte/alvo; nenhum resultado no desenho salvo referências declaradas. Transcript schema=1, design_sha256, observations com measurement_id e observed inteiro 0/1, prefixo estrito da agenda. Não substitua políticas ou contratos anteriores.
+
+Exemplo simulado:
+
+~~~bash
+ex=examples/replication_audit/control_overflow
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero assess-replication-audit "${common[@]}" \
+  --transcript "$ex/discovery_prefix_simulated.json" --transcript-sha256 "$(cat "$ex/discovery_prefix_simulated.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-replication-audit "${common[@]}" \
+  --transcript "$ex/transcript_simulated.json" --transcript-sha256 "$(cat "$ex/transcript_simulated.sha256")"
+~~~
+
+Saída 0 para auditoria válida (inclusive conflito), 2 para entrada inválida. status=await_measurements e next_observation em prefixo; no terminal, premises_contested_conditionally ou no_contradiction_detected. A flag conditional_conflict_detected pode ser verdadeira em prefixo, mas terminal_conflict_certificate_sha256 somente no terminal com conflito. As três views (primary_points_only, replicated_points, replicated_with_controls) diferem apenas pelo subconjunto de eventos. A vista completa é o parecer condicional do desenho. compatible_observable_assignment_count e compatible_full_table_count contam soluções sem utilizar respostas R. conflict_core é mínimo por deleção, não único ou necessariamente mínimo em cardinalidade. minimum_total_cap_excess e minimum_relaxation_witness são diagnóstico hipotético, não recomendação de relaxar cota. minimum_discrepancies_given_other_bounds=null quando as demais restrições não coexistem; mesmo valor acima da cota não comprova fonte culpada. phase_pooled_diagnostic/global_pooled_diagnostic são diagnósticos deliberadamente permissivos. Nenhuma atribuição de falha, verificação de verdade/independência, aquisição, alteração de decisão anterior nem promoção.
+
+Experimente também primary_discovery_overflow (replicações detectam conflito), common_mode_point_bias (respostas coerentes com tabela errada, nenhum alerta), invalid_control_reference (referência errada pode produzir conflito sem erro de instrumento). Não trate exemplos simulados como evidência física. Ausência de contradição não verifica a cota, e controles/incertezas podem exigir investigação independente.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/replication_audit_v1/build_corpus.py
+PYTHONPATH=src python data/replication_audit_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_replication_audit.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte [protocolo](../data/replication_audit_v1/PROTOCOL.md) e [relatório](../experiments/results/replication_audit_v1.json).
