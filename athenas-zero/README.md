@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.32 — planejamento ativo orientado a propriedades (pesquisa consultiva).** E-052 minimiza no pior caso as propriedades não identificadas no universo completo, mantendo a regra E-047 de pertencimento e os certificados E-051. Em 72 pares de teste dentro das cotas, 471 conclusões contra 421 do planejador E-047 em 3.368 consultas por método, nenhuma divergência da referência; 196 contra 204 observações, custo 481 contra 470. Nem todo histórico melhora; acima das cotas, 46/225 certificados e 2 aceitações de pertencimento divergiram da referência. Não há promoção nem aquisição.
+**Versão 0.2.33 — otimização do custo do conhecimento condicional (pesquisa consultiva).** E-053 calcula fronteira exata de custo/garantia e fixa um alvo antes de V. No teste de 72 pares dentro das cotas, o piso agregado foi 352 em ambos; custos realizados 455→388 (−14,7%), observações 172→149 e certificados 415→411; nenhuma divergência. Parada voluntária obriga abstenção de pertencimento. Acima das cotas, 40/202 conclusões e uma aceitação de pertencimento divergiram da referência. Não há promoção nem aquisição.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Fronteira de custo do conhecimento E-053 (pesquisa)](src/athenas_zero/property_cost_planning.py) · [protocolo](data/property_cost_planning_v1/PROTOCOL.md) · [relatório](experiments/results/property_cost_planning_v1.json)
 - [Planejamento ativo orientado a propriedades E-052 (pesquisa)](src/athenas_zero/property_validation_planning.py) · [protocolo](data/property_validation_planning_v1/PROTOCOL.md) · [relatório](experiments/results/property_validation_planning_v1.json)
 - [Certificação de propriedades parciais E-051 (pesquisa)](src/athenas_zero/partial_property_certification.py) · [protocolo](data/partial_property_certification_v1/PROTOCOL.md) · [relatório](experiments/results/partial_property_certification_v1.json)
 - [Requisitos mínimos de observabilidade E-050 (pesquisa)](src/athenas_zero/observability_requirements.py) · [protocolo](data/observability_requirements_v1/PROTOCOL.md) · [relatório](experiments/results/observability_requirements_v1.json)
@@ -818,3 +819,17 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual documenta prepare-property-validation e plan-property-validation. Exemplos de calibração simulados, não evidência independente de teste. Próximo E-053: fronteira prospectiva de custo, cobertura de propriedades e guarda, inclusive alternativas de parada prefixadas sem aceitação prematura.
+
+
+### Reproduzir E-053
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/property_cost_planning_v1/build_corpus.py
+PYTHONPATH=src python data/property_cost_planning_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_property_cost_planning.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual documenta prepare-property-cost e plan-property-cost, incluindo alvo prefixado e opções hipotéticas da fronteira. Próximo E-054: controles e replicações independentes para investigar adequação das premissas de erro sem inferir confiabilidade física por mera coerência.

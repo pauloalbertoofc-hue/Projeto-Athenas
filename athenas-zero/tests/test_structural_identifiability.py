@@ -174,7 +174,7 @@ class IdentifiabilityTests(unittest.TestCase):
             q=subprocess.run(args,capture_output=True,text=True)
             self.assertEqual(q.returncode,0,q.stderr)
             self.assertEqual(json.loads(q.stdout)['status'],'structurally_unattainable')
-            self.assertEqual(json.loads(q.stdout)['version'],'0.2.32')
+            self.assertEqual(json.loads(q.stdout)['version'],'0.2.33')
             bad=subprocess.run(args[:-1]+['0'*64],capture_output=True,text=True)
             self.assertEqual(bad.returncode,2)
 

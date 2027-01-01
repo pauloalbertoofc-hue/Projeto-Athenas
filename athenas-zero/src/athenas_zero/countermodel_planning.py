@@ -176,8 +176,11 @@ def _replay_validation(contract,contract_pin,design,design_pin,discovery_transcr
             raise ValueError('Countermodel state disagrees with exhaustive residual audit')
         if audit['declared_external_compatible_count'] and not e:
             raise ValueError('Declared compatibility disagrees with pattern survival')
-        accept=rec is None and coverage(k,e)=='known_only' and res==0 and out==0
-        status=('request_observation' if rec is not None else 'no_compatible_alternative' if not(k or e)
+        # A prospective cost policy can stop with admissible observations left,
+        # but it cannot use that option to create an E-047 membership acceptance.
+        voluntary_stop=rec is None and bool(engine.choices(state,remaining,balance))
+        accept=rec is None and not voluntary_stop and coverage(k,e)=='known_only' and res==0 and out==0
+        status=('request_observation' if rec is not None else 'voluntary_stop' if voluntary_stop else 'no_compatible_alternative' if not(k or e)
                 else 'validation_complete' if not pending else 'budget_exhausted')
         decision='await_observation' if rec is not None else 'conditional_membership_supported' if accept else 'abstain'
         result={**audit,'scope':'experimental_advisory_countermodel_validation_only','mode':mode,

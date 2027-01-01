@@ -126,7 +126,7 @@ class History:
                 assert row['worst_terminal_score']==list(self.future(h,p,True))
         return expected
 
-    def check_properties(self,h,replay,result,active,case):
+    def check_properties(self,h,replay,result,active,case,extra_pins=()):
         o=self.o;u,_=self.state(h);terminal=replay['next_observation'] is None
         groups={'internal':u&o.known,'declared_external':u&o.external_mask&~o.known,'residual':u&o.residual}
         assert result['compatible_class_counts']=={k:v.bit_count() for k,v in groups.items()}
@@ -153,6 +153,8 @@ class History:
                 keys=['contract_sha256','joint_design_sha256','discovery_transcript_sha256','proposal_sha256',
                       'validation_policy_sha256','validation_binding_sha256','validation_transcript_sha256','property_policy_sha256']
                 if active:keys.append('planner_policy_sha256');assert result[keys[-1]]==_digest(case['planner_policy'])
+                for field,object_key in extra_pins:
+                    keys.append(field);assert result[field]==_digest(case[object_key])
                 data={k:row[k] for k in ('property','invariant_value','true_table_count','false_table_count','class_counts','true_witness','false_witness')}
                 assert row['certificate_sha256']==_digest({'schema':1,'kind':'conditional_partial_property_certificate',
                                                           **{k:result[k] for k in keys},**data})

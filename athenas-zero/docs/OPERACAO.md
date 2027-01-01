@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.32 — Manual de operação local
+# Athenas Zero 0.2.33 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1372,3 +1372,44 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte [protocolo](../data/property_validation_planning_v1/PROTOCOL.md) e [relatório](../experiments/results/property_validation_planning_v1.json).
+
+
+## 49. Fronteira de custo do conhecimento (E-053, 0.2.33)
+
+Prepare-property-cost recebe o mesmo conjunto de elementos da E-052 e uma nova policy com schema=1, kind=property_cost_policy, joint_design_sha256, planner_policy_sha256, mode e target_count. preserve_maximum_floor exige target_count=null e fixa o maior piso garantível no estado inicial de V; explicit_floor exige inteiro de 0 ao tamanho do catálogo e rejeita alvos inviáveis. Um novo binding vincula E-052, política E-053, alvo, desenho e proposta. Não reajuste a meta durante a coleta.
+
+Exemplo de calibração simulado, na raiz athenas-zero:
+
+~~~bash
+ex=examples/property_cost_planning/early_stop_same_coverage
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+  --discovery-transcript "$ex/discovery_transcript_simulated.json" --discovery-transcript-sha256 "$(cat "$ex/discovery_transcript_simulated.sha256")"
+  --proposal "$ex/proposal.json" --proposal-sha256 "$(cat "$ex/proposal.sha256")"
+  --policy "$ex/validation_policy.json" --policy-sha256 "$(cat "$ex/validation_policy.sha256")"
+  --property-policy "$ex/property_policy.json" --property-policy-sha256 "$(cat "$ex/property_policy.sha256")"
+  --planner-policy "$ex/planner_policy.json" --planner-policy-sha256 "$(cat "$ex/planner_policy.sha256")"
+  --cost-policy "$ex/cost_policy.json" --cost-policy-sha256 "$(cat "$ex/cost_policy.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero prepare-property-cost "${common[@]}"
+PYTHONPATH=src python -m athenas_zero plan-property-cost "${common[@]}" \
+  --transcript "$ex/empty_transcript.json" --transcript-sha256 "$(cat "$ex/empty_transcript.sha256")"
+PYTHONPATH=src python -m athenas_zero plan-property-cost "${common[@]}" \
+  --transcript "$ex/validation_transcript_simulated.json" --transcript-sha256 "$(cat "$ex/validation_transcript_simulated.sha256")"
+~~~
+
+Saída 0 para diagnóstico válido (inclusive abstenção), 2 para entrada inválida (inclusive alvo inviável). root_frontier (também no prepare) e planning.remaining_cost_coverage_frontier são pares não dominados de worst_additional_cost e guaranteed_certified_count. O custo é adicional máximo em unidades do desenho; não é probabilidade, expectativa ou gasto já realizado. planning.minimum_worst_additional_cost refere-se ao alvo fixado; target_reached informa se a contagem de invariantes já atingiu o alvo. next_observation é a única recomendação. Se target_reached e houver opção anterior admissível, voluntary_stop=true, status=property_target_reached, decisão de pertencimento abstain. candidate_observations nesse caso são contrafactuais, não recomendação. Rejeite observação posterior ao encerramento. Em parada natural, guarda E-047; em prefixo pendente, nenhum certificado terminal. Os certificados E-051 incluem planner_policy_sha256 e cost_policy_sha256. A ausência de mais perguntas pode representar um piso zero, não certeza de ausência de informação.
+
+No exemplo, custo E-052 oito e E-053 cinco, ambos quatro propriedades certificadas. No outro exemplo cheaper_worst_case, custo oito→sete com seis certificados em ambos. Não extrapolar as ilustrações: maior ganho realizado pode ser perdido ao atingir o piso; erros acima da cota continuam podendo gerar conclusão incorreta.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/property_cost_planning_v1/build_corpus.py
+PYTHONPATH=src python data/property_cost_planning_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_property_cost_planning.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte [protocolo](../data/property_cost_planning_v1/PROTOCOL.md) e [relatório](../experiments/results/property_cost_planning_v1.json).

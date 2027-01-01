@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.42 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.43 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7292,3 +7292,36 @@ No teste principal de 72 pares, cada método recebeu 3.368 consultas. E-047 cert
 **Exercício:** suponha saldo um, a=0 observado, e propriedades c=1, "b=1 implica c=1" e "b+c está em [0,1]". Enumere os dois ramos para consultar b e c, determine qual minimiza a maior ambiguidade e verifique se a escolha muda quando a cota V é um. Depois compare dois caminhos com custos distintos e proponha um critério que conserve um piso de cobertura sem pagar por ganho irrelevante.
 
 Próximo laboratório: E-053, fronteira prospectiva de custo e cobertura com política de parada prefixada e guarda inalterada.
+
+
+## Laboratório 0.2.33 — E-053: otimização do custo do conhecimento
+
+### 1. O problema econômico do experimento
+
+Perguntar o máximo possível não é sinônimo de investigar eficientemente. E-052 maximizou um piso de propriedades identificadas no pior caso, mas continuava consultando enquanto o orçamento e a guarda permitissem. Agora distinguimos o valor do conhecimento certificado e o custo para garanti-lo. A questão não é escolher a resposta mais provável, mas quantificar um compromisso robusto antes das observações V.
+
+Exemplo didático: três propriedades, a=1 já conhecida, b=1 e c=1 ainda ambíguas, sem erro V admitido. Observar b custa 1, c custa 5. O piso agregado de três propriedades pode ser garantido por custo 6. O piso de duas pode ser garantido por custo 1. O piso de uma custa zero. Esses três pares (0,1), (1,2), (6,3) formam fronteira não dominada: nenhum deles oferece pelo menos o mesmo piso a custo estritamente menor. Se o alvo préfixado for dois, paramos ao atingir dois, e não assumimos que c foi identificado. Se a guarda antiga ainda exigiria observações, não certificamos pertencimento.
+
+### 2. Programação dinâmica e dualidade de objetivos
+
+Seja G(s) a contagem de propriedades invariantes no universo U compatível com o estado s; G=0 para U vazio. Para um alvo q, defina C_q(s)=0 se G(s)>=q. Senão, C_q(s)=min sobre ações x admissíveis [c(x)+max(C_q(T(s,x,0)), C_q(T(s,x,1)))], ou infinito se nenhum caminho garante q. As cotas de D/V continuam separadas; a disponibilidade de ações é a E-047, incluindo parada quando o envelope fica vazio. O custo é o máximo ao longo de uma árvore adaptativa, não soma de custos de ramos incompatíveis. Podemos calcular o vetor C_0,...,C_|P| para cada estado e eliminar pares dominados. Não há distribuição de probabilidades.
+
+O problema dual usado pelo oráculo independente é H(s,b), o máximo de G(s) (parar) e do mínimo dos valores H dos ramos 0/1 para cada experimento com custo c<=b, reduzindo b para b-c. Enumeramos os limites b inteiros até o saldo; C_q é o menor b para o qual H(s,b)>=q. A equivalência decorre de ambos enumerarem as mesmas árvores admissíveis com parada. No domínio completo disjunto, cada histórico consistente de IDs distintos admite pelo menos uma tabela, e as restrições adicionais apenas diminuem U; invariância não se perde. Assim, o maior q viável iguala o piso minimax do E-052 de continuação obrigatória.
+
+Em preserve_maximum_floor, o alvo derivado é esse maior q antes de V. Em explicit_floor, o usuário pode declarar um inteiro de zero ao tamanho do catálogo; rejeitamos inviabilidade. O alvo integra o binding e permanece fixo. A recomendação minimiza pior custo para q, desempata pelo pior escore imediato E-052, custo e ID. Se G>=q, encerrar. A fronteira do prefixo ainda descreve alternativas hipotéticas, mas não autoriza trocar a meta durante o experimento. Um alvo zero pode parar sem adquirir observações mesmo havendo potencial ganho realizado.
+
+### 3. Guarda e resultados
+
+A certificação de propriedades conserva a regra E-051 para todas as tabelas compatíveis e usa o digest E-053 adicional. Se a parada voluntária ocorre com observações ainda admissíveis, a conclusão de pertencimento é obrigatoriamente abstenção, inclusive quando todo U seja interno. Uma parada natural conserva a guarda E-047. Não há relaxamento, promoção, aquisição nem acesso a respostas reservadas.
+
+Novos 36 mundos (12 de calibração/24 de teste), 144 pares (288 trajetórias V). O alvo automático foi confrontado com o E-052 antes de V. O oráculo por H(s,b) independente conferiu 584 fronteiras, 1.237 pontos não dominados, 918 estados de planejamento, 13.152 consultas terminais e 30.142 de prefixo. Referências completas somente depois das trajetórias no avaliador.
+
+No teste de 72 pares dentro das cotas, piso agregado 352 para cada estratégia, custos máximos agregados 464→400 e realizados 455→388 (−14,7%), observações 172→149. Custo realizado menor em 34 pares, igual em 38, maior em nenhum nesta amostra. Cobertura realizada 415→411 (8 pares com ganho, 52 iguais, 12 com perda). Ambos sem divergências; uma aceitação correta de pertencimento em cada método. A nova política realizou 18 paradas voluntárias; dois alvos foram zero. Não interpretar a soma do piso como número de fatos independentes.
+
+Os exemplos simulados de calibração demonstram 8→5 unidades com quatro certificados em ambos (parada voluntária) e 8→7 unidades com seis certificados em ambos (menor pior custo). Esses casos são ilustrações, não parte do teste independente.
+
+**Limitações e falhas:** acima das cotas, 24 sondas de teste efetivas; E-052 40 divergências em 204 certificados, E-053 40 em 202, uma aceitação incorreta de pertencimento em cada. Custo matemático garantido não comprova verdade das premissas nem elimina o erro factual; as consultas se correlacionam, custos são unidades sintéticas, busca exata exponencial e domínio finito de até 16 pontos booleanos/8 V/64 propriedades. Uma política de menor pior custo não garante custo realizado menor nem igual cobertura em cada trajetória de problemas futuros.
+
+**Exercício:** para b e c desconhecidos e propriedade "b implica c", ambas observações custam um. Calcule C_1 e a árvore com parada quando a verdade se torna invariante. Em quais ramos custa um e em quais custa dois? Repita para cota V=1; explique a diferença entre inviabilidade do alvo e propriedade refutada. Proponha um controle de replicação que investigue o erro sem consultar a reserva.
+
+Próximo laboratório: E-054, controles prospectivos e replicações para investigar adequação das cotas de erro, separando consistência lógica de confiabilidade empírica.
