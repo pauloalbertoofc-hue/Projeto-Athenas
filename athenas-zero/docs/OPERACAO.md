@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.35 — Manual de operação local
+# Athenas Zero 0.2.36 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1483,3 +1483,37 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte [protocolo](../data/shared_bias_controls_v1/PROTOCOL.md) e [relatório](../experiments/results/shared_bias_controls_v1.json).
+
+
+## 52. Auditoria condicional de referências experimentais (E-056, 0.2.36)
+
+Prepare-reference-audit aceita contrato, desenho e política pinados. Novo desenho schema=1, kind=reference_audit_design, contract_sha256, base_design/base_policy E-055 discriminante (objetos completos), reference_profiles (1–8, id e control_flips ordenadas sem duplicatas; valid_reference vazio e outros não vazios), mechanisms (2–4 IDs distintos das fontes, max_errors discovery/validation 0..2), checks (até 32; id distinto de controle/ponto, target controle selecionado pelo E-055, mechanism, bias_profiles ordenados sem nulo, role shared/diverse, cost 1..5), check_budget 0..80. Cada papel verifica cada controle selecionado uma vez, com custo total igual dentro do orçamento. Não alterar o modelo a posteriori. Política schema=1, kind=reference_audit_policy, design_sha256, mode trusted/joint/shared/diverse. A primeira limita a referência válida, a segunda não faz checagens, as duas últimas modelam exposições declaradas; o modo não comprova diferença física. Plan vincula cronograma, base_binding_sha256, custo, perfis e hashes. Nenhuma aquisição.
+
+Exemplo simulado (referência incorreta):
+
+~~~bash
+ex=examples/reference_audit/reference_corruption
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+  --policy "$ex/policy_diverse.json" --policy-sha256 "$(cat "$ex/policy_diverse.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero prepare-reference-audit "${common[@]}"
+PYTHONPATH=src python -m athenas_zero assess-reference-audit "${common[@]}"   --transcript "$ex/discovery_prefix_simulated.json" --transcript-sha256 "$(cat "$ex/discovery_prefix_simulated.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-reference-audit "${common[@]}"   --transcript "$ex/transcript_diverse_simulated.json" --transcript-sha256 "$(cat "$ex/transcript_diverse_simulated.sha256")"
+~~~
+
+Transcript schema=1, binding_sha256, observations com measurement_id e observed inteiro 0/1, prefixo estrito. Saída 0 para auditoria válida (inclusive conflito), 2 para entrada inválida. status await_measurements antes do terminal, no_declared_pair_compatible quando nenhum par declarado é possível, category_identified_conditionally se categoria única, cause_ambiguous caso contrário. As categorias são neither, bias_only, reference_only, both. A lista pairs informa admissibilidade, zero_local_errors_possible, contagem de tabelas e testemunha observável por par (não número de fatos nem probabilidades; contagens de pares não devem ser somadas como tabelas únicas). conditional_unique_pair mais forte que categoria única. conditional_bias_required, conditional_reference_corruption_required e conditional_local_measurement_error_required são implicações no conjunto não vazio de sobreviventes, só no terminal. Falso não significa causa ausente. conditional_audit_sha256 compromete pares e conclusões terminais, inclusive conflito; não autentica verdade, origem ou cronologia física. conditional_observable_consensus é condicional aos sobreviventes, não fatos promovidos.
+
+Compare trusted/joint/shared/diverse usando política e transcript da mesma modalidade. Em reference_corruption, trusted requer viés; diverse requer corrupção mas preserva ambiguidade com ambas as causas. Em mixed_cancellation a diverse distingue ambas; em local_errors requer erro local sem atribuição física. Em hidden_dependency, diverse dá requisito incorreto de corrupção mesmo com referência correta (dependência real não declarada), e em outside_model não há par compatível. Exemplos são simulações de calibração, não teste independente. Não conserte automaticamente referências com base em um resultado consultivo.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/reference_audit_v1/build_corpus.py
+PYTHONPATH=src python data/reference_audit_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_reference_audit.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte [protocolo](../data/reference_audit_v1/PROTOCOL.md) e [relatório](../experiments/results/reference_audit_v1.json). Calibração/teste, respostas potenciais e referências do avaliador separadas; os seis arquivos de replay estratificados têm digest canônico no relatório.

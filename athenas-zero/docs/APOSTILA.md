@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.45 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.46 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7383,3 +7383,38 @@ Oráculo independente: 1.512 verificações de pares de perfis, 1.152 replays te
 **Exercício:** três controles na mesma faixa com k=1 e centros 000, 111 e 110. Determine quais pares são disjuntos. Se a referência de um dos controles estiver errada, explique por que a conclusão sobre erro instrumental pode falhar mesmo que a prova matemática de separação se mantenha correta sob a referência declarada.
 
 Próximo laboratório E-056 / 0.2.36: auditoria de validade de referências de controle, modelando alternativas de corrupção de referências e dependência de mecanismos, sem confundir evidência condicional com verdade física.
+
+
+## Laboratório E-056 — Questionar as próprias referências (0.2.36)
+
+### 1. O que uma referência é (e o que não é)
+
+Um valor de referência declarado é uma premissa, não uma medição necessariamente verdadeira. A discrepância entre uma medição e a referência pode resultar do instrumento, da própria referência, de um erro local, de uma combinação desses fatores ou de mecanismos que nem foram modelados. Repetir a comparação com o mesmo mecanismo pode reproduzir a mesma confusão.
+
+Exemplo: um controle tem referência declarada 0 e instrumento responde 1. Se o instrumento está invertido (B=1, R=0), observamos 1. Se o valor real da referência difere do declarado (B=0, R=1), observamos igualmente 1. Se B=R=1, observamos 0, embora ambas as premissas sofram alterações. A álgebra XOR mostra por que concordância também não elimina erros.
+
+### 2. Modelar causas concorrentes
+
+Para cada ponto p, controle c e verificação a de c, as predições condicionais são, respectivamente:
+
+- y(p) = T(p) XOR B(p);
+- y(c) = ref(c) XOR R(c) XOR B(c);
+- y(a) = ref(c) XOR R(c) XOR E(a,B).
+
+T é uma tabela booleana desconhecida; B é um perfil de viés comum; R é um perfil de divergência da referência; E é a exposição declarada da verificação a B. Os erros locais são discrepâncias adicionais. Para cada faixa fonte/fase, pontos e controles compartilham a cota; para mecanismo de verificação/fase, a cota é separada. Não tratamos medições como amostras probabilisticamente independentes.
+
+Enumeramos todos os pares (B,R) definidos antes das observações. Para cada par, descontamos as discrepâncias de controles das cotas de pontos e verificamos as cotas das verificações. A interseção das camadas de contagem de erros (bitsets) determina as tabelas efetivas; invertendo B(p) obtemos as tabelas T condicionais. Um par também admite ausência de erro local se o subconjunto de discrepância zero satisfaz todas as faixas, controles e verificações. O oráculo independente enumera tabelas por fase, sem essa recorrência.
+
+A conclusão é universal sobre o conjunto não vazio de pares compatíveis: se todos têm R diferente de valid_reference, alguma referência incorreta é necessária **sob o modelo**. A regra análoga vale para B; se não existe testemunha sem erro local, erro de medição local é necessário. Não confundir necessidade de R com R como única causa: viés não ancorado pode coexistir sem assinatura observável. Quando todos os pares pertencem à mesma categoria (nenhum, só B, só R, ambos), há unicidade de categoria, ainda que o par exato não seja único. Sem pares viáveis há conflito conjunto, não autodiagnóstico causal. Nenhuma conclusão terminal em prefixos; R reservado do contrato anterior (pontos de teste reservados, não o perfil R desta notação) não é consultado.
+
+### 3. Comparar mecanismos, não só repetir
+
+Quatro políticas sobre os mesmos resultados potenciais: trusted restringe R a válido e reproduz E-055; joint admite todas as referências declaradas; shared verifica cada controle selecionado por mecanismo com exposição igual à de B no controle; diverse verifica os mesmos alvos com exposição declarada nula. Shared e diverse têm número de verificações e custo iguais. A diversidade é uma premissa do desenho sintético, e não uma propriedade verificada no mundo. Não realizamos otimização nova de seleção além do desenho E-055 prefixado.
+
+36 mundos novos (12 calibração/24 teste), 7 perfis instrumentais, 5 perfis de referência, 22 históricos por mundo (20 cobertos pelo modelo conjunto, dois stresses). No teste coberto, 480 históricos: trusted fez 160 atribuições indevidas de necessidade de viés nos 192 cenários somente com referência corrompida e 192 classificações únicas erradas no conjunto; joint/shared/diverse, zero dessas atribuições e zero classificações únicas erradas. A política diversa exigiu corrupção de referência em 224/288 casos realmente corrompidos (128/192 somente referência e 96/96 ambos), comparada a 16/288 da compartilhada. Identificações únicas corretas: 16 (joint), 16 (shared) e 96 (diverse); dessas últimas 32 identificam categoria bias_only e 64 both. Nenhuma história limpa ou só referência foi identificada unicamente em categoria, devido às alternativas ainda compatíveis. A diversidade não melhorou o indicador de necessidade de erro local: 160/480 em todas as políticas. O custo agregado das 480 trajetórias: 18.720 sem verificações e 20.480 em ambas com verificações (+9,4%). Uma simulação não estabelece taxa de erro de instrumentos reais.
+
+**Falhas e limites:** 384/480 trajetórias cobertas permaneceram ambíguas na política diversa; 64/288 corrupções não foram requeridas (64/192 de referência apenas); 112/240 histórias com viés não exigiram viés. Em 24 históricos de stress com referência correta, uma dependência oculta nas verificações diversas imitou corrupção em todos, sem classificação única de categoria — a flag de necessidade foi errada. Em 24 excessos locais acima do envelope, nenhuma política achou par compatível, sem atribuição. Um mesmo conjunto de padrões foi usado entre tamanhos e mundos, com valores/partições distintos; não são observações independentes e a validação é limitada a um catálogo finito. O fato de a própria Athenas saber que uma referência pode falhar não a torna capaz de verificar a verdade física da referência.
+
+**Exercício:** suponha ref=0, observado no controle=1, verificação compartilhada=1 e diversa=0, sem erro local. Enumere os quatro pares de bits (B,R) e indique quais são compatíveis. Troque a verificação diversa por 1. O que muda se você admitir que o mecanismo diverso também pode sofrer B? Acrescente cota local de um erro para cada mecanismo e explique por que ambiguidade aumenta.
+
+Próximo laboratório E-057: admitir exposições de mecanismo concorrentes e avaliar novos desenhos de proveniência que possam contestar dependências ocultas, sem fazer da ausência de conflito uma prova de independência.

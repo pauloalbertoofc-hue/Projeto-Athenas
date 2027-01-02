@@ -2,11 +2,13 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.35 — controles discriminantes contra viés compartilhado (pesquisa consultiva).** E-055 seleciona controles prospectivamente para separar perfis declarados de viés comum, com cotas por fonte/fase. Em 288 históricos válidos com viés no teste, controles ordinários sinalizaram 47 e discriminantes 208, com custo agregado idêntico (11232); 0/48 alertas em válidos sem viés. Dois perfis com mesma assinatura de controles permanecem indistinguíveis; 80 vieses omitidos. Referências inválidas imitaram viés em 24/24 cenários, sem viés instrumental real. Nenhuma verificação de verdade física, promoção ou aceitação científica.
+**Versão 0.2.36 — auditoria condicional de referências experimentais (pesquisa consultiva).** E-056 testa pares de viés instrumental e corrupção de referência, com verificações de exposições declaradas distintas e cotas por mecanismo/fase. Em 480 históricos de teste cobertos pelo modelo conjunto, a política diversa identificou 96 categorias corretamente contra 16 com a compartilhada de igual custo; 384 ambíguos. A necessidade incorreta de viés da política que pressupõe referências válidas (160/192 históricos somente com referência incorreta) caiu a 0/192 nas políticas conjuntas. Dependência oculta induziu necessidade incorreta de corrupção em 24/24 históricos fora do modelo. Nenhuma comprovação física de verdade ou independência, aceitação ou promoção.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Auditoria de referências E-056 (pesquisa)](src/athenas_zero/reference_audit.py) · [protocolo](data/reference_audit_v1/PROTOCOL.md) · [relatório](experiments/results/reference_audit_v1.json)
+- [Controles discriminantes E-055 (pesquisa)](src/athenas_zero/shared_bias_controls.py) · [protocolo](data/shared_bias_controls_v1/PROTOCOL.md) · [relatório](experiments/results/shared_bias_controls_v1.json)
 - [Auditoria prospectiva de replicações e controles E-054 (pesquisa)](src/athenas_zero/replication_audit.py) · [protocolo](data/replication_audit_v1/PROTOCOL.md) · [relatório](experiments/results/replication_audit_v1.json)
 - [Fronteira de custo do conhecimento E-053 (pesquisa)](src/athenas_zero/property_cost_planning.py) · [protocolo](data/property_cost_planning_v1/PROTOCOL.md) · [relatório](experiments/results/property_cost_planning_v1.json)
 - [Planejamento ativo orientado a propriedades E-052 (pesquisa)](src/athenas_zero/property_validation_planning.py) · [protocolo](data/property_validation_planning_v1/PROTOCOL.md) · [relatório](experiments/results/property_validation_planning_v1.json)
@@ -861,3 +863,17 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual documenta prepare-shared-bias-controls e assess-shared-bias-controls. Consulte [protocolo](data/shared_bias_controls_v1/PROTOCOL.md) e [relatório](experiments/results/shared_bias_controls_v1.json). Próximo E-056 / 0.2.36: auditoria de validade de referências de controle, modelando alternativas de corrupção de referências e dependência de mecanismos, sem confundir evidência condicional com verdade física.
+
+
+### Reproduzir E-056
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/reference_audit_v1/build_corpus.py
+PYTHONPATH=src python data/reference_audit_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_reference_audit.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+O manual documenta prepare-reference-audit e assess-reference-audit. O relatório referencia seis artefatos de replays por divisão/tamanho com digest canônico. Próximo E-057 / 0.2.37: investigar dependências de mecanismo não conhecidas, com perfis de exposição alternativos e desenho prospectivo de verificações redundantes por proveniência; medir custo e ambiguidade sem presumir independência.

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.45 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.35; controles discriminantes prospectivos, 208/288 vieses declarados sinalizados vs 47/288 ordinários a custo igual, 0/48 alertas válidos sem viés, 24/24 referências inválidas imitam viés; E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.46 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.36; auditoria condicional de referência e viés, 96/480 categorias corretas vs 16/480 verificações compartilhadas a igual custo, 224/288 corrupções requeridas, 384 ambiguidades, dependência oculta produz conclusão errada de referência em 24/24 stresses; E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -126,6 +126,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.33 | Fronteira do custo do conhecimento | Minimizar custo robusto por alvo, compromisso de parada, guarda mais conservadora na parada voluntária | Pesquisa: piso 352, custo 455→388, cobertura 415→411; 40/202 divergências acima; não promover |
 | 0.2.34 | Auditoria prospectiva de premissas | Matriz de replicação, controles, cotas independentes, núcleo de conflito e relaxação mínima | Pesquisa: 104/144 violações sinalizadas, 0/48 válidos; 40 omissões, custo maior; sem promoção |
 | 0.2.35 | Controles discriminantes de viés compartilhado | Seleção prospectiva por distância de Hamming, replay de perfis, testemunhas | Pesquisa: 208/288 vs 47/288, custo igual, 0/48 alertas válidos; referência inválida imita viés, sem promoção |
+| 0.2.36 | Auditoria de referências | Pares de viés/corrupção, cotas de verificação por mecanismo, erro local requerido | Pesquisa: 96/480 categorias corretas vs 16/480, custo igual entre checagens; 24/24 dependências ocultas induzem erro |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -687,6 +688,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 01/01/2027 | 0.2.33 | Fronteira prospectiva custo-cobertura | 1884 testes; 144 pares, 584 fronteiras, 918 estados e 43294 propriedades verificadas; custo realizado −14,7% | Controles prospectivos de premissas 0.2.34 |
 | 01/01/2027 | 0.2.34 | Auditoria de replicações e controles | 1906 testes; 36 mundos, 288 históricos terminais, 96 prefixos, 1152 vistas, 104/144 violações sinalizadas no teste | Controles discriminantes contra viés comum 0.2.35 |
 | 02/01/2027 | 0.2.35 | Controles discriminantes de viés compartilhado | 1928 testes; 36 mundos, 1512 pares, 1152 terminais, 48 prefixos; 208/288 vs 47/288 | Auditoria de validade de referências 0.2.36 |
+| 02/01/2027 | 0.2.36 | Auditoria de referências e causas concorrentes | 1955 testes; 36 mundos, 3168 terminais, 96 prefixos, 91392 pares conferidos; 96/480 categorias corretas vs 16/480 | Exposição de mecanismos incerta 0.2.37 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3003,3 +3005,30 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.928 testes aprovados, 36 mundos, 1.512 pares de perfis verificados independentemente (duas políticas), 1.152 replays terminais e 48 prefixos com oráculo de enumeração, 103 artefatos reproduzidos com hashes idênticos. Resultados reservados não escritos/consultados; sem promoção, independência verificada ou revisão retroativa. Exponencial no número de controles/pontos, família de vieses finita, simulação correlacionada por mundo. Não generalizar porcentagens ao mundo real. Certificado matemático condicionado à validade das referências, exposição e cotas.
 
 **Próxima etapa E-056 / 0.2.36: auditoria de validade de referências de controle, modelando alternativas de corrupção de referências e dependência de mecanismos, sem confundir evidência condicional com verdade física.**
+
+
+### 7.2.56 Experimento E-056 — Auditoria condicional de referências (02/01/2027)
+
+**Hipótese prospectiva:** admitir referências corrompidas como hipóteses concorrentes evitará atribuições indevidas de viés quando o conjunto modelado contém a verdade. Checagens de exposição declarada distinta diferenciam mais categorias a custo igual que checagens sujeitas ao mesmo viés. Desenho novo com contrato/desenho/política E-055 pinados, cinco perfis de referência, sete de viés, verificações pareadas nos controles discriminantes. XOR de tabela/perfil/corrupção/exposição; erros locais limitados por fonte/fase ou mecanismo/fase. Enumeração conjunta de pares, witnesses, consenso, possibilidade de zero discrepâncias locais. Decisão consultiva, sem promoção. [Protocolo](../data/reference_audit_v1/PROTOCOL.md) · [Relatório](../experiments/results/reference_audit_v1.json).
+
+| Indicador (teste, modelo conjunto cobre a geração; 480 históricos) | Trusted (refs válidas assumidas) | Joint (sem checagem) | Shared | Diverse |
+|---|---:|---:|---:|---:|
+| Categoria única correta | 96 | 16 | 16 | 96 |
+| Categoria única incorreta | 192 | 0 | 0 | 0 |
+| Categoria ambígua | 176 | 464 | 464 | 384 |
+| Nenhum par compatível | 16 | 0 | 0 | 0 |
+| Par único correto | 48 | 0 | 0 | 32 |
+| Viés requerido | 288 | 16 | 16 | 128 |
+| Viés falsamente requerido | 160 | 0 | 0 | 0 |
+| Corrupção de referência requerida (288 realmente corrompidos) | 0 | 16 | 16 | 224 |
+| Erro local requerido | 160 | 160 | 160 | 160 |
+| Custo agregado | 18720 | 18720 | 20480 | 20480 |
+| Observações | 11840 | 11840 | 13600 | 13600 |
+
+**Estratos:** dos 192 históricos apenas com referência incorreta, trusted requereu viés em 160, nenhuma política conjunta o requereu; diverse requereu corrupção em 128, mas não identificou categoria exclusiva de referência (viés sem assinatura pode coexistir). Dos 96 com ambas as causas, diverse requereu corrupção em todos e identificou ambas unicamente em 64. Dos 144 apenas com viés, diverse requereu viés em 64 e identificou categoria em 32. Nos 48 sem as duas causas, nenhum falso requisito de B/R nas políticas conjuntas; nenhum caso de categoria única. Calibração 240 históricos cobertos: categoria correta shared 8, diverse 48; falsa necessidade de viés trusted 80 e conjunta 0. Ganho a igual custo entre checagens, 9,4% de custo adicional vs joint. Nenhum modelo conjunto correto excluído em histórias cobertas. Não afirmar que ausência de necessidade é ausência da causa.
+
+**Stress independente das métricas cobertas:** 24 referências corretas com viés instrumental e dependência real não declarada no mecanismo diverse; 24/24 requisitos errados de corrupção, nenhuma categoria única. 24 históricos acima das cotas de ponto, todas as políticas sem par compatível, sem atribuir causa. Portanto, a hipótese recebe suporte apenas no envelope simulado; não prova validade de referências nem de independência. O corpus tem perfis/padrões compartilhados e trajetórias correlacionadas, não representa população real. Perfis finitos e erros acima das cotas continuam podendo enganar.
+
+**Verificação:** 1.955 testes aprovados (27 novos); 36 mundos; 792 históricos distintos, 3.168 replays terminais e 96 prefixos, 91.392 verificações de pares por enumeração direta independente, 792 equivalências do comparador trusted com E-055. 205 artefatos novos reproduzidos com SHA-256 idêntico. Sem resultados reservados. Sem dependências externas de execução, promoção, decisão de pertencimento modificada ou afirmação de independência física.
+
+**Próxima etapa E-057 / 0.2.37:** alternativas explícitas de exposição e dependência de mecanismos de verificação; planejamento prospectivo da informação de proveniência necessária para separar erro instrumental, referência incorreta e falha do mecanismo de auditoria, com abstenção e custo quantificado.

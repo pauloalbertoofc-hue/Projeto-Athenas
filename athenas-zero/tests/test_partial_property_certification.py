@@ -181,7 +181,7 @@ class PartialPropertyTests(unittest.TestCase):
             for name,obj in zip(('contract','design','discovery-transcript','proposal','policy','transcript','property-policy'),args):
                 path=Path(directory)/(name+'.json');path.write_text(json.dumps(obj));command+=['--'+name,str(path),'--'+name+'-sha256',_digest(obj)]
             q=subprocess.run(command,capture_output=True,text=True);self.assertEqual(q.returncode,0,q.stderr)
-            result=json.loads(q.stdout);self.assertEqual(result['version'],'0.2.35')
+            result=json.loads(q.stdout);self.assertEqual(result['version'],'0.2.36')
             self.assertEqual(result['membership_decision_unchanged'],'abstain')
             self.assertEqual(subprocess.run(command[:-1]+['0'*64],capture_output=True).returncode,2)
 
