@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.38 — auditoria condicional de integridade da proveniência (pesquisa consultiva).** E-058 admite comprometimentos de canais, planeja contrastes de proveniência e calcula fronteira lexicográfica de separação por custo. Em 720 históricos cobertos de teste, 288/384 comprometimentos requeridos contra 0/384 ordinários; custos adicionais 1920 vs 2400, 144 estados conjuntos únicos corretos e 576 ambíguos. Abrir o catálogo elimina 144 falsos requisitos de dependência e 112 de corrupção de referência do comparador que presume marcadores íntegros. Contrastes forjados ainda induzem falso requisito de comprometimento/dependência (24/24 stresses); sem comprovação física de integridade ou promoção.
+**Versão 0.2.39 — certificação condicional sob falhas simultâneas de premissas (pesquisa consultiva).** E-059 fixa o cronograma E-058 e amplia os modelos compatíveis por orçamento de falhas de grupos de proveniência/contraste. Em 234 históricos de teste cobertos por orçamento 2, 78 certificações incorretas no orçamento 0 caem para zero; 24 corretas permanecem de 180, com 912 propriedades ambíguas. Nas 90 trajetórias com injeção coberta, toda conclusão sobre as quatro propriedades exige abstenção ao orçamento 2. Custo experimental idêntico. Se a premissa de limite for violada, ainda há erro (6 certificações incorretas nos stresses fora do limite); sem promoção.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Certificação adversarial E-059 (pesquisa)](src/athenas_zero/adversarial_certification.py) · [protocolo](data/adversarial_certification_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_certification_v1.json)
 - [Integridade da proveniência E-058 (pesquisa)](src/athenas_zero/provenance_integrity.py) · [protocolo](data/provenance_integrity_v1/PROTOCOL.md) · [relatório](experiments/results/provenance_integrity_v1.json)
 - [Auditoria de dependências E-057 (pesquisa)](src/athenas_zero/dependency_audit.py) · [protocolo](data/dependency_audit_v1/PROTOCOL.md) · [relatório](experiments/results/dependency_audit_v1.json)
 - [Auditoria de referências E-056 (pesquisa)](src/athenas_zero/reference_audit.py) · [protocolo](data/reference_audit_v1/PROTOCOL.md) · [relatório](experiments/results/reference_audit_v1.json)
@@ -907,3 +908,16 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 O manual documenta prepare-provenance-integrity e assess-provenance-integrity, e o relatório vincula 18 arquivos de replay com digest. Próximo E-059 / 0.2.39: estudar identificabilidade sob falhas de premissas de contraste simultâneas e, em vez de acrescentar verificadores indefinidamente, explicitar limites adversariais e planejar conclusões parciais invariantes com orçamento de incerteza.
+
+### Reproduzir E-059
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/adversarial_certification_v1/build_corpus.py
+PYTHONPATH=src python data/adversarial_certification_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_adversarial_certification.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+A interface prepare-adversarial-certification/assess-adversarial-certification requer envelope selado e vinculado ao cronograma E-058. Cada propriedade tem testemunhas de menor custo para os dois valores e fronteira 0..limite. Custo de falha não é custo de aquisição; empate e conflito são distintos de certificação. Próximo E-060 / 0.2.40: planejar prospectivamente experimentos que maximizem a separação de propriedades sob orçamento adversarial e comparar, a custo limitado, a cobertura robusta com E-059. Manter o envelope explícito e incluir impossibilidade de ganho.

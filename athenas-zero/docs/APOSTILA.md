@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.48 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.49 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7488,3 +7488,35 @@ Presumir marcadores íntegros produziu 144 falsos requisitos de dependência e 1
 **Exercício:** com palavra de topologia 000 ou 111, inversão de canal 000 ou 111, e desafio previsto 0 que passa a 1 somente sob canal comprometido, enumere quatro assinaturas conjuntas. Qual partição resulta sem desafio? Sob cota k=1, quantos desafios na mesma faixa garantem separar os perfis? Modifique o modelo para permitir que o desafio também esteja adulterado: explique por que o resultado agora exige abstenção.
 
 Próximo laboratório E-059: evitar regressão indefinida de verificadores, modelando falhas simultâneas de premissas de contraste e a fronteira de conclusões parciais que permanecem invariantes sob alternativas adversariais limitadas.
+
+## Laboratório E-059 — Certificados condicionais sob falhas simultâneas (0.2.39)
+
+### 1. O problema: verificadores também podem falhar
+
+Uma conclusão E-058 só é universal dentro do catálogo e de suas cotas. Se o sinal de um contraste não tem a referência declarada, a palavra recebida pode coincidir com a assinatura de uma causa incorreta. Acrescentar outro verificador tido como infalível não resolve o fundamento lógico. Fixamos em vez disso um **envelope** que explicita quais grupos de premissas podem falhar juntos e quanto custaria admitir cada possibilidade.
+
+Um grupo não obriga todas as medições cobertas a mudar: admite qualquer palavra binária sobre sua união. Assim, se dois grupos compartilham um alvo, esse alvo continua uma única observação. Os custos representam unidades abstratas de hipótese de falha, não reais, segundos, probabilidades ou contagem de agentes. Admite-se simultaneamente o ruído local ordinário fora dos alvos apagados. Ficam fixas as premissas dos pontos, controles e verificações E-056.
+
+### 2. Dedução da margem de refutação
+
+Para hipótese conjunta D,C, seja M_l o conjunto de discrepâncias entre observações e previsão na faixa l de fase/mecanismo, com cota k_l. Se F é um subconjunto dos grupos e U(F) a união dos alvos cobertos, a hipótese sobrevive aos sinais de proveniência se, para toda faixa, |M_l menos U(F)| não supera k_l. O custo mínimo de F é m(D,C). Enumeramos todos os subconjuntos (no máximo 256), inclusive acima do limite de certificação, com desempate lexicográfico por IDs. Uma quádrupla D,C,B,R sobrevive no orçamento b se m(D,C) não supera b e existe pelo menos uma tabela de pontos compatível com o replay E-056 sob D.
+
+**Exemplo:** duas discrepâncias em faixas sem tolerância, uma coberta por grupo X de custo 1 e outra por Y de custo 1. Nem X nem Y isolados são suficientes. O custo mínimo do contramodelo é 2. Se um terceiro grupo cobre a primeira discrepância junto com X, pagá-lo não resolve a segunda. Uma cota local positiva pode mudar esse mínimo.
+
+### 3. Certificado não é certeza global
+
+Temos quatro proposições: existe dependência oculta; existe comprometimento do canal; existe viés compartilhado; referência está corrompida. Para cada uma, procuramos os custos mínimos de modelos com propriedade verdadeira e falsa. No terminal, em cada orçamento: se só o valor verdadeiro sobrevive, certificado verdadeiro; se só falso, certificado falso; se ambos, abstenção; se nenhum, conflito, NUNCA verdade vacuosa. Antes do terminal, toda decisão aguarda medições. A testemunha de margem não identifica a falha física real.
+
+A expansão do orçamento é monotônica em hipóteses compatíveis. Uma vez que existam modelos, aumentar o orçamento não transforma uma ambiguidade em certificado nem inverte um certificado sem antes perder a universalidade. Se o limite excede a cobertura declarada, nenhuma garantia global pode ser inferida. O orçamento zero reproduz exatamente os sobreviventes E-058.
+
+### 4. Laboratório simulado e resultado
+
+Nos 234 históricos de teste cobertos no orçamento 2, quatro propriedades por histórico (936 julgamentos): orçamento 0: 180 corretos, 78 incorretos, 582 ambíguos e 96 sem modelo; orçamento 1: 42 corretos, 54 incorretos, 840 ambíguos; orçamento 2: 24 corretos, zero incorretos e 912 ambíguos. O mesmo cronograma custou 11.388 unidades experimentais em todos os orçamentos. A verdade simulada sobreviveu em 144, 180 e 234 históricos respectivamente.
+
+Nos 90 históricos de falhas injetadas cobertas, o orçamento 2 não certificou nenhuma das 360 propriedades, uma perda substancial de cobertura, ainda que sem erro. Nos 54 stresses fora do orçamento ou das premissas de base, o mesmo orçamento ainda produz 6 certificações incorretas e 18 históricos sem modelo. É pesquisa sobre limites de conhecimento, não um detector empírico de ataques. Havia 27 mundos novos na mesma família sintética, não validação física independente.
+
+**Exercício:** se um modelo falso requer custo 2 e um verdadeiro requer custo 0, explique decisões nos orçamentos 0, 1 e 2. Depois considere custo falso inexistente dentro de todos os grupos. A ausência de contramodelo nesse catálogo basta para provar a verdade no mundo? Por quê?
+
+**Resposta:** verdadeiro nos limites 0 e 1, ambíguo no 2. Se não há contramodelo no catálogo, o certificado continua condicional às premissas, à cobertura de grupos e às cotas; não é prova sobre alternativas não modeladas.
+
+**Próximo laboratório E-060:** estudar desenho prospectivo robusto que preserve mais certificados sob o mesmo orçamento adversarial, em vez de simplesmente diminuir o limite ou pedir mais observações indiscriminadamente.

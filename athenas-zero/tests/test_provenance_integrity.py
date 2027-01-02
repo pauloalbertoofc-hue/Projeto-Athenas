@@ -227,7 +227,7 @@ class ProvenanceIntegrityTests(unittest.TestCase):
             self.assertEqual(p.returncode,0,p.stderr);self.assertEqual(json.loads(p.stdout)['binding_sha256'],t['binding_sha256'])
             cmd=base+['assess-provenance-integrity']+flags
             r=subprocess.run(cmd,capture_output=True,text=True)
-            self.assertEqual(r.returncode,0,r.stderr);self.assertEqual(json.loads(r.stdout)['version'],'0.2.38')
+            self.assertEqual(r.returncode,0,r.stderr);self.assertEqual(json.loads(r.stdout)['version'],'0.2.39')
             self.assertTrue(json.loads(r.stdout)['conditional_channel_compromise_required'])
             self.assertEqual(subprocess.run(cmd[:-1]+['0'*64],capture_output=True).returncode,2)
 

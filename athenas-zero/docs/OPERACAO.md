@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.38 — Manual de operação local
+# Athenas Zero 0.2.39 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1589,3 +1589,42 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Relatório em [provenance_integrity_v1.json](../experiments/results/provenance_integrity_v1.json), 18 artefatos estratificados com digest canônico; para cada replay resumido, contagem/digest das quádruplas e sobrevivência da verdade simulada, reproduzíveis pelas entradas. [Protocolo](../data/provenance_integrity_v1/PROTOCOL.md).
+
+## 55. Certificação adversarial de propriedades (E-059, 0.2.39)
+
+Operação consultiva, sem mudança de cronograma E-058. Requer quatro arquivos com hashes canônicos independentes: contract, design E-058, policy contrast_optimal e envelope de falhas. O envelope é selado ao binding E-058. Ele declara schema=1, kind=adversarial_premise_envelope, integrity_binding_sha256, groups (id, targets de marcadores/contrastes selecionados, cost inteiro 1–4) e max_budget inteiro entre zero e a soma dos custos. De 1 a 8 grupos não vazios, alvos ordenados sem repetição; sobreposição permitida, pegadas idênticas rejeitadas. Não se admite apagar pontos, controles ou verificações. O orçamento pesa falhas das premissas e não modifica o custo experimental. Alvos sem cobertura são informados no plano.
+
+Exemplo sintético de calibração (não adquirir observações automaticamente):
+
+~~~bash
+E=examples/adversarial_certification/forged_contrasts
+PYTHONPATH=src python -m athenas_zero prepare-adversarial-certification \
+  --contract "$E/contract.json" --contract-sha256 "$(cat "$E/contract.sha256")" \
+  --design "$E/design.json" --design-sha256 "$(cat "$E/design.sha256")" \
+  --policy "$E/policy.json" --policy-sha256 "$(cat "$E/policy.sha256")" \
+  --envelope "$E/envelope.json" --envelope-sha256 "$(cat "$E/envelope.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-adversarial-certification \
+  --contract "$E/contract.json" --contract-sha256 "$(cat "$E/contract.sha256")" \
+  --design "$E/design.json" --design-sha256 "$(cat "$E/design.sha256")" \
+  --policy "$E/policy.json" --policy-sha256 "$(cat "$E/policy.sha256")" \
+  --envelope "$E/envelope.json" --envelope-sha256 "$(cat "$E/envelope.sha256")" \
+  --transcript "$E/transcript_simulated.json" --transcript-sha256 "$(cat "$E/transcript_simulated.sha256")"
+~~~
+
+Transcrição schema=1, binding_sha256 novo (E-059) e observations como prefixo exato de measurement_id/observed binários inteiros. Alterar envelope invalida binding, mesmo que o cronograma permaneça igual. Hash não verifica cronologia, procedência nem verdade da referência.
+
+- states: menor custo de grupos de falha para cada topologia/canal, residual e cotas; pares B/R de base condicionais. Null significa nenhum subconjunto do catálogo permite a assinatura. Pode haver estados assinaturalmente possíveis mas sem par B/R compatível.
+- property_minimum_witnesses: menores custos de verdade/falsidade no catálogo inteiro, inclusive acima de max_budget, com quádrupla, grupos e tabela de pontos testemunha. São possibilidades, não certificações enquanto o prefixo estiver incompleto.
+- budget_frontier: por limite inteiro, contagem de quádruplas/estados, consenso observável e decisão das quatro propriedades. certified_true / certified_false só se terminal com modelos não vazios e valor unânime. ambiguous exige abstenção; no_compatible_model é conflito, não ausência de falhas; await_measurements impede decisão.
+- terminal_certification_sha256: digest de entrada selada, estados, margens e fronteira no terminal. Todos os guardas de confirmação física, promoção, aquisição e completude continuam falsos.
+
+Reprodução:
+
+~~~bash
+PYTHONPATH=src python data/adversarial_certification_v1/build_corpus.py
+PYTHONPATH=src python data/adversarial_certification_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_adversarial_certification.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+[Protocolo](../data/adversarial_certification_v1/PROTOCOL.md) · [relatório](../experiments/results/adversarial_certification_v1.json). Resultado apenas condicional à cobertura dos grupos/cotas/base. Mesmo orçamento insuficiente pode liberar contramodelos incorretos: no stress fora do limite ainda ocorrem seis certificações falsas. Não ajuste o envelope retrospectivamente para declarar uma descoberta.

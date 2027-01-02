@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.48 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.38; integridade condicional da proveniência, 288/384 comprometimentos requeridos vs 0/384 ordinários, custos adicionais 1920 vs 2400, 144 estados D/C únicos corretos e 576 ambíguos; contrastes forjados induzem falsa dependência/comprometimento em 24/24 stresses; E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.49 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.39; certificação adversarial condicional, 78→0 certificações incorretas e 180→24 corretas em 234 históricos de teste cobertos; 90 históricos atacados totalmente ambíguos ao orçamento 2, 6 incorretas em stresses fora do limite; E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -129,6 +129,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.36 | Auditoria de referências | Pares de viés/corrupção, cotas de verificação por mecanismo, erro local requerido | Pesquisa: 96/480 categorias corretas vs 16/480, custo igual entre checagens; 24/24 dependências ocultas induzem erro |
 | 0.2.37 | Auditoria de dependências | Topologias alternativas, marcadores por faixa, seleção de contraste e replay de triplas | Pesquisa: 384/480 dependências vs 0/480, 144 topologias únicas; marcadores falsos induzem erro |
 | 0.2.38 | Integridade da proveniência | Perfis de canal, contrastes, fronteira de separabilidade e quádruplas | Pesquisa: 288/384 comprometimentos vs 0/384, custo adicional −20%, contrastes forjados enganam |
+| 0.2.39 | Certificação adversarial de propriedades | Envelope selado de grupos de falhas, custo mínimo dos contramodelos e fronteira com abstenção | Pesquisa: 78→0 erros, 180→24 acertos, 90 ataques cobertos totalmente ambíguos |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -693,6 +694,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 02/01/2027 | 0.2.36 | Auditoria de referências e causas concorrentes | 1955 testes; 36 mundos, 3168 terminais, 96 prefixos, 91392 pares conferidos; 96/480 categorias corretas vs 16/480 | Exposição de mecanismos incerta 0.2.37 |
 | 02/01/2027 | 0.2.37 | Auditoria de dependências de verificação | 1983 testes; 36 mundos, 4464 terminais, 96 prefixos, 199500 pares diretos; 384/480 dependências vs 0/480 | Validade dos marcadores de proveniência 0.2.38 |
 | 02/01/2027 | 0.2.38 | Integridade dos canais de proveniência | 2013 testes; 36 mundos, 4752 terminais, 96 prefixos, 212100 pares diretos; 288/384 comprometimentos vs 0/384 | Robustez sob falhas simultâneas 0.2.39 |
+| 02/01/2027 | 0.2.39 | Certificação sob falhas simultâneas | 2041 testes; 27 mundos, 432 históricos, 24 prefixos, 364800 verificações de subconjuntos/estados e 79800 pares B/R; 78→0 erros nos cenários cobertos | Planejamento de experimentos adversarialmente robustos 0.2.40 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3103,3 +3105,23 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 2.013 testes aprovados (30 novos); 36 mundos, 1.188 históricos, 4.752 terminais, 96 prefixos, 43.200 comparações de pares de desenho, 528 pontos de fronteira conferidos, 96.960 vistas D/C, 212.100 pares B/R enumerados diretamente com cache de cenários idênticos, 1.188 equivalências trusted_markers com E-057. 217 artefatos novos reproduzidos integralmente; sem consulta à reserva, aquisição, promoção, decisão retroativa ou dependência de serviços de IA.
 
 **Próxima etapa E-059 / 0.2.39:** fronteiras adversariais de validade simultânea de premissas de contraste com abstenção e certificação parcial robusta, sem criar uma cadeia indefinida de referências que o sistema tomaria como verdade.
+
+### 7.2.59 Experimento E-059 — Certificação sob premissas adversariais (02/01/2027)
+
+**Hipótese:** ampliar o espaço de contramodelos por falhas simultâneas de grupos prefixados reduz falsa certificação ao custo de maior abstenção, sem novo custo de aquisição. Envelopes com 4 grupos unitários (marcadores/contrastes por fase) e grupo transversal de custo 2 parcialmente sobreposto, limite 2; sinais cobertos arbitrários, erros locais continuam fora da união, mantendo o modelo de base. Menor custo por D,C e por valor de cada propriedade encontrado por enumeração exata de até 256 subconjuntos. Não solicitar ou usar resultados reservados. Certificados apenas terminais, não vazios e unânimes.
+
+| Teste — 234 históricos dentro da cobertura de orçamento 2 (936 propriedades) | Limite 0 (E-058) | Limite 1 | Limite 2 |
+|---|---:|---:|---:|
+| Certificações corretas | 180 | 42 | 24 |
+| Certificações incorretas | 78 | 54 | 0 |
+| Propriedades ambíguas | 582 | 840 | 912 |
+| Propriedades sem modelo | 96 | 0 | 0 |
+| Históricos com verdade compatível | 144 | 180 | 234 |
+| Históricos com alguma certificação incorreta | 48 | 36 | 0 |
+| Custo experimental | 11388 | 11388 | 11388 |
+
+Dos 144 históricos ordinários, os três limites preservam a verdade; 132→24 certificações corretas. Nos 90 históricos com injeção coberta, 48 corretas e 78 incorretas no limite 0 passam a zero de ambas no limite 2: todas as 360 propriedades ambíguas. As 18 forjas de contraste induzem 36 falsos certificados no limite 0, zero no limite 1/2; isso não significa detecção de ataque. No stress dupla inversão dos contrastes, limite 1 tem 36 falsas certificações, embora o limite 0 rejeite os modelos: relaxação insuficiente pode liberar alternativas erradas. Nos 54 históricos fora da hipótese de orçamento/base, limite 2 produz 6 certificações incorretas, 138 ambiguidades, 72 propriedades sem modelo (18 históricos), e somente 18 verdades sobrevivem. Todas as 6 incorretas são na intervenção all_four. O stress de sobreposição tem custo de injeção 3, mas pode ser explicado por alternativa permitida de custo menor. Não contabilizar a contagem de falhas injetadas como limite mínimo inferido.
+
+**Verificação:** 2.041 testes aprovados (28 novos); 27 mundos, 432 replays terminais, 24 prefixos, 364.800 verificações diretas de estado/subconjunto, 79.800 pares B/R por enumeração de tabelas, 432 equivalências de limite zero com E-058. 118 artefatos E-059, 217 artefatos E-058 reproduzidos sem alteração. Protocolo e artefatos reproduzíveis, sem validação empírica nem promoção.
+
+**Limitação e próxima etapa E-060 / 0.2.40:** explorar seleção experimental robusta aos grupos de falha prefixados: maximizar margem de separação de propriedades, em vez de reduzir arbitrariamente o orçamento de incerteza; compare alternativas sob custo e explicite pares impossíveis de resolver. Não garantir que existam intervenções fisicamente independentes.
