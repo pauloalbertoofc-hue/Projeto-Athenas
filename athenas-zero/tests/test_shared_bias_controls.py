@@ -208,7 +208,7 @@ class SharedBiasTests(unittest.TestCase):
             r=subprocess.run(base+['prepare-shared-bias-controls']+flags[:-4],capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr);self.assertEqual(json.loads(r.stdout)['binding_sha256'],t['binding_sha256'])
             cmd=base+['assess-shared-bias-controls']+flags;z=subprocess.run(cmd,capture_output=True,text=True)
-            self.assertEqual(z.returncode,0,z.stderr);self.assertEqual(json.loads(z.stdout)['version'],'0.2.36')
+            self.assertEqual(z.returncode,0,z.stderr);self.assertEqual(json.loads(z.stdout)['version'],'0.2.37')
             self.assertTrue(json.loads(z.stdout)['conditional_bias_required'])
             self.assertEqual(subprocess.run(cmd[:-1]+['0'*64],capture_output=True).returncode,2)
 

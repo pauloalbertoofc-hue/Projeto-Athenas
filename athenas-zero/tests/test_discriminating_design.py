@@ -183,7 +183,7 @@ class DiscriminatingDesignTests(unittest.TestCase):
                 p=Path(directory)/(name+'.json');p.write_text(json.dumps(obj));args+=['--'+name,str(p),'--'+name+'-sha256',_digest(obj)]
             q=subprocess.run(args,capture_output=True,text=True)
             self.assertEqual(q.returncode,0,q.stderr);r=json.loads(q.stdout)
-            self.assertEqual(r['version'],'0.2.36');self.assertFalse(r['experiment_activated'])
+            self.assertEqual(r['version'],'0.2.37');self.assertFalse(r['experiment_activated'])
             self.assertEqual(subprocess.run(args[:-1]+['0'*64],capture_output=True).returncode,2)
 
     def test_identical_score_tie_is_deterministic(self):

@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.36 — Manual de operação local
+# Athenas Zero 0.2.37 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1517,3 +1517,39 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte [protocolo](../data/reference_audit_v1/PROTOCOL.md) e [relatório](../experiments/results/reference_audit_v1.json). Calibração/teste, respostas potenciais e referências do avaliador separadas; os seis arquivos de replay estratificados têm digest canônico no relatório.
+
+
+## 53. Auditoria de dependências de verificação (E-057, 0.2.37)
+
+Prepare-dependency-audit recebe contrato, desenho e política pinados. Desenho schema=1, kind=dependency_audit_design, contract_sha256, reference_design (objeto E-056 completo), topologies (2–8, id, verification_additions mapa de IDs de checks diversos para listas não vazias ordenadas de perfis de viés adicionais, sem no_bias ou exposição já presente; nominal sem adições e demais com adições; probe_predictions de 0/1 para todos os marcadores), probe_mechanisms (1–4 IDs distintos de fontes/mecanismos E-056, max_errors discovery/validation 0..2), probes (2–14 IDs distintos de pontos/controles/checks, mechanism, phase, role ordinary/discriminant, cost 1..5), probe_budget 0..70 que cubra ordinários. Topologias e assinaturas devem ser comprometidas prospectivamente. O desenho permite mesmo padrão de marcadores para topologias distintas, sem presumir que qualquer assinatura seja fisicamente verdadeira.
+
+Política schema=1, kind=dependency_audit_policy, design_sha256, mode nominal_only/open_topologies/ordinary_fixed/discriminant_optimal. As duas primeiras não medem marcadores; ordinário seleciona todos ordinary, discriminante otimiza separação de pares dentro do orçamento. Plan contém selected_probe_ids, probe_cost, total_cost, pair_diagnostics, nominal_not_separable_even_with_all_probes e binding com reference_binding_sha256 e cronograma. overlap_response_witness indica resposta comum aos marcadores sob as cotas, não equivalência de mecanismos físicos.
+
+Exemplo simulado (dependência compartilhada):
+
+~~~bash
+ex=examples/dependency_audit/shared_dependency
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+  --policy "$ex/policy_discriminant_optimal.json" --policy-sha256 "$(cat "$ex/policy_discriminant_optimal.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero prepare-dependency-audit "${common[@]}"
+PYTHONPATH=src python -m athenas_zero assess-dependency-audit "${common[@]}"   --transcript "$ex/discovery_prefix_simulated.json" --transcript-sha256 "$(cat "$ex/discovery_prefix_simulated.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-dependency-audit "${common[@]}"   --transcript "$ex/transcript_discriminant_optimal_simulated.json" --transcript-sha256 "$(cat "$ex/transcript_discriminant_optimal_simulated.sha256")"
+~~~
+
+Transcript schema=1, binding_sha256, observations com measurement_id e observed inteiro 0/1, prefixo exato. Saída 0 em análise válida inclusive conflito, 2 em entrada inválida. Status await_measurements, no_declared_triple_compatible, topology_identified_conditionally, topology_ambiguous. Cada linha topologies informa probe_compatible e probe_lanes, pares B/R compatíveis com testemunhas e consenso observável sob a topologia; descartada por marcadores significa que sua assinatura excedeu cota, não prova de realidade física. conditional_hidden_dependency_required só no terminal com algum sobrevivente e nominal excluída; conditional_unique_topology não implica conditional_unique_category ou conditional_unique_triple. conditional_local_measurement_error_required inclui marcadores. False não significa ausência da causa. O digest terminal é compromisso do resultado, não autentica verdade/cronologia. Todos os guardas de aquisição, promoção, validação física e independência permanecem falsos. Não altere E-056 nem promova testemunhas a fatos.
+
+Nos exemplos de calibração, shared_dependency requer dependência mas preserva as duas topologias compartilhadas e causas B/R alternativas; partial_dependency identifica a parcial; unanchored_dependency não distingue da nominal. masked_dependency e false_marker ilustram duas falhas quando os marcadores sistematicamente mentem: requisito de referência incorreto ou requisito de dependência falso. outside_model não admite tripla. Compare arquivos policy/transcript dos mesmos modos, sem misturar hashes. São simulações de calibração e não medições reais.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/dependency_audit_v1/build_corpus.py
+PYTHONPATH=src python data/dependency_audit_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_dependency_audit.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte [protocolo](../data/dependency_audit_v1/PROTOCOL.md) e [relatório](../experiments/results/dependency_audit_v1.json), que vincula 18 arquivos de replays estratificados por digest canônico.

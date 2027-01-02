@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.46 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.47 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7418,3 +7418,36 @@ Quatro políticas sobre os mesmos resultados potenciais: trusted restringe R a v
 **Exercício:** suponha ref=0, observado no controle=1, verificação compartilhada=1 e diversa=0, sem erro local. Enumere os quatro pares de bits (B,R) e indique quais são compatíveis. Troque a verificação diversa por 1. O que muda se você admitir que o mecanismo diverso também pode sofrer B? Acrescente cota local de um erro para cada mecanismo e explique por que ambiguidade aumenta.
 
 Próximo laboratório E-057: admitir exposições de mecanismo concorrentes e avaliar novos desenhos de proveniência que possam contestar dependências ocultas, sem fazer da ausência de conflito uma prova de independência.
+
+
+## Laboratório E-057 — Dependência oculta e proveniência (0.2.37)
+
+### 1. Independência é hipótese, não rótulo
+
+No E-056, uma leitura de controle e uma verificação supostamente diversa apresentavam a mesma discrepância quando realmente compartilhavam o viés instrumental. A Athenas podia requerer corrupção da referência mesmo quando ela era correta. O problema não se resolve atribuindo um nome novo ao instrumento nem adicionando infinitas réplicas. É preciso formular quais mecanismos poderiam compartilhar a causa e que evidência mudaria entre os modelos.
+
+Definimos topologias D antes das observações. A nominal mantém as exposições do E-056; alternativas adicionam exposições de perfis de viés aos checks diversos. Para o ponto e controle, a predição mantém T(p) XOR B(p) e ref(c) XOR R(c) XOR B(c); para verificação a do controle c, torna-se ref(c) XOR R(c) XOR E(a,B,D). Aqui E é união da exposição anterior e da adicional declarada para D. Se E=B(c), as duas medições podem ser exatamente redundantes. Mesmo conhecer D não basta para separar B e R quando a expressão só informa seu XOR.
+
+### 2. Qual informação pode contestar a dependência?
+
+O novo desenho declara marcadores binários de proveniência: resultados hipotéticos de uma intervenção ou observação de caminho, previstos sob cada topologia. São observações distintas dos valores dos controles; pressupomos um catálogo de assinaturas e cotas de erro por mecanismo/fase, não uma fonte perfeita de metadados. A experiência é sintética: não implementa sensores, instrumentação física nem auditoria real de componentes.
+
+Duas topologias são garantidamente separáveis pelos marcadores selecionados se suas assinaturas diferem em mais de 2k bits em alguma faixa com cota k de cada topologia. Se d<=2k em todas, existe resposta comum: distribua até k dos desacordos para um centro, mantendo os restantes para o outro. Por exemplo, k=1, 000 e 111 são disjuntos; 00 e 11 compartilham 01. A seleção enumera subconjuntos de até 14 candidatos, maximiza pares nominal/alternativa separados, depois todos os pares, minimiza custo e desempata por IDs. A resposta comum é testemunha de impossibilidade de distinção só por esses marcadores, não de igualdade física. O cronograma, orçamento e catálogo são pinados antes das respostas; não altere um perfil após observar.
+
+### 3. Inferir sem escolher uma única narrativa cedo demais
+
+Reproduzimos E-056 diverso para cada topologia cujos marcadores permanecem compatíveis com as cotas. É uma execução contrafactual nova com exposição alterada segundo perfil predeclarado, não uma modificação da decisão antiga. O cronograma de pontos, controles e verificações deve permanecer idêntico; os marcadores adicionam medições de proveniência no fim de cada fase. Para cada topologia, o módulo anterior determina pares B/R e tabelas possíveis. O conjunto U agora é união de triplas (D,B,R) com testemunhas. Uma causa é requerida condicionalmente somente se U é não vazio no terminal e cada elemento a exige. Se a topologia nominal não está em U, alguma dependência adicional é necessária dentro do catálogo; não significa que conhecemos a topologia exata. Erro local inclui discrepâncias nos marcadores, além do E-056. Consenso de ponto precisa valer em todos os sobreviventes; não há consulta dos resultados reservados. Nenhum sobrevivente significa conflito de premissas, não identificação automática.
+
+Exemplo: marcadores excluem a nominal e admitem duas topologias compartilhadas. O controle e seu verificador informam ambos 1 com referência declarada 0. As explicações B=1,R=0 e B=0,R=1 podem sobreviver. Podemos requerer dependência sem requerer viés nem corrupção; não é falha de execução, é uma fronteira de informação.
+
+### 4. Experimento e resultados
+
+36 mundos novos (12 calibração, 24 teste), cinco topologias (nominal, compartilhada, alias, parcial e não ancorada), sete perfis B e cinco R. 31 histórias por mundo, 28 cobertas pelo modelo aberto e três stresses. Quatro políticas: nominal_only equivale a E-056 diverse; open_topologies admite todas sem marcadores; ordinary_fixed mede marcadores de assinatura constante; discriminant_optimal seleciona prospectivamente marcadores que separam alternativas. A constância dos ordinários e os contrastes dos discriminantes foram deliberadamente construídos como controle experimental; não são estimativas de desempenho sobre marcadores naturais. As duas políticas de marcadores gastam 2 unidades em n=2 e 4 em n=3/4. Em cada mundo, os discriminantes separam 3/4 alternativas da nominal e 8/10 pares de topologias; hidden_unanchored tem a assinatura nominal, hidden_shared e hidden_alias a mesma assinatura entre si.
+
+Nos 672 históricos cobertos de teste, 480 com dependências e 192 nominais. A política nominal_only requereu incorretamente corrupção 189 vezes e classificou 29 categorias B/R unicamente de modo incorreto; ao admitir todas as topologias, esses erros caíram a zero. Com marcadores discriminantes, dependência requerida em 384/480 contra 0/480 com ordinários (0/192 falsos requisitos em nominais); topologia única correta 144/672, nenhuma incorreta; 528 topologias ambíguas. Dos 48 casos com hidden_shared, bias_a e referência válida, todos deixaram de requerer corrupção indevidamente e todos exigiram dependência, mas nenhum identificou categoria B/R única. Os 96 históricos de hidden_unanchored permaneceram sem detecção. As 144 topologias únicas foram 96 parciais e 48 alias; não houve identificação nominal única. A categoria de causa única correta foi 39 em todas as políticas abertas, apesar da melhor detecção. Necessidade correta de referência subiu de 23 a 71 com marcadores; tríplice identificação única de 0 a 16. Custo agregado 28.672 sem marcadores e 30.912 com cada uma das duas políticas de marcadores (+7,8%). Não generalizar, pois os desenhos compartilham padrões e as histórias são correlacionadas dentro de mundos.
+
+**Falha crucial:** se a assinatura dos marcadores é adulterada sistematicamente, a hipótese incorreta pode sobreviver. Em 24 stresses de dependência ocultada, a política discriminante voltou a requerer falsamente corrupção de referência em 24/24. Em 24 stresses de falsa assinatura dependente com topologia nominal, sinalizou dependência inexistente em 24/24. Em 24 de excesso de erros locais nos pontos, nenhuma política teve tripla viável, sem atribuição. Marcadores de proveniência também são premissas sujeitas a contestação. Abrir o catálogo reduz falsas atribuições dentro do envelope, mas não fornece verdade física nem garante independência. Topologias são finitas e adicionam somente exposições modeladas; não cobrem novas classes arbitrárias de falha.
+
+**Exercício:** com topologias nominal 0000, dependente A 1110, B 1110 e C 0001, três primeiros bits em faixa k=1 e quarto em k=0, encontre os pares separáveis e construa testemunha dos demais. Se o marcador de k=0 falha fora da cota, que conclusão enganosa pode aparecer? Depois proponha intervenção que produza assinaturas distintas sob A e B sem presumir a verdade do controle original.
+
+Próximo laboratório E-058: contestação prospectiva dos marcadores e canais de proveniência, com alternativas de comprometimento de mecanismos, contrastes e fronteira custo-identificabilidade. Não há cadeia infinita de verificadores cuja simples existência assegure verdade.

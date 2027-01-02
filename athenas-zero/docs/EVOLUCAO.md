@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.46 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.36; auditoria condicional de referência e viés, 96/480 categorias corretas vs 16/480 verificações compartilhadas a igual custo, 224/288 corrupções requeridas, 384 ambiguidades, dependência oculta produz conclusão errada de referência em 24/24 stresses; E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.47 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.37; topologias concorrentes e marcadores prospectivos, 384/480 dependências requeridas vs 0/480 ordinárias a igual custo, 144 topologias únicas corretas e 528 ambíguas; marcadores incorretos induzem falsa corrupção ou falsa dependência em 24/24 por stress; E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -127,6 +127,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.34 | Auditoria prospectiva de premissas | Matriz de replicação, controles, cotas independentes, núcleo de conflito e relaxação mínima | Pesquisa: 104/144 violações sinalizadas, 0/48 válidos; 40 omissões, custo maior; sem promoção |
 | 0.2.35 | Controles discriminantes de viés compartilhado | Seleção prospectiva por distância de Hamming, replay de perfis, testemunhas | Pesquisa: 208/288 vs 47/288, custo igual, 0/48 alertas válidos; referência inválida imita viés, sem promoção |
 | 0.2.36 | Auditoria de referências | Pares de viés/corrupção, cotas de verificação por mecanismo, erro local requerido | Pesquisa: 96/480 categorias corretas vs 16/480, custo igual entre checagens; 24/24 dependências ocultas induzem erro |
+| 0.2.37 | Auditoria de dependências | Topologias alternativas, marcadores por faixa, seleção de contraste e replay de triplas | Pesquisa: 384/480 dependências vs 0/480, 144 topologias únicas; marcadores falsos induzem erro |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -689,6 +690,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 01/01/2027 | 0.2.34 | Auditoria de replicações e controles | 1906 testes; 36 mundos, 288 históricos terminais, 96 prefixos, 1152 vistas, 104/144 violações sinalizadas no teste | Controles discriminantes contra viés comum 0.2.35 |
 | 02/01/2027 | 0.2.35 | Controles discriminantes de viés compartilhado | 1928 testes; 36 mundos, 1512 pares, 1152 terminais, 48 prefixos; 208/288 vs 47/288 | Auditoria de validade de referências 0.2.36 |
 | 02/01/2027 | 0.2.36 | Auditoria de referências e causas concorrentes | 1955 testes; 36 mundos, 3168 terminais, 96 prefixos, 91392 pares conferidos; 96/480 categorias corretas vs 16/480 | Exposição de mecanismos incerta 0.2.37 |
+| 02/01/2027 | 0.2.37 | Auditoria de dependências de verificação | 1983 testes; 36 mundos, 4464 terminais, 96 prefixos, 199500 pares diretos; 384/480 dependências vs 0/480 | Validade dos marcadores de proveniência 0.2.38 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3032,3 +3034,35 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.955 testes aprovados (27 novos); 36 mundos; 792 históricos distintos, 3.168 replays terminais e 96 prefixos, 91.392 verificações de pares por enumeração direta independente, 792 equivalências do comparador trusted com E-055. 205 artefatos novos reproduzidos com SHA-256 idêntico. Sem resultados reservados. Sem dependências externas de execução, promoção, decisão de pertencimento modificada ou afirmação de independência física.
 
 **Próxima etapa E-057 / 0.2.37:** alternativas explícitas de exposição e dependência de mecanismos de verificação; planejamento prospectivo da informação de proveniência necessária para separar erro instrumental, referência incorreta e falha do mecanismo de auditoria, com abstenção e custo quantificado.
+
+
+### 7.2.57 Experimento E-057 — Auditoria de dependências dos mecanismos de verificação (02/01/2027)
+
+**Hipótese:** admitir exposições alternativas protege contra falsa atribuição causal quando o mecanismo verdadeiro está no envelope. Marcadores de proveniência discriminantes melhoram identificabilidade de dependência a custo igual comparado aos ordinários, que são deliberadamente de assinatura constante neste desenho. Contrato/desenho E-056 pinados; cinco topologias, sete vieses, cinco referências, 2–14 marcadores, cotas por mecanismo/fase. Para cada topologia compatível, replay condicional E-056 (cronograma fixo); união das triplas e testemunhas, conclusão universal no conjunto não vazio terminal. Seleção exata por distância de Hamming; prova de separabilidade condicional/testemunhas de resposta comum. [Protocolo](../data/dependency_audit_v1/PROTOCOL.md) · [Relatório](../experiments/results/dependency_audit_v1.json).
+
+| Indicador (teste, 672 histórias cobertas pelo catálogo aberto) | Nominal somente (E-056) | Aberto sem marcadores | Ordinário | Discriminante |
+|---|---:|---:|---:|---:|
+| Dependência requerida (480 com dependência) | 0 | 0 | 0 | 384 |
+| Falso requisito de dependência (192 nominais) | 0 | 0 | 0 | 0 |
+| Topologia única correta | 192* | 0 | 0 | 144 |
+| Topologia única incorreta | 480* | 0 | 0 | 0 |
+| Topologia ambígua | 0* | 672 | 672 | 528 |
+| Categoria B/R única correta | 80 | 39 | 39 | 39 |
+| Categoria B/R única incorreta | 29 | 0 | 0 | 0 |
+| Corrupção falsamente requerida | 189 | 0 | 0 | 0 |
+| Corrupção requerida (corretamente, políticas abertas) | 301† | 23 | 23 | 71 |
+| Tripla única correta | 0 | 0 | 0 | 16 |
+| Erro local requerido | 240 | 224 | 224 | 224 |
+| Nenhuma tripla | 0 | 0 | 0 | 0 |
+| Custo agregado | 28672 | 28672 | 30912 | 30912 |
+| Observações | 19040 | 19040 | 21280 | 21280 |
+
+* Nominal_only fixa uma topologia, portanto as 192 identificações corretas e as 480 incorretas refletem a restrição prévia e não evidência independente. † 301 requisitos nominais incluem 189 falsos. As políticas abertas não cometeram falso requisito de corrupção, viés ou dependência dentro do envelope.
+
+**Estratos:** discriminante: hidden_shared 192/192 requeridos, hidden_alias 96/96 (48 únicos), hidden_partial 96/96 (96 únicos), hidden_unanchored 0/96. Em 48 históricos de hidden_shared com bias_a e referência válida, nominal_only exigiu incorretamente corrupção em todos, política aberta/discriminante em nenhum; discriminante exige dependência em todos, sem categoria B/R única. Calibração: 192/240 dependências, 72 topologias corretas, zero falsos requisitos na política aberta. Cada mundo: separação garantida nominal/alternativa 3/4, todos os pares 8/10; ordinário 0/4 e 0/10. 96 dependências sem assinatura discriminante omitidas. Identificar topologia não identifica necessariamente a causa instrumental ou de referência: categoria correta não melhorou com os marcadores. Custo +7,8% frente a aberto sem marcadores; igual ao ordinário.
+
+**Stresses fora do envelope:** 24 dependências ocultadas por assinatura nominal adulterada: requisito incorreto de referência 24/24 com discriminante (0/24 aberto/ordinário). 24 assinaturas dependentes adulteradas com topologia realmente nominal: requisito falso de dependência 24/24 discriminante. Em 24 excessos de erro de ponto, todos os métodos sem tripla viável, sem atribuição. O mecanismo não verifica validade física de marcadores, independência, estabilidade nem completude do catálogo. Os marcadores são assinaturas sintéticas e comuns por tipo de mundo, não inspeção real de proveniência. Resultado sustenta hipótese de separação de dependência dentro do modelo, não aumento de classificação única de B/R nem generalização.
+
+**Verificação:** 1.983 testes aprovados (28 novos); 36 mundos, 1.116 históricos distintos, 4.464 replays terminais, 96 prefixos, 1.440 pares de desenho, 18.240 vistas de topologia, 199.500 pares B/R enumerados diretamente por oráculo independente (cache explícito para replays idênticos), 1.116 equivalências nominais E-056. 217 artefatos novos reproduzidos integralmente. Nenhuma resposta reservada, promoção, aquisição ou revisão da decisão anterior.
+
+**Próxima etapa E-058 / 0.2.38:** introduzir hipóteses de comprometimento dos próprios marcadores, planejar contrastes de proveniência com custo e abstenção, e medir a identificabilidade sem assumir que uma cadeia de verificadores seja fisicamente confiável.
