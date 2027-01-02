@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.37 — Manual de operação local
+# Athenas Zero 0.2.38 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1553,3 +1553,39 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte [protocolo](../data/dependency_audit_v1/PROTOCOL.md) e [relatório](../experiments/results/dependency_audit_v1.json), que vincula 18 arquivos de replays estratificados por digest canônico.
+
+
+## 54. Auditoria de integridade da proveniência (E-058, 0.2.38)
+
+Prepare-provenance-integrity recebe contrato, desenho e política pinados. Desenho schema=1, kind=provenance_integrity_design, contract_sha256, dependency_design (E-057 completo), channel_profiles (2–6, id, marker_flips e contrast_flips ordenadas sem duplicatas; intact sem inversões, demais não vazios), contrast_mechanisms (1–4 IDs distintos das fontes e mecanismos anteriores, max_errors discovery/validation 0..2), contrasts (2–12 IDs exclusivos, target marcador selecionado pelo E-057 discriminante, kind replicate com expected=null ou challenge com expected inteiro 0/1, mechanism, phase igual ao alvo, role ordinary/discriminant, cost 1..5), contrast_budget 0..60 que cubra ordinários. Não alterar previsão depois das respostas. A presença de mecanismo distinto no JSON não é prova de independência. O plano seleciona contrastes sobre a agenda E-057 prefixada; zero alteração nas medições de base.
+
+Política schema=1, kind=provenance_integrity_policy, design_sha256 e mode trusted_markers/open_channels/ordinary_fixed/contrast_optimal. A primeira fixa intact; as duas primeiras sem novos contrastes; ordinary_fixed realiza ordinários; contrast_optimal otimiza pares prioritários/total/custo/IDs. Plan.frontier registra mudanças estritas de escore lexicográfico por custo: contrast_cost, critical_pairs_separated, all_pairs_separated, contrast_ids. Prioritário difere quanto à presença de dependência ou comprometimento. unseparated_critical_pair_witnesses reporta pares e resposta comum sob cotas; não atribua probabilidades. Plan inclui custo total, binding e agenda D/V.
+
+Exemplo simulado (dependência mascarada por canal comprometido):
+
+~~~bash
+ex=examples/provenance_integrity/masked_dependency
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+  --policy "$ex/policy_contrast_optimal.json" --policy-sha256 "$(cat "$ex/policy_contrast_optimal.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero prepare-provenance-integrity "${common[@]}"
+PYTHONPATH=src python -m athenas_zero assess-provenance-integrity "${common[@]}"   --transcript "$ex/discovery_prefix_simulated.json" --transcript-sha256 "$(cat "$ex/discovery_prefix_simulated.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-provenance-integrity "${common[@]}"   --transcript "$ex/transcript_contrast_optimal_simulated.json" --transcript-sha256 "$(cat "$ex/transcript_contrast_optimal_simulated.sha256")"
+~~~
+
+Transcript schema=1, binding_sha256, observations com measurement_id e observed inteiro 0/1, prefixo exato. Saída 0 em auditoria válida inclusive conflito, 2 em entrada inválida. Status await_measurements, no_declared_quadruple_compatible, joint_state_identified_conditionally, joint_state_ambiguous. states detalha cada combinação D/C, marker_contrast_compatible, discrepâncias/cotas por faixa, pares B/R compatíveis, testemunhas e consenso. conditional_channel_compromise_required equivale a incompatibilidade de intact havendo sobreviventes, só no terminal; conditional_unique_channel, conditional_unique_topology, conditional_unique_joint_state, conditional_unique_category e conditional_unique_quadruple diferem. Falso não significa ausência. A flag local inclui discrepâncias nas medições, marcadores e contrastes. Hash terminal compromete modelo e replay; não verifica física nem cronologia. Sem conclusão de causa quando todos os estados são inviáveis; nenhum guarda de integridade física, aquisição, promoção ou independência se torna verdadeiro.
+
+Compare arquivos do mesmo modo. Exemplos de calibração: masked_dependency recupera requisito de C/D sem falsa corrupção R; false_dependency identifica C sem requerer D; covert_compromise fica ambíguo; forged_contrasts induz requisito falso de C/D, masked_contrasts oculta comprometimento; outside_model é incompatível. Simulação não equivale a auditoria de segurança real.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/provenance_integrity_v1/build_corpus.py
+PYTHONPATH=src python data/provenance_integrity_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_provenance_integrity.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Relatório em [provenance_integrity_v1.json](../experiments/results/provenance_integrity_v1.json), 18 artefatos estratificados com digest canônico; para cada replay resumido, contagem/digest das quádruplas e sobrevivência da verdade simulada, reproduzíveis pelas entradas. [Protocolo](../data/provenance_integrity_v1/PROTOCOL.md).

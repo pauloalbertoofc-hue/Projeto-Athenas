@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.47 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.48 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7451,3 +7451,40 @@ Nos 672 históricos cobertos de teste, 480 com dependências e 192 nominais. A p
 **Exercício:** com topologias nominal 0000, dependente A 1110, B 1110 e C 0001, três primeiros bits em faixa k=1 e quarto em k=0, encontre os pares separáveis e construa testemunha dos demais. Se o marcador de k=0 falha fora da cota, que conclusão enganosa pode aparecer? Depois proponha intervenção que produza assinaturas distintas sob A e B sem presumir a verdade do controle original.
 
 Próximo laboratório E-058: contestação prospectiva dos marcadores e canais de proveniência, com alternativas de comprometimento de mecanismos, contrastes e fronteira custo-identificabilidade. Não há cadeia infinita de verificadores cuja simples existência assegure verdade.
+
+
+## Laboratório E-058 — Integridade da proveniência e economia do contraste (0.2.38)
+
+### 1. Qual premissa está sendo testada?
+
+O E-057 condiciona sua conclusão a assinaturas de marcadores sob topologias concorrentes. Se um canal altera os bits desses marcadores, uma topologia pode imitar outra. A solução não é afirmar que um novo verificador é perfeito. Se a topologia D prediz assinatura S_D(p) para marcador p, e um perfil de comprometimento C inverte certos bits, o resultado previsto é S_D(p) XOR C(p). O par (D,C) pode explicar a mesma palavra de respostas que (D',C'), especialmente se as inversões compensarem a diferença de topologia.
+
+Por exemplo, a topologia compartilhada tem assinatura 111, a nominal 000. Uma inversão sistemática 111 produz 000 na compartilhada e 111 na nominal. O modelo que fixa o canal íntegro pode dar confiança excessiva precisamente nos casos em que o canal o engana.
+
+### 2. O que um contraste pode acrescentar?
+
+O novo desenho E-058 congela o cronograma discriminante do E-057 e admite perfis de canal. Um contraste replicate relê a assinatura prevista de um marcador por caminho declarado; um challenge envia um sinal sintético com referência prefixada 0/1. A predição do contraste inclui inversão sob o perfil C. Um canal pode comprometer tanto o marcador quanto a réplica, e uma referência do desafio pode ser falsa fora do modelo. Os identificadores de mecanismos, as exposições e as cotas não comprovam independência física. Todos os resultados desta experiência são simulados; nenhum mecanismo de sensor real ou de autenticação externa foi implementado.
+
+Comparamos estados conjuntos (D,C). Para cada par, a distância de Hamming entre suas respostas previstas é computada separadamente em cada faixa de mecanismo/fase. As bolas com raio k não se interceptam se d>2k; caso contrário existe resposta comum. Um par é prioritário quando difere sobre presença de dependência ou comprometimento, não apenas identidade exata de perfil. As 25 combinações de cinco topologias e cinco perfis formam 300 pares; 168 são prioritários.
+
+### 3. Fronteira lexicográfica de custo e identificabilidade
+
+Seja S um subconjunto de contrastes, c(S) a soma de seus custos e f(S)=(p(S),a(S)), onde p conta pares prioritários separados e a todos os pares separados sob cotas, incluindo os marcadores E-057 fixos. Para cada orçamento b, encontramos o subconjunto de custo c(S)<=b que maximiza lexicograficamente f(S), depois minimiza c(S), depois IDs. Enumeração de até 2^12 subconjuntos, com máscaras de bits e agrupamento de assinaturas equivalentes. Guardamos os pontos em que o escore lexicográfico aumenta, não todo o conjunto de soluções Pareto para três dimensões independentes.
+
+No desenho n=3/4, o acidente de compartilhar o mesmo caminho é explicitamente modelado nos ordinários: eles repetem assinaturas ambíguas. Com orçamento adicional zero, 129/168 pares prioritários e 233/300 totais separados pelos marcadores originais. Custo 1: 141 e 257; custo 2: 149 e 270; custo 3: 155 e 282. O custo 4 não melhora o escore e não é utilizado. Em n=2, cotas menores, o último escore é obtido por custo 2 (dois desafios). Nos maiores, réplica primária com exposição distinta declarada e desafio secundário custam três, em vez de repetir quatro medições ou pagar três desafios primários mais um secundário. Esta é uma propriedade do desenho sintético e de seus custos, não de mecanismos reais. Fronteira reporta discriminação de assinaturas, não precisão empírica nem número de propriedades físicas garantidas.
+
+### 4. Quatro hipóteses simultâneas sem promoção
+
+Para cada par (D,C) compatível com marcadores e contrastes dentro das cotas, executamos E-056 sob D, preservando a agenda original de pontos, controles e verificações (cálculo compartilhado entre C de mesma D). Obtemos quádruplas (D,C,B,R) e tabelas condicionais. Erro local requerido se nenhum sobrevivente admite zero discrepâncias em todas as faixas; não confundir erro local de bit com perfil sistemático. Comprometimento requerido se a união não vazia exclui intact em todos os sobreviventes, apenas no terminal. Identificação única de estado D/C, categoria B/R e quádrupla são problemas distintos. Ausência de necessidade não equivale à comprovação de ausência. Se todo o catálogo falha, abstenção causal; se há uma única narrativa compatível, continua condicional. Nenhum dado reservado, aceitação ou alteração de decisões anteriores.
+
+### 5. Resultados e limites
+
+36 novos mundos (12 calibração/24 teste), cada um com 33 histórias (30 cobertas pelo modelo aberto e três stresses). Teste: 720 histórias, 384 comprometidas e 336 íntegras, 432 topologias dependentes. trusted_markers fixa intact e reproduz E-057; open_channels admite as cinco alternativas sem contraste; ordinary_fixed realiza réplicas pela mesma exposição; contrast_optimal escolhe a fronteira. Em 384 canais comprometidos, ordinário 0 requeridos, contraste ótimo 288 (75%), todos com perfil correto identificado; 0/336 falsas necessidades de comprometimento em íntegros. O método ótimo requereu dependência em 240/432; identificou 352 perfis de canal corretamente (288 comprometidos e 64 íntegros), 144 estados D/C únicos corretos, 16 quádruplas únicas corretas e 576 estados D/C ambíguos. Categoria B/R correta única: 32 em todas as políticas; não houve ganho nesse indicador.
+
+Presumir marcadores íntegros produziu 144 falsos requisitos de dependência e 112 de corrupção de referência; políticas abertas, zero dentro do catálogo. Nos 48 casos compartilhados com viés e referência válida que tiveram marcador primário mascarado, o comparador exigiu referência incorreta em todos; contraste ótimo requereu dependência e comprometimento em todos, sem atribuição incorreta de referência. Nos 48 nominais com assinatura dependente falsa (referência de controle realmente incorreta), ótimo requereu comprometimento e nenhum falso requisito de dependência. Custo adicional agregado 2400 ordinário e 1920 ótimo (20% menor); custo completo 35520 vs 35040, contra 33120 sem contrastes. Não confundir redução adicional com redução de 20% em toda a auditoria. O erro local requerido permaneceu 240/720.
+
+**Limitações e falhas:** todos os 96 comprometimentos covert_primary permaneceram indetectáveis; os seus contrastes podem compartilhar a inversão ou não mostrar sinal, e pelo menos um estado íntegro é compatível. A identificação de dependência deixou 192/432 sem requisito. Em 24 stresses com os contrastes adulterados para imitar outro estado, embora o canal de marcadores fosse íntegro, o contraste ótimo exigiu falsamente comprometimento e dependência em 24/24; em 24 stresses de contraste mascarado, perdeu a detecção do comprometimento, embora não tenha voltado a atribuir incorretamente corrupção da referência. Em 24 excessos locais, nenhum sobrevivente em todos os métodos. O catálogo só modela inversões estipuladas, não falhas arbitrárias; escolhas de assinaturas e cotas sintéticas favorecem contrastes construídos para serem discriminantes; mundos compartilham padrões. Nenhuma taxa é estimativa de desempenho no mundo real.
+
+**Exercício:** com palavra de topologia 000 ou 111, inversão de canal 000 ou 111, e desafio previsto 0 que passa a 1 somente sob canal comprometido, enumere quatro assinaturas conjuntas. Qual partição resulta sem desafio? Sob cota k=1, quantos desafios na mesma faixa garantem separar os perfis? Modifique o modelo para permitir que o desafio também esteja adulterado: explique por que o resultado agora exige abstenção.
+
+Próximo laboratório E-059: evitar regressão indefinida de verificadores, modelando falhas simultâneas de premissas de contraste e a fronteira de conclusões parciais que permanecem invariantes sob alternativas adversariais limitadas.

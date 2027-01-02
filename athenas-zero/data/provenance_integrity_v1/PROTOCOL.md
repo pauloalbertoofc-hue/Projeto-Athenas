@@ -1,0 +1,22 @@
+# E-058 — Integridade condicional dos canais de proveniência
+
+## Pergunta e hipótese prospectiva
+E-057 assumiu assinaturas dos próprios marcadores de proveniência e falhou quando foram adulteradas. Admitir perfis de comprometimento deve evitar falso requisito de dependência/corrupção de referência quando a verdade está no catálogo. Contrastes prefixados devem recuperar parte da identificabilidade de topologia e comprometimento; não se promete classificação completa de viés/referência. Medir custo e abstenção em vez de assumir uma cadeia de confiança.
+
+## Modelo
+Contrato e desenho E-057 fixados, política discriminant_optimal do E-057 seleciona marcadores antes dos dados. Perfil de canal C: intact sem inversões, alternativas com inversões declaradas de marcadores e/ou contrastes. Para marcador p sob topologia D, previsão = assinatura_D(p) XOR C(p). Contrastes candidatos: replicate (reler assinatura de um marcador escolhido por outro caminho declarado) ou challenge (sinal sintético de referência 0/1), com previsão XOR exposição do contraste a C. Cotas por fase/mecanismo separadas e declaradas, não independência probabilística. Os contrastes podem compartilhar o comprometimento e seus sinais de referência podem falhar fora do modelo. Pontos, controles, verificações e suas premissas E-056 não mudam.
+
+Políticas: trusted_markers (só intact, sem contrastes, equivale E-057 discriminante), open_channels (todas C, sem contrastes), ordinary_fixed (todas C, contrastes ordinários), contrast_optimal (todas C, subconjunto ótimo). Até 12 contrastes, 2–6 perfis C, 2–8 topologias. Candidatos e previsões declarados antes das observações. Cada par de estados (D,C) gera assinaturas nos marcadores já selecionados e nos contrastes. Separação garantida se distância de Hamming em alguma faixa > 2k. Prioridade: pares que discordam quanto à presença de dependência ou comprometimento; depois todos os pares; minimizar custo e desempatar por IDs. Fronteira lexicográfica de separação vs custo: para cada teto inteiro de 0 ao orçamento, escolher máximo de pares prioritários, depois total, menor custo, IDs. Registrar só as mudanças estritas de escore em custo crescente. Não é garantia de recuperação de todos os fatos ou probabilidade, nem fronteira de Pareto tridimensional. Ordinário é comparação de custo limitado, não necessariamente igual ao ótimo; reportar os custos realizados.
+
+## Replay e avaliação
+Cronograma E-057 preservado por fase, contrastes no final de cada fase, hash do desenho/política/binding e prefixo exato. Para cada (D,C) cujas respostas de marcadores/contrastes respeitam as cotas, considerar pares viés/referência e tabelas compatíveis sob D por replay E-056; compartilhar o cálculo por topologia. União de quádruplas (D,C,B,R) com testemunhas. Necessidade condicional de comprometimento/dependência/viés/referência/erro local só no terminal com sobreviventes e universalidade. A coexistência intact/comprometido não comprova integridade. Erro local inclui contrastes e marcadores. Sem conclusão se todos incompatíveis; sem aquisição, modificação retroativa, promoção ou consulta à reserva. A consistência do hash não verifica a física.
+
+36 mundos novos (12 calibração, 24 teste; sementes 8582027/9582027), tamanhos 2–4 características; mesmos resultados potenciais entre políticas, ruído prefixado, casos intactos e comprometidos, dependência com canal mascarado, falso marcador dependente, compromissos múltiplos e alternativa camuflada. Contrastes ordinários repetem caminho exposto; contrastes de desafio usam valores sintéticos prefixados, réplicas alternativas também podem sofrer compromissos modelados. Hipóteses, dados e rótulos separados. Stress: desafio/referência de contraste incorreta imita outro perfil apesar de marcadores verdadeiros ou mascara comprometimento; excesso local nos pontos. Verificar por enumeração independente de subconjuntos e palavras de resposta, e tabelas por fase de E-056 para cada topologia; comparar trusted com E-057, verificar quádruplas, consenso, erro local e conclusão terminal. Medir falsos requisitos, omissões, identificação única, custo total e adicional, fronteira, ambiguidade e conflitos, separando stress. Cenários correlacionados por mundo; esquemas sintéticos finitos não física de canais reais.
+
+## Reproduzir
+```sh
+PYTHONPATH=src python data/provenance_integrity_v1/build_corpus.py
+PYTHONPATH=src python data/provenance_integrity_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_provenance_integrity.py
+PYTHONPATH=src python -m unittest discover -s tests
+```

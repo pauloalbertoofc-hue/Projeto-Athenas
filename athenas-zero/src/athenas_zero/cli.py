@@ -51,6 +51,7 @@ from .replication_audit import assess as assess_replication_audit
 from .shared_bias_controls import prepare as prepare_shared_bias, assess as assess_shared_bias
 from .reference_audit import prepare as prepare_reference_audit, assess as assess_reference_audit
 from .dependency_audit import prepare as prepare_dependency_audit, assess as assess_dependency_audit
+from .provenance_integrity import prepare as prepare_provenance_integrity, assess as assess_provenance_integrity
 from .context_scope import ContextProposer
 from .implicit_scope import ImplicitProposer
 from .operator_scope import OperatorGrammar, OperatorProposer, interpret_operator_state
@@ -210,6 +211,12 @@ def parser():
         command=subs.add_parser(name,help=helptext)
         flags=("contract","design","policy")
         if name=="assess-shared-bias-controls":flags+=("transcript",)
+        for flag in flags:
+            command.add_argument("--"+flag,required=True);command.add_argument("--"+flag+"-sha256",required=True)
+    for name,helptext in (("prepare-provenance-integrity","Planejar contrastes de integridade E-058"),("assess-provenance-integrity","Auditar comprometimento de canais E-058")):
+        command=subs.add_parser(name,help=helptext)
+        flags=("contract","design","policy")
+        if name=="assess-provenance-integrity":flags+=("transcript",)
         for flag in flags:
             command.add_argument("--"+flag,required=True);command.add_argument("--"+flag+"-sha256",required=True)
     for name,helptext in (("prepare-dependency-audit","Planejar auditoria de proveniência E-057"),("assess-dependency-audit","Auditar dependências concorrentes E-057")):
@@ -417,6 +424,12 @@ def main(argv=None):
             result=assess_residual_abstention(parse_json(read_bounded(args.contract)),args.contract_sha256,parse_json(read_bounded(args.design)),args.design_sha256,parse_json(read_bounded(args.discovery_transcript)),args.discovery_transcript_sha256,parse_json(read_bounded(args.proposal)),args.proposal_sha256,parse_json(read_bounded(args.transcript)),args.transcript_sha256,parse_json(read_bounded(args.policy)),args.policy_sha256)
             _json({"schema":SCHEMA,"version":__version__,**result})
             return 0 if result["decision"] in ("await_observation","conditional_membership_supported","baseline_envelope_accept") else 4
+        if args.command in ("prepare-provenance-integrity","assess-provenance-integrity"):
+            names=("contract","design","policy");fn=prepare_provenance_integrity
+            if args.command=="assess-provenance-integrity":names+=("transcript",);fn=assess_provenance_integrity
+            params=[x for name in names for x in (parse_json(read_bounded(getattr(args,name))),getattr(args,name+"_sha256"))]
+            _json({"schema":SCHEMA,"version":__version__,**fn(*params)})
+            return 0
         if args.command in ("prepare-dependency-audit","assess-dependency-audit"):
             names=("contract","design","policy");fn=prepare_dependency_audit
             if args.command=="assess-dependency-audit":names+=("transcript",);fn=assess_dependency_audit

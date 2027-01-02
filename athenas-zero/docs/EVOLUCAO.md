@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.47 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.37; topologias concorrentes e marcadores prospectivos, 384/480 dependências requeridas vs 0/480 ordinárias a igual custo, 144 topologias únicas corretas e 528 ambíguas; marcadores incorretos induzem falsa corrupção ou falsa dependência em 24/24 por stress; E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.48 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.38; integridade condicional da proveniência, 288/384 comprometimentos requeridos vs 0/384 ordinários, custos adicionais 1920 vs 2400, 144 estados D/C únicos corretos e 576 ambíguos; contrastes forjados induzem falsa dependência/comprometimento em 24/24 stresses; E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -128,6 +128,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.35 | Controles discriminantes de viés compartilhado | Seleção prospectiva por distância de Hamming, replay de perfis, testemunhas | Pesquisa: 208/288 vs 47/288, custo igual, 0/48 alertas válidos; referência inválida imita viés, sem promoção |
 | 0.2.36 | Auditoria de referências | Pares de viés/corrupção, cotas de verificação por mecanismo, erro local requerido | Pesquisa: 96/480 categorias corretas vs 16/480, custo igual entre checagens; 24/24 dependências ocultas induzem erro |
 | 0.2.37 | Auditoria de dependências | Topologias alternativas, marcadores por faixa, seleção de contraste e replay de triplas | Pesquisa: 384/480 dependências vs 0/480, 144 topologias únicas; marcadores falsos induzem erro |
+| 0.2.38 | Integridade da proveniência | Perfis de canal, contrastes, fronteira de separabilidade e quádruplas | Pesquisa: 288/384 comprometimentos vs 0/384, custo adicional −20%, contrastes forjados enganam |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -691,6 +692,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 02/01/2027 | 0.2.35 | Controles discriminantes de viés compartilhado | 1928 testes; 36 mundos, 1512 pares, 1152 terminais, 48 prefixos; 208/288 vs 47/288 | Auditoria de validade de referências 0.2.36 |
 | 02/01/2027 | 0.2.36 | Auditoria de referências e causas concorrentes | 1955 testes; 36 mundos, 3168 terminais, 96 prefixos, 91392 pares conferidos; 96/480 categorias corretas vs 16/480 | Exposição de mecanismos incerta 0.2.37 |
 | 02/01/2027 | 0.2.37 | Auditoria de dependências de verificação | 1983 testes; 36 mundos, 4464 terminais, 96 prefixos, 199500 pares diretos; 384/480 dependências vs 0/480 | Validade dos marcadores de proveniência 0.2.38 |
+| 02/01/2027 | 0.2.38 | Integridade dos canais de proveniência | 2013 testes; 36 mundos, 4752 terminais, 96 prefixos, 212100 pares diretos; 288/384 comprometimentos vs 0/384 | Robustez sob falhas simultâneas 0.2.39 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3066,3 +3068,38 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.983 testes aprovados (28 novos); 36 mundos, 1.116 históricos distintos, 4.464 replays terminais, 96 prefixos, 1.440 pares de desenho, 18.240 vistas de topologia, 199.500 pares B/R enumerados diretamente por oráculo independente (cache explícito para replays idênticos), 1.116 equivalências nominais E-056. 217 artefatos novos reproduzidos integralmente. Nenhuma resposta reservada, promoção, aquisição ou revisão da decisão anterior.
 
 **Próxima etapa E-058 / 0.2.38:** introduzir hipóteses de comprometimento dos próprios marcadores, planejar contrastes de proveniência com custo e abstenção, e medir a identificabilidade sem assumir que uma cadeia de verificadores seja fisicamente confiável.
+
+
+### 7.2.58 Experimento E-058 — Auditoria da integridade da proveniência (02/01/2027)
+
+**Hipótese prospectiva:** modelar comprometimento de marcadores evita atribuição inadequada quando o catálogo contém a verdade; contrastes prospectivos recuperam parte da identificabilidade. Contrato/desenho E-057 discriminante pinados; cinco topologias D e cinco perfis C, réplica de marcador ou desafio de referência sintética, exposições do contraste ao perfil C, cotas por mecanismo/fase. Seleção exata lexicográfica por separação de pares críticos (presença de dependência ou comprometimento difere), depois todos os pares, custo e IDs; fronteira de escore por teto de custo. Para cada D/C compatível, replay E-056 sob D; união de quádruplas D/C/B/R, testemunhas, consenso observável e necessidade condicional de causas. [Protocolo](../data/provenance_integrity_v1/PROTOCOL.md) · [Relatório](../experiments/results/provenance_integrity_v1.json).
+
+| Indicador (teste, 720 históricos cobertos pelo catálogo aberto) | Marcador tido íntegro | Canais abertos | Ordinário | Contraste ótimo |
+|---|---:|---:|---:|---:|
+| Comprometimento requerido (384 reais) | 0 | 0 | 0 | 288 |
+| Falso requisito de comprometimento (336 íntegros) | 0 | 0 | 0 | 0 |
+| Dependência requerida (432 reais) | 336* | 0 | 0 | 240 |
+| Falso requisito de dependência | 144 | 0 | 0 | 0 |
+| Falso requisito de corrupção R | 112 | 0 | 0 | 0 |
+| Perfil C único correto | 336* | 0 | 0 | 352 |
+| Perfil C único incorreto | 384* | 0 | 0 | 0 |
+| Estado D/C único correto | 96 | 0 | 0 | 144 |
+| Estado D/C único incorreto | 96 | 0 | 0 | 0 |
+| Estado D/C ambíguo | 528 | 720 | 720 | 576 |
+| Categoria B/R única correta | 32 | 32 | 32 | 32 |
+| Quádrupla única correta | 16 | 0 | 0 | 16 |
+| Erro local requerido | 240 | 240 | 240 | 240 |
+| Nenhuma quádrupla compatível | 0 | 0 | 0 | 0 |
+| Custo dos contrastes | 0 | 0 | 2400 | 1920 |
+| Custo total | 33120 | 33120 | 35520 | 35040 |
+| Observações | 22800 | 22800 | 25200 | 24240 |
+
+* trusted_markers fixa intact antes dos dados; os 336 acertos de C são consequência dessa restrição, e os 336 requisitos de dependência incluem 144 falsos. A política aberta sem contrastes evita erro mas não identifica D/C. Em todos os históricos cobertos, a verdadeira quádrupla sobrevive nas políticas abertas, nenhum falso requisito B/R/C/D. Estrato primário mascarado 48/48 comprometimentos e dependências requeridos pelo ótimo, zero falsa corrupção vs 48/48 em trusted; estrato falso primário nominal 48/48 comprometimentos requeridos, zero falsa dependência vs 48/48 em trusted. Por canal (ótimo): flip_primary 144/144, flip_secondary 96/96, flip_both 48/48, covert_primary 0/96. Calibração 144/192 comprometimentos, 72 estados D/C únicos, zero falsos requisitos em abertos.
+
+**Fronteira e custo:** 25 estados formam 300 pares, 168 prioritários em cada mundo. Sem contraste e ordinário, 129/168 prioritários, 233/300 totais separados. n=2, pontos custo 0 (129,233), 1 (149,270), 2 (155,282). n=3/4, custo 0 (129,233), 1 (141,257), 2 (149,270), 3 (155,282), orçamento 4 sem ganho adicional. Ordem lexicográfica de escores, não fronteira de todos os critérios separados. 13 pares prioritários, 18 totais permanecem não separados pelos contrastes escolhidos; testemunhas de respostas comuns em plan. O ótimo diminui 20% do gasto **adicional** de contrastes e 1,35% do custo total na amostra (480 unidades); ordinários foram deliberadamente réplicas afetadas pelo mesmo caminho. Catálogo finito, contrastes sintéticos e cotas estipuladas, não experiência física. Categoria B/R única não aumentou.
+
+**Stresses:** 24 contrastes forjados em canal de marcadores íntegro induziram falso requisito de C e D em 24/24 na política ótima. Em 24 contrastes mascarados, C não requerido apesar do comprometimento; não voltou o falso requisito de R. Em 24 excessos locais de ponto nenhuma quádrupla viável, sem atribuição. Os 96 covert_primary permanecem indistinguíveis quanto ao comprometimento, 192 dependências reais não requeridas, 576 estados D/C ambíguos. Não afirmar integridade da proveniência nem independência física, nem usar sucessão de verificadores como prova de verdade. Resultado limitado à família de inversões e assinaturas simuladas.
+
+**Verificação:** 2.013 testes aprovados (30 novos); 36 mundos, 1.188 históricos, 4.752 terminais, 96 prefixos, 43.200 comparações de pares de desenho, 528 pontos de fronteira conferidos, 96.960 vistas D/C, 212.100 pares B/R enumerados diretamente com cache de cenários idênticos, 1.188 equivalências trusted_markers com E-057. 217 artefatos novos reproduzidos integralmente; sem consulta à reserva, aquisição, promoção, decisão retroativa ou dependência de serviços de IA.
+
+**Próxima etapa E-059 / 0.2.39:** fronteiras adversariais de validade simultânea de premissas de contraste com abstenção e certificação parcial robusta, sem criar uma cadeia indefinida de referências que o sistema tomaria como verdade.
