@@ -1,0 +1,1 @@
+{"catalog_sha256":"14c3fe8018976620f0f898cb3e3344aa838b368eb5b3802a3534d0b82ffc3717","kind":"structural_robustness_strategy","mode":"fixed_e060","schema":1,"structure_ids":["common","paired_left","paired_right","separated"]}

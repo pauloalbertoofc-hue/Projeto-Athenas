@@ -205,7 +205,7 @@ class ReplicationAuditTests(unittest.TestCase):
                 path=Path(directory)/(name+'.json');path.write_text(json.dumps(obj));cmd+=['--'+name,str(path),'--'+name+'-sha256',_digest(obj)]
             r=subprocess.run(cmd,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr);output=json.loads(r.stdout)
-            self.assertEqual(output['version'],'0.2.40');self.assertEqual(output['status'],'premises_contested_conditionally')
+            self.assertEqual(output['version'],'0.2.41');self.assertEqual(output['status'],'premises_contested_conditionally')
             self.assertEqual(subprocess.run(cmd[:-1]+['0'*64],capture_output=True).returncode,2)
 
 if __name__=='__main__':unittest.main()

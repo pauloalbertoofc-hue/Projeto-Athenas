@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.50 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.40; desenho adversarial condicional, 82/168 pares prioritários robustamente separados vs zero ordinários, 88 vs 16 certificações corretas, zero incorretas em 180 históricos cobertos a custo igual; stresses fora do limite geram 16 incorretas robustas vs 4 ordinárias; E-060/E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.51 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.41; união de estruturas de falha rivais, 44→0 certificações incorretas em 216 históricos cobertos pelo catálogo pleno, 70→105 corretas sob redesenho; 36 históricos com falha compartilhada totalmente ambíguos, 36 incorretas fora do limite no redesenho vs 16 no cronograma pleno fixo; E-061/E-060/E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -131,6 +131,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.38 | Integridade da proveniência | Perfis de canal, contrastes, fronteira de separabilidade e quádruplas | Pesquisa: 288/384 comprometimentos vs 0/384, custo adicional −20%, contrastes forjados enganam |
 | 0.2.39 | Certificação adversarial de propriedades | Envelope selado de grupos de falhas, custo mínimo dos contramodelos e fronteira com abstenção | Pesquisa: 78→0 erros, 180→24 acertos, 90 ataques cobertos totalmente ambíguos |
 | 0.2.40 | Desenho experimental adversarial | Seleção prospectiva por separação entre palavras sob falhas rivais; quatro estratégias; testemunhas de sobreposição | Pesquisa: 82/168 pares robustos vs 0, 88 vs 16 certificados corretos, custo igual; falhas comuns não cobertas |
+| 0.2.41 | Robustez perante estruturas rivais | União de conjuntos de resposta entre estruturas, desenho exato e replay por estrutura, testemunhas de sobreposição cruzada | Pesquisa: 44→0 erros e 70→105 corretas sob redesenho pleno, custo igual; 36 fora da cobertura |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -697,6 +698,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 02/01/2027 | 0.2.38 | Integridade dos canais de proveniência | 2013 testes; 36 mundos, 4752 terminais, 96 prefixos, 212100 pares diretos; 288/384 comprometimentos vs 0/384 | Robustez sob falhas simultâneas 0.2.39 |
 | 02/01/2027 | 0.2.39 | Certificação sob falhas simultâneas | 2041 testes; 27 mundos, 432 históricos, 24 prefixos, 364800 verificações de subconjuntos/estados e 79800 pares B/R; 78→0 erros nos cenários cobertos | Planejamento de experimentos adversarialmente robustos 0.2.40 |
 | 02/01/2027 | 0.2.40 | Desenho experimental adversarial | 2071 testes; 18 mundos, 360 históricos, 1440 terminais, 48 prefixos; 88 vs 16 certificações corretas a custo igual | Robustez a envelopes rivais 0.2.41 |
+| 02/01/2027 | 0.2.41 | Estruturas rivais de falha compartilhada | 2103 testes; 18 mundos, 414 históricos, 2070 terminais, 60 prefixos; 44→0 erros cobertos, 70→105 corretas | Sensibilidade a orçamento adversarial e abstenção seletiva 0.2.42 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3150,3 +3152,26 @@ Dos 144 históricos ordinários, os três limites preservam a verdade; 132→24 
 **Verificação:** 2.071 testes aprovados (30 novos); 18 mundos, 360 históricos, 1.440 replays terminais, 48 prefixos, 360 equivalências E-059. 17.150.400 comparações de pares/subconjuntos e 1.641.600 verificações de diferenças de palavras reportadas por reuso de cálculos cacheados de assinaturas estruturais; 1.413.600 verificações diretas de estados/subconjuntos no replay, 64.050 pares B/R por tabelas diretas. 150 artefatos novos e 118 artefatos E-059 reproduzidos sem alteração, sem promoção.
 
 **Próxima etapa E-061 / 0.2.41:** tornar explícita a disputa entre envelopes rivais de falhas comuns dos caminhos novos e planejar certificados invariantes entre eles. Avaliar a perda de separação e quando nenhuma aquisição dentro do orçamento é suficiente.
+
+### 7.2.61 Experimento E-061 — Robustez perante estruturas concorrentes (02/01/2027)
+
+**Hipótese prospectiva:** considerar a união das estruturas alternativas de falhas compartilhadas pode evitar falsos certificados que dependem da separação de caminhos. Planejamento maximiza separação sobre a união, não basta interseção de separação dentro de cada estrutura. Extensão E-060, grupos/cotas originais preservados; novas estruturas separated, paired_left, paired_right e common. As duas rivais pareadas permitem custo 1 cobrindo dois desafios C cada; common permite custo 2 cobrindo todos os candidatos diversos. Limite 2, aquisição 4, mesmo custo realizado nas cinco estratégias; novos caminhos continuam com cota zero fora dos grupos. Rótulos de falha separados.
+
+| Teste — 216 históricos cobertos pelo catálogo pleno (864 propriedades) | Separado fixo | Parcial fixo | Parcial ótimo | Pleno fixo | Pleno ótimo |
+|---|---:|---:|---:|---:|---:|
+| Certificações corretas | 88 | 82 | 155 | 70 | 105 |
+| Certificações incorretas | 44 | 12 | 16 | 0 | 0 |
+| Propriedades ambíguas | 732 | 770 | 693 | 794 | 759 |
+| Verdade compatível (históricos) | 180 | 204 | 204 | 216 | 216 |
+| Históricos com algum erro | 36 | 12 | 12 | 0 | 0 |
+| Custo total | 11376 | 11376 | 11376 | 11376 | 11376 |
+
+Parcial não cobre common, e separado exclui falhas pareadas e comuns; **o denominador é o mesmo conjunto de teste coberto pelo catálogo pleno**, não a cobertura individual de cada estratégia. Para 180 históricos cobertos desde separado, todos os métodos preservam a verdade e não erram; corretas 88,82,151,70,105, respectivamente. Nos 36 históricos de compartilhamento coberto, pleno fixo e ótimo preservam verdade e se abstêm de todas as 144 propriedades; separado apresenta 44 erros, parcial fixo 12, parcial ótimo 16.
+
+**Desenho:** 168 pares prioritários e 300 totais. Separado fixo: 82/150 (prioritários/totais). Parcial fixo: n2 41/75, n3/4 29/51, apesar de cada pareada isolada separar 68/125 ou 53/99 respectivamente: 27 ou 24 pares prioritários com sobreposição apenas cruzada. Parcial ótimo: 77/131 (n2) ou 74/142 (n3/4). Pleno fixo: 41/75 (n2) ou 29/51 (n3/4); pleno ótimo: 53/91 ou 45/85, seleciona alt_c0, alt_c2, alt_d0, alt_d1. Custo 4 em cada. No replay pleno fixo há 62 propriedades contingentes, no pleno ótimo 60: algum certificado específico de estrutura não é universal no catálogo.
+
+**Stresses:** 60 fora da cobertura (limite/base), pleno fixo 16 erradas, 176 ambíguas e 48 sem modelo, pleno ótimo 36 erradas, 4 corretas, 152 ambíguas e 48 sem modelo; ambos preservam 24 verdades. O excesso de falhas comum+forja antiga e o cenário all_four concentram os erros do pleno ótimo. Não promover o redesenho como superior fora do modelo.
+
+**Verificação:** 2.103 testes aprovados (32 novos); 18 mundos, 414 históricos, 2.070 replays terminais, 60 prefixos, 414 equivalências E-060. 21.438.000 pares/subconjuntos e 2.052.000 diferenças de palavras reportados em replays do desenho com cache de estruturas, 27.000 verificações de pares com desenho selecionado; 6.858.600 verificações diretas de estados/subconjuntos por replay, 70.070 pares B/R por tabelas diretas. 206 novos artefatos reproduzidos integralmente; 150 artefatos E-060 reproduzidos sem alteração. Sem validação empírica.
+
+**Próxima etapa E-062 / 0.2.42:** medir margem de refutação de certificados sobre múltiplas estruturas ao elevar o orçamento adversarial em análise de sensibilidade, comparando guarda seletiva e abstenção em cenários prefixados. Não usar sofrimento de erros do teste para retunar retrospectivamente critérios de aceitação.

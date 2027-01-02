@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.40 — planejamento experimental adversarialmente robusto (pesquisa consultiva).** E-060 seleciona leituras adicionais para separar hipóteses rivais mesmo se cada uma postular falhas diferentes dentro do limite. Em 180 históricos de teste cobertos (720 propriedades), 88 certificações corretas contra 16 com réplicas ordinárias, zero incorretas, custo total 9480 nos dois métodos. Separam-se condicionalmente 82/168 pares prioritários contra 0/168. Sob falha comum não modelada, 12 falsos certificados; no conjunto fora do limite, 16 erros contra 4 ordinários. Não presume validade física dos novos caminhos nem promove conclusões.
+**Versão 0.2.41 — robustez condicional perante estruturas de falha concorrentes (pesquisa consultiva).** E-061 permite estruturas rivais de falhas comuns e compara palavras possíveis mesmo entre estruturas diferentes. Em 216 históricos de teste cobertos pelo catálogo pleno, 44 certificações incorretas com caminhos presumidos separados caem para zero; 70 corretas com cronograma fixo pleno crescem para 105 com redesenho pleno, custo total 11376 idêntico. Nos 36 históricos de falhas compartilhadas, todas as 144 propriedades permanecem ambíguas. Fora do limite, o método redesenhado produz 36 incorretas contra 16 com cronograma fixo; sem validação física ou promoção.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Robustez estrutural E-061 (pesquisa)](src/athenas_zero/structural_robustness.py) · [protocolo](data/structural_robustness_v1/PROTOCOL.md) · [relatório](experiments/results/structural_robustness_v1.json)
 - [Desenho adversarial E-060 (pesquisa)](src/athenas_zero/adversarial_design.py) · [protocolo](data/adversarial_design_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_design_v1.json)
 - [Certificação adversarial E-059 (pesquisa)](src/athenas_zero/adversarial_certification.py) · [protocolo](data/adversarial_certification_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_certification_v1.json)
 - [Integridade da proveniência E-058 (pesquisa)](src/athenas_zero/provenance_integrity.py) · [protocolo](data/provenance_integrity_v1/PROTOCOL.md) · [relatório](experiments/results/provenance_integrity_v1.json)
@@ -935,3 +936,16 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Prepare/assess-adversarial-design vinculam uma extensão prospectiva de E-059 e estratégia de aquisição. Fronteiras para o desenho robusto e sem falhas de premissas, pares não separados com palavras comuns e dois conjuntos de falhas. Limite de falha fixado e aquisição adicional comparável; sinais novos têm cota local zero fora dos grupos declarados. Próximo E-061 / 0.2.41: avaliar a estabilidade do desenho e da certificação diante de envelopes rivais de dependência/falha comum dos novos caminhos, mantendo custo e expondo impossibilidades.
+
+### Reproduzir E-061
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/structural_robustness_v1/build_corpus.py
+PYTHONPATH=src python data/structural_robustness_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_structural_robustness.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Prepare/assess-structural-robustness vinculam catálogo de estruturas e estratégia antes de observar. Testam a união de modelos e distinguem a certificação contingente de uma propriedade da certificação sobre todas as estruturas ativas. Próximo E-062 / 0.2.42: medir a margem de refutação sob limites de falha mais severos em todas as estruturas rivais e estudar uma guarda prospectiva de abstenção seletiva, sem transformar um limite assumido em fato físico.

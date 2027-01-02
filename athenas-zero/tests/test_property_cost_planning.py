@@ -202,7 +202,7 @@ class CostPlanningTests(unittest.TestCase):
             self.assertEqual(a.returncode,0,a.stderr);self.assertEqual(json.loads(a.stdout)['binding_sha256'],r['binding_sha256'])
             cmd=base+['plan-property-cost']+flags
             b=subprocess.run(cmd,capture_output=True,text=True);self.assertEqual(b.returncode,0,b.stderr)
-            self.assertEqual(json.loads(b.stdout)['version'],'0.2.40')
+            self.assertEqual(json.loads(b.stdout)['version'],'0.2.41')
             self.assertEqual(subprocess.run(cmd[:-1]+['0'*64],capture_output=True).returncode,2)
 
 if __name__=='__main__':unittest.main()

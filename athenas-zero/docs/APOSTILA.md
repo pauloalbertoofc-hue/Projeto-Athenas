@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.50 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.51 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7554,3 +7554,36 @@ Em 60 stresses fora da cobertura, o desenho robusto produz 16 falsos certificado
 **Resposta:** não. Se a causa comum permite uma palavra que coincide com as assinaturas de outro estado, a interseção reaparece. Só se pode certificar em relação aos envelopes de falha considerados. Testar alternativas de topologia dos próprios grupos pode revelar a fragilidade.
 
 **Próximo laboratório E-061:** alternativas de estrutura de dependência entre os caminhos adicionais, fronteira de robustez simultânea a mais de um envelope, sem ajustar retrospectivamente as premissas.
+
+## Laboratório E-061 — Estruturas rivais de falha compartilhada (0.2.41)
+
+### 1. A independência é uma hipótese
+
+E-060 obteve mais certificações sob sua estrutura de caminhos separados, mas errou em uma inversão comum não catalogada. Uma possibilidade é que dois desafios que pareciam percorrer caminhos distintos dependam do mesmo mecanismo. Não sabemos se isso ocorre; em vez de pressupor independência física, declaramos estruturas alternativas. Neste laboratório, as estruturas preservam os grupos do modelo original e acrescentam grupos compartilhados possíveis. Uma estrutura permite a falha, não obriga sua ocorrência. A compatibilidade de dados com uma estrutura permissiva não prova que o mecanismo correspondente existe.
+
+### 2. União, não somente comparação dentro de cada estrutura
+
+Para estado H=(D,C), seja W_S(H) o conjunto de palavras de resposta admissíveis sob estrutura S e limite prefixado. O conjunto robusto é a união de W_S(H) sobre todas as S ativas. Duas hipóteses são separadas se essas duas uniões são disjuntas. Verificar que W_S(A) e W_S(B) não se intersectam para cada S isolada não basta: uma palavra pode pertencer a W_S1(A) e W_S2(B), com S1 diferente de S2.
+
+**Exemplo:** A prevê 00, B prevê 11. A estrutura 1 permite uma falha que apaga a primeira leitura; a estrutura 2 permite apagar a segunda. Dentro de cada estrutura, a leitura restante diferencia A e B. Entre as estruturas, a palavra 10 pode ocorrer com A sob estrutura 1 e B sob estrutura 2. Portanto os dois estados podem ser compatíveis com a mesma observação, mesmo que cada estrutura isolada os separe. O caso geral acrescenta cotas locais e custos de falha, como no E-060.
+
+### 3. Projeto prospectivo e certificados
+
+Enumeramos os subconjuntos de falhas de cada estrutura e comparamos as uniões das coberturas de duas hipóteses, possivelmente vindas de estruturas diferentes. A condição de sobreposição E-060 continua exata. Escolhemos subconjunto de aquisições por separação conjunta lexicográfica (pares prioritários, depois todos, custo, IDs). As testemunhas explicitam ambas as estruturas, os grupos e palavra comum.
+
+No replay, calculamos custo mínimo dentro do limite para cada D,C,S, preservando os pares de viés/referência e tabelas possíveis de E-056. O mesmo D,C,B,R pode sobreviver em várias estruturas; é contado uma vez na união. Um certificado específico de S pode ser apenas contingente: se outra estrutura permite o valor oposto, o certificado conjunto é ambíguo. A decisão terminal só é emitida quando há modelos e todos concordam. Se nenhum sobreviver, há conflito, não verdade por vacuidade. Não converter compatibilidade ou exclusão condicional em diagnóstico físico.
+
+### 4. Comparações simuladas
+
+Catálogo: caminhos separados; duas estruturas de falha pareada, cada uma compartilhando dois desafios; e uma estrutura comum abrangendo as oito leituras diversas. Limite de falhas 2, custo adicional 4 em todas as estratégias realizadas. No desenho fixo, comparar por estrutura separadamente superestimou a separação de 24–27 pares prioritários sob as estruturas pareadas, pela sobreposição cruzada. O catálogo pleno reduz os 82 pares prioritários separados do E-060 a 29 (n3/4) ou 41 (n2); redesenhar pelo catálogo completo recupera 45 ou 53 respectivamente. Nenhuma dessas contagens significa independência verificada no mundo.
+
+Em 216 históricos de teste cobertos pelo catálogo completo, caminhos separados (E-060) produzem 88 certificações corretas, 44 incorretas e preservam 180 verdades. Catálogo pleno com cronograma fixo: 70 corretas, zero incorretas, 216 verdades preservadas. Redesenho pleno: 105 corretas, zero incorretas, 216 verdades preservadas. Custo experimental 11.376 em cada estratégia (864 adicionais). Nos 36 históricos de estruturas compartilhadas cobertas, os dois métodos plenos se abstêm de todas as 144 propriedades. O ganho de 35 certificações corretas com redesenho pleno ocorre nos outros históricos; ainda há 759 propriedades ambíguas, de 864 propriedades.
+
+### 5. O limite ainda existe
+
+No conjunto de 60 stresses fora do catálogo/limite/base, o desenho pleno ótimo produz 36 incorretas, contra 16 do pleno fixo, e apenas 24 verdades permanecem compatíveis em cada. Os 12 históricos de falha comum coberta induziam 12 certificações falsas assumindo separados; nenhuma com catálogo pleno. Mas combinar falha comum com forja antiga ultrapassa o orçamento declarado e o redesenho produz falsos certificados. Uma garantia condicional mais abrangente não é uma autoridade universal.
+
+**Exercício:** se duas hipóteses sobrevivem em estruturas diferentes, mas apenas uma sobrevive em cada estrutura isolada, pode-se escolher a estrutura que produz o valor preferido? 
+**Resposta:** não. O conjunto conjunto de modelos deve incluir ambas enquanto não houver evidência ou uma restrição independente que exclua uma estrutura. A conclusão depende das premissas prefixadas.
+
+**Próximo laboratório E-062:** fronteira de sensibilidade de cada certificado à ampliação do limite de falhas em todas as estruturas. Investigar abstenção seletiva prospectiva que preserve conclusões com maior margem sem alegar validação de limites reais.

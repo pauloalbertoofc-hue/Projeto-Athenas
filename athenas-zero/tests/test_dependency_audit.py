@@ -224,7 +224,7 @@ class DependencyAuditTests(unittest.TestCase):
             cmd=base+['assess-dependency-audit']+flags
             r=subprocess.run(cmd,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr)
-            self.assertEqual(json.loads(r.stdout)['version'],'0.2.40')
+            self.assertEqual(json.loads(r.stdout)['version'],'0.2.41')
             self.assertTrue(json.loads(r.stdout)['conditional_hidden_dependency_required'])
             self.assertEqual(subprocess.run(cmd[:-1]+['0'*64],capture_output=True).returncode,2)
 

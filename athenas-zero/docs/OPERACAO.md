@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.40 — Manual de operação local
+# Athenas Zero 0.2.41 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1667,3 +1667,44 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 [Protocolo](../data/adversarial_design_v1/PROTOCOL.md) · [relatório](../experiments/results/adversarial_design_v1.json). Não presumir independência dos caminhos alternativos: na inversão comum não declarada houve 12 falsos certificados, e o ganho observado depende de grupos/assinaturas/cotas. Não interpretar mais conclusões como mais verdade fora do envelope.
+
+## 57. Robustez perante estruturas rivais de falha (E-061, 0.2.41)
+
+Operação consultiva. Requer contract, design E-058, policy contrast_optimal, envelope E-059, extension E-060, catalog e strategy, com hashes canônicos. Catalog schema=1, kind=shared_failure_catalog, extension_sha256, structures (2–5). Estrutura id e added_groups (0–2), separated obrigatório sem grupo extra; demais têm grupos de id, cost 1–4, targets ordenados de pelo menos dois candidatos diversos de grupos originalmente distintos. Não substituir ou apagar grupos originais, não admitir alvos de base ou ordinários extras nesses grupos. Pegadas duplicadas inválidas. Strategy schema=1, kind=structural_robustness_strategy, catalog_sha256, structure_ids (ordenados, incluem separated), mode fixed_e060 ou optimize. Cada estrutura mantém as cotas, limite de falha 0–3 e orçamento original.
+
+Exemplo de calibração:
+
+~~~bash
+E=examples/structural_robustness/common_mode
+M=full_optimal
+PYTHONPATH=src python -m athenas_zero prepare-structural-robustness \
+  --contract "$E/contract.json" --contract-sha256 "$(cat "$E/contract.sha256")" \
+  --design "$E/design.json" --design-sha256 "$(cat "$E/design.sha256")" \
+  --policy "$E/policy.json" --policy-sha256 "$(cat "$E/policy.sha256")" \
+  --envelope "$E/envelope.json" --envelope-sha256 "$(cat "$E/envelope.sha256")" \
+  --extension "$E/extension.json" --extension-sha256 "$(cat "$E/extension.sha256")" \
+  --catalog "$E/catalog.json" --catalog-sha256 "$(cat "$E/catalog.sha256")" \
+  --strategy "$E/strategy_$M.json" --strategy-sha256 "$(cat "$E/strategy_$M.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-structural-robustness \
+  --contract "$E/contract.json" --contract-sha256 "$(cat "$E/contract.sha256")" \
+  --design "$E/design.json" --design-sha256 "$(cat "$E/design.sha256")" \
+  --policy "$E/policy.json" --policy-sha256 "$(cat "$E/policy.sha256")" \
+  --envelope "$E/envelope.json" --envelope-sha256 "$(cat "$E/envelope.sha256")" \
+  --extension "$E/extension.json" --extension-sha256 "$(cat "$E/extension.sha256")" \
+  --catalog "$E/catalog.json" --catalog-sha256 "$(cat "$E/catalog.sha256")" \
+  --strategy "$E/strategy_$M.json" --strategy-sha256 "$(cat "$E/strategy_$M.sha256")" \
+  --transcript "$E/transcript_${M}_simulated.json" --transcript-sha256 "$(cat "$E/transcript_${M}_simulated.sha256")"
+~~~
+
+O plano fixa E-060 robusto ou redesenha por fronteira conjunta. per_structure_separation mostra contagens dentro de cada estrutura; union_critical_pairs_separated e union_all_pairs_separated incluem comparação entre elas. cross_structure_only_overlap_pairs conta pares que parecem separados em todas as estruturas quando examinadas isoladamente mas não na união. Testemunhas de pares críticos não separados contêm left/right_structure, grupos de ambos e common_response. Limite é o mesmo para cada lado e não limite somado de um mundo real.
+
+Assess exige prefixo com binding_sha256 E-061, observações binárias e identificador de medição exato. states.minimum_failure_by_structure guarda custo mínimo admissível e residual por estrutura; pares B/R compatíveis compartilhados por D. per_structure_results contém certificados condicionais de cada estrutura, compatible_structure_ids apenas estruturas não refutadas dentro do modelo. properties e conditional_observable_consensus são da união (deduplicação das quádruplas). structure_contingent_properties marca ambiguidade conjunta com certificado isolado. Não escolher estrutura por conveniência nem contar várias estruturas como evidência independente. terminal_certification_sha256 somente no terminal, sem promoção factual. Guardas físicos falsos.
+
+~~~bash
+PYTHONPATH=src python data/structural_robustness_v1/build_corpus.py
+PYTHONPATH=src python data/structural_robustness_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_structural_robustness.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+[Protocolo](../data/structural_robustness_v1/PROTOCOL.md) · [relatório](../experiments/results/structural_robustness_v1.json). O catálogo pleno evita falsos certificados simulados no conjunto coberto, mas 36 certificações incorretas permanecem no redesenho em stresses fora do limite ou base. O limite e as estruturas não foram validados fisicamente. 
