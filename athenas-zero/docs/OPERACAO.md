@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.41 — Manual de operação local
+# Athenas Zero 0.2.42 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1708,3 +1708,32 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 [Protocolo](../data/structural_robustness_v1/PROTOCOL.md) · [relatório](../experiments/results/structural_robustness_v1.json). O catálogo pleno evita falsos certificados simulados no conjunto coberto, mas 36 certificações incorretas permanecem no redesenho em stresses fora do limite ou base. O limite e as estruturas não foram validados fisicamente. 
+
+## 58. Sensibilidade ao orçamento adversarial (E-062, 0.2.42)
+
+Operação consultiva, sem aquisição adicional. Exige todos os documentos E-061 e uma política sensitivity selada: schema=1, kind=failure_sensitivity_policy, structural_binding_sha256 (binding E-061), horizon (inteiro, até 6 e pelo menos o limite nominal), guard_budget (inteiro entre nominal e horizonte). A estratégia E-061 deve incluir todas as estruturas declaradas. O transcript mantém o binding E-061 original, não o binding E-062. O plano E-062 vincula os hashes da política e do cronograma E-061. O hash não comprova cronologia física.
+
+Exemplo simulado, na raiz athenas-zero:
+
+~~~bash
+E=examples/failure_sensitivity/matched_history
+ARGS=""
+for N in contract design policy envelope extension catalog strategy sensitivity; do
+  ARGS="$ARGS --$N $E/$N.json --$N-sha256 $(cat "$E/$N.sha256")"
+done
+PYTHONPATH=src python -m athenas_zero prepare-failure-sensitivity $ARGS
+T=common_plus_old_overlimit_transcript
+PYTHONPATH=src python -m athenas_zero assess-failure-sensitivity $ARGS \
+  --transcript "$E/$T.json" --transcript-sha256 "$(cat "$E/$T.sha256")"
+~~~
+
+Leia budget_frontier para a fronteira diagnóstica por orçamento, baseline_properties para certificados nominais, property_margins para mínimo de contramodelo, margem e testemunha, guarded_properties para a decisão seletiva. right_censored significa ausência de oposição até o horizonte, não impossibilidade geral. abstain_fragile suspende um certificado nominal; abstain_no_nominal_model impede reativação sob relaxação. await_measurements em prefixos; terminal_sensitivity_sha256 nulo até o terminal. Todos os guardas físicos permanecem falsos. Não usar a união relaxada ou o certificado de uma estrutura isolada como substituto da guarda.
+
+~~~bash
+PYTHONPATH=src python data/failure_sensitivity_v1/build_corpus.py
+PYTHONPATH=src python data/failure_sensitivity_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_failure_sensitivity.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+[Protocolo](../data/failure_sensitivity_v1/PROTOCOL.md) · [relatório](../experiments/results/failure_sensitivity_v1.json). Em 300 históricos de teste, guarda 3: 28 corretas, zero incorretas, 130 suspensas (86 corretas e 44 incorretas); guarda 4: 16 corretas, zero incorretas, 142 suspensas. Sem validação real do catálogo, cotas ou custos. Nos 84 históricos fora do limite nominal/base não houve certificado sob as guardas.

@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.51 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.52 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7587,3 +7587,32 @@ No conjunto de 60 stresses fora do catálogo/limite/base, o desenho pleno ótimo
 **Resposta:** não. O conjunto conjunto de modelos deve incluir ambas enquanto não houver evidência ou uma restrição independente que exclua uma estrutura. A conclusão depende das premissas prefixadas.
 
 **Próximo laboratório E-062:** fronteira de sensibilidade de cada certificado à ampliação do limite de falhas em todas as estruturas. Investigar abstenção seletiva prospectiva que preserve conclusões com maior margem sem alegar validação de limites reais.
+
+## Laboratório E-062 — Sensibilidade ao orçamento adversarial (0.2.42)
+
+### 1. Margem de contestação de uma conclusão
+
+Um certificado condicional só descreve a invariância de uma propriedade dentro das premissas adotadas. Imagine que a Athenas concluiu que o canal está comprometido sob um limite de falha 2. Se existir um estado com canal íntegro que explique exatamente o mesmo histórico ao custo 3, a conclusão é frágil: basta acrescentar uma unidade ao orçamento admitido para que o contramodelo sobreviva. Não significa que a falha exista ou que o canal esteja íntegro.
+
+Para um histórico fixo, seja C(q,S) o menor custo de um conjunto de falhas da estrutura S que torna a quádrupla q compatível, respeitando todas as cotas e a base B/R. C(q) é o mínimo entre estruturas. Seja Q(b) o conjunto de q compatíveis com custo até b. Se b cresce, Q(b) não diminui. Um certificado nominal não pode mudar diretamente para seu oposto quando Q cresce: pode continuar ou tornar-se ambíguo.
+
+### 2. Custo de contramodelo e censura
+
+Quando P é universal no conjunto nominal não vazio, procuramos o menor C(q) entre q que discordam de P. A margem é esse custo menos o orçamento nominal. Se a busca termina no horizonte h e não encontra oposição, a margem é pelo menos h - nominal + 1 para custos inteiros. Não concluir resistência infinita; a estrutura real pode não constar do catálogo e algumas violações da base sequer são representáveis por esses grupos.
+
+A testemunha mostra a quádrupla oposta, estrutura, grupos de falha, custo e discrepâncias residuais. O custo mínimo não é o custo da falha verdadeira: há explicações mais baratas que a injeção experimental.
+
+### 3. Guarda seletiva
+
+A fronteira relaxada é uma análise diagnóstica: ela mostra estados adicionais e os valores possíveis. A guarda não permite transformar um conflito inicial em certificado novo. Se não havia certificado nominal, não há promoção. Se havia certificado e a guarda torna a propriedade ambígua, registramos abstenção por fragilidade. Prefixos não certificam. A política, horizonte e guarda são declarados e selados com o binding E-061; o hash garante integridade, não prova que a escolha ocorreu fisicamente antes da observação.
+
+### 4. Leitura crítica do resultado
+
+Nos 300 históricos de teste simulados em 12 mundos, 114 certificações corretas e 44 incorretas no nominal 2, custo 15.800. Guarda 3 mantém 28 corretas e elimina as 44 incorretas; guarda 4 mantém 16 corretas e nenhuma incorreta. A guarda 3 suspende 86 certificados corretos também. Nos cenários excedentes de custo 3/4 ou violação de base (84 históricos), a guarda não certifica nenhuma propriedade. Evitar erro mediante abstenção total não equivale a descobrir a resposta verdadeira. No limite 4, 288/300 verdades compatíveis; os 12 históricos de violações da base não se recuperam. A avaliação permanece sintética, finita e condicional.
+
+### 5. Exercício
+
+Um certificado nominal no limite 2 tem contramodelo mínimo no custo 4. Deve sobreviver à guarda 3? E à guarda 4? Qual a margem?
+**Resposta:** sim à guarda 3, não à guarda 4. Margem = 4 - 2 = 2. O certificado sobrevive a orçamentos estritamente menores que 4. Se nenhuma oposição fosse encontrada até 4, seria legítimo declarar margem pelo menos 3 dentro do modelo e horizonte, não certeza incondicional.
+
+**Próximo laboratório E-063:** planejar aquisição que maximize separação de estados sob o limite de guarda prefixado. O objetivo não é recuperar cobertura enfraquecendo o teste de robustez.

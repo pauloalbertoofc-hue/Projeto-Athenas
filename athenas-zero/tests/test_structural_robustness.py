@@ -193,7 +193,7 @@ class StructuralRobustnessTests(unittest.TestCase):
                 p=Path(tmp)/f'{n}.json';p.write_text(json.dumps(o));args+=['--'+n,str(p),'--'+n+'-sha256',_digest(o)]
             r=subprocess.run([sys.executable,'-m','athenas_zero','assess-structural-robustness',*args],capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr);out=json.loads(r.stdout)
-            self.assertEqual(out['version'],'0.2.41');self.assertEqual(out['properties'],run(assess,*a,t)['properties'])
+            self.assertEqual(out['version'],'0.2.42');self.assertEqual(out['properties'],run(assess,*a,t)['properties'])
 
 
 if __name__=='__main__':unittest.main()

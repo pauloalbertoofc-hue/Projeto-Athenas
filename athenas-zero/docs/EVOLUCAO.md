@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.51 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.41; união de estruturas de falha rivais, 44→0 certificações incorretas em 216 históricos cobertos pelo catálogo pleno, 70→105 corretas sob redesenho; 36 históricos com falha compartilhada totalmente ambíguos, 36 incorretas fora do limite no redesenho vs 16 no cronograma pleno fixo; E-061/E-060/E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.52 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.42; sensibilidade condicional, 44→0 erros em 300 históricos simulados, guarda 3 retém 28/114 certificações corretas sem custo adicional, horizonte 4 preserva 288/300 verdades; E-062/E-061/E-060/E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -132,6 +132,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.39 | Certificação adversarial de propriedades | Envelope selado de grupos de falhas, custo mínimo dos contramodelos e fronteira com abstenção | Pesquisa: 78→0 erros, 180→24 acertos, 90 ataques cobertos totalmente ambíguos |
 | 0.2.40 | Desenho experimental adversarial | Seleção prospectiva por separação entre palavras sob falhas rivais; quatro estratégias; testemunhas de sobreposição | Pesquisa: 82/168 pares robustos vs 0, 88 vs 16 certificados corretos, custo igual; falhas comuns não cobertas |
 | 0.2.41 | Robustez perante estruturas rivais | União de conjuntos de resposta entre estruturas, desenho exato e replay por estrutura, testemunhas de sobreposição cruzada | Pesquisa: 44→0 erros e 70→105 corretas sob redesenho pleno, custo igual; 36 fora da cobertura |
+| 0.2.42 | Sensibilidade ao orçamento adversarial | Margem mínima de contramodelos, fronteira de orçamento e guarda seletiva sem alterar E-061 | Pesquisa: 44→0 erros, 114→28 corretas, 130 suspensas, custo igual |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -699,6 +700,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 02/01/2027 | 0.2.39 | Certificação sob falhas simultâneas | 2041 testes; 27 mundos, 432 históricos, 24 prefixos, 364800 verificações de subconjuntos/estados e 79800 pares B/R; 78→0 erros nos cenários cobertos | Planejamento de experimentos adversarialmente robustos 0.2.40 |
 | 02/01/2027 | 0.2.40 | Desenho experimental adversarial | 2071 testes; 18 mundos, 360 históricos, 1440 terminais, 48 prefixos; 88 vs 16 certificações corretas a custo igual | Robustez a envelopes rivais 0.2.41 |
 | 02/01/2027 | 0.2.41 | Estruturas rivais de falha compartilhada | 2103 testes; 18 mundos, 414 históricos, 2070 terminais, 60 prefixos; 44→0 erros cobertos, 70→105 corretas | Sensibilidade a orçamento adversarial e abstenção seletiva 0.2.42 |
+| 02/01/2027 | 0.2.42 | Sensibilidade e guarda seletiva | 2129 testes; 18 mundos, 450 históricos, 450 terminais, 12 prefixos; 44→0 erros, 114→28 corretas | Redesenho orientado à margem sob guarda 0.2.43 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3175,3 +3177,25 @@ Parcial não cobre common, e separado exclui falhas pareadas e comuns; **o denom
 **Verificação:** 2.103 testes aprovados (32 novos); 18 mundos, 414 históricos, 2.070 replays terminais, 60 prefixos, 414 equivalências E-060. 21.438.000 pares/subconjuntos e 2.052.000 diferenças de palavras reportados em replays do desenho com cache de estruturas, 27.000 verificações de pares com desenho selecionado; 6.858.600 verificações diretas de estados/subconjuntos por replay, 70.070 pares B/R por tabelas diretas. 206 novos artefatos reproduzidos integralmente; 150 artefatos E-060 reproduzidos sem alteração. Sem validação empírica.
 
 **Próxima etapa E-062 / 0.2.42:** medir margem de refutação de certificados sobre múltiplas estruturas ao elevar o orçamento adversarial em análise de sensibilidade, comparando guarda seletiva e abstenção em cenários prefixados. Não usar sofrimento de erros do teste para retunar retrospectivamente critérios de aceitação.
+
+### 7.2.62 Experimento E-062 — Sensibilidade ao orçamento adversarial e abstenção seletiva (02/01/2027)
+
+**Hipótese prospectiva:** submeter certificados do limite nominal 2 de E-061 a contramodelos no catálogo pleno com orçamento de guarda 3 pode suspender certificados incorretos sem adquirir novas observações. Horizonte prefixado 4; guarda 4 é comparador de sensibilidade, não retuning. Mesma aquisição full_optimal, mesmas cotas locais, compatibilidade B/R e grupos. 18 mundos novos, sementes 10622027/20622027; 25 históricos por mundo, rótulos separados. Dois stresses novos (falha comum + alt0, custo 3; comum + marcador + alt1, custo 4). Política guarda 3 é a escolha experimental explicitada antes de avaliar.
+
+| Teste — 300 históricos, 1.200 propriedades | Nominal 2 | Guarda 3 | Guarda 4 |
+|---|---:|---:|---:|
+| Certificações corretas | 114 | 28 | 16 |
+| Certificações incorretas | 44 | 0 | 0 |
+| Certificações nominais suspensas por fragilidade | 0 | 130 | 142 |
+| Propriedades ambíguas no nominal | 994 | 994 | 994 |
+| Propriedades sem modelo nominal (abstenção) | 48 | 48 | 48 |
+| Históricos com verdade compatível no respectivo orçamento | 252 | 276 | 288 |
+| Custo experimental | 15800 | 15800 | 15800 |
+
+Nos 216 históricos cobertos pelo nominal, 110 corretas tornam-se 28 (guarda 3) ou 16 (guarda 4), zero erros nos três. Nos 36 históricos de custo de injeção 3, a verdade já é compatível no nominal: custo injetado não é custo mínimo inferido. Quatro corretas são suspensas nas guardas. Nos 36 históricos de custo de injeção 4, 44 certificações incorretas no nominal são suspensas em ambas guardas; 24 verdades sobrevivem no limite 3, as 36 no limite 4. Os 12 históricos fora da base permanecem sem modelo em todos os orçamentos. Nos 84 históricos fora do limite nominal/base, guarda 3 e 4 não emitem nenhum certificado (nominal: 4 corretas e 44 incorretas). Não confundir risco observado zero após abstenção total com desempenho generalizável.
+
+**Margens:** entre 158 certificações nominais, 130 têm contramodelo mínimo de custo 3, 12 de custo 4, 16 não têm oposição até o horizonte 4 (censura à direita; margem inferior 3). A guarda 3 elimina todas as 44 falsas ao custo de 86 certificações corretas suspensas; cobertura 158/1200→28/1200 (13,17%→2,33%). A guarda 4 suspende 12 corretas adicionais. Não estimar probabilidades de falhas nem afirmar que estruturas ou custos são verdadeiros. A fronteira relaxada é diagnóstico; a guarda jamais promove um certificado inexistente no nominal. Os estados e testemunhas são reproduzíveis; sem promoção factual.
+
+**Verificação:** 2.129 testes aprovados (26 novos); 450 replays terminais com 450 equivalências ao E-061 no nominal; 12 prefixos; 12.035.100 verificações diretas de subconjuntos/estados, 24.150 pares B/R por enumeração de tabelas. 56 artefatos experimentais reproduzíveis. Catálogo, cotas e custos não validados empiricamente.
+
+**Próxima etapa E-063 / 0.2.43:** recuperar cobertura a custo igual por desenho experimental prospectivo orientado à margem (e não reduzindo a severidade da guarda). Comparar desenho nominal e desenho que prioriza separação ao orçamento 3, preservando o catálogo pleno, reportando pares não separáveis e a perda de certificação sob stresses fora do modelo.

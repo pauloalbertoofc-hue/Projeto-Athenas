@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.41 — robustez condicional perante estruturas de falha concorrentes (pesquisa consultiva).** E-061 permite estruturas rivais de falhas comuns e compara palavras possíveis mesmo entre estruturas diferentes. Em 216 históricos de teste cobertos pelo catálogo pleno, 44 certificações incorretas com caminhos presumidos separados caem para zero; 70 corretas com cronograma fixo pleno crescem para 105 com redesenho pleno, custo total 11376 idêntico. Nos 36 históricos de falhas compartilhadas, todas as 144 propriedades permanecem ambíguas. Fora do limite, o método redesenhado produz 36 incorretas contra 16 com cronograma fixo; sem validação física ou promoção.
+**Versão 0.2.42 — sensibilidade ao orçamento adversarial e abstenção seletiva (pesquisa consultiva).** E-062 mede o custo mínimo de contramodelos em estruturas rivais mantendo a aquisição de E-061. Em 300 históricos de teste novos (1.200 propriedades), o limite nominal 2 produz 114 certificações corretas e 44 incorretas; guarda prefixada 3 retém 28 corretas e zero incorretas, guarda 4 retém 16 e zero. Custo experimental 15.800 idêntico, 130 certificados nominais suspensos pela guarda 3. A verdade sobrevive em 288/300 históricos no horizonte 4, não nos 12 com violação da base. Sem inferência física, sem promoção.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Sensibilidade E-062 (pesquisa)](src/athenas_zero/failure_sensitivity.py) · [protocolo](data/failure_sensitivity_v1/PROTOCOL.md) · [relatório](experiments/results/failure_sensitivity_v1.json)
 - [Robustez estrutural E-061 (pesquisa)](src/athenas_zero/structural_robustness.py) · [protocolo](data/structural_robustness_v1/PROTOCOL.md) · [relatório](experiments/results/structural_robustness_v1.json)
 - [Desenho adversarial E-060 (pesquisa)](src/athenas_zero/adversarial_design.py) · [protocolo](data/adversarial_design_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_design_v1.json)
 - [Certificação adversarial E-059 (pesquisa)](src/athenas_zero/adversarial_certification.py) · [protocolo](data/adversarial_certification_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_certification_v1.json)
@@ -949,3 +950,16 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Prepare/assess-structural-robustness vinculam catálogo de estruturas e estratégia antes de observar. Testam a união de modelos e distinguem a certificação contingente de uma propriedade da certificação sobre todas as estruturas ativas. Próximo E-062 / 0.2.42: medir a margem de refutação sob limites de falha mais severos em todas as estruturas rivais e estudar uma guarda prospectiva de abstenção seletiva, sem transformar um limite assumido em fato físico.
+
+### Reproduzir E-062
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/failure_sensitivity_v1/build_corpus.py
+PYTHONPATH=src python data/failure_sensitivity_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_failure_sensitivity.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Prepare/assess-failure-sensitivity selam uma política vinculada ao cronograma E-061 e analisam o mesmo prefixo de observações binárias. O horizonte de falha (máximo 6) não muda a aquisição, grupos, cotas ou base. Cada certificado recebe contramodelo de custo mínimo no horizonte, ou margem inferior censurada. A guarda só retém certificados nominais, jamais libera novos certificados sob relaxação. Ausência de erro simulada não autoriza promoção. Próximo E-063 / 0.2.43: redesenho prospectivo de aquisição voltado à margem sob guarda mais severa, comparando cobertura a custo igual sem reduzir a guarda.
