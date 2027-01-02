@@ -214,7 +214,7 @@ class JointCliTests(unittest.TestCase):
 
     def test_proposal_ready(self):
         r=self.call(fixture(derr=1),True);self.assertEqual(r.returncode,0)
-        q=json.loads(r.stdout);self.assertEqual(q['version'],'0.2.39');self.assertEqual(q['candidate_count'],1)
+        q=json.loads(r.stdout);self.assertEqual(q['version'],'0.2.40');self.assertEqual(q['candidate_count'],1)
 
     def test_proposal_empty(self):
         r=self.call(fixture(derr=2),True);self.assertEqual(r.returncode,4)

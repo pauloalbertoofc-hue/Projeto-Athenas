@@ -191,7 +191,7 @@ class PropertyPlannerTests(unittest.TestCase):
             cmd=base+['plan-property-validation']+flags
             r=subprocess.run(cmd,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr)
-            parsed=json.loads(r.stdout);self.assertEqual(parsed['version'],'0.2.39')
+            parsed=json.loads(r.stdout);self.assertEqual(parsed['version'],'0.2.40')
             self.assertEqual(parsed['planning']['next_observation']['point'],'c')
             self.assertEqual(subprocess.run(cmd[:-1]+['0'*64],capture_output=True).returncode,2)
 

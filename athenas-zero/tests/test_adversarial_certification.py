@@ -184,7 +184,7 @@ class AdversarialCertificationTests(unittest.TestCase):
                 args += ['--'+name,str(path),'--'+name+'-sha256',_digest(obj)]
             r=subprocess.run([sys.executable,'-m','athenas_zero','assess-adversarial-certification',*args],capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr);j=json.loads(r.stdout)
-            self.assertEqual(j['version'],'0.2.39');self.assertEqual(j['budget_frontier'],run(assess,*a,t)['budget_frontier'])
+            self.assertEqual(j['version'],'0.2.40');self.assertEqual(j['budget_frontier'],run(assess,*a,t)['budget_frontier'])
 
 
 if __name__=='__main__':unittest.main()

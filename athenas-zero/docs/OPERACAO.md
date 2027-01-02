@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.39 — Manual de operação local
+# Athenas Zero 0.2.40 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1628,3 +1628,42 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 [Protocolo](../data/adversarial_certification_v1/PROTOCOL.md) · [relatório](../experiments/results/adversarial_certification_v1.json). Resultado apenas condicional à cobertura dos grupos/cotas/base. Mesmo orçamento insuficiente pode liberar contramodelos incorretos: no stress fora do limite ainda ocorrem seis certificações falsas. Não ajuste o envelope retrospectivamente para declarar uma descoberta.
+
+## 56. Planejamento experimental adversarialmente robusto (E-060, 0.2.40)
+
+Operação consultiva. Fixar os arquivos contract, design E-058, policy contrast_optimal, envelope E-059, extension (adversarial_design_extension) e strategy (adversarial_design_strategy), com hashes canônicos. Extension vincula adversarial_binding_sha256 de E-059, groups novos (id e cost 1–4; até seis, total até 14), candidates (2–12) e acquisition_budget. Candidato tem id, target de proveniência já selecionado, kind replicate ou challenge, expected nulo ou inteiro 0/1 respectivamente, channel_flips de perfis declarados (não intact), group_ids de grupos antigos/novos ordenados, role ordinary/diverse, cost inteiro 1–5. Cada candidato é coberto por ao menos um grupo; ordinary_fixed deve caber no orçamento. Novos sinais são acrescentados após o cronograma original e têm cota local zero fora de grupos falhos. O limite de falha prefixado E-059 deve estar entre 0 e 3; não confundir com acquisition_budget. A estratégia escolhe base_only, ordinary_fixed, zero_failure_optimal ou robust_optimal e vincula extension_sha256.
+
+Exemplo de calibração:
+
+~~~bash
+E=examples/adversarial_design/two_new_failures
+M=robust_optimal
+PYTHONPATH=src python -m athenas_zero prepare-adversarial-design \
+  --contract "$E/contract.json" --contract-sha256 "$(cat "$E/contract.sha256")" \
+  --design "$E/design.json" --design-sha256 "$(cat "$E/design.sha256")" \
+  --policy "$E/policy.json" --policy-sha256 "$(cat "$E/policy.sha256")" \
+  --envelope "$E/envelope.json" --envelope-sha256 "$(cat "$E/envelope.sha256")" \
+  --extension "$E/extension.json" --extension-sha256 "$(cat "$E/extension.sha256")" \
+  --strategy "$E/strategy_$M.json" --strategy-sha256 "$(cat "$E/strategy_$M.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-adversarial-design \
+  --contract "$E/contract.json" --contract-sha256 "$(cat "$E/contract.sha256")" \
+  --design "$E/design.json" --design-sha256 "$(cat "$E/design.sha256")" \
+  --policy "$E/policy.json" --policy-sha256 "$(cat "$E/policy.sha256")" \
+  --envelope "$E/envelope.json" --envelope-sha256 "$(cat "$E/envelope.sha256")" \
+  --extension "$E/extension.json" --extension-sha256 "$(cat "$E/extension.sha256")" \
+  --strategy "$E/strategy_$M.json" --strategy-sha256 "$(cat "$E/strategy_$M.sha256")" \
+  --transcript "$E/transcript_${M}_simulated.json" --transcript-sha256 "$(cat "$E/transcript_${M}_simulated.sha256")"
+~~~
+
+Plano: binding com cronograma e selected_ids; robust_frontier e zero_failure_frontier; contagens de pares, custo realizado e testemunhas common_response e left/right_failed_groups para pares prioritários não separados. As duas falhas podem ser diferentes; a palavra testemunha respeita as cotas de ambos. Cota física não verificada. A estratégia nominalmente ótima não diminui o orçamento na avaliação.
+
+Assess: transcript schema=1 com binding_sha256 novo e prefixo exato (measurement_id, observed inteiro 0/1). states expõe minimum_failure_within_budget, residual e pares B/R; nulo significa impossível dentro do orçamento, não fora dele. properties: certified_true/certified_false apenas terminal com unanimidade não vazia; ambiguous, no_compatible_model, await_measurements. conditional_observable_consensus usa tabelas sobreviventes. terminal_certification_sha256 liga estados e propriedades à entrada. Sem promoção, verificação de independência física ou aquisição real.
+
+~~~bash
+PYTHONPATH=src python data/adversarial_design_v1/build_corpus.py
+PYTHONPATH=src python data/adversarial_design_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_adversarial_design.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+[Protocolo](../data/adversarial_design_v1/PROTOCOL.md) · [relatório](../experiments/results/adversarial_design_v1.json). Não presumir independência dos caminhos alternativos: na inversão comum não declarada houve 12 falsos certificados, e o ganho observado depende de grupos/assinaturas/cotas. Não interpretar mais conclusões como mais verdade fora do envelope.

@@ -2,11 +2,12 @@
 
 Laboratório independente de inteligência artificial própria, sem modelos pré-treinados, APIs de IA integradas ou dependências externas nesta etapa.
 
-**Versão 0.2.39 — certificação condicional sob falhas simultâneas de premissas (pesquisa consultiva).** E-059 fixa o cronograma E-058 e amplia os modelos compatíveis por orçamento de falhas de grupos de proveniência/contraste. Em 234 históricos de teste cobertos por orçamento 2, 78 certificações incorretas no orçamento 0 caem para zero; 24 corretas permanecem de 180, com 912 propriedades ambíguas. Nas 90 trajetórias com injeção coberta, toda conclusão sobre as quatro propriedades exige abstenção ao orçamento 2. Custo experimental idêntico. Se a premissa de limite for violada, ainda há erro (6 certificações incorretas nos stresses fora do limite); sem promoção.
+**Versão 0.2.40 — planejamento experimental adversarialmente robusto (pesquisa consultiva).** E-060 seleciona leituras adicionais para separar hipóteses rivais mesmo se cada uma postular falhas diferentes dentro do limite. Em 180 históricos de teste cobertos (720 propriedades), 88 certificações corretas contra 16 com réplicas ordinárias, zero incorretas, custo total 9480 nos dois métodos. Separam-se condicionalmente 82/168 pares prioritários contra 0/168. Sob falha comum não modelada, 12 falsos certificados; no conjunto fora do limite, 16 erros contra 4 ordinários. Não presume validade física dos novos caminhos nem promove conclusões.
 
 - [Registro de pesquisa, objetivos e evolução](docs/EVOLUCAO.md)
 - [Apostila científica](docs/APOSTILA.md)
 - [Manual de operação local](docs/OPERACAO.md)
+- [Desenho adversarial E-060 (pesquisa)](src/athenas_zero/adversarial_design.py) · [protocolo](data/adversarial_design_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_design_v1.json)
 - [Certificação adversarial E-059 (pesquisa)](src/athenas_zero/adversarial_certification.py) · [protocolo](data/adversarial_certification_v1/PROTOCOL.md) · [relatório](experiments/results/adversarial_certification_v1.json)
 - [Integridade da proveniência E-058 (pesquisa)](src/athenas_zero/provenance_integrity.py) · [protocolo](data/provenance_integrity_v1/PROTOCOL.md) · [relatório](experiments/results/provenance_integrity_v1.json)
 - [Auditoria de dependências E-057 (pesquisa)](src/athenas_zero/dependency_audit.py) · [protocolo](data/dependency_audit_v1/PROTOCOL.md) · [relatório](experiments/results/dependency_audit_v1.json)
@@ -921,3 +922,16 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 A interface prepare-adversarial-certification/assess-adversarial-certification requer envelope selado e vinculado ao cronograma E-058. Cada propriedade tem testemunhas de menor custo para os dois valores e fronteira 0..limite. Custo de falha não é custo de aquisição; empate e conflito são distintos de certificação. Próximo E-060 / 0.2.40: planejar prospectivamente experimentos que maximizem a separação de propriedades sob orçamento adversarial e comparar, a custo limitado, a cobertura robusta com E-059. Manter o envelope explícito e incluir impossibilidade de ganho.
+
+### Reproduzir E-060
+
+Na raiz athenas-zero:
+
+~~~bash
+PYTHONPATH=src python data/adversarial_design_v1/build_corpus.py
+PYTHONPATH=src python data/adversarial_design_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_adversarial_design.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Prepare/assess-adversarial-design vinculam uma extensão prospectiva de E-059 e estratégia de aquisição. Fronteiras para o desenho robusto e sem falhas de premissas, pares não separados com palavras comuns e dois conjuntos de falhas. Limite de falha fixado e aquisição adicional comparável; sinais novos têm cota local zero fora dos grupos declarados. Próximo E-061 / 0.2.41: avaliar a estabilidade do desenho e da certificação diante de envelopes rivais de dependência/falha comum dos novos caminhos, mantendo custo e expondo impossibilidades.

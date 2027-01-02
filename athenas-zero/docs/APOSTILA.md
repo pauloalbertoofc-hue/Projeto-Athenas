@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.49 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.50 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7520,3 +7520,37 @@ Nos 90 históricos de falhas injetadas cobertas, o orçamento 2 não certificou 
 **Resposta:** verdadeiro nos limites 0 e 1, ambíguo no 2. Se não há contramodelo no catálogo, o certificado continua condicional às premissas, à cobertura de grupos e às cotas; não é prova sobre alternativas não modeladas.
 
 **Próximo laboratório E-060:** estudar desenho prospectivo robusto que preserve mais certificados sob o mesmo orçamento adversarial, em vez de simplesmente diminuir o limite ou pedir mais observações indiscriminadamente.
+
+## Laboratório E-060 — Desenho experimental adversarialmente robusto (0.2.40)
+
+### 1. Planejar antes de receber sinais
+
+E-059 demonstrou como deixar de concluir quando premissas são incertas. Mas a abstenção, embora indispensável, não produz conhecimento por si. E-060 pergunta: quais observações adicionais, de custo limitado, podem separar hipóteses que até agora sobrevivem juntas? Um desenho não deve ganhar reduzindo a cota de falha, escolhendo o alvo depois de ver o resultado ou supondo independência sem explicitá-la.
+
+Fixamos o cronograma E-059, seu envelope e limite; selecionamos dentre réplicas ou desafios com assinaturas de D,C declaradas, custos e exposição a grupos de falha. Caminhos alternativos podem postular exposição diferente ao canal e ao grupo. A cota local nas novas leituras fora dos grupos cobertos é zero: hipótese conservadora quanto à interpretação do ruído, mas forte quanto à qualidade das medições, não validada fisicamente.
+
+### 2. Dois mundos rivais, dois conjuntos de falhas
+
+Para hipóteses A e B, sejam F_A e F_B quaisquer conjuntos admissíveis de grupos falhos. A resposta observada pode pertencer a ambas mesmo que os conjuntos de falhas sejam diferentes. Se eliminarmos a união de seus alvos, cada diferença antiga não coberta deve ser absorvida pelos erros locais dos dois mundos. Em uma faixa de cota k, uma palavra comum existe se restam no máximo 2k diferenças. Nas leituras novas, cuja cota local fora dos grupos é zero, não pode restar nenhuma diferença.
+
+**Exemplo:** as palavras 00 e 11 diferem em duas leituras de grupos distintos. Se cada hipótese permite uma falha de grupo, 01 pode ser aceita por ambas: uma erra a segunda, outra erra a primeira. Com uma terceira leitura que também difere, sem tolerância local e cada grupo cobrindo só uma leitura, sobram diferenças não apagáveis pelos dois mundos. Separar hipóteses adversarialmente exige considerar essa união, não somente a falha presumida no mundo real.
+
+### 3. Fronteira de separação por custo
+
+Para cada subconjunto candidato dentro do orçamento de aquisição, computamos se há qualquer união admissível de duas coberturas capaz de produzir palavra comum. Escolhemos lexicograficamente: maximizar os pares que discordam da presença D/C, depois todos os pares separados, menor custo e IDs. Essa estratégia não otimiza diretamente B/R, tampouco a chance de acerto de uma conclusão. Uma testemunha de não separação contém as duas falhas e a palavra comum; assim a impossibilidade pode ser auditada. O comparador sem falhas seleciona com orçamento de falha zero, mas na avaliação usa o mesmo envelope e limite 2.
+
+### 4. Resultados e interpretação
+
+Em cada mundo desenhado, há 300 pares D/C, 168 prioritários. O desenho robusto separa 82 prioritários e 150 totais, contra 0/0 robustamente separados por réplicas ordinárias. Ambos usam quatro leituras adicionais unitárias. O desenho nominalmente ótimo custa 1 e separa 163 prioritários sem falhas, mas somente 4 (n=2) ou 12 (n=3/4) robustamente. Maior cobertura nominal não implica maior cobertura adversarial.
+
+Nos 180 históricos de teste cobertos (720 propriedades), nenhuma certificação incorreta; sem aquisição ou com quatro réplicas ordinárias, 16 corretas; com aquisição nominalmente ótima, 24; com robusta, 88. Isso é 5,5 vezes o número de certificações corretas das réplicas, não taxa de acerto 5,5 vezes maior. O ganho envolve 60 certificados de canal e 12 de dependência, além dos 16 de viés/referência já possíveis. Nos 84 históricos de falhas cobertas, há 48 corretas e 288 ambíguas contra zero corretas nas repetições comuns. Custo total 9480 em ambos os métodos de quatro aquisições, 8760 sem novas leituras.
+
+### 5. O preço de premissas erradas
+
+Em 60 stresses fora da cobertura, o desenho robusto produz 16 falsos certificados (contra 4 ordinários); em 12 casos de inversão comum de todos os caminhos alternativos, a verdade perde compatibilidade e surge um falso certificado de canal em cada histórico. A separação é uma garantia matemática **no envelope declarado**. Não é prova de independência real. Todos os guardas físicos continuam falsos. O mesmo projeto que amplia a capacidade de concluir pode aumentar o erro sob premissas inadequadas.
+
+**Exercício:** se dois caminhos alternativos compartilham uma causa comum não catalogada, o aumento do número de réplicas por caminho assegura robustez? Explique usando o conjunto de palavras possíveis.
+
+**Resposta:** não. Se a causa comum permite uma palavra que coincide com as assinaturas de outro estado, a interseção reaparece. Só se pode certificar em relação aos envelopes de falha considerados. Testar alternativas de topologia dos próprios grupos pode revelar a fragilidade.
+
+**Próximo laboratório E-061:** alternativas de estrutura de dependência entre os caminhos adicionais, fronteira de robustez simultânea a mais de um envelope, sem ajustar retrospectivamente as premissas.

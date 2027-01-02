@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.49 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.39; certificação adversarial condicional, 78→0 certificações incorretas e 180→24 corretas em 234 históricos de teste cobertos; 90 históricos atacados totalmente ambíguos ao orçamento 2, 6 incorretas em stresses fora do limite; E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.50 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.40; desenho adversarial condicional, 82/168 pares prioritários robustamente separados vs zero ordinários, 88 vs 16 certificações corretas, zero incorretas em 180 históricos cobertos a custo igual; stresses fora do limite geram 16 incorretas robustas vs 4 ordinárias; E-060/E-059/E-058/E-057/E-056/E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -130,6 +130,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.37 | Auditoria de dependências | Topologias alternativas, marcadores por faixa, seleção de contraste e replay de triplas | Pesquisa: 384/480 dependências vs 0/480, 144 topologias únicas; marcadores falsos induzem erro |
 | 0.2.38 | Integridade da proveniência | Perfis de canal, contrastes, fronteira de separabilidade e quádruplas | Pesquisa: 288/384 comprometimentos vs 0/384, custo adicional −20%, contrastes forjados enganam |
 | 0.2.39 | Certificação adversarial de propriedades | Envelope selado de grupos de falhas, custo mínimo dos contramodelos e fronteira com abstenção | Pesquisa: 78→0 erros, 180→24 acertos, 90 ataques cobertos totalmente ambíguos |
+| 0.2.40 | Desenho experimental adversarial | Seleção prospectiva por separação entre palavras sob falhas rivais; quatro estratégias; testemunhas de sobreposição | Pesquisa: 82/168 pares robustos vs 0, 88 vs 16 certificados corretos, custo igual; falhas comuns não cobertas |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -695,6 +696,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 02/01/2027 | 0.2.37 | Auditoria de dependências de verificação | 1983 testes; 36 mundos, 4464 terminais, 96 prefixos, 199500 pares diretos; 384/480 dependências vs 0/480 | Validade dos marcadores de proveniência 0.2.38 |
 | 02/01/2027 | 0.2.38 | Integridade dos canais de proveniência | 2013 testes; 36 mundos, 4752 terminais, 96 prefixos, 212100 pares diretos; 288/384 comprometimentos vs 0/384 | Robustez sob falhas simultâneas 0.2.39 |
 | 02/01/2027 | 0.2.39 | Certificação sob falhas simultâneas | 2041 testes; 27 mundos, 432 históricos, 24 prefixos, 364800 verificações de subconjuntos/estados e 79800 pares B/R; 78→0 erros nos cenários cobertos | Planejamento de experimentos adversarialmente robustos 0.2.40 |
+| 02/01/2027 | 0.2.40 | Desenho experimental adversarial | 2071 testes; 18 mundos, 360 históricos, 1440 terminais, 48 prefixos; 88 vs 16 certificações corretas a custo igual | Robustez a envelopes rivais 0.2.41 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -3125,3 +3127,26 @@ Dos 144 históricos ordinários, os três limites preservam a verdade; 132→24 
 **Verificação:** 2.041 testes aprovados (28 novos); 27 mundos, 432 replays terminais, 24 prefixos, 364.800 verificações diretas de estado/subconjunto, 79.800 pares B/R por enumeração de tabelas, 432 equivalências de limite zero com E-058. 118 artefatos E-059, 217 artefatos E-058 reproduzidos sem alteração. Protocolo e artefatos reproduzíveis, sem validação empírica nem promoção.
 
 **Limitação e próxima etapa E-060 / 0.2.40:** explorar seleção experimental robusta aos grupos de falha prefixados: maximizar margem de separação de propriedades, em vez de reduzir arbitrariamente o orçamento de incerteza; compare alternativas sob custo e explicite pares impossíveis de resolver. Não garantir que existam intervenções fisicamente independentes.
+
+### 7.2.60 Experimento E-060 — Planejamento experimental adversarialmente robusto (02/01/2027)
+
+**Hipótese prospectiva:** selecionar sinais adicionais pela separação de pares de estados D,C sob envelopes de falha rivais recupera certificação condicional com custo adicional igual ao de repetições. Quatro grupos alternativos e 12 candidatos (4 ordinários, 8 diversos), custo 4, limite de falha 2 mantido. Grupos novos e cotas locais zero nas leituras extras são premissas declaradas, não fatos físicos. Comparar base_only (E-059), ordinary_fixed, zero_failure_optimal (seleciona nominalmente, avalia com falhas) e robust_optimal.
+
+| Teste — 180 históricos cobertos, 720 propriedades | Base | Ordinário | Ótimo nominal | Ótimo robusto |
+|---|---:|---:|---:|---:|
+| Pares prioritários separados robustamente (de 168) | 0 | 0 | 4–12 | 82 |
+| Pares totais separados robustamente (de 300) | 0 | 0 | 8–16 | 150 |
+| Certificações corretas | 16 | 16 | 24 | 88 |
+| Certificações incorretas | 0 | 0 | 0 | 0 |
+| Propriedades ambíguas | 704 | 704 | 696 | 632 |
+| Verdade compatível | 180 | 180 | 180 | 180 |
+| Custo experimental total | 8760 | 9480 | 8940 | 9480 |
+| Custo adicional | 0 | 720 | 180 | 720 |
+
+**Desenho:** fronteira robusta n2 (custo, prioritários, totais) 0,0,0; 1,15,26; 2,41,75; 3,68,125; 4,82,150. n3/4: 0,0,0; 1,12,16; 2,32,58; 3,54,110; 4,82,150. No limite quatro, todas as quatro alternativas de desafio C foram escolhidas, não as réplicas D. Ótimo nominal seleciona uma réplica diversa: 163/168 prioritários sem falha (vs 155 do robusto), mas perde vantagem quando se consideram os grupos.
+
+**Replays:** ganho de 72 certificados sobre ordinário, 60 de comprometimento e 12 de dependência. Ataques cobertos (84 históricos) resultado robusto 48 corretas, zero erradas, 288 ambíguas; ordinário zero corretas, 336 ambíguas. No stress de duas falhas novas (12 históricos), robusto certifica 24 propriedades, 24 ambíguas; forjas anteriores permanecem totalmente ambíguas. Fora da cobertura (60 históricos, incluindo excesso nos pontos), robusto 16 incorretas, 176 ambíguas, 48 sem modelo; ordinário 4 incorretas. A causa comum não declarada produz 12 falsos certificados adicionais de canal em 12 históricos. Fora do catálogo não há superioridade garantida, e a cota zero nas novas leituras limita a validade.
+
+**Verificação:** 2.071 testes aprovados (30 novos); 18 mundos, 360 históricos, 1.440 replays terminais, 48 prefixos, 360 equivalências E-059. 17.150.400 comparações de pares/subconjuntos e 1.641.600 verificações de diferenças de palavras reportadas por reuso de cálculos cacheados de assinaturas estruturais; 1.413.600 verificações diretas de estados/subconjuntos no replay, 64.050 pares B/R por tabelas diretas. 150 artefatos novos e 118 artefatos E-059 reproduzidos sem alteração, sem promoção.
+
+**Próxima etapa E-061 / 0.2.41:** tornar explícita a disputa entre envelopes rivais de falhas comuns dos caminhos novos e planejar certificados invariantes entre eles. Avaliar a perda de separação e quando nenhuma aquisição dentro do orçamento é suficiente.
