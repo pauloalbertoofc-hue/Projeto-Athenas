@@ -1,4 +1,4 @@
-# Athenas Zero 0.2.34 — Manual de operação local
+# Athenas Zero 0.2.35 — Manual de operação local
 
 O protótipo oferece uma **interface de linha de comando** (CLI) e um protocolo JSON versionado, sem servidor, login, acesso à rede ou dependência externa em tempo de execução. Ele recebe fatos, regras e consultas estruturadas, verifica evidências e apresenta uma resposta auditável. Interpreta apenas uma gramática explícita de português controlado, com confirmação anterior à inferência. Pedidos compostos têm perguntas controladas separadas por ponto e vírgula e referências declaradas; não interpreta perguntas livres nem verifica a verdade das fontes no mundo.
 
@@ -1447,3 +1447,39 @@ PYTHONPATH=src python -m unittest discover -s tests
 ~~~
 
 Consulte [protocolo](../data/replication_audit_v1/PROTOCOL.md) e [relatório](../experiments/results/replication_audit_v1.json).
+
+
+## 51. Controles discriminantes de viés compartilhado (E-055, 0.2.35)
+
+Prepare-shared-bias-controls recebe contrato, desenho e política pinados. Desenho schema=1, kind=shared_bias_control_design, contract_sha256, sources (2–4, id, max_errors com discovery/validation 0..2, point_cost 1..5), controls (2..16, id distinto de ponto, source, phase, expected 0/1, cost 1..5, role ordinary ou discriminant, ambos presentes), profiles (2..8, id, point_flips e control_flips como listas ordenadas sem duplicatas; no_bias sem inversões; não nulos com pontos observáveis invertidos; definições distintas), control_budget 0..80 que cubra ordinários. Política schema=1, kind=shared_bias_control_policy, design_sha256, mode ordinary_fixed ou discriminant_optimal. Seleção ótima prospectiva por separação garantida em faixas, sem resultados. Plan contém binding, binding_sha256, schedule fixo, selected_control_ids, control_cost e diagnósticos de pares incluindo testemunhas de sobreposição. Auditabilidade não comprova cronologia externa.
+
+Exemplo simulado:
+
+~~~bash
+ex=examples/shared_bias_controls/bias_a_clean
+common=(
+  --contract "$ex/contract.json" --contract-sha256 "$(cat "$ex/contract.sha256")"
+  --design "$ex/design.json" --design-sha256 "$(cat "$ex/design.sha256")"
+  --policy "$ex/policy_discriminant.json" --policy-sha256 "$(cat "$ex/policy_discriminant.sha256")"
+)
+PYTHONPATH=src python -m athenas_zero prepare-shared-bias-controls "${common[@]}"
+PYTHONPATH=src python -m athenas_zero assess-shared-bias-controls "${common[@]}" \
+  --transcript "$ex/discovery_prefix_simulated.json" --transcript-sha256 "$(cat "$ex/discovery_prefix_simulated.sha256")"
+PYTHONPATH=src python -m athenas_zero assess-shared-bias-controls "${common[@]}" \
+  --transcript "$ex/transcript_discriminant_simulated.json" --transcript-sha256 "$(cat "$ex/transcript_discriminant_simulated.sha256")"
+~~~
+
+Transcript schema=1, binding_sha256, observations (measurement_id, observed inteiro 0/1), prefixo exato do cronograma. Não reordenar nem inserir observações fora da agenda. Saída 0 para replay válido (inclusive ausência de perfil), 2 para entrada inválida. Status: await_measurements, no_declared_profile_compatible, declared_shared_bias_required_conditionally, only_no_bias_compatible_conditionally, bias_and_no_bias_both_compatible. conditional_bias_required e conditional_bias_requirement_sha256 só no terminal com algum viés necessário; provisional_null_excluded é diagnóstico inclusive quando todos os perfis falham. conditional_unique_profile só no terminal com sobrevivente único. conditional_observable_consensus é consenso condicional, não verdade verificada; null indica ausência de consenso ou de modelos. Nas linhas dos perfis, counts e observable_truth_witness explicitam admissibilidade; contagem de tabela completa inclui extensão livre de R sem respostas de R. Nenhuma atribuição de falha, verificação de referência ou independência, aquisição, aceitação e promoção.
+
+Em bias_a_clean a política discriminante exclui o nulo, mas não separa bias_a de bias_alias. Em bias_unanchored_clean, viés permanece indistinguível; em outside_model ambas rejeitam toda a família. Em invalid_reference o instrumento não sofre viés real, mas as referências declaradas incorretas imitam a assinatura de bias_a e levam a necessidade condicional de viés. Compare a política e transcript ordinários usando os arquivos policy_ordinary e transcript_ordinary_simulated correspondentes. Exemplos são simulações.
+
+Reproduzir:
+
+~~~bash
+PYTHONPATH=src python data/shared_bias_controls_v1/build_corpus.py
+PYTHONPATH=src python data/shared_bias_controls_v1/build_example.py
+PYTHONPATH=src python experiments/evaluate_shared_bias_controls.py
+PYTHONPATH=src python -m unittest discover -s tests
+~~~
+
+Consulte [protocolo](../data/shared_bias_controls_v1/PROTOCOL.md) e [relatório](../experiments/results/shared_bias_controls_v1.json).

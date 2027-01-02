@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Registro de pesquisa, objetivos e evolução
 
-**Edição:** 2.44 · **Data de abertura:** 25/12/2026 · **Última atualização:** 01/01/2027  
-**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.34; auditoria de premissas por replicação/controles, 104/144 violações sinalizadas e 0/48 alertas em válidos, 40 violações não detectadas; E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
+**Edição:** 2.45 · **Data de abertura:** 25/12/2026 · **Última atualização:** 02/01/2027  
+**Natureza:** documento vivo de pesquisa e desenvolvimento · **Estado:** protótipo de pesquisa 0.2.35; controles discriminantes prospectivos, 208/288 vieses declarados sinalizados vs 47/288 ordinários a custo igual, 0/48 alertas válidos sem viés, 24/24 referências inválidas imitam viés; E-055/E-054/E-053/E-052/E-051/E-050/E-049/E-048/E-047/E-046/E-045/E-044/E-043/E-042/E-041/E-040/E-039/E-038/E-037/E-036/E-035/E-034 consultivos isolados, E-033/E-032/E-031/E-030/E-029/E-028/E-027 não promovidos como substitutos de E-026; sem promoção factual, a estado ou língua livre.  
 **Documentos complementares:** [Apostila de fundamentos e engenharia de IA](APOSTILA.md) · [Manual de operação](OPERACAO.md)
 
 ## 1. Visão e finalidade
@@ -125,6 +125,7 @@ O diagrama é uma arquitetura de investigação, não uma promessa de desempenho
 | 0.2.32 | Planejamento ativo orientado a propriedades | Minimizar ambiguidade terminal sob ambos ramos, guarda E-047 e certificados E-051 | Pesquisa: 471 vs 421 decisões dentro das cotas, custo 481 vs 470; 46/225 falsas acima; não promover |
 | 0.2.33 | Fronteira do custo do conhecimento | Minimizar custo robusto por alvo, compromisso de parada, guarda mais conservadora na parada voluntária | Pesquisa: piso 352, custo 455→388, cobertura 415→411; 40/202 divergências acima; não promover |
 | 0.2.34 | Auditoria prospectiva de premissas | Matriz de replicação, controles, cotas independentes, núcleo de conflito e relaxação mínima | Pesquisa: 104/144 violações sinalizadas, 0/48 válidos; 40 omissões, custo maior; sem promoção |
+| 0.2.35 | Controles discriminantes de viés compartilhado | Seleção prospectiva por distância de Hamming, replay de perfis, testemunhas | Pesquisa: 208/288 vs 47/288, custo igual, 0/48 alertas válidos; referência inválida imita viés, sem promoção |
 | 0.2.24 | Desenho ativo da descoberta | Escolha prospectiva de medições discovery sob cota própria | Concluído E-044 |
 
 Sequência proposta; marcos podem ser revistos sem apagar o histórico. O número não significa que a funcionalidade já exista.
@@ -685,6 +686,7 @@ Cada ciclo deverá obedecer a esta ordem:
 | 01/01/2027 | 0.2.32 | Planejamento ativo orientado a propriedades | 1861 testes; 144 pares, 1016 prefixos de planejamento, 30443 consultas verificadas; 471 vs 421 conclusões no teste dentro das cotas | Fronteira prospectiva custo-cobertura 0.2.33 |
 | 01/01/2027 | 0.2.33 | Fronteira prospectiva custo-cobertura | 1884 testes; 144 pares, 584 fronteiras, 918 estados e 43294 propriedades verificadas; custo realizado −14,7% | Controles prospectivos de premissas 0.2.34 |
 | 01/01/2027 | 0.2.34 | Auditoria de replicações e controles | 1906 testes; 36 mundos, 288 históricos terminais, 96 prefixos, 1152 vistas, 104/144 violações sinalizadas no teste | Controles discriminantes contra viés comum 0.2.35 |
+| 02/01/2027 | 0.2.35 | Controles discriminantes de viés compartilhado | 1928 testes; 36 mundos, 1512 pares, 1152 terminais, 48 prefixos; 208/288 vs 47/288 | Auditoria de validade de referências 0.2.36 |
 
 **Observação histórica:** o marco 0.0.0 foi exclusivamente documental. Na versão 0.0.1 ainda não houve implementação neural, treinamento nem auditoria do ZIP legado.
 
@@ -2975,3 +2977,29 @@ União ótima: 24/24 oráculo em cada divisão, 188/188 episódios garantidos na
 **Verificação:** 1.906 testes aprovados; 36 mundos, 288 históricos terminais, 96 prefixos, 1.152 vistas independentes verificadas; 156 certificados de conflito terminais nas duas divisões. 55 artefatos novos reproduzidos com hashes idênticos; 67 artefatos E-053 permanecem idênticos. Oráculo por enumeração direta fatorada por partições, sem ler resultados verdadeiros antes da avaliação; nenhum resultado R sequer gravado no corpus de observações/referências. n2 limpo e dentro das cotas coincidem; oito cenários por mundo não são independentes. Custo agregado cresceu; domínio limitado e sintético, sem taxa física de detecção ou garantia acima das premissas.
 
 **Próxima etapa E-055 / 0.2.35:** investigar controles discriminantes contra famílias predeclaradas de viés compartilhado (inclusive controles afetados pela mesma origem), medir detectabilidade, custo e equivalência de explicações. Não afirmar independência física, eliminar reserva ou promover fatos.
+
+
+### 7.2.55 Experimento E-055 — Controles discriminantes contra viés compartilhado (02/01/2027)
+
+**Hipótese:** controles selecionados prospectivamente separam mais alternativas declaradas de viés comum do que controles ordinários de mesmo custo. Desenho separado, cotas por fonte/fase; XOR de exposições nos pontos e controles; prova de separação por distância de Hamming maior que 2k em alguma faixa. Quando não separados, testemunha de resposta comum e tabelas alternativas. Seleção exata sob orçamento, máximo de pares nulo/viés, depois máximo de todos os pares, mínimo custo e IDs. Auditoria por perfil com dedução de discrepâncias de controles, interseção de tabelas efetivas, reversão de XOR, testemunhas e consenso. Necessidade condicional somente no terminal com nulo excluído e algum perfil sobrevivente. [Protocolo](../data/shared_bias_controls_v1/PROTOCOL.md) · [Relatório](../experiments/results/shared_bias_controls_v1.json).
+
+| Indicador | Ordinário | Discriminante |
+|---|---:|---:|
+| Calibração: viés requerido (144) | 23 | 104 |
+| Calibração: alertas válidos sem viés (24) | 0 | 0 |
+| Teste: pares nulo/viés garantidamente separados (144) | 8 | 104 |
+| Teste: todos os pares separados (504) | 48 | 424 |
+| Teste: viés requerido (288) | 47 | 208 |
+| Teste: perfil único correto (288) | 47 | 112 |
+| Teste: alertas válidos sem viés (48) | 0 | 0 |
+| Teste: viés não sinalizado | 241 | 80 |
+| Teste: custo agregado (288 históricos com viés) | 11232 | 11232 |
+| Teste: medições (288 históricos com viés) | 7200 | 7104 |
+| Teste: nenhum perfil compatível fora do modelo (24) | 24 | 24 |
+| Teste: viés condicionalmente requerido com referência incorreta, sem viés de instrumento (24) | 0 | 24 |
+
+**Estratos válidos com viés (48 históricos por perfil, ordinário/discriminante):** bias_a 0/48, bias_alias 0/48, bias_b 0/48, bias_global 47/48, bias_weak 0/16, bias_unanchored 0/0. 80 omissões por viés sem assinatura discriminante (48) ou fraco (32). bias_a e alias permanecem indistinguíveis entre si. Ambos os métodos gastaram 4 unidades de controles por mundo, orçamento 6. A política ótima seleciona subconjunto de controles sem consultar resultados; a comparação usa mesmas respostas potenciais e erros. As referências erradas em 24 históricos não modelados imitam exatamente a exposição de bias_a, demonstrando que certificado condicional não atribui causa física.
+
+**Verificação:** 1.928 testes aprovados, 36 mundos, 1.512 pares de perfis verificados independentemente (duas políticas), 1.152 replays terminais e 48 prefixos com oráculo de enumeração, 103 artefatos reproduzidos com hashes idênticos. Resultados reservados não escritos/consultados; sem promoção, independência verificada ou revisão retroativa. Exponencial no número de controles/pontos, família de vieses finita, simulação correlacionada por mundo. Não generalizar porcentagens ao mundo real. Certificado matemático condicionado à validade das referências, exposição e cotas.
+
+**Próxima etapa E-056 / 0.2.36: auditoria de validade de referências de controle, modelando alternativas de corrupção de referências e dependência de mecanismos, sem confundir evidência condicional com verdade física.**

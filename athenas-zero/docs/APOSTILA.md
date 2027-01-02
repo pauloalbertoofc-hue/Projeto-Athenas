@@ -1,7 +1,7 @@
 # ATHENAS ZERO — Fundamentos e engenharia da inteligência artificial
 
 **Apostila de formação científica e profissional · Volume I**  
-**Edição 2.44 | Janeiro de 2027 | Português brasileiro**  
+**Edição 2.45 | Janeiro de 2027 | Português brasileiro**  
 **Projeto de referência:** [Registro de pesquisa, objetivos e evolução](EVOLUCAO.md)
 
 ## Prefácio
@@ -7356,3 +7356,30 @@ Os 40 casos não detectados merecem atenção: 24 vieses compartilhados nos pont
 **Exercício:** três fontes observam dois pontos. Os relatos são (0,0), (1,0) e (1,1), com cotas 0,1,0. Enumere as quatro atribuições, calcule a interseção e o mínimo excesso. Mostre um núcleo mínimo por deleção. Depois troque a terceira fonte por (0,0); explique por que a consistência resultante não garante verdade. Proponha um controle cujo valor não dependa do mecanismo de erro comum.
 
 Próximo laboratório: E-055, controles discriminantes contra alternativas de viés compartilhado, avaliando detectabilidade e custo de informação sem pressupor independência física.
+
+
+## Laboratório E-055 — Controles discriminantes e viés sistemático compartilhado (0.2.35)
+
+### 1. O problema da concordância
+
+Se três fontes reportam a mesma tabela, podem compartilhar a mesma distorção. A replicação E-054 não distingue a tabela verdadeira de uma tabela alternativa igualmente consistente. Para investigar isso, definimos perfis de exposição antes das medições: b(p) indica se um ponto sofre inversão comum; b(c) indica se um controle sofre inversão. A resposta esperada a um ponto é t(p) XOR b(p), e a um controle, r(c) XOR b(c), onde r é a referência declarada. A hipótese nula tem b=0 em todo o desenho. A cota de erros locais em cada faixa fonte/fase é compartilhada por pontos e controles; nenhum empréstimo de cotas.
+
+### 2. Distância, separação e custo de informações
+
+Uma assinatura de perfil é o vetor de respostas esperadas nos controles escolhidos. Para dois centros binários u,v, duas bolas de Hamming de raio k têm interseção exatamente quando d(u,v) <= 2k. Necessidade pela desigualdade triangular; suficiência construindo palavra intermediária que distribua as coordenadas divergentes entre os centros (cada lado recebe no máximo k). Como as faixas são independentes no modelo matemático, basta uma faixa com d>2k para impedir resposta comum. Quando todas se interceptam, escolhemos uma palavra comum em cada faixa e duas tabelas verdadeiras de pontos que compensam inteiramente suas exposições; ambas podem gerar respostas de pontos iguais a zero. Tal testemunha estabelece indistinguibilidade estrutural, não identidade das causas físicas.
+
+Exemplo: na mesma faixa com k=1, assinaturas 000 e 111 são disjuntas (d=3). Com apenas dois controles divergentes, 00 e 11 têm palavra intermediária 01 dentro das duas cotas. Uma medição invariável sob ambos os perfis acrescenta informação sobre erros locais, mas não os separa diretamente. Diferentes fontes/fases não permitem somar distâncias contra a cota de apenas uma faixa.
+
+Enumeramos subconjuntos de até 16 controles dentro do orçamento; maximizamos primeiro pares separados entre nulo e viés, depois todos os pares, minimizamos custo e desempate por IDs. O planejamento não conhece respostas. Em cada replay, para cada perfil, subtraem-se discrepâncias em controles da cota de sua faixa; a interseção de tabelas efetivas admissíveis é então transformada pelo XOR das exposições. A conclusão terminal de necessidade condicional de viés exige incompatibilidade do nulo E sobrevivência de ao menos um não nulo. Incompatibilidade de todos não é detecção de um viés específico. Unicidade do perfil é uma questão mais forte, distinta da existência; consenso de valores deve valer sobre todas as tabelas e perfis sobreviventes. Prefixo nunca emite certificado terminal. Sem utilização de reserva.
+
+### 3. Resultados e limites
+
+36 mundos sintéticos, 12 calibração e 24 teste; 7 perfis, 12 controles candidatos, orçamento 6, 3 fontes com cotas por fase. Potenciais respostas e erros são compartilhados pelas duas políticas, sem consultar referências do avaliador para escolher controles. Em cada mundo ambas selecionaram custo 4 (não necessariamente igual número de controles). No teste, separação garantida do nulo: 8/144 pares ordinários, 104/144 discriminantes. Dos 288 históricos válidos com viés (limpos e com erros limitados), 47 versus 208 exigiram algum perfil de viés; 47 versus 112 identificaram unicamente o perfil correto. Nenhum alerta em 48 válidos sem viés. Custo agregado do estrato de viés: 11.232 para cada política.
+
+80 históricos com viés não sinalizados pelo método discriminante: 48 sem assinatura discriminante e 32 de viés fraco. Os perfis bias_a e bias_alias apresentam a mesma assinatura dos controles, embora descrevam inversões de pontos distintas; em 96 trajetórias são distinguíveis do nulo, mas não entre si. Em 24 cenários fora do modelo, ambas as políticas rejeitaram todos os perfis. Em 24 cenários de referência incorreta sem viés instrumental, apenas a política discriminante excluiu o nulo em todos — uma conclusão condicional válida sob premissa falsa, portanto inadequada como atribuição de viés real. A referência não se torna verdadeira por estar no contrato. As cotas e a família de exposições também não são validadas fisicamente. Mundos sintéticos finitos, perfis declarados não exaustivos, trajetórias correlacionadas; não extrapolar taxas a aplicações reais.
+
+Oráculo independente: 1.512 verificações de pares de perfis, 1.152 replays terminais, 48 prefixos; enumeração direta de palavras por faixa e tabelas observáveis. 1.928 testes de regressão, 103 artefatos reproduzidos com hashes idênticos.
+
+**Exercício:** três controles na mesma faixa com k=1 e centros 000, 111 e 110. Determine quais pares são disjuntos. Se a referência de um dos controles estiver errada, explique por que a conclusão sobre erro instrumental pode falhar mesmo que a prova matemática de separação se mantenha correta sob a referência declarada.
+
+Próximo laboratório E-056 / 0.2.36: auditoria de validade de referências de controle, modelando alternativas de corrupção de referências e dependência de mecanismos, sem confundir evidência condicional com verdade física.
